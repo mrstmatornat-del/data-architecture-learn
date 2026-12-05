@@ -1,0 +1,208 @@
+<section class="ch" id="luyen-tap-domain">
+  <span class="tag">Tự luyện</span>
+  <h2 class="t">Câu hỏi luyện theo domain (39 câu)</h2>
+  <p>Ba mươi chín câu tình huống tự soạn, tiếp nối 18 câu ở mục trước, xếp theo domain. Mỗi câu có giải thích vì sao đáp án đúng và vì sao từng đáp án sai. Đây không phải đề thi thật; câu hỏi viết từ các trang Microsoft Learn (11–12/2026), nên khi tên gọi hay giới hạn đổi, hãy đối chiếu lại.</p>
+
+  <h3>Domain 1 · Plan</h3>
+
+  <details class="q"><summary>Câu 19 · Chương 1</summary>
+    <p class="qq">A classic-orchestration Copilot Studio agent can use only 4 public websites as knowledge, but the team needs about 20. What is the best change?</p>
+    <ol><li>Store the sites in a Dataverse table.</li><li>Create five duplicate agents and split the sites.</li><li>Switch the agent to generative orchestration, which allows up to 25 public websites.</li><li>Fine-tune a model on the sites.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Giới hạn knowledge phụ thuộc chế độ điều phối: classic cho 4 website, generative cho 25. A không phải cách dùng website làm nguồn. B tăng chi phí vận hành mà không cần thiết. D không phù hợp với nội dung web thay đổi.</div></details>
+
+  <details class="q"><summary>Câu 20 · Chương 1</summary>
+    <p class="qq">An agent must never answer from the model's general knowledge. If no knowledge source or tool applies, the Fallback topic should run. Which setting achieves this?</p>
+    <ol><li>Turn on "Allow ungrounded responses".</li><li>Turn off "Allow ungrounded responses".</li><li>Set content moderation to Low.</li><li>Disable the Bing web search tool only.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Khi tắt, lượt nào không dùng knowledge hay tool bị chặn và Fallback được kích hoạt. A cho phép trả lời bằng kiến thức chung. C chỉ đổi mức kiểm duyệt nội dung. D chỉ tắt tìm web, không chặn trả lời không có nguồn.</div></details>
+
+  <details class="q"><summary>Câu 21 · Chương 1</summary>
+    <p class="qq">Following the Cloud Adoption Framework AI plan, what should be added to the initial estimate for an AI proof of concept?</p>
+    <ol><li>20–30% contingency time.</li><li>No contingency, because PoCs are small.</li><li>A fixed two weeks regardless of scope.</li><li>50% extra budget for licensing only.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> CAF khuyến nghị cộng thêm 20–30% thời gian dự phòng cho PoC. B bỏ qua rủi ro ước lượng. C và D là con số tùy tiện không có trong hướng dẫn.</div></details>
+
+  <details class="q"><summary>Câu 22 · Chương 1</summary>
+    <p class="qq">Under the CAF Govern guidance, how often should organizational risk assessments run for HIGH-risk AI workloads?</p>
+    <ol><li>Once, at launch.</li><li>Annually.</li><li>Only after an incident.</li><li>Quarterly.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Workload rủi ro cao đánh giá hằng quý, hệ thống rủi ro thấp hơn hằng năm. A và C quá thưa. B là tần suất dành cho hệ thống rủi ro thấp hơn.</div></details>
+
+  <details class="q"><summary>Câu 23 · Chương 2</summary>
+    <p class="qq">Two teams build separate Copilot Studio agents with independent publishing and ALM. A main agent must call both, and other agents will reuse them. Which pattern fits?</p>
+    <ol><li>Child agents inside the main agent.</li><li>One large agent with 80 topics.</li><li>Connected agents.</li><li>Computer Use.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Connected agent hợp khi nhiều đội, publish và ALM độc lập, cần tái sử dụng. A (child agent) dành cho một use case, nhóm nhỏ, không cần triển khai riêng. B làm tăng số lựa chọn và giảm hiệu năng. D không liên quan tới phối hợp agent.</div></details>
+
+  <details class="q"><summary>Câu 24 · Chương 2 và 5</summary>
+    <p class="qq">An agent using generative orchestration has 90 tools and often picks the wrong one. What is the best action?</p>
+    <ol><li>Raise the tool count to 200.</li><li>Reduce to the recommended 25–30 tools per agent, split work across child or connected agents, and write clearer tool descriptions.</li><li>Disable generative orchestration and keep all tools.</li><li>Add more knowledge sources.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Tối đa 128 tool mỗi agent, khuyến nghị 25–30, và chọn tool dựa vào mô tả; hiệu năng giảm khi có hơn khoảng 30–40 lựa chọn. A vượt giới hạn 128. C làm mất khả năng tự chọn tool trong classic (tool chỉ gọi được từ topic). D không giải quyết việc chọn sai tool.</div></details>
+
+  <details class="q"><summary>Câu 25 · Chương 3</summary>
+    <p class="qq">A company routes millions of simple classification requests daily and is budget-sensitive. Which model router mode fits best?</p>
+    <ol><li>Cost.</li><li>Quality.</li><li>Balanced with a single-model subset.</li><li>None; always call the largest model.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Cost xét khoảng chất lượng rộng hơn (khoảng 5–6%) rồi chọn model rẻ nhất, hợp khối lượng lớn nhạy ngân sách. B chọn chất lượng cao nhất bất kể chi phí. C tập con một model làm mất failover. D đắt không cần thiết.</div></details>
+
+  <details class="q"><summary>Câu 26 · Chương 3</summary>
+    <p class="qq">A team runs model router on its own provisioned-throughput (PTU) OpenAI deployment. What does it pay for routing?</p>
+    <ol><li>The routing fee plus per-token usage on each selected model.</li><li>Nothing; routing is free.</li><li>Per-token usage only.</li><li>Only the routing fee.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Khi chạy trên PTU của mình chỉ trả phí định tuyến (tính trên mỗi 1 triệu token đầu vào). A là cách tính của pay-as-you-go. B và C sai vì luôn có phí định tuyến.</div></details>
+
+  <details class="q"><summary>Câu 27 · Chương 3</summary>
+    <p class="qq">An event-triggered autonomous agent flow stops running even though every user has a Microsoft 365 Copilot license. What is the most likely cause?</p>
+    <ol><li>The users need Dynamics 365 licenses.</li><li>The flow was converted back to a cloud flow.</li><li>The environment ran out of Copilot Studio capacity (credits), and autonomous runs consume it.</li><li>Test runs are being billed.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Mỗi action của agent flow tốn capacity theo environment; hết credit thì lần chạy mới bị chặn, kể cả khi người dùng có license Microsoft 365 Copilot. A không liên quan. B sai: chuyển đổi cloud flow sang agent flow là một chiều. D sai: chạy thử trong designer hay test chat miễn phí.</div></details>
+
+  <details class="q"><summary>Câu 28 · Chương 3</summary>
+    <p class="qq">A team classifies a large document backlog overnight, results are not urgent, cost must be minimized, and there is no data residency constraint. Which Foundry deployment type fits?</p>
+    <ol><li>Global Provisioned.</li><li>Global Batch.</li><li>Developer.</li><li>Regional Provisioned.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Global Batch bất đồng bộ, mục tiêu 24 giờ, rẻ hơn 50% so với Global Standard. A và D mua trước dung lượng (PTU), đắt hơn cho việc không gấp. C chỉ để đánh giá model đã fine-tune, sống 24 giờ, không SLA.</div></details>
+
+  <h3>Domain 2 · Design</h3>
+
+  <details class="q"><summary>Câu 29 · Chương 4</summary>
+    <p class="qq">Developers expect the Multiple Topics Matched system topic to ask users to pick when two topics fit, but it never runs in their generative-orchestration agent. Why?</p>
+    <ol><li>It needs a premium license.</li><li>Moderation is set to High.</li><li>The topic was deleted by the environment admin.</li><li>Generative orchestration does not call that system topic, so there is no automatic disambiguation.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Đây là giới hạn đã biết của generative orchestration. A, B, C không phải nguyên nhân; chế độ kiểm duyệt không liên quan tới việc gọi topic hệ thống.</div></details>
+
+  <details class="q"><summary>Câu 30 · Chương 4</summary>
+    <p class="qq">A tool in a generative-orchestration agent needs a closed-list entity as input. What should the maker do?</p>
+    <ol><li>Collect the value with a question node, because tools and topics do not support custom entities as inputs under generative orchestration.</li><li>Convert the entity to a regex entity.</li><li>Raise the tool limit to 128.</li><li>Switch the model to a reasoning model.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Custom entity (closed list, regex) không hỗ trợ làm input cho tool và topic ở chế độ này; dùng question node. B cũng là custom entity nên không được hỗ trợ. C và D không liên quan.</div></details>
+
+  <details class="q"><summary>Câu 31 · Chương 4</summary>
+    <p class="qq">An HR intake agent already runs in production with established channels. Behavior must stay predictable and bounded. Which Copilot Studio harness fits?</p>
+    <ol><li>Microsoft Copilot harness, because it is newer.</li><li>Customer Conversation harness, because it has chat.</li><li>Standard harness.</li><li>Any harness; they are interchangeable.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Standard harness hợp tác vụ ngắn, có ranh giới, agent đã chạy sản xuất với kênh sẵn có. Chuyển sang Copilot harness là tái kiến trúc và nên là quyết định theo business case, không phải nâng cấp mặc định. B dành cho voice và chat với khách hàng, đa agent. D sai vì ba harness khác nhau về khả năng và cách tính phí.</div></details>
+
+  <details class="q"><summary>Câu 32 · Chương 4</summary>
+    <p class="qq">A team wants to reuse an existing Power Automate cloud flow as an agent flow. Which statement is correct?</p>
+    <ol><li>Conversion is reversible at any time.</li><li>The flow must be in a solution, in an environment with Copilot Studio capacity; conversion is one-way and changes billing.</li><li>Cloud flows cannot be converted.</li><li>Conversion removes the need for credits.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Cloud flow trong solution, ở environment có Copilot Studio capacity, chuyển được sang agent flow; chuyển đổi một chiều và đổi cách tính phí (plan "Copilot Studio"). A và C sai. D sai vì mỗi action của agent flow vẫn tiêu capacity.</div></details>
+
+  <details class="q"><summary>Câu 33 · Chương 5</summary>
+    <p class="qq">An agent calls an MCP tool that writes records to a business system. Which configuration best reduces risk?</p>
+    <ol><li>Use maker-provided credentials and never prompt the user.</li><li>Raise the tool limit.</li><li>Move the tool into a Fallback topic.</li><li>Use end-user credentials and enable "Ask the end user before running".</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Quyền người dùng cuối giữ đúng phạm vi truy cập, và xác nhận trước khi chạy (mặc định là No) bảo vệ hành động ghi. A mở rộng quyền theo người xây và bỏ xác nhận. B và C không giảm rủi ro.</div></details>
+
+  <details class="q"><summary>Câu 34 · Chương 5</summary>
+    <p class="qq">A main agent authenticates with Generic OAuth 2.0 token passthrough. Calls to a connected agent that requires sign-in fail. Why?</p>
+    <ol><li>A main agent using token passthrough cannot call a connected agent that needs sign-in.</li><li>Connected agents never support authentication.</li><li>The main agent must be a child agent.</li><li>The connected agent has too many tools.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Đây là giới hạn được nêu trên trang. B sai vì connected agent có thể cần đăng nhập. C và D không phải nguyên nhân.</div></details>
+
+  <details class="q"><summary>Câu 35 · Chương 6</summary>
+    <p class="qq">A seller has Dynamics 365 Sales Enterprise access but no Microsoft 365 Copilot license. What does the Sales agent provide?</p>
+    <ol><li>CRM data plus Microsoft 365 Graph grounding.</li><li>No access at all.</li><li>CRM data only.</li><li>Salesforce data only.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Không có Microsoft 365 Copilot thì chỉ có dữ liệu CRM. A cần cả license Microsoft 365 Copilot. B sai vì vẫn dùng được với quyền Dynamics 365 Sales. D sai: agent hỗ trợ cả Dynamics 365 Sales và Salesforce.</div></details>
+
+  <details class="q"><summary>Câu 36 · Chương 6</summary>
+    <p class="qq">A contact center needs Copilot Studio to see every message, support whisper or agent assist, and use skill-based routing, and the engagement hub is extensible. Which integration pattern?</p>
+    <ol><li>Bot-as-an-Agent.</li><li>Bot-in-the-Loop.</li><li>A child agent.</li><li>Intent-driven routing alone.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Bot-in-the-Loop đặt Copilot Studio ở phía trước, thấy mọi tin nhắn, kiểm soát phản hồi, hỗ trợ whisper và routing theo kỹ năng, đổi lại cần tùy biến nhiều. A giữ tính năng sẵn có của hub nhưng không chặn được tin nhắn trừ khi hub có API. C không phải mẫu tích hợp contact center. D chỉ là một tính năng định tuyến.</div></details>
+
+  <details class="q"><summary>Câu 37 · Chương 6</summary>
+    <p class="qq">Context variables set in Omnichannel never reach the Copilot Studio agent, although the topic runs. What is the most likely cause?</p>
+    <ol><li>The agent name has more than 30 characters.</li><li>The Application ID was reused.</li><li>Escalation article missing.</li><li>The variable name differs from the Omnichannel name (names are case-sensitive), or it is not global with "External sources can set values".</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Tên biến phải khớp chính xác, phân biệt hoa thường; biến phải ở phạm vi Global và cho phép nguồn ngoài đặt giá trị. A làm kết nối handoff lỗi. B gây lỗi 1004 (DuplicateBotAppId). C làm không chuyển được cho nhân viên, không liên quan tới nhận biến.</div></details>
+
+  <details class="q"><summary>Câu 38 · Chương 6</summary>
+    <p class="qq">After enabling Copilot in finance and operations apps, the sidecar will not open. Which cause fits the documented prerequisites?</p>
+    <ol><li>Bing Search is disabled (generative answers need it), or the tenant setting "Publish bots with AI features" is disabled.</li><li>Dual-write is not enabled.</li><li>The environment is a production environment.</li><li>Virtual entities are not published.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Sidecar cần generative answers của Copilot Studio (cần Bing Search) và cài đặt tenant "Publish bots with AI features" bật. B sai: không bắt buộc dual-write nếu không dùng. C sai: production hỗ trợ; developer environment qua LCS mới không hỗ trợ. D liên quan tới agent chat với dữ liệu, không phải việc mở sidecar.</div></details>
+
+  <details class="q"><summary>Câu 39 · Chương 6</summary>
+    <p class="qq">An agent processes high-stakes approvals and must stop until a human decides. Which Power Apps MCP server tool fits?</p>
+    <ol><li>log_for_review.</li><li>invoke_data_entry.</li><li>request_assistance.</li><li>None; use a Fallback topic.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> request_assistance chặn agent, tạo task ở "Needs Attention" cho đến khi con người hoàn thành. A chỉ ghi lại việc đã xong để truy vết, không chặn. B trích dữ liệu vào Dataverse và không bao giờ tự tạo bản ghi. D không phải cơ chế này.</div></details>
+
+  <details class="q"><summary>Câu 40 · Chương 6</summary>
+    <p class="qq">A makers' team in Germany wants generative pages for a model-driven app, but the in-browser option at make.powerapps.com is unavailable in their region. What should they do?</p>
+    <ol><li>Wait until the region is added.</li><li>Use the code-first route with an AI coding tool and PAC CLI, which works on public clouds worldwide.</li><li>Build a canvas app instead, which supports generative pages.</li><li>Move the environment to a US geography.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Đường code-first (GitHub Copilot CLI hoặc Claude Code, Node.js 18+, PAC CLI) dùng được trên mọi public cloud; trình duyệt chỉ ở US, Great Britain, Australia, Singapore. A không cần thiết. C sai: generative pages chỉ cho model-driven app. D di chuyển dữ liệu không cần thiết và có thể vi phạm residency.</div></details>
+
+  <h3>Domain 3 · Deploy</h3>
+
+  <details class="q"><summary>Câu 41 · Chương 7</summary>
+    <p class="qq">Compliance needs agent transcripts for 90 days, but Copilot Studio Monitor shows session details and transcripts only for a short period. What should the team do?</p>
+    <ol><li>Download or export transcripts within the 28-day window and retain them elsewhere.</li><li>Nothing; Monitor keeps transcripts 360 days.</li><li>Increase the agent timeout.</li><li>Use the test panel to replay them.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Chi tiết phiên và transcript chỉ giữ 28 ngày (dữ liệu Monitor tổng hợp tới 360 ngày), nên cần xuất ra lưu riêng. B nhầm hai thời hạn. C không liên quan. D sai vì hoạt động test panel không hiển thị trong Monitor.</div></details>
+
+  <details class="q"><summary>Câu 42 · Chương 7</summary>
+    <p class="qq">An admin sees no active-user metrics (DAU, MAU) for an agent. What is the likely reason?</p>
+    <ol><li>The agent uses classic orchestration.</li><li>The agent has no knowledge sources.</li><li>Analytics Viewer role is missing.</li><li>The agent does not require authentication.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Chỉ số active user cần agent yêu cầu xác thực. A và B không ảnh hưởng. C liên quan tới quyền xem Monitor, không phải việc thiếu riêng chỉ số này.</div></details>
+
+  <details class="q"><summary>Câu 43 · Chương 7</summary>
+    <p class="qq">Which statement about Copilot Studio agent evaluations is correct?</p>
+    <ol><li>Results are kept indefinitely and are free.</li><li>Test sets can only come from CSV files.</li><li>Test sets can come from CSV, AI-generated questions, or custom cases; results stay 89 days, so export them, and runs consume Copilot Credits.</li><li>Evaluations run only in production.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Đúng như trang ALM ghi. A sai về thời hạn và chi phí. B sai vì có ba nguồn. D sai: đánh giá thường chạy ở môi trường phát triển hoặc kiểm thử trước khi lên production.</div></details>
+
+  <details class="q"><summary>Câu 44 · Chương 8</summary>
+    <p class="qq">Microsoft upgrades the default model of your Copilot Studio agent, and you worry about behavior changes. What protects you?</p>
+    <ol><li>Disable the agent until the upgrade finishes.</li><li>Treat a model change as a release: keep the agent on the current model (up to 30 days) while you run regression tests.</li><li>Delete the test set.</li><li>Convert the solution to unmanaged.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Đổi model là một lần phát hành; model nâng cấp có thể giữ ở model hiện tại tối đa 30 ngày để kiểm thử hồi quy. A gây gián đoạn. C làm mất khả năng kiểm thử. D vi phạm quy tắc dùng managed solution ở môi trường không phát triển.</div></details>
+
+  <details class="q"><summary>Câu 45 · Chương 8</summary>
+    <p class="qq">A Copilot Studio solution needs an API secret per environment. What is the recommended handling?</p>
+    <ol><li>Use an environment variable of the secret data type that reads the value from Azure Key Vault.</li><li>Hard-code it in the topic.</li><li>Store it in a plain-text environment variable.</li><li>Put it in the agent instructions.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Bí mật dùng kiểu secret lấy giá trị từ Azure Key Vault. B, C, D lưu bí mật dưới dạng có thể đọc và đi theo gói triển khai.</div></details>
+
+  <details class="q"><summary>Câu 46 · Chương 7</summary>
+    <p class="qq">A team wants tracing for a Foundry prompt agent with the least effort and no code changes. What should they do?</p>
+    <ol><li>Add OpenTelemetry code to every call.</li><li>Export logs by hand weekly.</li><li>Use only the local collector in VS Code.</li><li>Connect an Application Insights resource to the Foundry project (server-side tracing); the user needs Log Analytics Reader.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Kết nối Application Insights vào project là tự bật tracing, không cần sửa mã (theo chuẩn OpenTelemetry), và cần vai trò Log Analytics Reader. A là bước client-side thứ hai khi cần. B không phải giám sát. C là tùy chọn cục bộ, không thay giám sát sản xuất.</div></details>
+
+  <details class="q"><summary>Câu 47 · Chương 7</summary>
+    <p class="qq">Which is the recommended primary measure when evaluating a Foundry agent?</p>
+    <ol><li>Only built-in violence and coherence evaluators.</li><li>Manual review of five conversations.</li><li>A rubric evaluator: weighted scoring dimensions judged by an LLM (each 1–5, normalized to 0–1), combined with other evaluators.</li><li>Token cost per request.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Rubric evaluator là phép đo chính được khuyến nghị, kết hợp evaluator có sẵn và tùy biến. A thiếu đo mức hoàn thành tác vụ. B không đủ tin cậy. D là chỉ số vận hành, không đo chất lượng.</div></details>
+
+  <details class="q"><summary>Câu 48 · Chương 7 và 9</summary>
+    <p class="qq">A team wants to run the Foundry AI Red Teaming Agent against its Foundry hosted prompt agent. Which statement is correct?</p>
+    <ol><li>It measures groundedness percentage.</li><li>Its key metric is Attack Success Rate, and it should run in a non-production "purple environment".</li><li>It also supports computer-use agents.</li><li>It replaces the need to review results.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Chỉ số chính là ASR (số tấn công thành công ÷ tổng số tấn công), chạy ở môi trường không phải sản xuất nhưng giống sản xuất. A nhầm chỉ số. C sai: computer use không được hỗ trợ. D sai: kết quả có thể không xác định nên vẫn phải rà soát.</div></details>
+
+  <details class="q"><summary>Câu 49 · Chương 9</summary>
+    <p class="qq">An admin wants to stop all Copilot Studio agents in an environment from calling arbitrary HTTP endpoints. What should the admin do?</p>
+    <ol><li>Disable Bing search.</li><li>Lower content moderation.</li><li>Block the HTTP connector in a data policy, or use endpoint filtering.</li><li>Turn on Customer Lockbox.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Data policy có thể chặn connector HTTP hoặc dùng endpoint filtering. A và B không điều khiển gọi HTTP. D bảo vệ truy cập của nhân viên Microsoft vào dữ liệu khách hàng.</div></details>
+
+  <details class="q"><summary>Câu 50 · Chương 9</summary>
+    <p class="qq">An auditor asks where prompts and responses of Copilot Studio agents can be searched. Where are they?</p>
+    <ol><li>Only in Application Insights.</li><li>In the Monitor page, forever.</li><li>In the agent's instructions.</li><li>In the Microsoft Purview unified audit log, searchable with Purview Audit.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Prompt và phản hồi được ghi vào unified audit log, tìm bằng Purview Audit. A là công cụ telemetry khác. B sai: chi tiết phiên chỉ 28 ngày. C không phải nơi lưu nhật ký.</div></details>
+
+  <details class="q"><summary>Câu 51 · Chương 9</summary>
+    <p class="qq">An EU-billed tenant wants Copilot Studio to fall under the EU Data Boundary. What condition applies?</p>
+    <ol><li>All of its environments must be created in a geographic region inside the EU Data Boundary.</li><li>Only the production environment needs to be in the EU.</li><li>Nothing; every tenant is in scope automatically.</li><li>It must disable all connectors.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Tenant có địa chỉ thanh toán ở EU hoặc EFTA thuộc phạm vi nếu tạo mọi environment trong một vùng thuộc EU Data Boundary. B và C bỏ qua điều kiện đó. D không phải điều kiện; với connector ngoài Microsoft, vị trí dữ liệu là trách nhiệm của maker.</div></details>
+
+  <h3>Bổ sung: CLU, MCP, Customer Service, AI Builder, vòng đời model</h3>
+
+  <details class="q"><summary>Câu 52 · Chương 4</summary>
+    <p class="qq">A team enables CLU for an existing classic-orchestration agent and saves the setting. What happens to the agent's existing trigger phrases?</p>
+    <ol><li>They are converted automatically into CLU utterances.</li><li>They are kept and CLU runs after them.</li><li>They are archived in Dataverse.</li><li>They are deleted (a snapshot is offered), and an Analyze Text system topic is created.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Khi bật CLU, trigger phrase hiện có bị xóa (được đề nghị lưu snapshot) và system topic Analyze Text xuất hiện; quay lại NLU gốc thì phải thêm lại câu mẫu thủ công. A, B, C mô tả hành vi không có.</div></details>
+
+  <details class="q"><summary>Câu 53 · Chương 5</summary>
+    <p class="qq">A team's existing MCP server uses SSE transport and the agent has generative orchestration turned off. Connecting it to Copilot Studio fails. What must be true for MCP to work?</p>
+    <ol><li>The server must use Streamable transport (SSE is no longer supported) and generative orchestration must be on.</li><li>The server must use SSE and the agent must use classic orchestration.</li><li>The server must expose MCP prompts only.</li><li>The agent must use CLU.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Copilot Studio chỉ hỗ trợ transport Streamable (không còn SSE sau 8/2025) và cần bật generative orchestration. B ngược lại. C sai vì chỉ hỗ trợ tool và resource, chưa hỗ trợ prompt. D: CLU chỉ đi với classic orchestration và không liên quan MCP.</div></details>
+
+  <details class="q"><summary>Câu 54 · Chương 6</summary>
+    <p class="qq">Where should an admin enable Copilot AI features for a Dynamics 365 Customer Service environment, and which role is required?</p>
+    <ol><li>Only in the Copilot Service admin center, with the Customer Service Representative role.</li><li>In the Microsoft 365 admin center, with Global Administrator.</li><li>In the Power Platform admin center (Copilot settings) with System Administrator, then opt in through the Copilot Service admin center.</li><li>By editing a Dataverse table directly.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> PPAC bật "Enable AI-powered Copilot features" theo environment (cần System Administrator); opt-in và trải nghiệm đặt ở Copilot Service admin center. A bỏ bước PPAC và dùng vai trò của nhân viên. B sai trung tâm quản trị. D không phải cách bật.</div></details>
+
+  <details class="q"><summary>Câu 55 · Chương 6</summary>
+    <p class="qq">Which usage ALWAYS consumes Copilot Credits?</p>
+    <ol><li>Testing a prompt in the prompt builder.</li><li>Training a custom AI Builder model.</li><li>Running a prompt inside an agent flow, even from the flow designer.</li><li>Running a prompt in a topic from the agent's embedded test panel.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Prompt và model trong agent flow luôn bị tính, kể cả khi chạy thử. A, B và D đều miễn phí theo trang licensing.</div></details>
+
+  <details class="q"><summary>Câu 56 · Chương 8</summary>
+    <p class="qq">Which statement about the Foundry model lifecycle is correct?</p>
+    <ol><li>Retired models keep serving existing customers.</li><li>Deprecated models still serve existing customers but new customers cannot create deployments; retired models return 410 Gone.</li><li>Retirement dates can be extended on request.</li><li>Preview models are recommended for production.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Đúng theo trang vòng đời. A nhầm Retired với Deprecated. C sai: ngày ngừng không gia hạn được. D sai: preview không khuyến nghị cho sản xuất.</div></details>
+
+  <details class="q"><summary>Câu 57 · Chương 8</summary>
+    <p class="qq">A team runs one provisioned (PTU) deployment and one fine-tuned model; the base model is being retired. What should they plan?</p>
+    <ol><li>Upgrade the PTU deployment manually (in place or side by side), and re-tune or distill the fine-tuned model on the replacement base model.</li><li>Both are upgraded automatically.</li><li>Do nothing; retired models continue to work.</li><li>Switch both to Developer deployments.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Provisioned và model fine-tune không tự nâng cấp: provisioned nâng tay (tại chỗ hoặc song song), fine-tune phải huấn luyện lại hoặc distill. B sai. C sai: sau khi ngừng, suy luận lỗi. D sai: Developer chỉ để đánh giá model fine-tune, sống 24 giờ.</div></details>
+</section>

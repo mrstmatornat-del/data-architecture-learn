@@ -1,0 +1,200 @@
+<section class="ch" id="ch4">
+  <span class="tag">Domain 2 · Design</span>
+  <h2 class="t">4. Loại agent và Copilot Studio</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Thiết kế task agent, autonomous agent, prompt and response agent</li>
+    <li>Topics và fallback trong Copilot Studio</li>
+    <li>Chọn standard NLP, conversational language understanding (CLU) hay generative orchestration</li>
+    <li>Agent và agent flows, prompt actions</li>
+    <li>Foundry Tools theo yêu cầu; Power Platform Well-Architected</li></ul></div>
+
+  <h3>Ba loại agent</h3>
+  <figure>
+    <svg viewBox="0 0 640 190" role="img" aria-labelledby="f5t">
+      <title id="f5t">Ba loại agent theo mức tự chủ tăng dần: prompt and response, task, autonomous</title>
+      <text x="10" y="18" class="s">Mức tự chủ tăng dần</text>
+      <line class="ln" x1="150" y1="14" x2="400" y2="14" marker-end="url(#ah)"/>
+      <rect class="bx" x="10" y="30" width="190" height="110" rx="8"/>
+      <text x="105" y="54" text-anchor="middle" class="b">Prompt and response</text>
+      <text x="105" y="76" text-anchor="middle" class="s">Người dùng hỏi, agent trả lời</text>
+      <text x="105" y="91" text-anchor="middle" class="s">từ knowledge.</text>
+      <text x="105" y="106" text-anchor="middle" class="s">Không tự làm hành động.</text>
+      <rect class="ac" x="225" y="30" width="190" height="110" rx="8"/>
+      <text x="320" y="54" text-anchor="middle" class="b">Task agent</text>
+      <text x="320" y="76" text-anchor="middle" class="s">Người dùng giao việc, agent</text>
+      <text x="320" y="91" text-anchor="middle" class="s">chạy nhiều bước, người dùng</text>
+      <text x="320" y="106" text-anchor="middle" class="s">xem lại kết quả.</text>
+      <rect class="gd" x="440" y="30" width="190" height="110" rx="8"/>
+      <text x="535" y="54" text-anchor="middle" class="b">Autonomous agent</text>
+      <text x="535" y="76" text-anchor="middle" class="s">Sự kiện hoặc lịch kích hoạt,</text>
+      <text x="535" y="91" text-anchor="middle" class="s">agent tự quyết và tự làm.</text>
+      <text x="535" y="106" text-anchor="middle" class="s">Cần guardrail và audit.</text>
+      <text x="105" y="165" text-anchor="middle" class="s">Hỏi chính sách nghỉ phép</text>
+      <text x="320" y="165" text-anchor="middle" class="s">Soạn báo giá cho sales</text>
+      <text x="535" y="165" text-anchor="middle" class="s">Tự xử lý hóa đơn đến hạn</text>
+    </svg>
+    <figcaption>Hình 5. Càng tự chủ, càng cần giới hạn quyền, phê duyệt cho hành động rủi ro cao và nhật ký.</figcaption>
+  </figure>
+
+  <h3>Topic và fallback</h3>
+  <ul>
+    <li><b>Topic</b> là một luồng hội thoại: có điều kiện kích hoạt (trigger), các node hỏi, điều kiện, hành động, và biến.</li>
+    <li><b>Fallback</b> chạy khi không topic nào khớp. Thiết kế tốt: thử trả lời từ knowledge, nếu vẫn không chắc thì hỏi lại hoặc chuyển cho người thật. Đừng để người dùng rơi vào ngõ cụt "tôi không hiểu".</li>
+  </ul>
+
+  <h3>Chọn cách điều phối</h3>
+  <figure>
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="f6t">
+      <title id="f6t">So sánh classic orchestration khớp trigger phrase tới topic cố định, và generative orchestration dùng model chọn topic, tool, knowledge</title>
+      <rect class="bx" x="10" y="8" width="300" height="214" rx="10"/>
+      <text x="160" y="30" text-anchor="middle" class="b">Classic</text>
+      <rect class="bx" x="30" y="44" width="260" height="38" rx="6"/>
+      <text x="160" y="68" text-anchor="middle">Câu của người dùng</text>
+      <rect class="ac" x="30" y="104" width="260" height="38" rx="6"/>
+      <text x="160" y="128" text-anchor="middle">Khớp trigger phrase (NLU)</text>
+      <rect class="bx" x="30" y="164" width="260" height="38" rx="6"/>
+      <text x="160" y="188" text-anchor="middle">Chạy một topic cố định</text>
+      <line class="ln" x1="160" y1="82" x2="160" y2="102" marker-end="url(#ah)"/>
+      <line class="ln" x1="160" y1="142" x2="160" y2="162" marker-end="url(#ah)"/>
+      <rect class="bx" x="330" y="8" width="300" height="214" rx="10"/>
+      <text x="480" y="30" text-anchor="middle" class="b">Generative</text>
+      <rect class="bx" x="350" y="44" width="260" height="38" rx="6"/>
+      <text x="480" y="68" text-anchor="middle">Câu của người dùng</text>
+      <rect class="gd" x="350" y="104" width="260" height="38" rx="6"/>
+      <text x="480" y="121" text-anchor="middle" font-size="12">Model đọc mô tả của topic,</text>
+      <text x="480" y="135" text-anchor="middle" font-size="12">tool, knowledge để chọn</text>
+      <rect class="bx" x="350" y="164" width="260" height="38" rx="6"/>
+      <text x="480" y="181" text-anchor="middle" font-size="12">Ghép nhiều bước, hỏi lại</text>
+      <text x="480" y="195" text-anchor="middle" font-size="12">khi thiếu thông tin đầu vào</text>
+      <line class="ln" x1="480" y1="82" x2="480" y2="102" marker-end="url(#ah)"/>
+      <line class="ln" x1="480" y1="142" x2="480" y2="162" marker-end="url(#ah)"/>
+    </svg>
+    <figcaption>Hình 6. Với generative orchestration, chất lượng phần mô tả (description) của topic và tool quyết định agent chọn đúng hay sai.</figcaption>
+  </figure>
+  <div class="tw"><table>
+    <tr><th>Cách</th><th>Hợp khi</th><th>Đánh đổi</th></tr>
+    <tr><td>Standard NLP (classic)</td><td>Ít ý định, cần hành vi chắc chắn, dễ kiểm toán</td><td>Kém linh hoạt với cách nói mới, phải bảo trì trigger phrase</td></tr>
+    <tr><td>CLU</td><td>Cần intent và entity tùy biến, huấn luyện trên dữ liệu của mình, định tuyến xác định</td><td>Phải gán nhãn và huấn luyện, thêm công việc vận hành</td></tr>
+    <tr><td>Generative orchestration</td><td>Nhiều topic, tool, knowledge; hội thoại tự nhiên; tác vụ nhiều bước</td><td>Ít dự đoán được hơn, cần kiểm thử kỹ và mô tả rõ ràng</td></tr>
+  </table></div>
+  <p>Bạn có thể kết hợp: topic xác định cho tác vụ nhạy cảm (khóa thẻ, hủy hợp đồng), generative cho phần còn lại.</p>
+
+  <h3>Agent flow và prompt action</h3>
+  <ul>
+    <li><b>Agent flow</b>: chuỗi bước xác định (như Power Automate) do agent gọi, dùng cho phần cần chạy đúng từng bước.</li>
+    <li><b>Prompt action</b>: một prompt có tham số, dùng như một công cụ tái sử dụng (tóm tắt, phân loại, trích xuất) với đầu ra có cấu trúc.</li>
+  </ul>
+
+  <h3>Foundry Tools theo yêu cầu</h3>
+  <div class="tw"><table>
+    <tr><th>Yêu cầu</th><th>Hướng chọn</th></tr>
+    <tr><td>Đọc hóa đơn, biểu mẫu</td><td>Document Intelligence</td></tr>
+    <tr><td>Phân tích văn bản, intent, entity, tóm tắt</td><td>Language</td></tr>
+    <tr><td>Nhận dạng giọng nói, đọc thành tiếng</td><td>Speech</td></tr>
+    <tr><td>Phân tích hình ảnh</td><td>Vision</td></tr>
+    <tr><td>Lọc nội dung có hại</td><td>Content Safety</td></tr>
+  </table></div>
+  <p>Tên dịch vụ có thể đổi; xác nhận danh mục hiện hành trên Microsoft Learn.</p>
+
+  <h3>Power Platform Well-Architected</h3>
+  <p>Năm trụ cột: Reliability, Security, Operational Excellence, Performance Efficiency, Experience Optimization. Khi đề hỏi cải thiện một ứng dụng thông minh, hãy ánh xạ vấn đề vào trụ cột phù hợp (ví dụ agent hay timeout thì là Reliability hoặc Performance Efficiency).</p>
+  <p>Đề cương còn nhắc tới "code-first generative pages" và "agent feed" cho ứng dụng. Tôi không chắc chi tiết hai mục này; hãy đọc tài liệu Power Apps tương ứng.</p>
+
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Ngân hàng cần "khóa thẻ" chạy đúng một luồng đã duyệt, còn câu hỏi biểu phí thì để agent trả lời tự do từ tài liệu. Thiết kế: topic cố định cho khóa thẻ, generative orchestration và knowledge cho phần còn lại, fallback chuyển nhân viên.</p></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Generative orchestration không phải lúc nào cũng "tốt hơn". Đề nhấn mạnh tính xác định, tuân thủ hoặc kiểm toán thì ưu tiên topic và flow xác định.</p></div>
+  <h3 class="deeph">Đi sâu 4.1: Classic và generative orchestration <span class="v">đã đối chiếu Learn</span></h3>
+<p>Generative orchestration là mặc định cho agent mới. Classic khớp trigger phrase để chọn <b>một topic</b>. Generative chọn topic, tool, child/connected agent và knowledge <b>lúc chạy</b>, chủ yếu dựa trên <b>description</b>, và nối nhiều ý trong một câu hỏi theo thứ tự.</p>
+<div class="tw"><table>
+  <tr><th>Khía cạnh</th><th>Classic</th><th>Generative</th></tr>
+  <tr><td>Chọn hành động</td><td>Trigger phrase khớp một topic</td><td>Model chọn theo description</td></tr>
+  <tr><td>Tool</td><td>Chỉ gọi được từ trong topic</td><td>Agent tự chọn gọi</td></tr>
+  <tr><td>Knowledge</td><td>Là phương án dự phòng</td><td>Được tìm chủ động</td></tr>
+  <tr><td>Input còn thiếu</td><td>Phải đặt question node</td><td>Agent tự sinh câu hỏi</td></tr>
+  <tr><td>Giới hạn knowledge</td><td>Thấp (ví dụ 4 website)</td><td>Cao (ví dụ 25 website)</td></tr>
+</table></div>
+<p><b>Giới hạn đã biết của generative orchestration</b> (rất hay ra đề kiểu "vì sao agent cư xử thế này"):</p>
+<ul>
+  <li>Không dùng system topic <b>Conversational boosting</b> khi tìm knowledge.</li>
+  <li>Tool và topic <b>không hỗ trợ custom entity</b> (closed list, regex) làm input; hãy dùng question node.</li>
+  <li>System topic <b>Multiple Topics Matched</b> không được gọi, nên không có tự động làm rõ khi nhiều topic khớp.</li>
+  <li>Lịch sử hội thoại bị giới hạn; hyperlink trong knowledge hiện thành văn bản thường; nhiều vòng lập kế hoạch làm tăng thời gian phản hồi.</li>
+  <li>Admin có thể tắt generative orchestration theo environment.</li>
+</ul>
+<div class="box ex"><strong class="k">Ví dụ</strong><p>Agent có hai tool "Tra cứu đơn hàng" và "Tra cứu hóa đơn" với mô tả đều là "Lấy thông tin cho khách". Agent chọn nhầm tool. Cách sửa: viết lại description nêu rõ <i>khi nào</i> dùng, <i>đầu vào</i> là gì, <i>không</i> dùng cho việc gì.</p></div>
+
+<h3 class="deeph">Đi sâu 4.2: Fallback, Escalate, generative answers <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li>Topic <b>Fallback</b> kích hoạt khi <b>Unknown Intent</b>, không có trigger phrase. Nó yêu cầu người dùng diễn đạt lại <b>tối đa hai lần</b>; nếu vẫn không hiểu thì chuyển sang topic hệ thống <b>Escalate</b> để giao cho người thật. Biến <code>UnrecognizedTriggerPhrase</code> lưu câu không nhận ra.</li>
+  <li><b>Generative answers</b> có thể là nguồn chính hoặc dự phòng khi topic tự soạn không trả lời được. Câu trả lời <b>không xác định</b>: hỏi lại có thể ra kết quả khác vì có dùng ngữ cảnh cuộc trò chuyện.</li>
+  <li>Nếu "Allow ungrounded responses" tắt và không có nguồn hay tool phù hợp, Fallback được kích hoạt.</li>
+  <li>Có hạn mức truy vấn với URL đã chỉ định; prompt dài có thể làm node generative answers lỗi do giới hạn dùng hoặc throttling.</li>
+</ul>
+<h3 class="deeph">Đi sâu 4.3: NLU, NLU+ và CLU <span class="v">đã đối chiếu Learn</span></h3>
+<p>Generative orchestration là <b>mặc định</b> (Generative AI, Orchestration = Yes). Khi chọn <b>classic</b> (Orchestration = No) bạn có ba lựa chọn, đều cho hành vi xác định và lặp lại được. Built-in NLU từng là mặc định nay là phương án dự phòng.</p>
+<div class="tw"><table>
+  <tr><th>Lựa chọn (classic)</th><th>Đặc điểm</th><th>Dùng khi</th></tr>
+  <tr><td><b>NLU</b> (built-in)</td><td>5–20 câu ngắn mỗi topic; entity kiểu RegEx hoặc List; không cần gán nhãn entity; một intent mỗi câu; không mở rộng được</td><td>Cần tối thiểu công sức và hành vi dự đoán được</td></tr>
+  <tr><td><b>NLU+</b></td><td>Độ chính xác cao cho ứng dụng doanh nghiệp lớn; model phải được huấn luyện trước khi triển khai; có khi quản lý kênh voice hoặc chat bằng license <b>Dynamics 365 Contact Center</b></td><td>Contact center quy mô lớn</td></tr>
+  <tr><td><b>CLU</b></td><td>Tính năng của <b>Azure AI Language</b>; model quản lý trong Azure; hỗ trợ đa ngôn ngữ và trích entity nâng cao</td><td>Có sẵn subscription Azure và model CLU; từ vựng theo ngành, ngôn ngữ không phải tiếng Anh, cần độ chính xác cao hơn; không dùng được generative mặc định</td></tr>
+</table></div>
+<h3>Yêu cầu và cách bật CLU</h3>
+<ul>
+  <li><b>Điều kiện:</b> model CLU đã huấn luyện, có intent cho <b>mọi system topic</b> và mọi custom topic; khóa model, URL dự đoán, tên project và deployment; agent đặt <b>classic orchestration</b>; connector ngôn ngữ dùng maker-provided credentials; region của Copilot Studio phải có region CLU tương ứng (không phải region nào cũng có), và nên huấn luyện, triển khai CLU cùng region với agent.</li>
+  <li><b>Các bước:</b> Settings, Generative AI, tắt generative orchestration; chọn Language understanding, "Utilize prebuilt Azure NLU"; chọn hoặc tạo kết nối CLU (loại Azure Cognitive Service for Language, xác thực API key); Save. <b>Trigger phrase hiện có bị xóa</b> (được đề nghị lưu snapshot); nhập tên project và deployment; một system topic <b>Analyze Text</b> được tạo. Quay lại NLU gốc thì topic này bị xóa và phải thêm lại câu mẫu thủ công.</li>
+  <li><b>Ánh xạ:</b> gán từng topic với một CLU intent ở node trigger; tên intent phải gõ <b>đúng từng ký tự, gồm hoa thường</b>, như trong model CLU. Có thể ánh xạ hàng loạt bằng wizard "Add topics and entities from model data". Entity từ CLU hiện ở trang Entities.</li>
+  <li><b>Lúc chạy:</b> trigger <code>OnRecognize</code>; biến hệ thống <code>System.Recognizer.IntentOptions</code> (intent) và <code>System.Recognizer.ExtractedEntities</code> (entity).</li>
+  <li><b>Kết nối theo environment:</b> khi nhập solution phải thiết lập lại kết nối, thường qua connection reference. Copilot Studio không tự kiểm tra connector.</li>
+</ul>
+<div class="box trap"><strong class="k">Bẫy thi</strong><p>CLU chỉ đi với <b>classic orchestration</b>. Đề cho "generative orchestration bật" và hỏi cách dùng CLU thì phải tắt generative trước. Đánh đổi của CLU: chi phí và cấu hình Azure, phải giữ đồng bộ intent trong Azure với topic trong Copilot Studio, chỉ một intent mỗi câu.</p></div>
+<h3>Giới hạn chung và ngôn ngữ</h3>
+<ul>
+  <li>Generative orchestration: tối đa <b>5 tin nhắn mỗi chuỗi topic hoặc action</b> và <b>128 topic hoặc action</b> mỗi lần điều phối.</li>
+  <li>Ngôn ngữ của agent đặt bằng biến <code>System.User.Language</code>, có tự phát hiện. Ba cách xử lý đa ngôn ngữ: một agent mỗi ngôn ngữ, một agent đa ngôn ngữ, hoặc dịch thời gian thực.</li>
+</ul>
+<h3 class="deeph">Đi sâu 4.4: Agent flow, prompt tool, giọng nói <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Agent flow</b> thuộc standard harness và là <b>xác định</b> (cùng đầu vào cho cùng đầu ra). Trigger: thủ công (instant), theo lịch, hoặc theo sự kiện. Action gồm: khả năng AI (chạy prompt trên model, gọi agent), con người trong vòng lặp (human-in-the-loop), công cụ tích hợp sẵn, connector.</li>
+  <li>Flow có trigger "When an agent calls the flow" thêm vào agent làm <b>tool</b> được.</li>
+  <li>Một cloud flow trong solution, ở environment có Copilot Studio capacity, có thể <b>chuyển thành agent flow</b>. Chuyển đổi <b>một chiều</b> và đổi cách tính phí (đổi plan sang "Copilot Studio").</li>
+  <li><b>Prompt tool</b> (AI Builder prompt) được standard harness hỗ trợ như một tool; Copilot harness thay bằng Skills.</li>
+  <li><b>Voice agent</b> có hai loại: <i>basic</i> (topic và classic orchestration với NLU) và <i>real-time</i> (generative orchestration với model speech-to-speech). Cả hai hỗ trợ giọng nói và DTMF, biến ngữ cảnh, chuyển cuộc gọi. Số điện thoại lấy từ Azure Communication Services.</li>
+</ul>
+<h3 class="deeph">Đi sâu 4.5: Foundry Tools <span class="v">đã đối chiếu Learn</span></h3>
+<p>Trang "What are Foundry Tools?" (tên mới của Azure AI services) liệt kê dịch vụ hiện hành: <b>Speech, Translator, Language, Content Understanding, Document Intelligence, Vision, Foundry IQ (Azure AI Search), Content Safety, Custom Vision, Immersive Reader</b>. Sắp ngừng, không dùng cho ứng dụng mới: Anomaly Detector, Content Moderator, Language understanding (LUIS), Metrics Advisor, Personalizer, QnA Maker.</p>
+<p>Xác thực: Microsoft Entra, khóa tài nguyên, hoặc Azure Virtual Network. Tầng miễn phí dùng SKU F0.</p>
+<h3 class="deeph">Đi sâu 4.6: Power Platform Well-Architected <span class="u">kiến thức nền</span></h3>
+<table><tr><th>Trụ cột</th><th>Câu hỏi cốt lõi</th></tr>
+<tr><td>Reliability</td><td>Hệ thống có chịu được lỗi và phục hồi được không?</td></tr>
+<tr><td>Security</td><td>Dữ liệu và danh tính có được bảo vệ không?</td></tr>
+<tr><td>Operational Excellence</td><td>Triển khai, giám sát, vận hành có trơn tru không?</td></tr>
+<tr><td>Performance Efficiency</td><td>Có đáp ứng tải với chi phí hợp lý không?</td></tr>
+<tr><td>Experience Optimization</td><td>Người dùng có dễ dùng, nhất quán không?</td></tr></table>
+<p><b>Tự kiểm tra:</b> vì sao mô tả (description) của tool quan trọng với generative orchestration?</p>
+<h3 class="deeph">Đi sâu 4.x: Task agent, autonomous agent, prompt-and-response <span class="u">một phần</span></h3>
+<ul>
+  <li>Tôi <b>không thấy</b> trang Learn dùng đúng ba nhãn "task agent / autonomous agent / prompt-and-response agent"; hãy coi đó là từ vựng của đề thi. Tài liệu hiện phân loại theo harness (xem chương 2).</li>
+  <li><b>Tự chủ nhờ event trigger</b> (Recurrence cũng là một trigger). Trigger sự kiện khác trigger topic (cần đầu vào người dùng). Luồng: sự kiện &rarr; payload (JSON hoặc văn bản, thêm hướng dẫn tùy chọn) &rarr; instructions của agent chọn hành động hay topic. Cần generative orchestration. <span class="v">đã đối chiếu Learn</span></li>
+  <li><b>Bẫy bảo mật:</b> trigger chỉ dùng thông tin xác thực của <b>maker</b>, nên người dùng agent đã publish có thể chạm dữ liệu bằng quyền của tác giả. Hành động tự chủ phải dùng xác thực maker và không cần đầu vào người dùng.</li>
+  <li><b>Chi phí và giới hạn:</b> mỗi payload tính như một tin nhắn (Copilot Credits); trigger mỗi 10 phút nghĩa là một payload mỗi 10 phút. Có thể bị throttle theo quota. Admin có thể chặn trigger bằng DLP. Cần bật chia sẻ cloud flow nhận biết solution. Tránh chuỗi từ 15 hành động hoặc topic liên tiếp. Agent không phản ứng với trigger mới cho đến khi publish.</li>
+  <li><b>Có con người trong vòng lặp:</b> agent flow có thể có bước duyệt của người. Ví dụ Case Management Agent: chế độ đầy đủ tự gửi email; chế độ bán tự chủ chỉ tạo bản nháp cho nhân viên duyệt. <span class="v">đã đối chiếu Learn</span></li>
+</ul>
+<h3 class="deeph">Đi sâu 4.y: Reasoning và voice <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Deep reasoning (preview):</b> chỉ Standard harness; cần generative orchestration và bật cài đặt tương ứng; chỉ US và EU (không gồm UK), dùng Azure OpenAI o3, <b>không cam kết data residency</b>. Agent tự quyết khi nào áp dụng; thêm từ khóa "reason" trong một bước để ép dùng. Bẫy: chậm hơn, tốn credit, phần suy luận có thể hiện trong chat mà không tắt được.</li>
+  <li><b>Chọn model:</b> thẻ Deep (độ trễ và chi phí cao nhất), Auto (định tuyến động), General (nhanh và rẻ nhất). Không dùng model experimental hoặc preview cho sản xuất. Model mặc định là dự phòng khi model đã chọn không có.</li>
+  <li><b>Voice cơ bản:</b> topic cộng classic orchestration (NLU). <b>Voice thời gian thực:</b> generative orchestration với model speech-to-speech (GPT-Realtime; một số model preview). Cả hai hỗ trợ giọng nói và DTMF, biến ngữ cảnh, chuyển cuộc gọi; cần số điện thoại (Azure Communication Services) và Dynamics 365 Contact Center. Thời gian thực hỗ trợ PSTN/SIP, DTMF, barge-in và VAD.</li>
+  <li><b>Giá trị mặc định (voice cơ bản):</b> interdigit 3.000 ms; kết thúc DTMF 2.000 ms; kết thúc câu nói 1.500 ms (tối đa 3.000); nhận dạng giọng nói 12.000 ms; không có timeout im lặng mặc định; độ nhạy giọng nói 0,5. Phản hồi khi im lặng mặc định là cúp máy; nhắc lại 0, 1 hoặc 2 lần.</li>
+  <li><b>Barge-in</b> hỗ trợ cắt lời bằng giọng nói và DTMF, đặt theo từng nhóm tin nhắn. Nên <b>tắt</b> cho thông báo tuân thủ và tin nhắn đầu tiên.</li>
+  <li><b>Bẫy:</b> chế độ Text và Speech &amp; DTMF loại trừ nhau; phải bật kênh Telephony trước; chỉ DTMF thì các bộ hẹn giờ bị tắt; voice không chạy trong môi trường early-release; chỉ Dynamics 365 Customer Service hỗ trợ voice agent (các nền tảng khác chỉ chat); agent đa ngôn ngữ voice phải dùng No authentication; không hỗ trợ soạn topic bằng Copilot cho voice. Voice thời gian thực trên kênh nhắn tin số là preview.</li>
+</ul>
+<h3 class="deeph">Đi sâu 4.z: Power Platform Well-Architected <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+<tr><th>Trụ cột</th><th>Trọng tâm</th><th>Áp dụng cho agent (suy luận của tôi)</th></tr>
+<tr><td>Reliability</td><td>Khả năng chịu lỗi, sẵn sàng, phục hồi; đáp ứng mục tiêu uptime bằng dự phòng</td><td>Quota và throttling của trigger; lập kế hoạch lỗi khi model hoặc connector không có</td></tr>
+<tr><td>Security</td><td>Bảo mật dữ liệu, phát hiện mối đe dọa</td><td>Xác thực maker của trigger; DLP; xác thực người dùng</td></tr>
+<tr><td>Operational Excellence</td><td>Quan sát toàn diện, tự động hóa, DevOps, triển khai an toàn</td><td>Activity map, ALM bằng solution và pipeline</td></tr>
+<tr><td>Performance Efficiency</td><td>Mở rộng quy mô, thử sớm, giám sát</td><td>Số công cụ và nguồn knowledge; độ trễ của reasoning</td></tr>
+<tr><td>Experience Optimization</td><td>Dễ dùng, phù hợp, tạo giá trị nghiệp vụ</td><td>Thiết kế hội thoại, mức độ tự chủ phù hợp, kênh</td></tr>
+</table></div>
+<p>Mỗi trụ cột có trang nguyên tắc và đánh đổi, cùng công cụ Well-Architected Review. Tôi không tìm thấy trang ánh xạ riêng cho agent; cột thứ ba là suy luận để bạn ôn, không phải nội dung chính thức.</p>
+</section>

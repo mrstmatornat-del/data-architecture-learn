@@ -1,0 +1,183 @@
+<section class="ch" id="ch6">
+  <span class="tag">Domain 2 · Design</span>
+  <h2 class="t">6. Agent dựng sẵn, Dynamics 365 và Power Platform</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Copilot trong Dynamics 365 cho customer experience và service: thuật ngữ nghiệp vụ, tùy biến, connector cho Sales</li>
+    <li>Agent tích hợp kênh Dynamics 365 Contact Center</li>
+    <li>AI trong Dynamics 365 Finance và Supply Chain; agent chat và nguồn tri thức bổ sung; in-app help</li>
+    <li>Microsoft 365 Copilot for Sales và for Service; Power Platform AI hub; generative pages và agent feed; AI trong canvas app</li></ul></div>
+  <p class="legend">Chương này được viết lại từ các trang Microsoft Learn (11–12/2026), nhiều tính năng còn ở <b>preview</b> hoặc <b>production ready preview</b>. Nhãn trạng thái dưới đây lấy đúng như trang ghi.</p>
+
+  <h3>6.1 Tên gọi dễ nhầm</h3>
+  <div class="tw"><table>
+    <tr><th>Tên</th><th>Là gì</th></tr>
+    <tr><td>Copilot in Dynamics 365 Sales</td><td>Copilot Studio agent nằm trong ứng dụng Dynamics 365 Sales; chỉ làm việc với Dynamics 365 Sales.</td></tr>
+    <tr><td>Sales agent (trong Microsoft 365 Copilot)</td><td>Trải nghiệm chat về dữ liệu CRM ngay trong Microsoft 365 Copilot; hỗ trợ Dynamics 365 Sales và Salesforce; giữ lịch sử chat qua các phiên. FAQ nói Sales agent sẽ là cách truy cập được ưu tiên. Tên cũ trên nhiều tài liệu là "Copilot for Sales".</td></tr>
+    <tr><td>Customer Service / Contact Center</td><td>"Copilot Studio bot" nay gọi là <b>Copilot agent</b>; "human agent" nay gọi là <b>customer service representative</b>.</td></tr>
+  </table></div>
+
+  <h3 class="deeph">6.2 Các agent và tính năng AI theo ứng dụng <span class="v">đã đối chiếu Learn</span></h3>
+  <div class="tw"><table>
+    <tr><th>Ứng dụng</th><th>AI agent (nhãn như trang ghi)</th></tr>
+    <tr><td>Sales</td><td>Sales Qualification Agent, Sales Opportunity Agent, Sales Close Agent, Sales Research Agent, Recommended Actions Agent, Sales agent trong Microsoft 365 Copilot. Copilot: tóm tắt hồ sơ, hỗ trợ email, chuẩn bị cuộc họp, tin tức, thông tin từ SharePoint. (Một phần danh sách Sales lấy từ bản tóm tắt của trang.)</td></tr>
+    <tr><td>Customer Service và Contact Center</td><td>Case Management Agent, Customer Knowledge Management Agent, Quality Evaluation Agent, Customer Intent Agent (và bản cho voice), intent-driven routing, agent insights dashboard. Copilot: hỏi đáp, tóm tắt hội thoại và case, soạn email, ghi chú giải quyết, nháp bài knowledge.</td></tr>
+    <tr><td>Field Service</td><td>Scheduling Operations Agent (preview).</td></tr>
+    <tr><td>Finance</td><td>Account Reconciliation Agent (<b>production ready preview</b>), Agent management (production ready preview). Copilot: tóm tắt collections, trang khách hàng, lịch sử workflow.</td></tr>
+    <tr><td>Supply Chain</td><td>Supplier Communications Agent (production ready preview; trang enable-copilot gọi là "Procurement Agent").</td></tr>
+    <tr><td>Project Operations</td><td>Time Entry Agent, Expense Agent, Approvals Agent (đều production ready preview).</td></tr>
+    <tr><td>Business Central</td><td>Sales Order Agent, Payables Agent.</td></tr>
+  </table></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề có thể hỏi tính năng nào "dùng được cho sản xuất". Phân biệt <b>preview</b>, <b>production ready preview</b> và không nhãn. Luôn đọc nhãn trạng thái, đừng suy ra.</p></div>
+
+  <h3 class="deeph">6.3 Tùy biến Copilot trong Dynamics 365 Sales <span class="v">đã đối chiếu Learn</span></h3>
+  <h3>Thuật ngữ nghiệp vụ: glossary và synonym</h3>
+  <ul>
+    <li>Cấu hình trong <b>Copilot Studio</b>: chọn môi trường Dynamics 365, Agents, Copilot in Dynamics 365 Sales, Knowledge, <b>SalesSpecificQnA</b>; rồi Glossary hoặc Synonyms; Save và Publish. Cần vai trò <b>Copilot Studio Author</b> do Power Platform admin cấp.</li>
+    <li><b>Synonym</b> = tên khác của một cột (ví dụ "Company" cho Account; ví dụ trang: field "custom revenue" thêm synonym "opportunity revenue"). <b>Glossary</b> = nghĩa riêng của tổ chức: từ viết tắt (VP ánh xạ JobTitle), mô hình sở hữu riêng, field tùy biến, hoặc bộ lọc phức tạp ("overdue task").</li>
+    <li>Glossary và synonym tạo trong Copilot Studio áp dụng cho <b>cả Sales agent lẫn Copilot in Dynamics 365 Sales</b>. Cập nhật glossary có thể mất tới <b>15 phút</b>.</li>
+    <li><b>Salesforce:</b> không hỗ trợ synonym; glossary có hướng dẫn riêng.</li>
+  </ul>
+  <h3>Các mức tùy biến khác</h3>
+  <ul>
+    <li><b>Topic tùy biến</b> (data, knowledge source, action): phần "Customize Copilot using Copilot Studio" ghi nhãn <b>preview</b>; được tính theo Copilot Studio credits. Không hỗ trợ message type hình và video từ agent đến người dùng; dùng Adaptive Card thay thế. Prompt guide sửa qua topic SalesSparks.</li>
+    <li><b>Summary field</b> của Copilot đặt ở cấp tổ chức; khuyến nghị thống nhất "top 15" field. Khớp lead với contact chỉ theo email và không đổi được.</li>
+    <li><b>DLP:</b> nếu Copilot không chạy, hai connector <b>Microsoft Dataverse</b> và kênh <b>Direct Line</b> phải được bỏ chặn và nằm cùng một nhóm (business hoặc non-business) trong data policy.</li>
+  </ul>
+  <h3>Sales agent (Microsoft 365 Copilot)</h3>
+  <div class="tw"><table>
+    <tr><th>Chủ đề</th><th>Điều cần nhớ</th></tr>
+    <tr><td>License</td><td>(a) Microsoft 365 Copilot + quyền Dynamics 365 Sales hoặc Salesforce: dữ liệu CRM cộng grounding từ Microsoft 365 Graph. (b) Dynamics 365 Sales Enterprise/Premium không có Microsoft 365 Copilot: chỉ dữ liệu CRM.</td></tr>
+    <tr><td>Quyền quản trị</td><td>Dynamics 365: System Administrator hoặc System Customizer. Salesforce: Modify All Data hoặc Manage Data Integrations trong profile (không phải permission set). Thay đổi quyền có thể mất 15 phút để tới Teams.</td></tr>
+    <tr><td>Bảng CRM được truy vấn</td><td>Chọn trong cài đặt Sales Chat. Danh sách mặc định gồm Lead, Product, Opportunity, Account, Contact, Quote, Salesorder, Invoice, Email, Competitor... Agent đọc mọi cột của bảng đã thêm; phải còn ít nhất một bảng. Truy vấn dựa trên <b>Dataverse search</b>: bỏ bảng khỏi search thì không truy vấn được, nhưng giảm dung lượng index.</td></tr>
+    <tr><td>Custom AI instructions</td><td>Hướng dẫn tóm tắt account, opportunity, lead; ghi chú và tương tác mặc định 4 tuần, tối đa 12 tuần; không thể thử trước khi lưu.</td></tr>
+    <tr><td>Di chuyển từ Copilot in D365 Sales</td><td>Glossary và synonym mang sang được. Summary field phải cấu hình lại. Topic và skill tùy biến phải dựng lại thành <b>declarative agent</b>.</td></tr>
+    <tr><td>Preview</td><td>Semantic model (Work IQ) và business skills ghi nhãn preview.</td></tr>
+  </table></div>
+  <p><b>Connector cho Sales:</b> các trang tôi đọc không mô tả một cách chung để thêm connector vào Copilot in Sales. Nguồn dữ liệu được nêu: bảng CRM, chỉ mục Dataverse search, SharePoint, Bing (tin tức; chỉ gửi tên account), Microsoft 365 Graph, và knowledge source hoặc action trong Copilot Studio. Công cụ và knowledge tùy biến cho Sales agent đi qua trung tâm quản trị Microsoft 365 hoặc declarative agent.</p>
+
+  <h3 class="deeph">6.4 Tích hợp Dynamics 365 Contact Center <span class="v">đã đối chiếu Learn</span></h3>
+  <ul>
+    <li>Áp dụng cho Contact Center nhúng, độc lập, và Customer Service. Tạo agent từ Copilot Service admin center hoặc Copilot Studio (mẫu như Customer Assist Agent).</li>
+    <li><b>Điều phối:</b> classic khớp từ khóa và trigger phrase; generative chọn action, knowledge, topic động. Với generative bạn chọn <b>NLU</b> (xử lý trong Copilot Studio) hoặc <b>NLU+</b> (xử lý trong Dynamics 365).</li>
+    <li><b>Voice thời gian thực:</b> barge-in, chuyển ngôn ngữ động, DTMF dự phòng, giữ ngữ cảnh khi escalate. Agent voice tạo từ admin center chỉ chạy trong enhanced voice workstream; agent classic không hỗ trợ ở đó.</li>
+    <li><b>Workstream:</b> mỗi workstream một agent; agent chỉ nhận hội thoại ở workstream kiểu push.</li>
+    <li><b>Điều kiện tiên quyết:</b> license Copilot Studio, license kênh (chat, digital messaging, voice), credit theo mức dùng, vai trò CCI Admin và Omnichannel administrator.</li>
+    <li><b>Escalate:</b> bắt buộc có <b>escalation article</b> để chuyển cho nhân viên; có thể kiểm tra nhân viên và hàng đợi còn rảnh trước khi escalate để giảm bỏ cuộc. Hội thoại chưa escalate tự đóng khi khách bỏ đi hoặc sau <b>30 phút</b> không hoạt động. Với voice, phải thêm lời kết thúc rõ ràng để dập cuộc gọi.</li>
+    <li><b>Giám sát:</b> supervisor dashboard thời gian thực (có sentiment); báo cáo lịch sử gồm tỷ lệ giải quyết, tỷ lệ escalate, thời gian giải quyết, sentiment trung bình.</li>
+    <li><b>Định tuyến:</b> routing rule theo ngữ cảnh (loại vấn đề, loại khách hàng, lịch sử duyệt web) khác với <b>intent-driven routing</b> (ánh xạ ý định đã nhận diện tới nhân viên phù hợp nhất).</li>
+  </ul>
+  <h3>Hai mẫu tích hợp</h3>
+  <div class="tw"><table>
+    <tr><th>Mẫu</th><th>Cách chạy</th><th>Dùng khi</th><th>Đánh đổi</th></tr>
+    <tr><td><b>Bot-as-an-Agent</b></td><td>Engagement hub đứng trước, Copilot Studio ở sau qua adapter</td><td>Tích hợp contact center chuẩn; muốn giữ tính năng sẵn có của hub (tiếp quản, sentiment, giám sát)</td><td>Không chặn được tin nhắn trừ khi hub có API; không có whisper trừ khi hub hỗ trợ</td></tr>
+    <tr><td><b>Bot-in-the-Loop</b></td><td>Copilot Studio đứng trước, gọi API của hub qua Azure Bot Service skill</td><td>Cần thấy mọi tin nhắn, kiểm soát hoàn toàn phản hồi, whisper/agent assist, routing theo kỹ năng</td><td>Tùy biến nhiều, cần dev; credit vẫn bị tiêu khi nhân viên đang chat; hub phải mở rộng được</td></tr>
+  </table></div>
+  <h3>Handoff sang Omnichannel (Customer Service)</h3>
+  <ul>
+    <li>Handoff chuyển <b>toàn bộ lịch sử hội thoại và mọi biến</b>; cần Chat add-in for Dynamics 365 Customer Service (text và voice classic). Agent và Customer Service phải ở <b>cùng environment</b>, agent đã publish, tài khoản có vai trò OC_Admin và Agent Author.</li>
+    <li>Tên agent phải <b>dưới 30 ký tự</b>, nếu không kết nối lỗi. Application ID phải <b>duy nhất</b> cho từng agent, dùng lại sẽ gây lỗi 1004 (DuplicateBotAppId).</li>
+    <li>Khi thử, dùng <b>embed code của chat widget Dynamics 365</b>; embed code của Copilot Studio làm hỏng handoff.</li>
+    <li>Voice: không hỗ trợ xác thực cho handoff bằng voice. Có action đặt đồng ý khảo sát, chuyển cuộc gọi sang số khác (không có dấu +, cần quyền Make calls), cúp máy.</li>
+    <li>Khối "inactivity timeout" tạo thủ công, không có sẵn khi agent dựng trong Copilot Studio.</li>
+  </ul>
+  <h3>Biến ngữ cảnh (context variables)</h3>
+  <ul>
+    <li>Nguồn: câu trả lời khảo sát trước hội thoại, ngữ cảnh tùy biến qua live chat SDK (<code>setContextProvider</code>) hoặc Direct Line (<code>Activity.ChannelData.ConversationContext</code>), work classification rule, ID hội thoại và biến theo kênh.</li>
+    <li>Cách làm trong Copilot Studio: tạo topic từ đầu, đặt biến có <b>tên đúng như biến Omnichannel (phân biệt hoa thường)</b>, phạm vi <b>Global</b> và bật <b>External sources can set values</b>; đặt <b>timeout</b> cho biến work classification vì dữ liệu có thể về trễ. <code>Activity.From.Name</code> chỉ có ở topic Conversation Start, nên sao chép sang biến global tại đó.</li>
+    <li>Tự nhận diện bản ghi (case, contact, account) yêu cầu tên biến đúng định dạng và giá trị JSON có RecordId và PrimaryDisplayValue; sai tên (hoa thường) thì tự nhận diện thất bại.</li>
+  </ul>
+
+  <h3 class="deeph">6.4b Bật Copilot trong Dynamics 365 Customer Service <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Hai trung tâm quản trị:</b> <b>Power Platform admin center (PPAC)</b> bật tính năng AI theo environment và đặt di chuyển, chia sẻ dữ liệu; <b>Copilot Service admin center</b> đặt opt-in, trải nghiệm, agent, dịch.</li>
+  <li><b>Điều kiện:</b> vai trò <b>System Administrator</b>; license theo hướng dẫn licensing Dynamics 365; nằm trong geography được hỗ trợ hoặc cho phép di chuyển dữ liệu. Nhân viên cần vai trò Customer Service Representative, hoặc vai trò tùy biến có đặc quyền <code>prvIntelligenceUsage</code>.</li>
+  <li><b>Bật:</b> PPAC, Copilot, Settings, Copilot (dưới Dynamics 365 Customer Service), chọn environment, Edit setting, chọn "Enable AI-powered Copilot features". Cần cho Customer Service Hub và ứng dụng tùy biến; "Summarize conversations" chỉ có trong Copilot Service workspace.</li>
+  <li><b>Vị trí dữ liệu:</b> trong vùng cho Hoa Kỳ, Úc, Ấn Độ, Anh, đám mây chính phủ (GCC, GCC High). Châu Âu bật di chuyển dữ liệu theo mặc định; các vùng khác phải cho phép di chuyển dữ liệu trong PPAC (mặc định bật).</li>
+  <li><b>Trạng thái:</b> trả lời câu hỏi, soạn email, tóm tắt: GA chỉ ở Bắc Mỹ, preview ở các vùng hỗ trợ khác.</li>
+  <li><b>Opt-in</b> ở Copilot Service admin center (Support experience, Productivity, Copilot settings) sau khi xem điều khoản. <b>Opt-out sẽ xóa dữ liệu huấn luyện</b>. Chia sẻ dữ liệu là tùy chọn (PPAC); trang nêu Microsoft không dùng dữ liệu khách hàng để huấn luyện foundation model của Azure OpenAI (đây là lời của sản phẩm, không phải kết luận tuân thủ).</li>
+  <li><b>Truy cập:</b> Copilot Service workspace dùng <b>experience profile</b>; muốn giới hạn thì tạo profile tùy biến và gán. Customer Service Hub: mọi nhân viên dùng được khi đã bật.</li>
+  <li><b>Agent:</b> Customer Support (các tab Overview, Immersive settings, Email settings, Prompts, Extend agent); Admin Management (preview). "Next best action" dùng <b>Customer Intent Agent</b>, bật ở Intent-based suggestions rồi thêm vào experience profile. Có tùy chọn cho nhân viên dịch phản hồi và ghi transcript.</li>
+</ul>
+<p>Ứng dụng <b>Copilot for Service</b> trong Outlook và Teams (triển khai qua trung tâm quản trị Microsoft 365, cần license Microsoft 365 Copilot for Service) tôi mới thấy qua kết quả tra cứu và một trang kế hoạch phát hành 2024, chưa đọc trang hướng dẫn riêng. <span class="u">chưa đối chiếu</span></p>
+
+<h3 class="deeph">6.5 Dynamics 365 Finance và Supply Chain <span class="v">đã đối chiếu Learn</span></h3>
+  <ul>
+    <li><b>Ba kiểu trải nghiệm:</b> Sidecar (khung chat bên phải, giao diện Copilot chính), Embedded (nhúng trong trang), Outside (agent ngoài điều phối nhiều ứng dụng).</li>
+    <li><b>Tính năng chung:</b> generative help and guidance (sidecar), workflow history summary, chat with finance and operations data (preview), Immersive Home (production ready preview), <b>Dynamics 365 ERP MCP server</b> (agent thao tác dữ liệu và logic nghiệp vụ mà không cần code tùy biến, connector hay API).</li>
+  </ul>
+  <h3>Điều kiện bật</h3>
+  <ul>
+    <li><b>Power Platform Integration</b> phải được bật trong Lifecycle Services (LCS). Không cần dual-write nếu không dùng.</li>
+    <li>Cần các app Power Platform: <b>Copilot for finance and operations apps</b> (sidecar và generative help), Copilot in Dynamics 365 Supply Chain Management, Copilot in Dynamics 365 Finance.</li>
+    <li>Sidecar cần <b>generative answers của Copilot Studio</b>, vốn cần <b>Bing Search</b>. Bing tắt, hoặc cần gọi chéo vùng mà bị tắt, thì sidecar không mở hoặc không trả lời.</li>
+    <li>Cài đặt tenant <b>"Publish bots with AI features"</b> phải Enabled (mặc định bật; tắt sẽ chặn Copilot của F&amp;O).</li>
+    <li>Copilot và agent <b>không hỗ trợ</b> trong developer environment triển khai qua LCS.</li>
+  </ul>
+  <h3>Nguồn tri thức: hai nơi, hai quy tắc khác nhau</h3>
+  <div class="tw"><table>
+    <tr><th></th><th>Agent chat với dữ liệu F&amp;O (preview)</th><th>In-app help (generative help and guidance)</th></tr>
+    <tr><td>Nguồn thêm được</td><td><b>Virtual entity</b> (bảng Dataverse ảo, tiền tố <code>mserp_</code>, dữ liệu trực tiếp) hoặc bảng Dataverse thật đồng bộ bằng <b>dual-write</b></td><td>Tệp tải lên Copilot Studio (PDF, RTF, Word). SharePoint hoặc nguồn khác cần tự thêm <b>topic</b> trong agent "Copilot for finance and operations apps"</td></tr>
+    <tr><td>Virtual entity</td><td><b>Được</b> dùng làm knowledge</td><td><b>Chưa hỗ trợ</b></td></tr>
+    <tr><td>Mặc định</td><td>Dữ liệu người dùng có quyền xem</td><td>Chỉ tài liệu sản phẩm F&amp;O đã công bố. "AI general knowledge" tắt mặc định (bật ở Copilots, Overview, Knowledge) và làm tăng nguy cơ trả lời sai</td></tr>
+    <tr><td>Cách thêm</td><td>Copilot Studio, Knowledge, Add knowledge, chọn Dynamics 365, chọn bảng, Add to agent, Publish</td><td>Copilot Studio, Knowledge, Upload files, Test, Publish; mở phiên mới để thấy tri thức mới</td></tr>
+  </table></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Muốn agent chat trả lời về tồn kho theo thời gian thực" thì virtual entity. "Muốn trợ giúp trong ứng dụng biết quy trình nội bộ" thì tải tệp lên hoặc thêm topic SharePoint, <b>không</b> dùng virtual entity. Hai chỗ này đối lập nhau và dễ nhầm.</p></div>
+
+  <h3 class="deeph">6.6 Power Platform: Copilot, generative pages, agent feed <span class="v">đã đối chiếu Learn</span></h3>
+  <ul>
+    <li><b>Copilot trong Power Apps (canvas):</b> chạy trên Azure OpenAI. Tính năng GA mặc định bật và chỉ Microsoft Support mới tắt được; tính năng preview mặc định bật nhưng tenant admin có thể tắt theo environment hoặc theo tenant. Tắt cài đặt preview <b>không</b> tắt Copilot control của canvas app hay Copilot cho model-driven app.</li>
+    <li><b>Generative pages (model-driven app):</b> mô tả bằng ngôn ngữ tự nhiên, hệ thống sinh <b>mã React</b>. Hai đường: (1) <b>code-first</b> qua công cụ AI như GitHub Copilot CLI hoặc Claude Code ở IDE cục bộ (khuyến nghị; dùng được trên mọi public cloud; cần Node.js 18+, PAC CLI), (2) trên trình duyệt tại make.powerapps.com (chỉ ở US, Great Britain, Australia, Singapore). Chỉ model-driven app, không phải canvas.</li>
+    <li>Giới hạn: tối đa <b>6 bảng Dataverse</b> mỗi trang; prompt tối đa <b>50.000 ký tự</b>; không cộng tác (một maker một lúc). Nguồn dữ liệu: Dataverse (GA); connector, custom API, Application Insights (preview).</li>
+    <li><b>Agent feed:</b> nơi agent đăng nhiệm vụ cho con người, thay cho agent feed cũ dựa trên activity của Copilot Studio. Từ <b>1/5/2026</b> chỉ hỗ trợ agent dùng <b>Power Apps MCP server</b> (preview). Mặc định chỉ System Administrator và System Customizer truy cập; vai trò khác cần quyền đọc/ghi cấp tổ chức trên các bảng Agent Hub Goal, Insight, Metric, Agent Task và Copilot (bot).</li>
+  </ul>
+  <div class="tw"><table>
+    <tr><th>Tool của Power Apps MCP server</th><th>Dùng khi</th></tr>
+    <tr><td><code>log_for_review</code></td><td>Giám sát thụ động: việc đã làm xong nhưng cần truy vết, rủi ro thấp (hiện ở tab Completed)</td></tr>
+    <tr><td><code>request_assistance</code></td><td>Việc rủi ro cao, luật luôn cần, đầu vào khó đoán, hoặc agent bị chặn nếu chưa có câu trả lời. Chặn agent, tạo task ở "Needs Attention". Dùng tiết kiệm</td></tr>
+    <tr><td><code>invoke_data_entry</code></td><td>Trích dữ liệu từ văn bản, email, tài liệu vào Dataverse; <b>không bao giờ tự tạo bản ghi</b>, con người xem trước</td></tr>
+  </table></div>
+  <p>Agent chạy tự động (có trigger) dùng tool này phải cấu hình <b>maker-provided credentials</b>. Phần dưới đây bổ sung AI Builder, AI hub và Copilot control.</p>
+<h3>AI Builder, prompt và Copilot Credits</h3>
+<ul>
+  <li><b>AI Builder:</b> tính năng của Power Platform để tạo và dùng model AI, loại <b>dựng sẵn</b> (prebuilt, ví dụ phân tích cảm xúc, phát hiện ngôn ngữ, trích cụm từ khóa; không dùng generative AI) hoặc <b>tùy biến</b>. Tính năng preview không dành cho sản xuất; admin điều khiển preview trong PPAC; khả dụng khác nhau theo vùng.</li>
+  <li><b>Prompt (prompt builder):</b> dùng generative AI (GPT-4o và GPT-4o Mini trên Azure OpenAI; giới hạn ở một số vùng, có thể bị throttling). Mở từ <b>AI hub</b> (More, AI hub) để vào phần Models và Prompts <span class="u">chỉ qua kết quả tra cứu</span>. Dùng trong Power Apps: thêm prompt ở Data rồi gọi <code>'Tên prompt'.Predict(tham số)</code>, đọc kết quả ở <code>result.text</code>. Prompt có biến đầu vào để xử lý nội dung lúc chạy.</li>
+  <li><b>Copilot Credits</b> bắt buộc cho công cụ AI trong agent và agent flow của Copilot Studio; trong Power Automate và Power Apps có thể dùng cùng AI Builder credits hoặc là cơ chế duy nhất. Tiêu tốn khi: prompt trong topic, prompt trong action, model hoặc prompt trong agent flow.</li>
+</ul>
+<div class="tw"><table>
+  <tr><th>Loại</th><th>Mức tính credit</th></tr>
+  <tr><td>Text và generative cơ bản</td><td>0,1 credit mỗi 1K token (hoặc 1K ký tự, 1 ảnh, 1 trang)</td></tr>
+  <tr><td>Standard</td><td>1,5</td></tr>
+  <tr><td>Premium</td><td>10</td></tr>
+  <tr><td>Content processing</td><td>8 credit mỗi ảnh hoặc trang</td></tr>
+</table></div>
+<ul>
+  <li><b>Miễn phí:</b> chạy thử prompt trong test panel nhúng của agent, thử trong prompt builder, thử model ở trang AI models, huấn luyện custom model.</li>
+  <li><b>Luôn bị tính:</b> prompt và model trong <b>agent flow</b>, kể cả khi chạy từ test panel hay flow designer; và prompt trong agent hay agent flow dù model đang preview.</li>
+  <li>Ví dụ trang nêu: 5 phản hồi cơ bản = 0,5 credit; một lần xử lý tài liệu tùy biến 3 trang = 24 credit.</li>
+</ul>
+<h3>Copilot control trong canvas app</h3>
+<ul>
+  <li>Đang ở <b>preview</b>. <b>Từ 02/02/2026 không thể thêm Copilot control vào canvas app mới</b>; app cũ vẫn chạy trong một thời gian; thay bằng <b>Microsoft Copilot in canvas apps</b>.</li>
+  <li>Nguồn dữ liệu chỉ hỗ trợ <b>bảng Dataverse</b>; không hỗ trợ environment dùng customer-managed key hoặc Customer Lockbox. Admin điều khiển bằng cài đặt PPAC "Allow users to analyze data using an AI-powered chat experience in canvas and model-driven apps".</li>
+</ul>
+
+
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Sales của Minh Long Retail làm việc trong Outlook và Teams, một số dùng Salesforce. Giải pháp phù hợp là Sales agent trong Microsoft 365 Copilot (hỗ trợ cả hai CRM, giữ lịch sử chat). Công ty gọi "doanh thu hợp đồng" là "custom revenue": thêm synonym trong SalesSpecificQnA của Copilot Studio (áp dụng cho Dynamics 365 Sales; nếu dùng Salesforce thì dùng glossary vì không hỗ trợ synonym).</p></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Khi một agent dựng sẵn đáp ứng yêu cầu, "xây agent tùy biến" thường sai. Khi cần dạy Copilot thuật ngữ riêng, đáp án là glossary/synonym, không phải fine-tune model.</p></div>
+  <p><b>Tự kiểm tra:</b> glossary khác synonym thế nào, và khác biệt đó thay đổi ra sao với Salesforce?</p>
+<h3 class="deeph">Đi sâu 6.x: Agent Builder, Copilot Studio và agent trong Microsoft 365 / Teams / SharePoint <span class="u">một phần</span></h3>
+<ul>
+  <li><b>Thứ tự quyết định:</b> (a) cần kênh bên ngoài thì Copilot Studio; (b) cần hành động tới dịch vụ ngoài, logic quy trình hoặc môi trường dev/test/prod thì Copilot Studio; (c) chỉ cần instructions cộng tri thức Microsoft 365 được hỗ trợ thì <b>Agent Builder</b>. <span class="v">đã đối chiếu Learn</span></li>
+  <li><b>Agent Builder</b> tạo declarative agent trong Microsoft 365 Copilot, chia sẻ trong tổ chức và gửi lên danh mục tổ chức. Không tạo được hành động tới dịch vụ ngoài; custom skill đang preview. Phân phối toàn tổ chức một mình không buộc phải dùng Copilot Studio. Có thể sao chép agent từ Agent Builder sang Copilot Studio: bản sao là ảnh chụp tại thời điểm đó, một số nguồn tri thức phải cấu hình lại. <span class="v">đã đối chiếu Learn</span></li>
+  <li><b>Quản trị:</b> Agent Builder dùng kiểm soát agent của Microsoft 365 và quyền nguồn dữ liệu; Copilot Studio thêm kiểm soát môi trường và connector của Power Platform. License của maker và người dùng cuối khác nhau.</li>
+  <li><b>Giới hạn tri thức của Agent Builder</b> (chỉ thấy qua kết quả tìm kiếm, độ tin cậy trung bình): 100 tệp SharePoint, 1 danh sách SharePoint, 50 tệp OneDrive, 4 URL công khai, 20 tệp tải lên. Tri thức SharePoint bị chặn nếu Restricted SharePoint Search đang bật. <span class="u">kiến thức nền</span></li>
+  <li>Trang riêng về agent SharePoint và agent Teams tôi không đọc được. Agent Copilot Studio vào Teams qua kênh; agent publish lên Microsoft Copilot (gồm Copilot trong Teams) không hỗ trợ computer use. <span class="u">kiến thức nền</span></li>
+</ul>
+<h3 class="deeph">Đi sâu 6.y: Giải pháp dùng nhiều ứng dụng Dynamics 365 <span class="u">một phần</span></h3>
+<ul>
+  <li><b>Case Management Agent tự chủ</b> có thể gọi một agent Copilot Studio tùy chỉnh cho từng intent. Hợp đồng: đầu vào là caseId cộng ngữ cảnh tùy chọn; đầu ra là responseType (Question, Resolved, UnableToResolve, NoAction, ResolveCase, Wait), chỉ đọc tin nhắn cuối. <b>Wait</b> nghĩa là xử lý bất đồng bộ, agent sau đó gọi lại <code>msdyn_invokeCaseProcessingAgent</code>. Cần bật giải quyết case tự chủ và intent. <span class="v">đã đối chiếu Learn</span></li>
+  <li><b>Handoff:</b> biến ngữ cảnh được mang theo khi chuyển; agent phải ở <b>cùng environment</b> với Dynamics để handoff. <span class="v">đã đối chiếu Learn</span></li>
+  <li><b>Mẫu hình chung (suy luận):</b> agent Copilot Studio làm trung tâm, gọi công cụ hoặc MCP server của từng app trên Dataverse dùng chung, kèm chuyển giao cho người. Máy chủ MCP của Dynamics 365 Sales, Dataverse và Business Central chỉ thấy qua kết quả tìm kiếm. <span class="u">kiến thức nền</span></li>
+  <li>Không có trang chính thức về khả năng phối hợp agent của Finance and Operations.</li>
+</ul>
+</section>

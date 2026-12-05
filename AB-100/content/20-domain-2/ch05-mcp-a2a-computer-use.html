@@ -1,0 +1,116 @@
+<section class="ch" id="ch5">
+  <span class="tag">Domain 2 · Design</span>
+  <h2 class="t">5. Mở rộng: MCP, A2A, Computer Use và model riêng</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Mở rộng agent trong Copilot Studio, gồm Model Context Protocol (MCP)</li>
+    <li>Computer Use để tự động hóa thao tác trên ứng dụng và website</li>
+    <li>Hành vi agent: reasoning, voice mode</li>
+    <li>Custom model trong Foundry; agent trong Microsoft 365 Copilot, Teams, SharePoint</li></ul></div>
+
+  <figure>
+    <svg viewBox="0 0 640 210" role="img" aria-labelledby="f7t">
+      <title id="f7t">Agent kết nối công cụ qua MCP và kết nối agent khác qua A2A</title>
+      <rect class="bx" x="10" y="25" width="150" height="50" rx="8"/>
+      <text x="85" y="46" text-anchor="middle" class="b">MCP server</text>
+      <text x="85" y="62" text-anchor="middle" class="s">CRM</text>
+      <rect class="bx" x="10" y="115" width="150" height="50" rx="8"/>
+      <text x="85" y="136" text-anchor="middle" class="b">MCP server</text>
+      <text x="85" y="152" text-anchor="middle" class="s">Kho tài liệu</text>
+      <rect class="ac" x="235" y="65" width="170" height="70" rx="8"/>
+      <text x="320" y="95" text-anchor="middle" class="b">Agent của bạn</text>
+      <text x="320" y="113" text-anchor="middle" class="s">Copilot Studio hoặc Foundry</text>
+      <rect class="gd" x="480" y="65" width="150" height="70" rx="8"/>
+      <text x="555" y="95" text-anchor="middle" class="b">Agent khác</text>
+      <text x="555" y="113" text-anchor="middle" class="s">đội khác hoặc nền tảng khác</text>
+      <line class="ln" x1="160" y1="50" x2="233" y2="85" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <line class="ln" x1="160" y1="140" x2="233" y2="115" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <line class="ln" x1="405" y1="100" x2="478" y2="100" marker-start="url(#ah)" marker-end="url(#ah)"/>
+      <text x="190" y="60" class="b">MCP</text>
+      <text x="425" y="92" class="b">A2A</text>
+      <text x="320" y="190" text-anchor="middle" class="s">MCP: agent dùng công cụ và dữ liệu. A2A: agent trao đổi với agent.</text>
+    </svg>
+    <figcaption>Hình 7. Hai giao thức mở giải quyết hai bài toán khác nhau.</figcaption>
+  </figure>
+
+  <div class="tw"><table>
+    <tr><th>Nhu cầu</th><th>Hướng chọn</th><th>Ghi chú</th></tr>
+    <tr><td>Truy cập hệ thống có API, muốn dùng chuẩn mở</td><td>MCP server hoặc connector</td><td>Một MCP server dùng lại cho nhiều agent</td></tr>
+    <tr><td>Phối hợp với agent do đội hoặc nền tảng khác xây</td><td>A2A</td><td>Mỗi agent giữ quyền tự chủ, chỉ trao đổi tác vụ và kết quả</td></tr>
+    <tr><td>Ứng dụng cũ, không có API</td><td>Computer Use</td><td>Agent thao tác giao diện như người dùng; chậm và dễ hỏng khi giao diện đổi, cần quản lý thông tin đăng nhập an toàn</td></tr>
+    <tr><td>Tác vụ cần model chuyên biệt</td><td>Custom model trong Foundry, gọi qua action hoặc agent</td><td>Chỉ khi prompt và grounding không đủ</td></tr>
+  </table></div>
+
+  <h3>Hành vi agent</h3>
+  <ul>
+    <li><b>Reasoning</b>: model dành thêm bước suy luận cho vấn đề phức tạp, đổi lại tốn thời gian và chi phí hơn.</li>
+    <li><b>Voice mode</b>: hội thoại bằng giọng nói. Câu trả lời nên ngắn hơn, tránh bảng và danh sách dài; cần xử lý ngắt lời và xác nhận các thông tin quan trọng (số tiền, mã).</li>
+  </ul>
+  <h3>Agent trong Microsoft 365</h3>
+  <p>Agent có thể sống ngay trong Teams và SharePoint, nơi dữ liệu và người dùng đang có. Tối ưu thiết kế bằng cách đặt agent ở nơi người dùng làm việc và trỏ vào đúng site, thư viện hoặc kênh thay vì sao chép dữ liệu.</p>
+
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Phòng kế toán nhập liệu thủ công vào phần mềm cũ không có API. Computer Use cho agent đọc hóa đơn và điền vào màn hình nhập. Cách này chỉ nên là giải pháp tình thế, kèm kế hoạch thay bằng tích hợp API sau này.</p></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Có API thì ưu tiên connector hoặc MCP, không dùng Computer Use. Computer Use dành cho trường hợp không có cách tích hợp nào ổn định hơn.</p></div>
+  <h3 class="deeph">Đi sâu 5.1: Công cụ (tool) của agent và MCP <span class="v">đã đối chiếu Learn</span></h3>
+<p>Các loại tool: prebuilt connector, custom connector, agent flow, prompt, REST API, <b>MCP</b>, và computer use. (Azure Bot Service skills và client tool là loại riêng.)</p>
+<ul>
+  <li><b>MCP (Model Context Protocol):</b> tool kiểu này "kết nối tới một MCP server và dùng các <b>tool</b> và <b>resource</b> của nó". Hai thứ một MCP server cung cấp là tool (hành động) và resource (dữ liệu).</li>
+  <li>Chọn tool dựa vào tên, mô tả, hội thoại, input và output; vì vậy mô tả quyết định chất lượng.</li>
+  <li>Xác thực mặc định là <b>End user credentials</b> (agent chạy bằng quyền người dùng); lựa chọn khác là Maker-provided (dùng thông tin của người xây). "Ask the end user before running" mặc định là <b>No</b>; hãy bật cho hành động rủi ro cao.</li>
+  <li><b>Tối đa 128 tool</b> mỗi agent với generative orchestration, khuyến nghị <b>25–30</b>. Mỗi child agent có 128 riêng.</li>
+  <li>Admin có thể chặn loại tool hoặc connector bằng data policy. Plugin, kể cả MCP server, quản lý ở Microsoft 365 admin center.</li>
+</ul>
+<div class="box trap"><strong class="k">Bẫy thi</strong><p>Hỏi "giảm rủi ro khi agent gọi MCP tool ghi dữ liệu": bật xác nhận của người dùng trước khi chạy, dùng quyền người dùng cuối thay vì quyền maker, và chặn bằng data policy nếu không được phép.</p></div>
+<h3 class="deeph">Đi sâu 5.1b: Kết nối MCP server vào agent <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Điều kiện:</b> phải <b>bật generative orchestration</b> mới dùng được MCP. Copilot Studio hỗ trợ MCP <b>tool</b> và <b>resource</b>; prompt (loại thứ ba của MCP) hiện chưa được hỗ trợ. Resource chỉ dùng được nếu chủ server biến nó thành đầu ra của một MCP tool.</li>
+  <li><b>Transport:</b> chỉ <b>Streamable</b>. Copilot Studio <b>không còn hỗ trợ SSE</b> sau tháng 8/2025.</li>
+  <li><b>Hai cách kết nối:</b> (a) <b>MCP onboarding wizard</b> (khuyến nghị): Tools, Add a tool, New tool, Model Context Protocol, nhập tên, mô tả, URL server, chọn kiểu xác thực; (b) <b>custom connector</b> trong Power Apps nhập từ OpenAPI (YAML) có <code>x-ms-agentic-protocol: mcp-streamable-1.0</code>.</li>
+</ul>
+<div class="tw"><table>
+  <tr><th>Kiểu xác thực</th><th>Chi tiết</th></tr>
+  <tr><td>None</td><td>Không xác thực</td></tr>
+  <tr><td>API key</td><td>Gửi qua <b>Header</b> hoặc <b>Query</b>; nhập tên tham số</td></tr>
+  <tr><td>OAuth 2.0 · Dynamic discovery</td><td>DCR kèm endpoint khám phá; chỉ cần Create</td></tr>
+  <tr><td>OAuth 2.0 · Dynamic</td><td>DCR không có discovery; nhập Authorization URL và Token URL template</td></tr>
+  <tr><td>OAuth 2.0 · Manual</td><td>Client ID, Client secret, Authorization URL, Token URL template, Refresh URL, Scopes tùy chọn; sao chép callback URL vào nhà cung cấp danh tính</td></tr>
+</table></div>
+<ul>
+  <li><b>Chọn tool:</b> "Allow all" bật mặc định. Nếu tắt, bạn bật từng tool; tool mới của server mặc định <b>tắt</b>. Server đổi tool hay resource thì Copilot Studio tự cập nhật theo.</li>
+  <li><b>Quản trị:</b> truy cập MCP dựa trên connector của Power Platform nên <b>data policy (DLP)</b> cũng chi phối MCP. Đăng ký server với Agent 365 CLI để admin duyệt trong trung tâm quản trị Microsoft 365 (preview; có thể mất tới 30 phút).</li>
+  <li><b>Niềm tin:</b> "chỉ kết nối tới MCP server bạn tin cậy": xem tool và resource nó phơi ra, xác nhận ai vận hành, bảo đảm thay đổi được kiểm soát. Kết nối tới sản phẩm không phải của Microsoft thì bạn tự chịu trách nhiệm.</li>
+  <li><b>Bước tùy chọn:</b> xuất bản connector để dùng giữa các tenant (chứng nhận connector).</li>
+</ul>
+<h3 class="deeph">Đi sâu 5.2: A2A và connected agent <span class="v">đã đối chiếu Learn</span></h3>
+<p>A2A (Agent2Agent) là giao thức để agent trao đổi với agent khác. Copilot Studio hỗ trợ thêm agent A2A bên ngoài. Cân nhắc dùng child agent hay connected agent theo bảng ở mục 2.2. Hai giao thức bổ sung nhau: MCP cho "agent dùng công cụ", A2A cho "agent nói chuyện với agent".</p>
+<h3 class="deeph">Đi sâu 5.3: Computer Use <span class="v">một phần</span></h3>
+<ul>
+  <li>Mô tả trên Learn: tool "vận hành website và ứng dụng desktop thông qua giao diện người dùng".</li>
+  <li>Ở thời điểm tôi đọc: <b>standard harness hỗ trợ</b>, Microsoft Copilot harness mới ở mức "planned".</li>
+  <li>AI Red Teaming Agent của Foundry <b>không hỗ trợ</b> agent dùng computer use, nghĩa là bạn phải tự có cách kiểm thử an toàn riêng.</li>
+  <li>Giới hạn và hướng dẫn bảo mật chi tiết tôi chưa đọc. Theo kiến thức nền: dùng tài khoản chuyên dụng quyền tối thiểu, lưu thông tin đăng nhập trong kho bí mật, chạy trong môi trường cô lập, giám sát và ghi log, vì giao diện thay đổi có thể làm agent hỏng hoặc thao tác sai. <span class="u">kiến thức nền</span></li>
+</ul>
+<h3 class="deeph">Đi sâu 5.4: Reasoning và Foundry Agent Service <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li>Reasoning model và một số khả năng agentic chỉ có ở <b>Microsoft Copilot harness</b>.</li>
+  <li>Foundry: <b>prompt agent</b> là khai báo (declarative); <b>hosted agent</b> chạy mã của bạn. Foundry còn nói tới workflow agent (tracing ở mức preview).</li>
+  <li>Một số tính năng của Foundry ở trạng thái preview. Đề thi thường hỏi "tính năng nào dùng được cho sản xuất", hãy luôn kiểm tra nhãn GA hay preview.</li>
+</ul>
+<p><b>Tự kiểm tra:</b> MCP và A2A khác nhau ở đâu?</p>
+<h3 class="deeph">Đi sâu 5.x: Computer Use chi tiết <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Cách hoạt động:</b> một Computer-Using Agent (thị giác cộng suy luận) điều khiển giao diện của một máy Windows bằng chuột và bàn phím ảo, cho cả web và ứng dụng desktop. Dùng khi <b>không có API</b>. Cần generative orchestration.</li>
+  <li><b>Model:</b> OpenAI CUA và một số model khác ở mức GA; một số model Anthropic mới ở mức experimental. Model Anthropic cần admin bật model bên ngoài.</li>
+  <li><b>Chi phí:</b> 5 credit mỗi bước (15 với model cao cấp). Ví dụ 4 bước là 20 credit.</li>
+  <li><b>Cấu hình:</b> tên, mô tả, model, instructions, đầu vào, máy, kết nối, thông tin xác thực (của maker mặc định, hoặc của người dùng cuối), giám sát của con người, lưu thông tin xác thực (nội bộ hoặc Azure Key Vault), kiểm soát truy cập (allow list), bắt buộc HTTPS.</li>
+  <li><b>Bẫy bảo mật:</b> allow list chặn hành động trên site không được phép nhưng <b>không ngăn model mở site đó</b>. Chia sẻ agent với xác thực maker nghĩa là người dùng hành động bằng quyền của maker. Có nguy cơ prompt injection: dùng máy riêng, cô lập, quyền tối thiểu. Giám sát của con người mang tính xác suất, <b>không phải cơ chế an toàn tuyệt đối</b>; yêu cầu gửi qua email Outlook và lượt chạy dừng khi hết thời gian chờ.</li>
+  <li><b>Giới hạn:</b> không có hosted machine group; không màn hình đa; không chạy từ topic; không đồng tác giả; agent publish lên Microsoft Copilot hoặc Teams không hỗ trợ; không CMK với model OpenAI CUA. Trình duyệt hosted: mỗi người dùng một phiên, bị throttle theo nhu cầu, tối đa 3 giờ mỗi phiên, không dành cho sản xuất.</li>
+</ul>
+<h3 class="deeph">Đi sâu 5.y: Đưa model riêng của Foundry vào Copilot Studio <span class="u">một phần</span></h3>
+<ul>
+  <li>Model Foundry kết nối được <b>chỉ trong công cụ Prompt</b> (Tools &rarr; New tool &rarr; Prompt &rarr; Model &rarr; thêm tên deployment và tên base model đúng như trong Foundry). Dùng được ở Copilot Studio, Power Apps và Power Automate. Danh mục có trên 1.800 model.</li>
+  <li><b>Điểm dễ sai:</b> endpoint phải là <b>chat completions</b> (<code>/chat/completions</code>); URL Responses API lỗi "Resource not found". Dòng GPT-5 trở lên chưa được hỗ trợ theo trang đã đọc. Nhập ảnh thì chỉ chọn được model có vision.</li>
+  <li><b>Quản trị:</b> điều khiển bằng connector "Azure AI Foundry" trong DLP; áp dụng chính sách Responsible AI trong Foundry.</li>
+  <li><b>Model chính của agent</b> khác với model trong Prompt tool: bộ chọn chính chỉ cung cấp model do Microsoft cung cấp và model ngoài (Anthropic, Mistral, xAI). Admin phải bật model bên ngoài trong Power Platform admin center và cho phép từng nhà cung cấp trong Microsoft 365 admin center; cài đặt model preview và model ngoài là hai thứ riêng.</li>
+  <li><b>Chưa tìm thấy:</b> trang Learn nào nói về model đã tinh chỉnh trong Copilot Studio. Trang này đã cũ (cập nhật 8/2026) và không nói rõ preview hay GA, nên hãy đối chiếu lại trước khi dựa vào.</li>
+</ul>
+</section>

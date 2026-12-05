@@ -1,0 +1,126 @@
+<section class="ch" id="ch8">
+  <span class="tag">Domain 3 · Deploy</span>
+  <h2 class="t">8. ALM cho giải pháp AI</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>ALM cho dữ liệu dùng trong model và agent</li>
+    <li>ALM cho agent, connector, action của Copilot Studio</li>
+    <li>ALM cho Foundry Agent Service và custom model</li>
+    <li>ALM cho AI trong Dynamics 365 (finance và supply chain; customer experience và service)</li></ul></div>
+  <p><b>ALM (application lifecycle management)</b> là cách đưa thay đổi từ phát triển qua kiểm thử đến sản xuất một cách có kiểm soát, lặp lại được và quay lui được.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 140" role="img" aria-labelledby="f9t">
+      <title id="f9t">Đường đi của thay đổi từ môi trường Dev qua Test tới Prod, kèm kiểm soát phiên bản</title>
+      <rect class="bx" x="10" y="20" width="150" height="54" rx="8"/><text x="85" y="52" text-anchor="middle" class="b">Dev</text>
+      <rect class="ac" x="245" y="20" width="150" height="54" rx="8"/><text x="320" y="52" text-anchor="middle" class="b">Test / UAT</text>
+      <rect class="gd" x="480" y="20" width="150" height="54" rx="8"/><text x="555" y="52" text-anchor="middle" class="b">Prod</text>
+      <line class="ln" x1="160" y1="47" x2="243" y2="47" marker-end="url(#ah)"/>
+      <line class="ln" x1="395" y1="47" x2="478" y2="47" marker-end="url(#ah)"/>
+      <text x="202" y="40" text-anchor="middle" class="s">đóng gói</text>
+      <text x="437" y="40" text-anchor="middle" class="s">duyệt</text>
+      <text x="320" y="104" text-anchor="middle" class="s">Nguồn kiểm soát phiên bản · gói managed · biến môi trường · connection reference</text>
+      <text x="320" y="122" text-anchor="middle" class="s">Cổng đánh giá chất lượng trước khi lên môi trường tiếp theo</text>
+    </svg>
+    <figcaption>Hình 9. Cùng một gói đi qua các môi trường, chỉ cấu hình thay đổi theo môi trường.</figcaption>
+  </figure>
+
+  <div class="tw"><table>
+    <tr><th>Thành phần</th><th>Thực hành ALM</th></tr>
+    <tr><td>Dữ liệu cho AI</td><td>Phiên bản hóa bộ dữ liệu, ghi lại nguồn gốc (lineage), lịch làm mới, kiểm tra chất lượng trước khi index lại</td></tr>
+    <tr><td>Agent, connector, action trong Copilot Studio</td><td>Đóng gói trong solution, dùng managed solution ở môi trường sản xuất, dùng environment variable và connection reference thay vì gắn cứng, dùng pipeline để chuyển môi trường</td></tr>
+    <tr><td>Foundry Agent Service</td><td>Định nghĩa agent và hạ tầng dưới dạng mã trong Git, CI/CD có cổng evaluation, triển khai model theo phiên bản, có cách quay lui</td></tr>
+    <tr><td>Custom model</td><td>Registry và đánh số phiên bản, đánh giá trước khi nâng cấp, theo dõi drift, giữ phiên bản trước để rollback</td></tr>
+    <tr><td>AI trong Dynamics 365</td><td>Cấu hình AI đi qua sandbox, UAT rồi production theo quy trình của ứng dụng đó, kiểm thử hồi quy sau mỗi bản cập nhật</td></tr>
+  </table></div>
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Agent chạy tốt ở Dev nhưng sau khi chuyển sang Prod thì mọi lệnh gọi connector lỗi, vì connection vẫn trỏ tới tài khoản của Dev. Cách đúng: dùng connection reference và environment variable trong managed solution, thiết lập giá trị riêng cho từng môi trường khi triển khai.</p></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Sửa trực tiếp trên Prod cho nhanh" gần như luôn là đáp án sai. Thay đổi phải đi qua pipeline.</p></div>
+  <h3 class="deeph">Đi sâu 8.1: ALM cho Copilot Studio <span class="v">đã đối chiếu Learn</span></h3>
+<p>ALM là "tập hợp quy trình, con người và công cụ quản lý vòng đời của agent", từ ý tưởng đến ngừng hoạt động. Các thực hành cốt lõi:</p>
+<ol>
+  <li><b>Chiến lược environment:</b> tối thiểu Dev, Test, Production. Production là production-type; Dev và Test là sandbox-type. Gắn một Microsoft Entra security group cho từng environment. Dùng <b>Managed Environments</b> ở Test và Production.</li>
+  <li><b>Solution</b> làm vật chứa.</li>
+  <li><b>Tách cấu hình khỏi agent:</b> <b>environment variable</b> cho cài đặt; <b>connection reference</b> cho kết nối và thông tin đăng nhập. Với bí mật, dùng kiểu dữ liệu secret để lấy giá trị từ <b>Azure Key Vault</b>.</li>
+  <li><b>Tự động hóa triển khai:</b> Power Platform pipelines, Azure DevOps hoặc GitHub Actions.</li>
+  <li><b>Source control</b> bằng Git.</li>
+</ol>
+<div class="box"><strong class="k">Quy tắc vàng (golden rules)</strong><ul>
+  <li>Không tùy biến bên ngoài môi trường phát triển.</li>
+  <li>Xuất và triển khai solution ở dạng <b>managed</b>, trừ môi trường phát triển.</li>
+  <li>Dùng environment variable; bí mật lấy từ Key Vault.</li>
+  <li>Đưa <b>cùng một sản phẩm đã kiểm thử</b> đi qua mọi giai đoạn.</li></ul></div>
+<ul>
+  <li>Nâng lên Copilot harness <b>tạo agent mới</b>, nên là một đợt phát hành riêng.</li>
+  <li>Copilot Studio CLI đang ở nhãn <b>preview</b>; triển khai bằng service principal từ CI/CD chưa có cho CLI.</li>
+  <li>Triển khai từ Git có audit trail (theo trang security and governance).</li>
+</ul>
+<h3 class="deeph">Đi sâu 8.2: ALM cho Foundry Agent Service và model <span class="u">một phần kiến thức nền</span></h3>
+<ul>
+  <li>Prompt agent là khai báo nên dễ lưu dưới dạng mã trong Git; hosted agent là mã của bạn nên đi qua CI/CD như phần mềm thường.</li>
+  <li>Kiểu triển khai model (bảng mục 3.2) là một tham số cần cố định theo môi trường và có thể bị Azure Policy chặn.</li>
+  <li>Cổng chất lượng: chạy evaluation (mục 7.2) trong GitHub Actions trước khi lên môi trường tiếp theo.</li>
+  <li>Model: đánh số phiên bản, giữ bản trước để quay lui, ưu tiên model ở trạng thái GA; lưu ý trạng thái Deprecated trong danh mục. <span class="u">kiến thức nền</span></li>
+</ul>
+<h3 class="deeph">Đi sâu 8.3: Triển khai agent Dynamics 365 và pipeline <span class="v">đã đối chiếu Learn</span></h3>
+<h3>Agent deployment wizard (Dynamics 365)</h3>
+<ul>
+  <li>Chạy từ <b>Copilot Hub</b> trong Power Platform admin center: chọn Dynamics 365, chọn environment, "Add" trên ô agent (ví dụ Supplier Communications Agent). Dùng cho agent <b>do Microsoft cung cấp</b> (supplier communications, account reconciliation, expense, time, approvals), được phát hành dưới dạng <b>managed solution</b>. Có trải nghiệm public preview riêng cho các cải tiến sắp tới.</li>
+  <li>Mục đích: khám phá agent triển khai được, <b>kiểm tra environment đích đã sẵn sàng</b>, áp cấu hình cấp environment, triển khai, giám sát và xử lý sự cố. Chạy <b>một lần cho mỗi agent mỗi environment</b>.</li>
+</ul>
+<ol>
+  <li><b>Kiểm tra điều kiện:</b> app và gói Dataverse cần có; Copilot đã bật; tính năng generative AI; cài đặt tiêu thụ message của Copilot; chính sách DLP và chính sách connector nâng cao; làm mới virtual entity nếu cần. Mục thiếu hoặc bị chặn được báo kèm hướng dẫn.</li>
+  <li><b>Thiết lập danh tính agent:</b> mỗi agent chạy dưới một <b>agent user</b> riêng; gán license, thêm vào environment Dataverse, gán security role (agent F&amp;O còn cần thêm vào environment F&amp;O và gán role).</li>
+  <li><b>Kết nối agent:</b> tạo kết nối Dataverse dưới danh tính agent, thêm vào connection reference, xác nhận connector được phê duyệt trong quản trị, kích hoạt flow Power Automate.</li>
+  <li><b>Cấu hình mailbox</b> (chỉ agent cần): đồng bộ phía máy chủ, biến môi trường mailbox.</li>
+  <li><b>Bật agent:</b> publish bot trong Copilot Studio; với agent F&amp;O, bật tính năng trong Feature management.</li>
+</ol>
+<h3>Pipeline và solution cho agent Copilot Studio</h3>
+<ul>
+  <li>Agent được tạo trong một <b>solution</b> của Power Platform (mặc định vào default solution). Muốn xuất, nhập, quản lý giữa các môi trường phải dùng <b>custom solution</b>.</li>
+  <li><b>Managed solution:</b> agent trong managed solution không xóa được (gỡ hoặc cập nhật solution để loại bỏ); nếu không cho tùy biến thì mở ở chế độ chỉ đọc (không thêm, đổi, bỏ connected agent). Muốn sửa, đổi ở môi trường nguồn rồi nhập lại. Có thể gỡ unmanaged layer qua "See solution layers".</li>
+  <li><b>Ba environment cho pipeline kiểm thử và triển khai:</b> <b>pipeline host</b> (chứa pipeline và phần mở rộng), <b>development</b> (xây và thử agent, cài Copilot Agent Kit để kiểm tra hành vi tự động), <b>target/production</b>. Quy trình: mở ứng dụng Deployment Pipeline Configuration, đặt tên pipeline và liên kết môi trường dev, thêm stage đích với bước pre-export và pre-deployment; một cloud flow Power Automate kích hoạt khi có yêu cầu triển khai solution chứa agent, tạm dừng, chạy kiểm thử tự động, đánh giá kết quả, rồi quyết định tiếp tục hay không (<b>cổng chất lượng</b>).</li>
+  <li><b>GitHub Actions for Power Platform:</b> nhập, xuất solution (gồm agent, flow, app, AI Builder, connector), triển khai xuống môi trường sau, tạo và xóa environment, phân tích tĩnh bằng solution checker. Chỉ hỗ trợ environment <b>Dataverse có database</b>. Kết nối bằng username/password (không hỗ trợ MFA) hoặc <b>service principal</b> với client secret (hỗ trợ MFA). Bản thân tiện ích miễn phí; cần subscription GitHub.</li>
+  <li>Module học tương ứng (ALM for agents): chọn environment, đóng gói agent trong custom solution, cấu hình environment variable và connection reference, triển khai bằng pipeline, service principal và gated extension.</li>
+</ul>
+<div class="box trap"><strong class="k">Bẫy thi</strong><p>Quy trình sandbox, UAT và production riêng của <b>Finance and Operations</b> (và Customer Service) tôi chưa tìm được trang Learn trực tiếp; đừng suy ra rằng nó giống hệt pipeline của Copilot Studio. Với agent Microsoft cung cấp, câu trả lời gắn với <b>agent deployment wizard</b>.</p></div>
+
+<h3 class="deeph">Đi sâu 8.4: Vòng đời model Foundry, nâng cấp và migrate <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+  <tr><th>Giai đoạn</th><th>Ý nghĩa</th></tr>
+  <tr><td><b>Preview</b></td><td>Thử nghiệm, có thể đổi, không đảm bảo lên GA; không khuyến nghị cho sản xuất. Ra mắt với ngày ngừng "không sớm hơn" (thường sau 90 ngày); bị ép nâng lên preview mới hoặc GA, báo trước ít nhất 30 ngày</td></tr>
+  <tr><td><b>GA</b></td><td>Sẵn sàng sản xuất; trọng số và API cố định. Vòng đời GA chuẩn <b>18 tháng</b> kể từ khi ra mắt (model Anthropic, DeepSeek, Fireworks, Mistral: 12 tháng)</td></tr>
+  <tr><td><b>Legacy</b> (tùy chọn)</td><td>Đã có model mới hơn, nên lên kế hoạch migrate; có thể nhảy thẳng từ GA sang Deprecated</td></tr>
+  <tr><td><b>Deprecated</b></td><td>Khách hàng hiện có vẫn tạo và quản lý deployment; <b>khách hàng mới không tạo được</b> (tính theo subscription)</td></tr>
+  <tr><td><b>Retired</b></td><td>Mọi yêu cầu suy luận trả về <b>410 Gone</b>; không còn deployment nào</td></tr>
+</table></div>
+<ul>
+  <li>Thông báo ngừng GA ít nhất <b>60 ngày</b> trước (gửi chủ subscription có deployment đang chạy); preview ít nhất 30 ngày. <b>Ngày ngừng không gia hạn được</b>; có thể ngừng khẩn cấp với thời gian báo ngắn hơn vì bảo mật hoặc tuân thủ.</li>
+  <li><b>Bẫy thuật ngữ:</b> trong Models API, <code>lifecycleStatus</code> có giá trị Preview, GenerallyAvailable, <b>Deprecating</b> (tương ứng "Deprecated" trong tài liệu) và <b>Deprecated</b> (tương ứng "Retired" trong tài liệu).</li>
+  <li><b>Tùy chọn nâng cấp phiên bản</b> (<code>versionUpgradeOption</code>, áp dụng cho các kiểu Standard): <code>OnceNewDefaultVersionAvailable</code> (nâng khi có bản mặc định mới; Azure OpenAI báo trước ít nhất 2 tuần), <code>OnceCurrentVersionExpired</code> (nâng khi bản hiện tại hết hạn), <code>NoAutoUpgrade</code> (không nâng; <b>deployment ngừng hoạt động khi model bị ngừng</b>). Chính sách đặt theo từng deployment.</li>
+  <li><b>Provisioned (PTU)</b> <b>không</b> tự nâng cấp: nâng tay tại chỗ (chuyển lưu lượng trong khoảng 20–30 phút, không downtime) hoặc song song. <b>Batch:</b> triển khai model mới song song, gửi lại job, rồi bỏ deployment cũ. <b>Standard, Global Standard, Data Zone Standard:</b> tự nâng theo lịch từng vùng.</li>
+  <li><b>Model fine-tune:</b> ngừng theo hai pha, <b>huấn luyện</b> và <b>triển khai</b>; pha huấn luyện không sớm hơn ngày ngừng model gốc; sau khi hết huấn luyện bạn không fine-tune được nữa nhưng model đã huấn luyện vẫn triển khai được; <b>không tự nâng cấp</b>, phải huấn luyện lại hoặc distill trên model gốc thay thế.</li>
+  <li>Cam kết thay thế: model thay thế có ở Global Standard khoảng 90 ngày trước khi ngừng, ở vùng provisioned khoảng 30 ngày trước.</li>
+</ul>
+<h3>Sáu pha migrate</h3>
+<ol>
+  <li><b>Discover:</b> biết thay đổi sắp tới, ra quyết định go/no-go (ở yên cũng hợp lệ). Nguồn: lịch ngừng, chính sách vòng đời, Service Health, <code>lifecycleStatus</code>.</li>
+  <li><b>Assess:</b> chọn model đích; xác nhận region, SKU, quota và khả năng chạy song song với model nguồn (để quay lui).</li>
+  <li><b>Adapt:</b> phát lại workload nguyên trạng trước, rồi chỉnh prompt, tham số, định nghĩa tool, schema đầu ra, mã gọi. Với workload agentic, công sức cho schema và tool-call thường lớn hơn công sức cho prompt.</li>
+  <li><b>Validate:</b> chấm điểm trên <b>tập dữ liệu đóng băng</b>, trước hết lấy baseline trên model hiện tại rồi mới đo model đích; đo chất lượng, độ trễ, chi phí bằng cùng evaluator.</li>
+  <li><b>Roll out:</b> mở dần (canary, theo trọng số, shadow); theo dõi, rồi chốt hoặc quay lui.</li>
+  <li><b>Retire:</b> gỡ deployment cũ, giải phóng dung lượng, lưu trữ kết quả đánh giá, cập nhật tài liệu.</li>
+</ol>
+<ul>
+  <li><b>Quay lui không phải tính năng có sẵn của nền tảng</b>: bạn thiết kế một "hành lang quay lui" bằng cách giữ deployment cũ còn hoạt động (nhóm nhúng thường giữ khoảng 30 ngày); định tuyến theo trọng số làm ở gateway hoặc ứng dụng của bạn.</li>
+  <li>Công cụ xác thực: Azure AI Evaluation SDK (trên 30 evaluator dựng sẵn), đánh giá trên portal, <b>continuous evaluation</b> (lấy mẫu lưu lượng sản xuất, cảnh báo Azure Monitor khi chất lượng giảm), Prompt Optimizer và Agent optimization (chỉ Foundry; chỉnh phần chỉ dẫn, không chỉnh định nghĩa tool hay schema; sao chép prompt gốc trước vì không có lịch sử phiên bản), Simulator tạo đầu vào tổng hợp và đối nghịch.</li>
+  <li><b>Khuyến nghị kiến trúc:</b> ghim cùng nhau các thành phần đã kiểm thử (model, cấu hình, prompt, điều phối, dữ liệu grounding); tránh để nền tảng tự nâng cấp model sản xuất khi chưa kiểm thử (Foundry Models API: đặt phiên bản cụ thể và không có chính sách nâng cấp; Azure OpenAI: No Auto Upgrade); ghi metadata để đối chiếu hành vi với prompt, cấu hình, model, dữ liệu.</li>
+</ul>
+<p><b>Tự kiểm tra:</b> vì sao nên dùng managed solution ở môi trường sản xuất?</p>
+<h3 class="deeph">Đi sâu 8.5: ALM cho dữ liệu và thành phần AI <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Agent trong solution:</b> không xóa được agent nằm trong managed solution; <b>managed solution không export lại được</b>. Pipelines được hỗ trợ.</li>
+  <li><b>Khi export agent:</b> instructions được đưa theo, nhưng topic tùy chỉnh và knowledge source có thể không theo. Ghi chú trong node, conversation ID, environment ID và thông tin kênh không chuyển. Sau import phải <b>cấu hình lại xác thực và publish lại</b>. Dùng "Add required objects" cho flow và environment variable. Import custom connector trước connection reference. Tên topic có dấu chấm làm hỏng export.</li>
+  <li><b>Prompt (AI Builder):</b> là một solution component, thêm bằng Add existing &gt; AI models. Phát triển ở dev/sandbox, triển khai dạng managed. Không sửa prompt đã import vì tạo unmanaged layer; tắt "Allow customizations" trong managed properties.</li>
+  <li><b>Dataset trong Foundry:</b> mỗi lần sinh dataset từ trace tạo một phiên bản mới; cả OVERWRITE (chỉ dòng mới) lẫn MERGE (phiên bản mới nhất cộng dòng mới, khử trùng lặp) đều không sửa phiên bản cũ. Nên ghim <code>agent_version</code>; <code>max_samples</code> từ 1 đến 1.000; nội dung riêng tư được che mặc định. Tính bất biến của data version đến từ kết quả tìm kiếm, chưa đọc trang gốc.</li>
+  <li>Điểm cần nhớ khi trả lời tình huống: <b>phiên bản hóa mọi thứ ảnh hưởng đến đầu ra</b> (prompt, instruction, dữ liệu đánh giá, nguồn knowledge, phiên bản model) để có thể tái hiện và hoàn tác.</li>
+</ul>
+</section>

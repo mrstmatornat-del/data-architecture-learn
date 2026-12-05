@@ -1,0 +1,95 @@
+<section class="ch" id="luyen-tap">
+  <span class="tag">Tự luyện</span>
+  <h2 class="t">Câu hỏi tự luyện</h2>
+  <p>Mười tám câu tự soạn, phủ cả phần chi tiết, viết bằng tiếng Anh như đề thi. Bấm vào câu để mở đáp án. Đây không phải đề thi thật.</p>
+
+  <details class="q"><summary>Câu 1 · Chương 1</summary>
+    <p class="qq">A retailer's returns policy exists as three versions on SharePoint. The support agent sometimes quotes the outdated one. What should you do FIRST?</p>
+    <ol><li>Fine-tune a model on all three versions.</li><li>Designate the current version as the single authoritative knowledge source and exclude the older ones.</li><li>Increase the model temperature.</li><li>Add more policy versions to improve coverage.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Lỗi nằm ở dữ liệu (timeliness, cleanliness), nên sửa nguồn. A sai vì fine-tune không giải quyết dữ kiện hay đổi. C làm câu trả lời thiếu ổn định hơn. D làm tình trạng tệ hơn.</div></details>
+
+  <details class="q"><summary>Câu 2 · Chương 2</summary>
+    <p class="qq">All employees already have Microsoft 365 Copilot licenses. HR wants an assistant that answers policy questions from one SharePoint site with the LEAST development effort. What do you recommend?</p>
+    <ol><li>Build a custom agent on Microsoft Foundry with a custom web UI.</li><li>Train a custom model on the HR documents.</li><li>Build a Copilot Studio agent hosted in a separate web app.</li><li>Extend Microsoft 365 Copilot with an agent grounded on the HR SharePoint site.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Người dùng đã ở trong Microsoft 365 và đã có license, nên extend là ít công sức nhất. A, B, C đều tốn công hơn mà không có yêu cầu nào đòi hỏi.</div></details>
+
+  <details class="q"><summary>Câu 3 · Chương 3</summary>
+    <p class="qq">A manager's TCO estimate for an AI assistant includes only license fees. Which costs are MOST likely missing?</p>
+    <ol><li>Data preparation, integration, training and change management, governance, and ongoing tuning.</li><li>Projected revenue from new customers.</li><li>Employee base salaries.</li><li>Competitors' prices.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Đây là các khoản chi phí thực sự của TCO. B là lợi ích, không phải chi phí. C và D không thuộc TCO của giải pháp.</div></details>
+
+  <details class="q"><summary>Câu 4 · Chương 4</summary>
+    <p class="qq">A bank's Copilot Studio agent must route "block my card" to exactly one approved, auditable process, while still answering other questions in natural language. Which design fits BEST?</p>
+    <ol><li>Use generative orchestration only.</li><li>Fine-tune a model on card-blocking conversations.</li><li>Create a dedicated topic for blocking cards, and let generative answers and fallback handle other questions.</li><li>Use Computer Use to operate the card system's UI.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Luồng nhạy cảm cần xác định và kiểm toán, phần còn lại để generative. A không bảo đảm đúng một luồng. B không giải quyết yêu cầu kiểm toán. D chỉ dùng khi không có API hoặc cách tích hợp ổn định hơn.</div></details>
+
+  <details class="q"><summary>Câu 5 · Chương 5</summary>
+    <p class="qq">Accounting staff re-key invoice data into a legacy desktop application that has no API and no integration options. Which approach should you propose?</p>
+    <ol><li>Build an MCP server for the application.</li><li>Use Computer Use in Copilot Studio.</li><li>Connect it to another agent through A2A.</li><li>Create a prompt action.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Không có API nên agent phải thao tác giao diện. A cần có thứ để MCP server gọi vào. C dành cho agent giao tiếp với agent. D chỉ sinh nội dung, không thao tác ứng dụng.</div></details>
+
+  <details class="q"><summary>Câu 6 · Chương 6</summary>
+    <p class="qq">Sellers work all day in Outlook and Teams and want CRM customer context there, without switching apps. Which option is MOST appropriate?</p>
+    <ol><li>Microsoft 365 Copilot for Sales connected to the CRM.</li><li>A custom model in Microsoft Foundry.</li><li>A new Power BI report.</li><li>A custom mobile app.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Agent dựng sẵn đặt dữ liệu CRM ngay trong Outlook và Teams. Các lựa chọn còn lại tốn công hơn hoặc bắt người dùng chuyển ứng dụng.</div></details>
+
+  <details class="q"><summary>Câu 7 · Chương 7</summary>
+    <p class="qq">After release, users report that an agent cites the wrong documents. Which is the MOST reliable way to measure and track this?</p>
+    <ol><li>Monitor token cost per day.</li><li>Monitor response latency.</li><li>Collect CSAT only.</li><li>Run groundedness evaluations on a golden dataset after every change.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Groundedness đo trực tiếp việc bám nguồn, chạy lặp lại được trên tập chuẩn. A và B đo vận hành. C quá gián tiếp và không chỉ ra nguyên nhân.</div></details>
+
+  <details class="q"><summary>Câu 8 · Chương 8</summary>
+    <p class="qq">A Copilot Studio agent works in Dev, but after promotion to Production every connector call fails because it still uses the developer's account. What is the BEST fix?</p>
+    <ol><li>Rebuild the agent manually in Production.</li><li>Export it as an unmanaged solution and edit in Production.</li><li>Use connection references and environment variables in a managed solution, with values set per environment.</li><li>Disable the connectors in Production.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Cấu hình riêng cho từng môi trường tách khỏi gói triển khai. A và B làm mất tính lặp lại và kiểm soát. D làm agent mất chức năng.</div></details>
+
+  <details class="q"><summary>Câu 9 · Chương 9</summary>
+    <p class="qq">An agent summarizes incoming emails and can send emails. An attacker hides instructions in an email telling it to forward contracts externally. Which mitigation is BEST?</p>
+    <ol><li>Switch to a larger model.</li><li>Enable prompt-attack detection, treat retrieved content as data, apply least privilege, and require human approval for outbound sends.</li><li>Hide the system prompt.</li><li>Add more knowledge sources.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Đây là tổ hợp kiểm soát có tính cấu trúc cho tấn công gián tiếp. A và C không chặn được tấn công. D không liên quan.</div></details>
+
+  <details class="q"><summary>Câu 10 · Chương 2</summary>
+    <p class="qq">A team must build an agent for long-running accounts-payable reconciliation that needs reasoning models, persistent memory and parallel work. Which Copilot Studio harness fits BEST?</p>
+    <ol><li>Standard harness.</li><li>Customer Conversation harness.</li><li>Microsoft Copilot harness.</li><li>A basic voice agent.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Tác vụ dài, nhiều phối hợp, cần suy luận và bộ nhớ bền là đặc điểm của Microsoft Copilot harness (reasoning model chỉ có ở harness này). Standard harness hợp tác vụ ngắn, có ranh giới. Customer Conversation harness dành cho voice và chat với khách hàng.</div></details>
+
+  <details class="q"><summary>Câu 11 · Chương 3 và 9</summary>
+    <p class="qq">Regulations require prompts to be processed only inside the EU. Which Foundry deployment type should you AVOID?</p>
+    <ol><li>Global Standard.</li><li>Data Zone Standard (EU).</li><li>Standard deployed in an EU geography.</li><li>Data Zone Provisioned (EU).</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Suy luận Global có thể xử lý ở bất kỳ region. B và D giữ trong data zone EU, C giữ trong geography. Azure Policy có thể chặn hẳn kiểu Global.</div></details>
+
+  <details class="q"><summary>Câu 12 · Chương 9</summary>
+    <p class="qq">A tenant admin must guarantee that every Copilot Studio agent in the tenant requires Microsoft Entra ID sign-in. What should the admin do?</p>
+    <ol><li>Disable generative AI features.</li><li>Enable Customer Lockbox.</li><li>Apply sensitivity labels to all agents.</li><li>Create a data policy that blocks the "Chat without Microsoft Entra ID authentication" connector, scoped to all environments.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Data policy phạm vi toàn tenant được thực thi theo thời gian thực và ép agent phải xác thực. A không liên quan tới xác thực. B bảo vệ truy cập của nhân viên Microsoft. C là nhãn nhạy cảm cho nội dung, không điều khiển xác thực agent.</div></details>
+
+  <details class="q"><summary>Câu 13 · Chương 9</summary>
+    <p class="qq">An agent summarizes web pages. Hidden text on a page tries to change the agent's behavior. Which Prompt Shields input should you scan, and what should you check about the default?</p>
+    <ol><li>The userPrompt field; user prompt detection is off by default.</li><li>The documents field (indirect attack detection); in Foundry, document detection is off by default, so enable it.</li><li>Groundedness detection; it is on by default.</li><li>Protected material detection; it is on by default.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Chỉ dẫn ẩn trong nội dung truy xuất là indirect (document) attack, gửi qua trường documents. Trong Foundry, phát hiện document tắt mặc định còn phát hiện user prompt bật mặc định. A sai về loại tấn công và mặc định. C và D không phải để chặn tấn công prompt.</div></details>
+
+  <details class="q"><summary>Câu 14 · Chương 6</summary>
+    <p class="qq">In Dynamics 365 finance and operations, users want in-app help to answer from internal SharePoint procedures, and a separate agent chat that answers live on-hand inventory questions. Which design is correct?</p>
+    <ol><li>Use Dataverse virtual entities as the knowledge source for both.</li><li>Use dual-write for in-app help only.</li><li>Enable AI general knowledge for both and add no other sources.</li><li>For in-app help, upload files or add a SharePoint topic in the Copilot Studio agent; for agent chat, add the virtual entities as a Dynamics 365 knowledge source.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Virtual entity dùng được cho agent chat nhưng <b>chưa được hỗ trợ</b> làm knowledge cho in-app help; in-app help dùng tệp tải lên hoặc topic SharePoint. A sai vì virtual entity không dùng được cho in-app help. B không liên quan tới in-app help. C làm tăng nguy cơ trả lời sai và không thêm nguồn nào.</div></details>
+
+  <details class="q"><summary>Câu 15 · Chương 6</summary>
+    <p class="qq">Sellers call a custom column "custom revenue" but ask Copilot in Dynamics 365 Sales about "opportunity revenue". How should an admin teach Copilot this term, and what is required?</p>
+    <ol><li>Rename the column in the app designer.</li><li>Fine-tune a language model on sales emails.</li><li>In Copilot Studio, add a synonym under the SalesSpecificQnA knowledge item and publish; the admin needs the Copilot Studio Author role.</li><li>Create a Power Automate flow that rewrites questions.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Synonym là tên khác của một cột, cấu hình trong Copilot Studio ở SalesSpecificQnA và cần vai trò Copilot Studio Author. A phá vỡ dữ liệu hiện có. B quá nặng và không cần thiết. D không phải cơ chế hỗ trợ. (Với Salesforce thì synonym không được hỗ trợ.)</div></details>
+
+  <details class="q"><summary>Câu 16 · Chương 2</summary>
+    <p class="qq">A company needs an agent that proactively posts messages in a Teams channel without waiting for a user prompt, using its own orchestration logic. Which approach fits?</p>
+    <ol><li>A declarative agent built with Agent Builder.</li><li>A custom engine agent.</li><li>A prompt-and-response agent in Microsoft 365 Copilot.</li><li>A plugin only.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Declarative agent chỉ phản hồi khi người dùng khởi tạo; chỉ custom engine agent hỗ trợ tương tác chủ động và điều phối riêng. Các lựa chọn còn lại không có khả năng nhắn chủ động.</div></details>
+
+  <details class="q"><summary>Câu 17 · Chương 6</summary>
+    <p class="qq">While testing, handoff from a Copilot Studio agent to Dynamics 365 Customer Service keeps failing. The tester embedded the agent using the Copilot Studio embed code. What should be done?</p>
+    <ol><li>Increase Copilot credits.</li><li>Switch the agent to classic orchestration.</li><li>Test using the embed code from the Dynamics 365 chat widget.</li><li>Remove the escalation article.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Embed code của Copilot Studio làm hỏng handoff; cần thử bằng embed code của chat widget Dynamics 365. Credit và kiểu điều phối không liên quan; xóa escalation article càng làm mất khả năng chuyển người.</div></details>
+
+  <details class="q"><summary>Câu 18 · Chương 3</summary>
+    <p class="qq">An architect deploys model router as Data Zone Standard, but Claude models are never selected even though they are in the subset. What is the reason?</p>
+    <ol><li>A Data Zone Standard router does not route to Claude models.</li><li>Balanced mode always excludes Claude.</li><li>Azure Policy filters Claude at request time.</li><li>Claude's context window is too small.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Router Data Zone Standard không định tuyến tới Claude; Claude cần deployment Global Standard khớp trong cùng tài nguyên. B sai vì chế độ không loại một họ model. C sai vì Azure Policy chỉ đánh giá lúc tạo hoặc cập nhật deployment. D không phải lý do.</div></details>
+</section>

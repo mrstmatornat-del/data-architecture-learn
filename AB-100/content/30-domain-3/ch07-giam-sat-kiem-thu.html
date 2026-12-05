@@ -1,0 +1,128 @@
+<section class="ch" id="ch7">
+  <span class="tag">Domain 3 · Deploy</span>
+  <h2 class="t">7. Giám sát, tinh chỉnh và kiểm thử</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Quy trình và công cụ giám sát agent; phân tích backlog và phản hồi người dùng</li>
+    <li>Diễn giải telemetry để tinh chỉnh</li>
+    <li>Quy trình và chỉ số kiểm thử agent; tiêu chí xác thực custom model</li>
+    <li>Kịch bản kiểm thử end-to-end qua nhiều ứng dụng Dynamics 365; dùng Copilot tạo test case</li></ul></div>
+
+  <figure>
+    <svg viewBox="0 0 640 120" role="img" aria-labelledby="f8t">
+      <title id="f8t">Vòng lặp cải tiến: telemetry, phân tích, tinh chỉnh, kiểm thử, triển khai, rồi quay lại telemetry</title>
+      <rect class="bx" x="10" y="14" width="110" height="44" rx="8"/><text x="65" y="41" text-anchor="middle" class="b">Telemetry</text>
+      <rect class="bx" x="140" y="14" width="110" height="44" rx="8"/><text x="195" y="41" text-anchor="middle" class="b">Phân tích</text>
+      <rect class="ac" x="270" y="14" width="110" height="44" rx="8"/><text x="325" y="41" text-anchor="middle" class="b">Tinh chỉnh</text>
+      <rect class="bx" x="400" y="14" width="110" height="44" rx="8"/><text x="455" y="41" text-anchor="middle" class="b">Kiểm thử</text>
+      <rect class="gd" x="530" y="14" width="100" height="44" rx="8"/><text x="580" y="41" text-anchor="middle" class="b">Triển khai</text>
+      <line class="ln" x1="120" y1="36" x2="138" y2="36" marker-end="url(#ah)"/>
+      <line class="ln" x1="250" y1="36" x2="268" y2="36" marker-end="url(#ah)"/>
+      <line class="ln" x1="380" y1="36" x2="398" y2="36" marker-end="url(#ah)"/>
+      <line class="ln" x1="510" y1="36" x2="528" y2="36" marker-end="url(#ah)"/>
+      <path class="ln" d="M580 58 V98 H65 V60" marker-end="url(#ah)"/>
+      <text x="322" y="92" text-anchor="middle" class="s">Vòng lặp liên tục sau mỗi thay đổi</text>
+    </svg>
+    <figcaption>Hình 8. Giám sát không phải việc làm một lần sau khi go-live.</figcaption>
+  </figure>
+
+  <h3>Cần đo gì</h3>
+  <div class="tw"><table>
+    <tr><th>Nhóm</th><th>Chỉ số ví dụ</th></tr>
+    <tr><td>Chất lượng</td><td>Groundedness (bám nguồn), relevance, coherence, tỷ lệ hoàn thành tác vụ</td></tr>
+    <tr><td>Trải nghiệm</td><td>Mức hài lòng (CSAT), tỷ lệ chuyển cho người thật, tỷ lệ bỏ cuộc giữa chừng, phản hồi thumbs up/down</td></tr>
+    <tr><td>Vận hành</td><td>Độ trễ, lỗi, lượng token và chi phí, mức sử dụng</td></tr>
+    <tr><td>An toàn</td><td>Số lần bị chặn bởi bộ lọc, nỗ lực prompt injection phát hiện được</td></tr>
+  </table></div>
+  <p>Công cụ thường gặp: phân tích tích hợp sẵn của Copilot Studio, Application Insights và tracing cho agent trên Foundry, công cụ evaluation của Foundry, trung tâm quản trị Power Platform. Telemetry cho thấy "cái gì sai"; phản hồi người dùng và backlog cho biết "vì sao sai".</p>
+
+  <h3>Kiểm thử</h3>
+  <ul>
+    <li>Dựng <b>golden dataset</b>: bộ câu hỏi thực tế kèm đáp án mong đợi hoặc tiêu chí chấm, chạy lại sau mỗi thay đổi (regression).</li>
+    <li>Gồm cả ca bình thường, ca biên, ca đối nghịch (prompt injection, câu hỏi ngoài phạm vi).</li>
+    <li>Có thể dùng Copilot để sinh test case ban đầu, nhưng con người rà soát trước khi dùng.</li>
+    <li><b>Custom model</b>: đặt tiêu chí chấp nhận trước (độ chính xác, precision và recall, thiên lệch giữa nhóm người dùng), đo trên tập dữ liệu giữ riêng (holdout), so với baseline.</li>
+    <li><b>End-to-end nhiều ứng dụng Dynamics 365</b>: kiểm thử theo quy trình xuyên suốt (từ lead đến đơn hàng đến hóa đơn), không chỉ từng ứng dụng riêng lẻ.</li>
+  </ul>
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Sau khi go-live, tỷ lệ chuyển cho người thật tăng từ 20% lên 35%. Telemetry cho thấy cụm câu hỏi về "đổi trả hàng online" thất bại. Backlog xác nhận tài liệu chính sách mới chưa được index. Sửa nguồn dữ liệu, chạy lại golden dataset, thấy groundedness tăng, mới triển khai.</p></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề hỏi "cách đáng tin cậy để biết agent bám nguồn" thì chọn đánh giá groundedness trên tập kiểm thử, không chọn "xem vài cuộc hội thoại mẫu".</p></div>
+  <h3 class="deeph">Đi sâu 7.1: Phân tích Copilot Studio <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+  <tr><th>Mục</th><th>Điều cần nhớ</th></tr>
+  <tr><td>Thời gian lưu</td><td>Dữ liệu Monitor tới 360 ngày; chi tiết phiên và transcript 28 ngày. Mốc giờ UTC.</td></tr>
+  <tr><td>Kết quả phiên</td><td>Escalated, Resolved, Abandoned</td></tr>
+  <tr><td>CSAT</td><td>Điểm từ khảo sát người dùng. Topic Monitor chỉ áp dụng cho agent standard harness; agent generative orchestration dùng conversation outcomes và themes.</td></tr>
+  <tr><td>Hết phiên</td><td>Conversation hết hạn sau 30 phút không hoạt động; kênh điện thoại sau 3 phút kể từ sự kiện End Conversation</td></tr>
+  <tr><td>Active users</td><td>Có DAU, MAU. Chỉ đo được khi agent <b>yêu cầu xác thực</b></td></tr>
+  <tr><td>Tần suất cập nhật</td><td>Chỉ số chung tới 2 giờ; chỉ số AI (chất lượng phản hồi, cảm xúc, phân loại chủ đề) hằng ngày; theme hằng tuần; chi phí vài giờ</td></tr>
+  <tr><td>Quyền xem</td><td>Vai trò chia sẻ Analytics Viewer (xem Monitor, chỉ cấp cho cá nhân, không cấp cho nhóm). Xem transcript cần thêm vai trò bảo mật Bot Transcript Viewer.</td></tr>
+  <tr><td>Lưu ý</td><td>Hoạt động trong test panel không hiển thị trên Monitor. Dữ liệu có thể trễ tới 1 giờ sau khi phiên kết thúc.</td></tr>
+</table></div>
+<p>Còn có: gỡ lỗi bằng <b>activity trace</b>, tóm tắt nhận xét khách hàng (preview), và tab Evaluations để chạy đánh giá có hệ thống.</p>
+<h3 class="deeph">Đi sâu 7.2: Foundry tracing và evaluation <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Tracing</b> GA cho prompt, hosted và external agent; workflow agent ở preview. Telemetry đi tới <b>Application Insights</b> theo chuẩn <b>OpenTelemetry</b>. Cách khuyến nghị là tracing phía máy chủ: kết nối một tài nguyên Application Insights vào project là tự bật, không cần sửa mã. Cần vai trò Log Analytics Reader. Portal giữ trace 90 ngày.</li>
+  <li><b>Evaluation:</b> đánh giá chính khuyến nghị là <b>rubric evaluator</b> (tập các chiều chấm điểm có trọng số, một LLM làm giám khảo), kết hợp evaluator có sẵn (agent, chất lượng, độ giống văn bản, an toàn) và evaluator tùy biến. Mỗi chiều chấm 1–5; điểm tổng là trung bình có trọng số, chuẩn hóa về 0–1. Tên evaluator có sẵn có tiền tố <code>builtin.</code> (ví dụ coherence, violence). Dữ liệu là tệp JSONL, mỗi dòng có trường <code>query</code>.</li>
+  <li>Có thể gắn đánh giá vào <b>GitHub Actions</b> làm cổng chất lượng, và chạy <b>continuous/scheduled evaluation</b> để giám sát sản xuất. Ví dụ trên trang dùng ngưỡng đạt 85% tuân thủ tác vụ.</li>
+</ul>
+<h3 class="deeph">Đi sâu 7.3: Kiểm thử trong Copilot Studio <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Test set</b> tạo từ tệp CSV, câu hỏi do AI sinh, hoặc ca tự viết. Kết quả lưu <b>89 ngày</b> trong Copilot Studio nên cần xuất ra. Mỗi lần đánh giá tốn Copilot Credits.</li>
+  <li>Đổi model là một lần phát hành: model mặc định được nâng cấp có thể giữ ở model hiện tại tối đa 30 ngày để bạn kịp kiểm thử hồi quy.</li>
+</ul>
+<h3 class="deeph">Đi sâu 7.4: AI Red Teaming Agent <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li>Xây trên <b>PyRIT</b> và Risk and Safety Evaluations. Chỉ số chính: <b>Attack Success Rate (ASR)</b> = số tấn công thành công ÷ tổng số tấn công.</li>
+  <li>Mười nhóm rủi ro. Nhóm áp dụng cho model và agent: Hateful and Unfair, Sexual, Violent, Self-Harm-Related, Protected Materials, Code vulnerability, Ungrounded attributes. Nhóm chỉ cho agent: Prohibited actions, Sensitive data leakage, Task adherence.</li>
+  <li>Chiến lược tấn công gồm Base64, ROT13, Flip, Leetspeak, Jailbreak, Indirect Jailbreak (XPIA), Multi-turn, Crescendo.</li>
+  <li>Chạy trong <b>"purple environment"</b>: môi trường không phải sản xuất nhưng có tài nguyên giống sản xuất.</li>
+  <li>Giới hạn: dữ liệu tổng hợp, một số nhóm chỉ đơn lượt và tiếng Anh, kết quả không hoàn toàn xác định nên phải rà soát; không hỗ trợ workflow agent, agent ngoài Foundry, function tool call, connected agent, computer use. Red teaming trên cloud chỉ ở vài region và chỉ văn bản.</li>
+</ul>
+<div class="box trap"><strong class="k">Bẫy thi</strong><p>Đo "tỷ lệ tấn công thành công" thì là ASR, không phải groundedness. Đo "bám nguồn" thì là groundedness. Đừng nhầm hai loại chỉ số này.</p></div>
+<p><b>Tự kiểm tra:</b> vì sao cần dữ liệu holdout khi xác thực custom model?</p>
+<h3 class="deeph">Đi sâu 7.5: Phân tích phản hồi và backlog cải tiến <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Monitor trong Copilot Studio:</b> dữ liệu phân tích giữ 360 ngày; transcript và chi tiết phiên chỉ 28 ngày. Hoạt động trong test panel không được tính. Vai trò <b>Analytics Viewer</b> chỉ xem; đọc bình luận cần <b>Bot Transcript Viewer</b>.</li>
+  <li><b>Themes (preview):</b> chỉ gom các câu hỏi đã kích hoạt câu trả lời generative. Cần ít nhất <b>50 câu hỏi từ 50 phiên trong 7 ngày</b>; gợi ý tối đa <b>10 theme</b>. Phần còn lại vào "Unclassified". Một câu có thể thuộc nhiều theme. Xem chi tiết cần bật transcript Dataverse.</li>
+  <li><b>Vòng lặp backlog:</b> mở theme yếu, bấm <b>Evaluate</b> để dựng bộ test tối đa 100 câu từ dữ liệu thật, sửa agent, chạy lại đánh giá. Đây là cách "biến phản hồi thành backlog" mà đề hay hỏi.</li>
+  <li><b>Tần suất làm mới:</b> chỉ số chung tối đa 2 giờ; chỉ số AI (chất lượng, sentiment, phân loại theme, custom metric) hằng ngày; sinh theme hằng tuần.</li>
+  <li><b>Foundry:</b> dashboard giám sát agent cần Application Insights nối với project; hiển thị token, độ trễ, tỷ lệ chạy thành công, điểm đánh giá, kết quả red team. Trang nêu ngưỡng gợi ý: độ trễ trên 10 giây đáng ngờ, tỷ lệ thành công dưới 95% cần điều tra.</li>
+  <li><b>Copilot Analytics / Viva Insights:</b> bảng Agent Dashboard cần ít nhất <b>50 license Microsoft 365 Copilot</b>, hiển thị 28 ngày gần nhất, trễ tối đa 6 ngày; nhóm nhỏ bị ẩn vì riêng tư. Đang preview, và báo cáo agent chuyển dần sang Agent 365 Dashboard.</li>
+</ul>
+<h3 class="deeph">Đi sâu 7.6: Diễn giải telemetry <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+<tr><th>Chỉ số</th><th>Ý nghĩa và điểm dễ nhầm</th></tr>
+<tr><td>Resolved</td><td>Đã xác nhận hoặc <b>ngầm hiểu</b> (classic: End of Conversation kích hoạt rồi phiên hết hạn không phản hồi; generative: phiên hết hạn khi không còn plan đang chạy).</td></tr>
+<tr><td>Escalated</td><td>Ba lý do: hệ thống chủ ý, hệ thống ngoài ý muốn (người dùng bị kẹt), người dùng yêu cầu. Escalation "ngoài ý muốn" là tín hiệu cần sửa agent.</td></tr>
+<tr><td>Abandoned</td><td>Phiên đã tương tác nhưng hết hạn sau <b>30 phút</b> không giải quyết, không chuyển người. Kênh điện thoại là 3 phút.</td></tr>
+<tr><td>Unengaged</td><td>Phiên không có tương tác đáng kể.</td></tr>
+<tr><td>CSAT</td><td>Điểm trên 5 từ người trả lời khảo sát: 1–2 không hài lòng, 3 trung lập, 4–5 hài lòng.</td></tr>
+<tr><td>Answer quality</td><td>AI lấy mẫu và đánh giá độ đầy đủ, liên quan, groundedness, gắn nhãn Good hoặc Poor.</td></tr>
+<tr><td>Sentiment, custom metrics</td><td>Đang preview. Custom metric tối đa 3, định nghĩa bằng ngôn ngữ tự nhiên.</td></tr>
+<tr><td>DAU/MAU</td><td>Chỉ có ý nghĩa khi người dùng đã xác thực.</td></tr>
+</table></div>
+<ul>
+  <li><b>Application Insights:</b> cấu hình ở Settings &gt; Advanced bằng connection string; truy vấn bảng <code>customEvents</code> bằng KQL; dimension <code>designMode</code> giúp loại lưu lượng test. Admin có thể chặn connector này bằng DLP.</li>
+  <li><b>Monitor theo topic chỉ hợp với Standard harness;</b> với generative orchestration hãy nhìn outcome và theme.</li>
+</ul>
+<h3 class="deeph">Đi sâu 7.7: Tiêu chí xác thực model tùy chỉnh trong Foundry <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+<tr><th>Nhóm evaluator</th><th>Thang điểm và ngưỡng mặc định</th></tr>
+<tr><td>Coherence, Fluency</td><td>LLM làm giám khảo, thang 1–5, đạt khi từ 3; chỉ tiếng Anh; kém tin cậy với câu trả lời dưới khoảng 20 token.</td></tr>
+<tr><td>Groundedness, Relevance, Retrieval (RAG)</td><td>1–5, ngưỡng 3. Groundedness đo "không nói ngoài ngữ cảnh". Response Completeness (preview) là phía recall, cần ground truth.</td></tr>
+<tr><td>Similarity</td><td>1–5, ngưỡng 3 (so ngữ nghĩa bằng LLM).</td></tr>
+<tr><td>F1, BLEU, GLEU, ROUGE, METEOR</td><td>0–1, ngưỡng mặc định 0.5. F1 là trùng token: precision = từ chung / từ sinh ra; recall = từ chung / từ trong đáp án chuẩn.</td></tr>
+<tr><td>Safety (bạo lực, tình dục, tự hại, thù ghét)</td><td>Thang 0–7, <b>điểm thấp mới tốt</b>; đạt khi không vượt ngưỡng mặc định 3.</td></tr>
+</table></div>
+<div class="box trap"><b>Bẫy:</b> với safety, điểm cao là xấu; với coherence, groundedness, relevance, điểm cao là tốt. Evaluator dạng chữ như F1 hoặc BLEU cần đáp án chuẩn, còn evaluator LLM-as-judge thì cần một deployment làm giám khảo (riêng safety chạy trên model do Foundry lưu trữ).</div>
+<h3 class="deeph">Đi sâu 7.8: Tạo test case và kiểm thử end-to-end <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Test set trong Copilot Studio:</b> tối đa <b>100 case</b>. Cách tạo: quick set (10 câu do AI sinh), sinh từ knowledge hoặc topic, từ test chat, nhập CSV (cột Question và Expected response, tối đa 1.000 ký tự mỗi câu), thủ công, hoặc từ theme. Tệp nguồn tối đa 5 MB, chỉ từng tệp SharePoint đơn lẻ. Kết quả giữ <b>89 ngày</b>, nên xuất CSV nếu cần giữ.</li>
+  <li><b>Phương pháp chấm:</b> general quality (relevance, groundedness, completeness, abstention, phải đạt tất cả), content safety, compare meaning (điểm đạt mặc định 50), capability use, keyword match, text similarity (cosine 0–1), exact match, classification. Bẫy: general quality có thể đánh dấu sai một lời từ chối hợp lý; dùng classification cho trường hợp đó.</li>
+  <li>Test chạy bằng kết nối của người đang đăng nhập, và case sinh ra có thể chứa dữ liệu nhạy cảm. Evaluation của Copilot Studio được ghi là <b>preview</b>.</li>
+  <li><b>Test panel chỉ dùng lúc thiết kế:</b> trigger không hoạt động (inactivity, timer), nên phải thử trên kênh đã publish.</li>
+  <li><b>RSAT (Finance and Operations):</b> ghi tác vụ bằng Task recorder rồi chạy tự động như kiểm thử chu trình nghiệp vụ hoặc UAT, tích hợp Azure DevOps. Không dùng cho unit test (SysTest). Trang ghi RSAT đã bị đánh dấu ngừng, <b>không hỗ trợ sau 15/5/2027</b>.</li>
+  <li><b>Power Apps Test Engine</b> đã bị ngừng (4/2026); hướng thay thế là mẫu Power Platform Playwright.</li>
+  <li>Kiểm thử xuyên nhiều app Dynamics 365: tôi không tìm thấy trang hướng dẫn chính thức riêng. Nguyên tắc chung: kiểm thử theo luồng nghiệp vụ từ đầu đến cuối (ví dụ lead đến đơn hàng đến hóa đơn), dùng chung dữ liệu Dataverse, kiểm tra điểm bàn giao giữa các app. <span class="u">kiến thức nền</span></li>
+  <li><b>Thực hành tốt cho prompt Copilot:</b> khung bốn yếu tố <b>mục tiêu, ngữ cảnh, nguồn, kỳ vọng</b>; rõ ràng, ngắn gọn, lặp lại để tinh chỉnh. Chỉ thấy qua kết quả tìm kiếm, chưa đọc trang gốc. <span class="u">kiến thức nền</span></li>
+</ul>
+</section>

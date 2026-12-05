@@ -1,0 +1,174 @@
+<section class="ch" id="ch1">
+  <span class="tag">Domain 1 · Plan</span>
+  <h2 class="t">1. Phân tích yêu cầu và dữ liệu grounding</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Đánh giá việc dùng agent cho task automation, data analytics, decision-making</li>
+    <li>Rà soát dữ liệu grounding: accuracy, relevance, timeliness, cleanliness, availability</li>
+    <li>Tổ chức dữ liệu để các hệ thống AI khác dùng được</li></ul></div>
+
+  <h3>Agent giúp được gì?</h3>
+  <p><b>Grounding</b> nghĩa là cho AI trả lời dựa trên dữ liệu thật của doanh nghiệp, thay vì chỉ dựa vào trí nhớ của model. Trước khi chọn công nghệ, hãy xác định agent phục vụ loại nhu cầu nào:</p>
+  <div class="tw"><table>
+    <tr><th>Nhu cầu</th><th>Agent làm gì</th><th>Ví dụ</th></tr>
+    <tr><td>Task automation</td><td>Thực hiện chuỗi bước lặp lại</td><td>Tạo đơn hàng từ email khách</td></tr>
+    <tr><td>Data analytics</td><td>Truy vấn, tóm tắt, giải thích số liệu</td><td>"Doanh thu quý này giảm vì đâu?"</td></tr>
+    <tr><td>Decision-making</td><td>Đề xuất hành động, con người quyết định</td><td>Gợi ý ưu tiên lead cho sales</td></tr>
+  </table></div>
+
+  <h3>Năm tiêu chí chất lượng dữ liệu grounding</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Câu hỏi cần trả lời</th><th>Dấu hiệu lỗi</th></tr>
+    <tr><td>Accuracy</td><td>Dữ liệu có đúng không?</td><td>Giá sản phẩm sai trong catalog</td></tr>
+    <tr><td>Relevance</td><td>Có liên quan đến câu hỏi của người dùng không?</td><td>Agent trích nguyên tài liệu 200 trang cho câu hỏi 1 dòng</td></tr>
+    <tr><td>Timeliness</td><td>Có mới không?</td><td>Trích chính sách đã hết hiệu lực</td></tr>
+    <tr><td>Cleanliness</td><td>Có trùng lặp, thiếu, sai định dạng không?</td><td>3 phiên bản của cùng một quy định</td></tr>
+    <tr><td>Availability</td><td>Agent có truy cập được, đúng quyền, đúng lúc không?</td><td>Dữ liệu nằm trong hệ thống không có API hoặc connector</td></tr>
+  </table></div>
+
+  <figure>
+    <svg viewBox="0 0 650 120" role="img" aria-labelledby="f2t">
+      <title id="f2t">Luồng dữ liệu grounding: nguồn dữ liệu, làm sạch và tổ chức, index hoặc kết nối, agent</title>
+      <rect class="bx" x="10" y="25" width="135" height="70" rx="8"/>
+      <text x="77" y="52" text-anchor="middle" class="b">Nguồn dữ liệu</text>
+      <text x="77" y="72" text-anchor="middle" class="s">SharePoint, Dataverse, ERP</text>
+      <rect class="ac" x="175" y="25" width="135" height="70" rx="8"/>
+      <text x="242" y="52" text-anchor="middle" class="b">Làm sạch, tổ chức</text>
+      <text x="242" y="72" text-anchor="middle" class="s">trùng lặp, metadata, quyền</text>
+      <rect class="ac" x="340" y="25" width="135" height="70" rx="8"/>
+      <text x="407" y="52" text-anchor="middle" class="b">Index / kết nối</text>
+      <text x="407" y="72" text-anchor="middle" class="s">AI Search, connector</text>
+      <rect class="gd" x="505" y="25" width="135" height="70" rx="8"/>
+      <text x="572" y="52" text-anchor="middle" class="b">Agent</text>
+      <text x="572" y="72" text-anchor="middle" class="s">trả lời kèm nguồn</text>
+      <line class="ln" x1="145" y1="60" x2="173" y2="60" marker-end="url(#ah)"/>
+      <line class="ln" x1="310" y1="60" x2="338" y2="60" marker-end="url(#ah)"/>
+      <line class="ln" x1="475" y1="60" x2="503" y2="60" marker-end="url(#ah)"/>
+    </svg>
+    <figcaption>Hình 2. Chất lượng câu trả lời của agent bị giới hạn bởi bước "làm sạch, tổ chức".</figcaption>
+  </figure>
+
+  <h3>Tổ chức dữ liệu cho các hệ thống AI khác</h3>
+  <ul>
+    <li>Một nguồn chuẩn (single source of truth) cho mỗi loại thông tin, có chủ sở hữu rõ ràng.</li>
+    <li>Gắn metadata: ngày hiệu lực, phòng ban, mức bảo mật. Metadata giúp lọc đúng và áp quyền đúng.</li>
+    <li>Mở dữ liệu qua giao diện chuẩn (API, Dataverse, connector, index) để nhiều agent cùng dùng, tránh mỗi agent tự sao chép một bản.</li>
+  </ul>
+
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Minh Long Retail có chính sách đổi trả ở 3 file trên SharePoint, mỗi file một năm. Chatbot trích nhầm bản 2022. Cách sửa: chỉ định bản hiện hành là nguồn duy nhất, lưu trữ các bản cũ ngoài phạm vi index, gắn ngày hiệu lực. Không cần huấn luyện lại model.</p></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Kiến thức thay đổi thường xuyên thì dùng grounding (truy xuất lúc hỏi), không fine-tune để "nhồi" sự kiện vào model. Fine-tune hợp với việc thay đổi phong cách hoặc kỹ năng chuyên biệt, không phải với dữ kiện hay đổi.</p></div>
+  <h3 class="deeph">Đi sâu 1.1: RAG, cách grounding hoạt động <span class="u">kiến thức nền</span></h3>
+<p><b>RAG (retrieval-augmented generation)</b> gồm ba bước: (1) <b>truy xuất</b> các đoạn liên quan từ kho dữ liệu theo câu hỏi, (2) <b>bổ sung</b> các đoạn đó vào prompt, (3) model <b>sinh</b> câu trả lời dựa trên chúng và trích nguồn. Chất lượng phụ thuộc vào bước 1: nếu truy xuất sai đoạn thì model có giỏi đến đâu cũng trả lời sai.</p>
+<div class="tw"><table>
+  <tr><th>Quyết định thiết kế</th><th>Cần cân nhắc</th></tr>
+  <tr><td>Chia đoạn (chunking)</td><td>Đoạn quá dài làm loãng ngữ cảnh, quá ngắn làm mất ý. Giữ tiêu đề và metadata đi kèm đoạn.</td></tr>
+  <tr><td>Cách tìm</td><td>Từ khóa, vector (ngữ nghĩa) hoặc kết hợp (hybrid). Hybrid thường bắt cả mã sản phẩm lẫn ý nghĩa.</td></tr>
+  <tr><td>Quyền truy cập</td><td>Chỉ trả về nội dung người hỏi được phép xem (security trimming).</td></tr>
+  <tr><td>Trích dẫn</td><td>Luôn gắn nguồn để người dùng kiểm chứng. Không có nguồn thì nên từ chối thay vì bịa.</td></tr>
+  <tr><td>Độ mới</td><td>Lịch làm mới index phải khớp tốc độ thay đổi của dữ liệu.</td></tr>
+</table></div>
+
+<h3 class="deeph">Đi sâu 1.2: Knowledge source trong Copilot Studio <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+  <tr><th>Loại knowledge source</th><th>Cách lấy dữ liệu</th></tr>
+  <tr><td>Public website</td><td>Tìm qua Bing</td></tr>
+  <tr><td>Documents</td><td>Tệp tải lên, lưu trong Dataverse</td></tr>
+  <tr><td>SharePoint</td><td>Graph Search</td></tr>
+  <tr><td>Dataverse</td><td>RAG trên bảng Dataverse</td></tr>
+  <tr><td>Enterprise data</td><td>Qua Microsoft 365 Copilot connectors</td></tr>
+</table></div>
+<p>Giới hạn thay đổi theo chế độ điều phối (đây là loại con số hay bị hỏi):</p>
+<div class="tw"><table>
+  <tr><th>Nguồn</th><th>Generative orchestration</th><th>Classic orchestration</th></tr>
+  <tr><td>Public website</td><td>25</td><td>4</td></tr>
+  <tr><td>SharePoint</td><td>25 URL</td><td>4 mỗi node</td></tr>
+  <tr><td>Dataverse</td><td>Không giới hạn</td><td>2 nguồn, mỗi nguồn tối đa 15 bảng</td></tr>
+  <tr><td>Documents, connectors</td><td>Tất cả / không giới hạn</td><td>Theo node</td></tr>
+</table></div>
+<ul>
+  <li>Khi có hơn 25 nguồn, generative orchestration dùng một model GPT nội bộ để lọc bớt. Tệp tải lên không tính vào giới hạn này.</li>
+  <li><b>Allow ungrounded responses</b> (cần generative orchestration): khi <b>tắt</b>, lượt nào không dùng knowledge hoặc tool đều bị chặn và topic Fallback được kích hoạt. Khi tắt, câu trả lời lấy từ nguồn phải có trích dẫn trong văn bản, nếu không sẽ bị giữ lại. Khi <b>bật</b>, agent có thể trả lời câu hỏi chung bằng kiến thức của model.</li>
+  <li><b>Use information from the web</b> dùng Grounding with Bing Search, cần generative orchestration.</li>
+  <li>Custom data và Bing Custom Search không hỗ trợ trong generative orchestration, phải dùng node generative answers. Official sources cũng không tương thích với generative orchestration.</li>
+  <li>Mức moderation từ Low tới High, mặc định High. Cài đặt ở cấp topic ghi đè cấp agent.</li>
+  <li>Tenant graph grounding với semantic search cần "Authenticate with Microsoft". Tệp tối đa 200 MB, riêng PDF, PPTX, DOCX tối đa 512 MB. Trên Teams, mỗi câu trả lời hiển thị tối đa 20 trích dẫn.</li>
+</ul>
+<div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề cho agent dùng 40 website làm nguồn rồi hỏi vì sao hoạt động không như mong đợi: nhớ giới hạn 25 (generative) và 4 (classic).</p></div>
+
+<h3 class="deeph">Đi sâu 1.3: CAF cho AI, năm giai đoạn Plan, Ready, Govern, Secure, Manage <span class="v">đã đối chiếu Learn</span></h3>
+<p>Trang CAF về AI có năm giai đoạn: <b>Plan, Ready, Govern, Secure, Manage</b>. Phần "How to adopt AI" gộp thành ba bước: AI planning, AI ready, và AI govern/secure/manage. Mỗi bước xây trên bước trước.</p>
+<h3>Plan: bảy hoạt động theo thứ tự</h3>
+<ol>
+  <li><b>Nhận diện use case</b>: xuất phát từ vấn đề kinh doanh. Phân loại "Individual work" hay "Business automation", và dùng generative AI (không xác định) hay nongenerative AI (xác định).</li>
+  <li><b>Đánh giá kỹ năng AI</b>: bảng trưởng thành bốn mức. Mức 2 gồm fine-tune model; mức 3 gồm ứng dụng generative AI với RAG trên Foundry; mức 4 là huấn luyện quy mô lớn trên VM, AKS hoặc Container Apps. Đồng thời kiểm kê dữ liệu và rà soát hạ tầng.</li>
+  <li><b>Có được kỹ năng AI</b>: đào tạo, tuyển dụng, dùng đối tác Microsoft.</li>
+  <li><b>Chuẩn bị tài nguyên AI</b>: license theo từng giải pháp. Ví dụ Copilot Studio cần license độc lập hoặc add-on.</li>
+  <li><b>Ưu tiên use case.</b></li>
+  <li><b>Làm proof of concept</b>: cộng thêm 20–30% thời gian dự phòng vào ước tính ban đầu.</li>
+  <li><b>Triển khai Responsible AI</b>: quản trị trước, rồi Govern, Manage, Secure.</li>
+</ol>
+<h3>Ready</h3>
+<p>Khối lượng AI <b>không đòi hỏi</b> kiến trúc Azure landing zone hay mô hình quản trị khác. Cần: platform landing zone (baseline Azure Policy, DDoS Protection, kết nối hybrid qua ExpressRoute hoặc VPN Gateway) và workload landing zone (độ tin cậy, đa vùng, vị trí dữ liệu, dung lượng, failover, tích hợp doanh nghiệp). Kết quả là một governance baseline được cập nhật.</p>
+<h3>Govern</h3>
+<p>Theo khung NIST AI RMF, gồm bốn phần: (1) đánh giá rủi ro AI của tổ chức dựa trên sáu nguyên tắc Responsible AI, (2) ghi chép chính sách quản trị AI trong sáu mảng: model, công cụ và dữ liệu bên thứ ba, bảo trì và giám sát model, tuân thủ quy định, hành vi người dùng, tích hợp và thay thế, (3) thực thi chính sách bằng Azure Policy và Microsoft Purview, (4) giám sát rủi ro: đánh giá hằng quý cho workload rủi ro cao, hằng năm cho hệ thống rủi ro thấp hơn.</p>
+<h3>Secure</h3>
+<p>Secure chạy liên tục song song với Govern và Manage. Ba nhóm việc:</p>
+<ol>
+  <li><b>Khám phá rủi ro bảo mật AI</b> (4 việc): nhận diện rủi ro hệ thống AI (bắt đầu bằng <b>STRIDE</b>, rồi đối chiếu <b>MITRE ATLAS</b> và <b>OWASP Generative AI</b>); đánh giá rủi ro dữ liệu (Purview Insider Risk Management); kiểm thử model tìm lỗ hổng (red team); đánh giá rủi ro định kỳ.</li>
+  <li><b>Bảo vệ tài nguyên và dữ liệu AI:</b> lập <b>kiểm kê tài sản AI</b> đầy đủ (Azure Resource Graph, Defender for Cloud AI security posture management); bảo mật kênh giao tiếp (managed identity, virtual network, mạng riêng cho Foundry Agent Service); áp biện pháp riêng cho từng nền tảng. Với dữ liệu: xác định ranh giới (phân loại Purview, Azure RBAC, Private Link), triển khai DLP (Purview DLP), bảo vệ artifact AI (Blob Storage với private endpoint, mã hóa).</li>
+  <li><b>Phát hiện mối đe dọa:</b> phát hiện rủi ro tự động (Defender for Cloud AI security posture management), quy trình ứng phó sự cố riêng cho AI, giám sát theo nền tảng.</li>
+</ol>
+<h3>Manage</h3>
+<div class="tw"><table>
+  <tr><th>Nhóm</th><th>Các việc chính</th></tr>
+  <tr><td>Vận hành AI</td><td>AI Center of Excellence; khung vận hành <b>MLOps</b> (ML truyền thống) và <b>GenAIOps</b> (generative AI); chuẩn hóa công cụ và SDK; môi trường <b>sandbox riêng</b> tách khỏi dev, test, prod; đơn giản hóa vận hành</td></tr>
+  <tr><td>Triển khai AI</td><td>Trao quyền triển khai cho nhóm workload trong ranh giới quản trị; chính sách triển khai (cài đặt content filter, model bị cấm, kiểm toán định kỳ); CI/CD có <b>duyệt thủ công</b> khi lên production</td></tr>
+  <tr><td>Model</td><td>Đường cơ sở đo lường với KPI Responsible AI (công bằng, minh bạch, chính xác); phân tích nguyên nhân gốc bằng Azure Monitor và Application Insights; huấn luyện lại theo tiêu chí hiệu năng, có version control và rollback; <b>quality gate</b> khi thăng cấp model; theo dõi lịch ngừng dùng model</td></tr>
+  <tr><td>Chi phí</td><td>Quản lý chi phí theo từng công cụ Foundry; theo dõi TPM và RPM để chỉnh model và kiến trúc, cân nhắc thanh toán theo cam kết; cảnh báo ngân sách nhiều ngưỡng trong Azure Cost Management</td></tr>
+  <tr><td>Dữ liệu</td><td>Golden dataset; pipeline dữ liệu an toàn có kiểm soát toàn vẹn; theo dõi phân loại độ nhạy cảm (Defender for Cloud, Purview), huấn luyện lại khi thay đổi</td></tr>
+  <tr><td>Liên tục kinh doanh</td><td>Giám sát liên tục; <b>đa vùng</b> với Azure Front Door hoặc Traffic Manager; kiểm thử DR (trang nêu hằng quý); Git; sao lưu tự động; runbook khôi phục</td></tr>
+</table></div>
+<p>Lưu ý trang Manage có ngày cập nhật cũ hơn các trang khác (2025); hãy kiểm tra lại trên Learn.</p>
+
+<p><b>Tự kiểm tra:</b> trong năm tiêu chí, lỗi "agent trích chính sách đã hết hiệu lực" thuộc tiêu chí nào? (Timeliness, thường kèm Cleanliness nếu còn nhiều bản trùng.)</p>
+<h3 class="deeph">Đi sâu 1.x: Agent có phù hợp với use case không <span class="v">đã đối chiếu Learn</span></h3>
+<p>Microsoft không có phân loại "tự động hóa, phân tích, ra quyết định". Cloud Adoption Framework (CAF) dùng <b>ba tầng</b>:</p>
+<div class="tw"><table>
+<tr><th>Tầng</th><th>Dùng khi</th><th>Ví dụ</th></tr>
+<tr><td>Tự động hóa truyền thống / code</td><td>Tác vụ có cấu trúc, dự đoán được, theo quy tắc cố định</td><td>Định tuyến hóa đơn theo mã nhà cung cấp (Power Automate)</td></tr>
+<tr><td>RAG</td><td>Cần trả lời từ tri thức tổ chức; truy xuất và sinh nội dung nhưng <b>không chọn hay thực thi hành động</b></td><td>Trợ lý chính sách nhân sự</td></tr>
+<tr><td>Agent</td><td>AI phải suy luận trên thông tin và quyết định hay điều phối hành động linh hoạt</td><td>Điều phối xử lý yêu cầu nhiều bước</td></tr>
+</table></div>
+<ul>
+  <li><b>Điểm hợp với agent:</b> đầu vào biến thiên và có nhiều hành động để chọn. Các bước cố định thì dùng automation truyền thống, rẻ và ít rủi ro hơn. Ứng viên tốt có hậu quả của hành động sai nhỏ hoặc đảo ngược được; ứng viên yếu liên quan thanh toán hoặc cam kết với khách.</li>
+  <li><b>Rủi ro do mức tự chủ và tác động của hành động sai</b> quyết định. Quyết định hệ trọng cần giám sát và phê duyệt của con người.</li>
+  <li><b>Ưu tiên theo ba góc nhìn:</b> tác động kinh doanh, nhu cầu người dùng, tính khả thi kỹ thuật.</li>
+  <li><b>Copilot Studio mô tả:</b> agent hội thoại (người dùng khởi tạo): HR self-service, IT helpdesk, chăm sóc khách hàng, hỗ trợ bán hàng. Agent tự chủ (kích hoạt theo sự kiện hoặc lịch): xử lý hợp đồng, hóa đơn/chi phí, giám sát chuỗi cung ứng, hỗ trợ tuân thủ.</li>
+  <li><b>Bẫy:</b> agent thất bại vì <b>không rõ ai sở hữu</b> nhiều hơn vì kỹ thuật. Bộ phận nghiệp vụ dùng agent sở hữu kết quả và rủi ro còn lại. Bắt đầu với một agent, trừ khi use case vượt ranh giới bảo mật/tuân thủ, nhiều nhóm tham gia, hoặc sẽ mở rộng. Tăng năng suất không tự động là tiết kiệm tài chính; cần baseline, và pilot cần tiêu chí dừng.</li>
+  <li>Cho phân tích dữ liệu, các lựa chọn SaaS có sẵn là Analyst trong Microsoft 365 Copilot và Fabric data agent. Trang riêng "agent phân tích dữ liệu có phù hợp" tôi không tìm thấy.</li>
+</ul>
+<h3 class="deeph">Đi sâu 1.y: Chất lượng và chuẩn bị dữ liệu grounding <span class="v">đã đối chiếu Learn</span></h3>
+<p>Microsoft không công bố danh sách cố định năm thuộc tính; các trang đề cập chúng dưới dạng sau, hãy dùng làm khung kiểm tra:</p>
+<ul>
+  <li><b>Accuracy và cleanliness:</b> nội dung chất lượng cao, không lỗi chính tả, âm thanh rõ, độ phân giải đủ; "dịch vụ AI không cho kết quả tốt với nội dung kém".</li>
+  <li><b>Relevance:</b> nội dung phải trả lời được các truy vấn thử; có ít nhất 2 mục cho mỗi biến thể nội dung và định dạng.</li>
+  <li><b>Timeliness:</b> versioning, chính sách retention/hết hạn trong SharePoint, lưu trữ hoặc xóa bản trùng, cờ metadata "hiện hành/lưu trữ/bị thay thế", một bản chính thức duy nhất.</li>
+  <li><b>Availability và quyền truy cập:</b> agent chỉ hiện nội dung người dùng có quyền (xác thực Entra cho SharePoint, Dataverse, connector). Phân quyền lỏng gây oversharing; khi chia chunk phải giữ ACL theo người dùng.</li>
+  <li><b>Chuẩn bị RAG:</b> phân tích phân loại, định dạng, ràng buộc bảo mật, cấu trúc nội dung; dùng nội dung thật đã gỡ dữ liệu cá nhân; chuẩn bị tập truy vấn dạng Query/Context/Answer, <b>gồm cả câu mà tài liệu không trả lời được</b>.</li>
+</ul>
+<div class="tw"><table>
+<tr><th>Cách chia chunk</th><th>Dùng cho</th></tr>
+<tr><td>Kích thước cố định, có overlap</td><td>Văn bản thường, ít công sức</td></tr>
+<tr><td>Theo câu</td><td>Phương án dự phòng</td></tr>
+<tr><td>Code tùy chỉnh</td><td>Tài liệu bán cấu trúc</td></tr>
+<tr><td>Semantic chunking</td><td>Công sức cao</td></tr>
+<tr><td>Phân tích bố cục (Document Intelligence, Content Understanding)</td><td>Tài liệu có cấu trúc và bán cấu trúc</td></tr>
+<tr><td>LLM làm giàu</td><td>Ảnh và bảng</td></tr>
+<tr><td>Dựa trên đồ thị (GraphRAG)</td><td>Quan hệ giữa thực thể</td></tr>
+</table></div>
+<ul>
+  <li><b>Con số:</b> text-embedding-3-small nhận tối đa 8.191 token. Điểm khởi đầu gợi ý: 512 token (khoảng 2.000 ký tự) với overlap 25% (128 token). Text Split skill mặc định: <code>maximumPageLength</code> 2000, <code>pageOverlapLength</code> 500; overlap phải nhỏ hơn nửa độ dài trang. Chunking chỉ bắt buộc khi tài liệu vượt giới hạn đầu vào của model.</li>
+  <li><b>Bẫy:</b> cách chia chunk là lựa chọn "bán vĩnh viễn" (đổi phải lập chỉ mục lại). Chunk quá nhỏ mất ngữ cảnh; quá lớn tốn kém và có thể chạm giới hạn token.</li>
+  <li><b>SharePoint cho Copilot:</b> tiêu đề nhất quán, tóm tắt ở đầu trang, ưu tiên danh sách hơn bảng, managed metadata, content type (chính sách, FAQ), thử trên site được quản trị tốt trước.</li>
+  <li><b>Fabric data agent:</b> chỉ chọn schema cần dùng; viết hướng dẫn ở mức agent và nguồn dữ liệu, mô tả bảng và cột, câu truy vấn mẫu (3 mẫu đầu được chuyển cho công cụ). Trang riêng về "sẵn sàng dữ liệu" của Dataverse và OneLake tôi chưa đọc. <span class="u">một phần</span></li>
+</ul>
+</section>

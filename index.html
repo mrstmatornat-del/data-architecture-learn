@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Architecture Learn</title>
+<style>
+:root{--bg:#f5f7fb;--fg:#14213d;--mut:#55627a;--card:#fff;--line:#d5dce8;--acc:#1f4e9c}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1624;--fg:#e8edf6;--mut:#9aa8c2;--card:#18233a;--line:#2a3a58;--acc:#6ea0ff}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:960px;margin:0 auto;padding:3rem 1.25rem}
+h1{font-size:2.2rem;margin:.2rem 0}h2{margin-top:2.5rem}
+.lead{color:var(--mut);max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;margin-top:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1.2rem;display:flex;flex-direction:column;gap:.5rem}
+.card h3{margin:0}.card p{margin:0;color:var(--mut);flex:1}
+.tag{font-size:.75rem;font-weight:600;color:var(--acc)}
+.btn{display:inline-block;padding:.55rem 1rem;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600;text-align:center}
+.card.soon{opacity:.6;border-style:dashed}.btn.off{background:transparent;color:var(--mut);border:1px solid var(--line);pointer-events:none}
+footer{margin-top:3rem;color:var(--mut);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">Tài liệu tự học</span>
+  <h1>Data Architecture Learn</h1>
+  <p class="lead">Tổng quan các chứng chỉ về dữ liệu, AI và kiến trúc giải pháp. Mỗi chứng chỉ có một khu học riêng: chương chi tiết, sơ đồ tư duy và câu hỏi tự luyện do tác giả tự soạn.</p>
+
+  <h2>Chứng chỉ</h2>
+  <div class="grid">
+    <div class="card">
+      <span class="tag">Microsoft</span>
+      <h3>AB-100</h3>
+      <p>Agentic AI Business Solutions Architect. Ba domain: Plan, Design, Deploy; 9 chương, sơ đồ tư duy và 57 câu tự luyện.</p>
+      <a class="btn" href="AB-100/">Vào học AB-100</a>
+    </div>
+    <div class="card soon">
+      <span class="tag">Sắp có</span>
+      <h3>Chứng chỉ tiếp theo</h3>
+      <p>Thêm thư mục mới cùng cấp với AB-100 và một thẻ ở đây.</p>
+      <a class="btn off" href="#">Chưa mở</a>
+    </div>
+  </div>
+
+  <footer>Nội dung là ghi chú học tập tự soạn từ tài liệu công khai, có thể sai hoặc đã lỗi thời. Hãy đối chiếu với tài liệu chính thức. Không chứa câu hỏi thi thật.</footer>
+</main>
+</body>
+</html>

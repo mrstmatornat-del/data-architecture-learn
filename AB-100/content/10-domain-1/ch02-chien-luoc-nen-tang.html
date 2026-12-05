@@ -1,0 +1,190 @@
+<section class="ch" id="ch2">
+  <span class="tag">Domain 1 · Plan</span>
+  <h2 class="t">2. Chiến lược AI và chọn nền tảng</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Quy trình AI adoption của Cloud Adoption Framework (CAF) for Azure</li>
+    <li>Thiết kế multi-agent trên Microsoft 365 Copilot, Copilot Studio, Microsoft Foundry</li>
+    <li>Build hay extend Microsoft 365 Copilot; khi nào cần custom model; use case cho SLM</li>
+    <li>Prompt library, prompt engineering, AI Center of Excellence, giải pháp nhiều ứng dụng Dynamics 365</li></ul></div>
+
+  <h3>Ba nền tảng, ba mức tùy biến</h3>
+  <figure>
+    <svg viewBox="0 0 640 200" role="img" aria-labelledby="f3t">
+      <title id="f3t">Ba nền tảng xếp theo mức tùy biến tăng dần: Microsoft 365 Copilot, Copilot Studio, Microsoft Foundry</title>
+      <text x="10" y="20" class="s">Mức tùy biến và công sức xây dựng tăng dần</text>
+      <line class="ln" x1="300" y1="16" x2="470" y2="16" marker-end="url(#ah)"/>
+      <rect class="bx" x="10" y="110" width="190" height="80" rx="8"/>
+      <text x="105" y="136" text-anchor="middle" class="b">Microsoft 365 Copilot</text>
+      <text x="105" y="156" text-anchor="middle" class="s">Dùng sẵn, mở rộng bằng</text>
+      <text x="105" y="171" text-anchor="middle" class="s">agent và nguồn dữ liệu</text>
+      <rect class="ac" x="225" y="75" width="190" height="115" rx="8"/>
+      <text x="320" y="101" text-anchor="middle" class="b">Copilot Studio</text>
+      <text x="320" y="121" text-anchor="middle" class="s">Low-code: topic, flow,</text>
+      <text x="320" y="136" text-anchor="middle" class="s">knowledge, connector,</text>
+      <text x="320" y="151" text-anchor="middle" class="s">nhiều kênh</text>
+      <rect class="gd" x="440" y="40" width="190" height="150" rx="8"/>
+      <text x="535" y="66" text-anchor="middle" class="b">Microsoft Foundry</text>
+      <text x="535" y="86" text-anchor="middle" class="s">Pro-code: chọn model,</text>
+      <text x="535" y="101" text-anchor="middle" class="s">Agent Service, evaluation,</text>
+      <text x="535" y="116" text-anchor="middle" class="s">kiểm soát tối đa</text>
+    </svg>
+    <figcaption>Hình 3. Quy tắc chọn: bắt đầu ở nấc thấp nhất đáp ứng được yêu cầu, chỉ leo lên khi có lý do.</figcaption>
+  </figure>
+
+  <div class="tw"><table>
+    <tr><th>Chọn</th><th>Khi</th><th>Đánh đổi</th></tr>
+    <tr><td>Extend Microsoft 365 Copilot</td><td>Người dùng đã làm việc trong Teams, Outlook, SharePoint; cần agent theo vai trò hoặc nguồn tri thức riêng</td><td>Ít tự do về giao diện và logic điều phối</td></tr>
+    <tr><td>Copilot Studio</td><td>Cần agent riêng, nhiều kênh (web, Teams, voice), tích hợp qua connector, đội làm là citizen developer và maker</td><td>Giới hạn của nền tảng low-code với logic rất đặc thù</td></tr>
+    <tr><td>Microsoft Foundry</td><td>Cần chọn model, orchestration tùy biến, đánh giá chất lượng bài bản, nhúng vào ứng dụng riêng</td><td>Cần kỹ năng lập trình, chi phí phát triển và vận hành cao hơn</td></tr>
+  </table></div>
+
+  <h3>Multi-agent</h3>
+  <p>Một agent làm mọi việc dễ bị rối. Chia theo chuyên môn: agent nhận yêu cầu (orchestrator) giao việc cho agent chuyên trách. Các agent có thể nằm trên nền tảng khác nhau, miễn kết nối được (chương 5 nói về MCP và A2A).</p>
+
+  <h3>Build, buy hay extend: thứ tự cân nhắc</h3>
+  <ol>
+    <li><b>Buy</b>: agent dựng sẵn của Microsoft đã đủ? Dùng luôn.</li>
+    <li><b>Extend</b>: thêm knowledge, action, connector cho agent hoặc ứng dụng có sẵn.</li>
+    <li><b>Build</b>: chỉ xây mới khi có yêu cầu mà hai bước trên không đáp ứng (giao diện riêng, logic riêng, ràng buộc tuân thủ riêng).</li>
+  </ol>
+
+  <h3>Khi nào cần custom model và SLM</h3>
+  <ul>
+    <li>Thứ tự thử: prompt tốt, rồi grounding, rồi mới tới custom model (fine-tune hoặc model riêng).</li>
+    <li><b>SLM (small language model)</b> hợp khi: tác vụ hẹp và lặp lại, cần độ trễ thấp, chi phí thấp, chạy tại chỗ hoặc trên thiết bị, dữ liệu không được rời môi trường.</li>
+  </ul>
+
+  <h3>Prompt library và prompt engineering</h3>
+  <ul>
+    <li><b>Prompt library</b> là kho prompt dùng chung. Mỗi prompt có: mục đích, người chịu trách nhiệm, phiên bản, biến đầu vào, ví dụ đầu ra tốt, kết quả kiểm thử, trạng thái duyệt.</li>
+    <li>Kỹ thuật cơ bản: nêu vai trò, bối cảnh, nhiệm vụ, định dạng đầu ra, ràng buộc; thêm ví dụ mẫu (few-shot); yêu cầu làm từng bước; lặp lại và cải tiến theo kết quả kiểm thử.</li>
+  </ul>
+
+  <h3>AI Center of Excellence (CoE) và CAF</h3>
+  <ul>
+    <li>CoE gồm: tài trợ từ lãnh đạo, chính sách và quản trị, nguyên tắc Responsible AI, nền tảng và tài sản dùng chung (tái sử dụng), đào tạo, quy trình tiếp nhận và xếp hạng use case, đo giá trị.</li>
+    <li>CAF for Azure có hướng dẫn riêng cho AI với năm giai đoạn: Plan, Ready, Govern, Secure, Manage. Chi tiết ở phần "Đi sâu 1.3".</li>
+  </ul>
+  <h3>Giải pháp nhiều ứng dụng Dynamics 365</h3>
+  <p>Khi quy trình đi qua Sales, Customer Service và Finance, hãy chia sẻ dữ liệu qua Dataverse hoặc tích hợp chuẩn, và định nghĩa rõ agent nào sở hữu bước nào để tránh trả lời mâu thuẫn.</p>
+
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Công ty 2.000 nhân viên, ai cũng có Microsoft 365 Copilot, muốn hỏi đáp quy định nhân sự. Lựa chọn tốt: extend Microsoft 365 Copilot với agent trỏ vào site SharePoint nhân sự. Không cần dựng ứng dụng riêng hay huấn luyện model.</p></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đáp án "xây custom model" hoặc "dựng trên Foundry" thường hấp dẫn nhưng sai khi đề nhấn mạnh "ít công sức nhất", "nhanh nhất" hoặc "người dùng đã có Copilot".</p></div>
+  <h3 class="deeph">Đi sâu 2.1: Ba "harness" của Copilot Studio <span class="v">đã đối chiếu Learn</span></h3>
+<p>Copilot Studio hiện có khái niệm <b>harness</b>: lớp nằm giữa model và cấu hình agent. Model lo suy luận; harness lo ngữ cảnh, chỉ dẫn, công cụ và luồng điều khiển.</p>
+<div class="tw"><table>
+  <tr><th>Harness</th><th>Dành cho</th><th>Đặc điểm</th></tr>
+  <tr><td>Standard harness</td><td>Tác vụ ngắn, có ranh giới rõ, cần kiểm soát tường minh; agent đã chạy sản xuất với kênh sẵn có</td><td>Rule-based, topic, agent flow. Giữ mô hình license hiện tại. Tính phí credit sau khi publish.</td></tr>
+  <tr><td>Microsoft Copilot harness</td><td>Tác vụ dài, nhiều phối hợp, cần suy luận</td><td>Soạn bằng ngôn ngữ tự nhiên; tệp và dữ liệu lớn hơn, vòng lặp agentic, làm song song, bộ nhớ bền, container Bash. Reasoning model chỉ có ở harness này. Tính phí theo mức dùng (Copilot Credits) ngay từ khi bắt đầu xây.</td></tr>
+  <tr><td>Customer Conversation harness</td><td>Agent khách hàng bằng voice và chat, đa agent, chuyển cho nhân viên</td><td>Hub ghi nhãn preview. Credit tùy độ phức tạp và kênh (digital, GenAI voice, premium voice).</td></tr>
+</table></div>
+<ul>
+  <li>Ví dụ hợp standard harness: định tuyến yêu cầu nhân sự, agent đã chạy sẵn. Ví dụ hợp Copilot harness: chuẩn bị cuộc gặp khách hàng, đối soát công nợ phải trả, kiểm toán tuân thủ.</li>
+  <li>Chuyển sang Copilot harness là <b>tái kiến trúc</b>, không phải chuyển đổi từng thành phần, và nên là quyết định theo business case, không phải nâng cấp mặc định. Nâng cấp tạo ra một agent mới.</li>
+  <li>Trong Copilot harness, <b>Hooks</b> thay cho topic và các system trigger như "Message received"; <b>Skills</b> thay cho prompt tool. Ở thời điểm tôi đọc, harness này chưa hỗ trợ Azure AI Search, custom entity, xác thực thủ công, và các kênh SharePoint, WhatsApp, Dynamics 365 Contact Center. Danh sách này đổi nhanh, hãy kiểm tra lại.</li>
+</ul>
+<div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề có thể hỏi harness nào cho kịch bản nào. Từ khóa: "bounded, predictable, existing production" thì standard; "long-running, reasoning-intensive, coordination-heavy" thì Microsoft Copilot; "voice, chat, escalate to human" thì Customer Conversation.</p></div>
+
+<h3 class="deeph">Đi sâu 2.2: Multi-agent trong Copilot Studio <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+  <tr><th>Cách thêm agent</th><th>Dùng khi</th></tr>
+  <tr><td>Child agent</td><td>Một use case, một người hoặc nhóm nhỏ làm, không cần cấu hình, xác thực hay triển khai riêng, không tái sử dụng</td></tr>
+  <tr><td>Connected agent (Copilot Studio, cùng environment)</td><td>Nhiều đội, publish hoặc ALM độc lập, cần cài đặt riêng (ví dụ model), được agent khác tái sử dụng</td></tr>
+  <tr><td>External agent qua A2A</td><td>Agent ngoài hệ sinh thái, nói chuẩn A2A</td></tr>
+  <tr><td>Foundry agent, Fabric Data agent, agent M365 Agents SDK</td><td>Đang ở public preview, trang ghi rõ chưa dành cho sản xuất</td></tr>
+</table></div>
+<ul>
+  <li>Quy tắc kinh nghiệm: hiệu năng có thể giảm khi có hơn khoảng <b>30–40 lựa chọn</b> (tool, topic, agent); mô tả giống nhau làm giảm sớm hơn.</li>
+  <li>Đánh đổi: mỗi bước điều phối thêm làm tăng độ trễ, và bề mặt kiểm thử, quản trị lớn hơn.</li>
+  <li>Giới hạn: agent chính dùng Generic OAuth 2.0 token passthrough không gọi được connected agent cần đăng nhập; câu trả lời ungrounded của connected agent bị loại nếu "Allow ungrounded responses" của nó tắt.</li>
+</ul>
+
+<h3 class="deeph">Đi sâu 2.3: Agent trong Microsoft 365 Copilot, declarative và custom engine <span class="v">đã đối chiếu Learn</span></h3>
+<p><b>Declarative agent</b> cấu hình Microsoft 365 Copilot bằng chỉ dẫn, knowledge (Teams, Copilot connectors, SharePoint, OneDrive, dữ liệu ngoài) và action (tích hợp API). Nó dùng <b>orchestrator và model của Copilot</b> nên thừa hưởng bảo mật, tuân thủ và RAI của Microsoft 365. <b>Custom engine agent</b> mang <b>orchestrator và model riêng</b> của bạn, cần hosting thêm (thường trên Azure, tốn thêm chi phí) và bạn tự chịu trách nhiệm tuân thủ, bảo mật, RAI.</p>
+<div class="tw"><table>
+  <tr><th>Tiêu chí</th><th>Declarative</th><th>Custom engine</th></tr>
+  <tr><td>Use case</td><td>Kịch bản tập trung trong Microsoft 365 Copilot</td><td>Quy trình phức tạp, tích hợp nâng cao</td></tr>
+  <tr><td>Tùy biến</td><td>Giới hạn trong orchestrator và model của Copilot</td><td>Tùy biến hoàn toàn, gồm model và điều phối</td></tr>
+  <tr><td>Chủ động nhắn (proactive)</td><td><b>Không</b>, chỉ khi người dùng khởi tạo</td><td><b>Có</b>, tự kích hoạt hành động không cần người dùng</td></tr>
+  <tr><td>Chia sẻ</td><td>Thiết kế cho cá nhân</td><td>Cá nhân và cộng tác nhóm</td></tr>
+  <tr><td>Kênh</td><td>Microsoft 365 Copilot, Teams, Word, Excel, Outlook</td><td>Microsoft 365 và ứng dụng ngoài</td></tr>
+  <tr><td>Công cụ</td><td>Agent Builder (low-code); Work IQ Dev Tools cho pro-code được hỗ trợ</td><td>Copilot Studio (low-code) hoặc pro-code: Visual Studio, VS Code, Agents Toolkit; .NET, Python, JavaScript; Semantic Kernel hoặc LangChain</td></tr>
+  <tr><td>Hosting</td><td>Trong Microsoft 365</td><td>Microsoft 365 với Copilot Studio, hoặc bên ngoài (ví dụ Azure AI)</td></tr>
+  <tr><td>Tuân thủ</td><td>Thừa hưởng từ Microsoft 365</td><td>Bạn tự bảo đảm</td></tr>
+</table></div>
+<div class="box"><strong class="k">Chọn declarative khi</strong><ul><li>Muốn làm việc trong orchestration và model của Copilot để nhất quán về bảo mật, tuân thủ.</li><li>Muốn giao nhanh bằng no-code/low-code.</li><li>Quy trình nằm trong ứng dụng Microsoft 365 (SharePoint, OneDrive, Teams), dùng @mention hoặc business chat trong Teams.</li></ul></div>
+<div class="box"><strong class="k">Chọn custom engine khi</strong><ul><li>Cần điều phối tùy biến cho quy trình phức tạp, luật nghiệp vụ, nhiều hệ thống.</li><li>Muốn model riêng, theo lĩnh vực hoặc đa phương thức.</li><li>Cần năng suất nhóm (nhiều người trong kênh hoặc cuộc họp Teams).</li><li>Đã có trợ lý hội thoại bên ngoài Copilot.</li><li>Cần có mặt ngoài Microsoft 365 và Copilot.</li><li>Cần nhắn chủ động không chờ người dùng.</li></ul></div>
+<h3>Cách xây custom engine agent</h3>
+<div class="tw"><table>
+  <tr><th></th><th>Copilot Studio</th><th>Teams SDK</th><th>Microsoft 365 Agents SDK</th><th>Foundry</th></tr>
+  <tr><td>Cách tiếp cận</td><td>Low-code</td><td>Pro-code</td><td>Pro-code</td><td>Low-code hoặc pro-code</td></tr>
+  <tr><td>Năng suất</td><td>Cá nhân</td><td>Nhóm</td><td>Nhóm</td><td>Cá nhân</td></tr>
+  <tr><td>Orchestrator</td><td>Của Copilot Studio</td><td>Teams AI Action Planner</td><td>Tự mang (Semantic Kernel, LangChain)</td><td>Tự mang</td></tr>
+  <tr><td>Model</td><td>Của Copilot Studio</td><td>Bất kỳ</td><td>Bất kỳ</td><td>Foundry OpenAI hoặc model tùy biến</td></tr>
+  <tr><td>Kênh</td><td>Copilot, Teams, ứng dụng đối tác, di động, website</td><td>Copilot, Teams</td><td>Copilot, Teams, đối tác, di động, website</td><td>Copilot và Teams (kênh khác cần tích hợp thêm)</td></tr>
+</table></div>
+<ul>
+  <li>Chỉ agent xây bằng Teams SDK, Microsoft 365 Agents SDK hoặc Foundry mới xuất bản được lên Microsoft Commercial Store (qua Agents Toolkit).</li>
+  <li>Agent Copilot Studio có truy cập gốc nội dung Microsoft 365 và Copilot connector; agent pro-code dùng Microsoft Graph API và Retrieval API để grounding.</li>
+  <li>Đưa <b>Foundry agent</b> vào Microsoft 365: "Publish from Foundry" trên cổng Foundry (tự cấp Azure Bot Service và Entra ID), hoặc tích hợp qua proxy app xây bằng Agents Toolkit (khi cần logic riêng, SSO).</li>
+  <li>Custom engine agent cần app manifest từ <b>phiên bản 1.21</b> trở lên.</li>
+  <li>Ví dụ trang nêu: phân tích hồ sơ vụ kiện thì Foundry; kế hoạch phẫu thuật nhiều người thì Teams SDK; trợ lý onboarding nhân sự thì Copilot Studio.</li>
+</ul>
+<h3>Quản trị agent trong Microsoft 365</h3>
+<p>Quản lý ở <b>Agent Registry</b> của trung tâm quản trị Microsoft 365: admin bật, tắt, gán, chặn hoặc gỡ agent. Các loại: đã xuất bản bởi tổ chức (cần admin duyệt), được tạo viên chia sẻ (Copilot Studio, Agent Builder), của Microsoft, của đối tác, và "Frontier" (thử nghiệm). Mặc định bật ở mọi tenant có license Microsoft Copilot. Microsoft Agent 365 được mô tả là "control plane cho AI agent". Nguyên tắc: dùng vai trò ít quyền nhất.</p>
+
+<h3 class="deeph">Đi sâu 2.4: Custom model, fine-tune, SLM <span class="v">một phần đã đối chiếu</span></h3>
+<ul>
+  <li>Danh mục model của Foundry có hơn 10.000 model; mỗi model có trạng thái vòng đời: Preview, Generally available, Deprecated. Chọn model GA cho sản xuất.</li>
+  <li>Hai họ triển khai: <b>managed compute</b> (bạn thuê máy) và <b>serverless</b> (trả theo token hoặc provisioned).</li>
+  <li>Fine-tune: Managed Training jobs hoặc Programmed Training (preview). Theo CAF, fine-tune nằm ở mức trưởng thành 2 về kỹ năng, nghĩa là tốn công hơn prompt và RAG.</li>
+  <li>Thứ tự thử gợi ý: prompt, rồi RAG, rồi fine-tune, rồi model riêng. <span class="u">kiến thức nền</span></li>
+</ul>
+<h3 class="deeph">Đi sâu 2.5: Prompt library, prompt engineering, CoE <span class="u">kiến thức nền</span></h3>
+<ul>
+  <li><b>Khung prompt dễ nhớ:</b> Vai trò, Bối cảnh, Nhiệm vụ, Định dạng, Ràng buộc, Ví dụ. Với agent, hãy viết phần Instructions theo cùng khung.</li>
+  <li><b>Kỹ thuật:</b> few-shot (đưa 2–3 ví dụ mẫu), yêu cầu từng bước, tách chỉ dẫn khỏi dữ liệu bằng dấu phân cách, yêu cầu trích nguồn, nêu rõ "nếu không biết thì nói không biết".</li>
+  <li><b>Prompt library:</b> mỗi mục có tên, mục đích, người sở hữu, phiên bản, biến, ví dụ vào/ra, kết quả kiểm thử, trạng thái duyệt, thay đổi gần nhất. Quản lý như mã nguồn.</li>
+  <li><b>AI CoE:</b> theo CAF, đây là chức năng quản trị tập trung, định nghĩa yêu cầu Responsible AI và ranh giới chung. Các thành phần tôi liệt kê ở trên (tài trợ, đào tạo, tiếp nhận use case, đo giá trị) là thực hành phổ biến, không phải danh sách chính thức.</li>
+</ul>
+<p><b>Tự kiểm tra:</b> kể 3 điều kiện khiến SLM hợp hơn model lớn.</p>
+<h3 class="deeph">Đi sâu 2.x: Build, buy hay extend <span class="v">đã đối chiếu Learn</span></h3>
+<p>Nguyên tắc của CAF: <b>chọn giải pháp đáp ứng yêu cầu với trách nhiệm vận hành ít nhất</b>. Càng tùy biến càng cần kỹ năng và quyền sở hữu. Cách nói "build, buy, extend" là cách gọi chung; CAF diễn đạt là "dùng SaaS agent trước, nếu không thì build" và dùng "extend" cho khả năng mở rộng Microsoft 365 Copilot.</p>
+<div class="tw"><table>
+<tr><th>Lựa chọn</th><th>Gồm</th><th>Ghi nhớ</th></tr>
+<tr><td><b>Buy</b> (agent SaaS dựng sẵn)</td><td>Microsoft 365 Copilot và agent (Researcher, Analyst), GitHub Copilot, Fabric data agent, Dynamics 365 agents, Security Copilot, Azure Copilot</td><td>Bắt đầu ở đây nếu đáp ứng yêu cầu: ít công phát triển, thường chi phí triển khai thấp, ít linh hoạt</td></tr>
+<tr><td><b>Extend</b></td><td>Công cụ mở rộng Microsoft 365 Copilot</td><td>Khi đã dùng Copilot và cần tri thức hay agent chuyên biệt; chi phí là license Copilot cộng usage</td></tr>
+<tr><td><b>Build</b> (tăng dần trách nhiệm)</td><td>Copilot Studio (SaaS low-code, tính credit) &rarr; Foundry (PaaS, code-first, tính theo model và công cụ) &rarr; Fabric hoặc Azure ML để huấn luyện model riêng &rarr; Azure Container Apps serverless GPU &rarr; hạ tầng Azure (VM, AKS)</td><td>Hạ tầng thuần "không nên là mặc định"; chỉ khi cần kiểm soát model hoặc runtime</td></tr>
+</table></div>
+<ul>
+  <li><b>Chi phí:</b> agent dựng sẵn tính theo license mỗi người dùng hoặc tiêu thụ; agent tùy chỉnh trả suy luận cộng dịch vụ đi kèm. Tính theo tiêu thụ thì linh hoạt nhưng khó dự báo; license cố định thì dễ dự báo nhưng có thể thừa công suất.</li>
+  <li><b>Lớp quản trị:</b> Agent 365 (kiểm kê và vòng đời), Entra Agent ID, Defender, Purview.</li>
+  <li><b>Loại AI:</b> truyền thống (không generative), generative, và agentic; có thể kết hợp.</li>
+</ul>
+<h3 class="deeph">Đi sâu 2.y: Microsoft AI Center of Excellence <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Định nghĩa:</b> đội chuyên gia nội bộ nhằm ngăn việc áp dụng AI manh mún hoặc không được quản trị.</li>
+  <li><b>Dựng đội:</b> (1) tài trợ từ lãnh đạo, ban chỉ đạo, họp rà soát hằng tháng; (2) một trưởng AI CoE chuyên trách; (3) đội đa ngành: lãnh đạo nghiệp vụ, data scientist cấp cao, ML engineer, chuyên gia quản trị AI, chuyên gia bảo mật AI, vận hành AI; (4) đặt trong Cloud CoE hiện có, chỉ tách riêng khi đội hiện tại không đáp ứng được hoặc có rủi ro nghiêm trọng; (5) bắt đầu theo mô hình tập trung, rồi chuyển sang tư vấn khi trưởng thành.</li>
+  <li><b>Trách nhiệm:</b> chiến lược AI và chính sách Responsible AI; phát triển kỹ năng; dẫn dắt pilot và proof of concept; đặt và thực thi chuẩn (quản trị, bảo mật, chất lượng dữ liệu, vòng đời model, rà soát thiên lệch, kiểm toán); quy trình tiếp nhận và ưu tiên với backlog; tài sản tái sử dụng (checklist, mẫu, repo); đo lường và báo cáo (mức áp dụng, tuân thủ, thời gian chu trình); tùy chọn quản lý dịch vụ AI.</li>
+  <li><b>Dấu hiệu cần đổi mô hình:</b> chậm phê duyệt, nghẽn ở chuyên gia, ma sát giữa nhóm sản phẩm và CoE. Khi đó đưa việc triển khai vào các nhóm nền tảng và chuyển từ người gác cổng sang tư vấn.</li>
+  <li><b>Mô hình vận hành cho agent:</b> chủ sở hữu nghiệp vụ, rủi ro và tuân thủ, quản trị nền tảng SaaS, quản trị nền tảng Azure, phát triển workload, người xây dựng cá nhân, AI enablement. Mở rộng các chức năng sẵn có; CoE hoặc đội enablement riêng là tùy chọn, đổi lại có chi phí vận hành.</li>
+</ul>
+<h3 class="deeph">Đi sâu 2.z: Prompt library và prompt engineering <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Khung bốn yếu tố của Microsoft 365 Copilot:</b> ngữ cảnh, mục tiêu, nguồn, kỳ vọng. Mục tiêu rõ là nền tảng; lặp lại bằng câu hỏi tiếp theo và kiểm tra nguồn trích dẫn. Khung này không đảm bảo đúng sự thật.</li>
+  <li><b>Prompt Lab</b> (tài liệu cũ gọi là Copilot Prompt Gallery): prompt do Microsoft chọn lọc, "Your prompts", "Team prompts", và bộ sưu tập prompt của tổ chức do admin đăng. Lưu bằng bookmark; prompt đã lưu không sửa tại chỗ, phải lưu bản đã đổi rồi xóa bản gốc. Chia sẻ bằng liên kết hoặc theo nhóm. Prompt theo lịch cần license Microsoft 365 Copilot, tối đa 10.</li>
+  <li><b>Thành phần prompt trong Foundry:</b> instructions, nội dung chính, ví dụ (zero/one/few-shot), cue, nội dung hỗ trợ. Kỹ thuật: đặt nhiệm vụ trước và nhắc lại ở cuối; mồi đầu ra; dùng cú pháp rõ (Markdown hoặc XML); chia nhỏ nhiệm vụ; cung cấp dữ liệu grounding; yêu cầu trích dẫn nội dòng (tốt hơn trích dẫn cuối bài); cho model một "lối thoát" như trả lời "không tìm thấy".</li>
+  <li><b>Tham số:</b> temperature từ 0 đến 2; đổi temperature <b>hoặc</b> top_p, không đổi cả hai.</li>
+  <li><b>Bẫy:</b> trang nêu các kỹ thuật này không được khuyến nghị cho model suy luận (gpt-5, dòng o); chain-of-thought chỉ cho model không suy luận. Trang hướng dẫn viết prompt riêng cho Copilot Studio tôi chưa đọc. <span class="u">một phần</span></li>
+</ul>
+<h3 class="deeph">Đi sâu 2.w: Khi nào tạo model tùy chỉnh, và SLM <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Fine-tuning</b> chỉnh trọng số model bằng dữ liệu của tác vụ. Dùng khi có dữ liệu chất lượng cao và muốn: tăng độ chính xác, giảm token prompt và độ trễ, thống nhất phong cách/định dạng/schema, cải thiện dùng công cụ, tận dụng ngữ cảnh truy xuất tốt hơn, hoặc chuyên biệt hóa model nhỏ bằng ví dụ do model "giáo viên" sinh ra (distillation).</li>
+  <li><b>Phương pháp:</b> SFT (bắt đầu từ đây), DPO (cặp phản hồi ưa thích và không ưa thích), RFT (chấm bằng grader, cho miền có đáp án khách quan). <b>Cách huấn luyện:</b> Managed Training (người mới) và Programmed Training (preview, chuyên gia ML, cần duyệt).</li>
+  <li><b>Loại huấn luyện:</b> Standard, Data zone (chỉ US), Global (rẻ hơn, không cam kết vị trí dữ liệu), Developer (dùng công suất nhàn rỗi, có thể bị thu hồi). Triển khai: serverless hoặc managed compute với LoRA adapter (preview).</li>
+  <li><b>Dữ liệu:</b> trang cũ gợi ý bắt đầu với 50–100 ví dụ chất lượng cao, mở rộng 500 trở lên cho sản xuất.</li>
+  <li><b>Bẫy:</b> lợi ích không được đảm bảo, phải đánh giá trên tập giữ lại; tốn thêm chi phí huấn luyện và lưu trữ; <b>không thay thế truy xuất</b> cho thông tin mới và không thay an toàn ở tầng ứng dụng; phải bảo trì khi model nền bị ngừng; cẩn thận overfitting và rò rỉ dữ liệu đánh giá.</li>
+  <li><b>SLM so với LLM:</b> SLM dưới 10 tỷ tham số (ví dụ Phi-4-mini 3,8B); LLM trên 10 tỷ (ví dụ Phi-4 14B). SLM hợp tác vụ hẹp và xác định rõ, ít dữ liệu hoặc tài nguyên, cần độ chính xác cao thay vì recall cao, tác vụ nhạy cảm cần minh bạch; chạy nhanh, rẻ, dễ triển khai. LLM hợp tác vụ khám phá, rộng, cần recall cao, tài nguyên dồi dào.</li>
+  <li>Chi tiết phân loại Phi trong danh sách fine-tuning không nhất quán giữa trang cũ và trang mới; trang riêng về distillation tôi không đọc được. <span class="u">một phần</span></li>
+</ul>
+</section>

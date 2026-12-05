@@ -1,0 +1,110 @@
+<section class="ch" id="ch3">
+  <span class="tag">Domain 1 · Plan</span>
+  <h2 class="t">3. ROI, TCO và model router</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Chọn tiêu chí ROI, gồm total cost of ownership (TCO)</li>
+    <li>Lập phân tích ROI cho một quy trình nghiệp vụ</li>
+    <li>Phân tích build, buy hay extend</li>
+    <li>Triển khai model router để chuyển yêu cầu tới model phù hợp</li></ul></div>
+
+  <h3>TCO gồm những gì</h3>
+  <p>Sai lầm phổ biến là chỉ tính tiền license. TCO đầy đủ gồm: license hoặc mức tiêu thụ (message, token), hạ tầng, xây dựng và tích hợp, chuẩn bị dữ liệu, đào tạo và quản lý thay đổi, quản trị và bảo mật, giám sát và tinh chỉnh liên tục.</p>
+  <p><b>ROI = (Lợi ích − Chi phí) ÷ Chi phí.</b> Lợi ích thường gồm: giờ công tiết kiệm × chi phí giờ × tỷ lệ áp dụng, giảm lỗi, tăng doanh thu, tăng mức hài lòng khách hàng.</p>
+
+  <div class="box ex"><strong class="k">Ví dụ tính (số giả định)</strong>
+    <p>Đội hỗ trợ 40 người, mỗi người tiết kiệm 45 phút mỗi ngày, 220 ngày làm việc, giá giờ công 25 USD.<br>
+    Lợi ích: 40 × 0,75 giờ × 220 × 25 = <b>165.000 USD/năm</b>.<br>
+    Chi phí năm 1: license và tiêu thụ 60.000 + xây dựng 40.000 + đào tạo, quản trị 15.000 = <b>115.000 USD</b>.<br>
+    ROI năm 1 = (165.000 − 115.000) ÷ 115.000 ≈ <b>43%</b>.</p>
+    <p>Nếu chỉ 70% nhân viên thực sự dùng, lợi ích còn 115.500 USD và ROI chỉ còn khoảng <b>0,4%</b>. Tỷ lệ áp dụng thường là biến nhạy nhất.</p></div>
+
+  <h3>Model router</h3>
+  <p>Không phải câu hỏi nào cũng cần model lớn nhất. <b>Model router</b> phân tích từng yêu cầu rồi gửi tới model phù hợp, cân bằng chất lượng, độ trễ và chi phí.</p>
+  <figure>
+    <svg viewBox="0 0 640 190" role="img" aria-labelledby="f4t">
+      <title id="f4t">Model router nhận yêu cầu và chuyển tới model nhỏ, model cân bằng hoặc model suy luận lớn</title>
+      <rect class="bx" x="10" y="70" width="110" height="50" rx="8"/>
+      <text x="65" y="100" text-anchor="middle" class="b">Yêu cầu</text>
+      <rect class="ac" x="170" y="60" width="140" height="70" rx="8"/>
+      <text x="240" y="90" text-anchor="middle" class="b">Model router</text>
+      <text x="240" y="108" text-anchor="middle" class="s">đánh giá độ phức tạp</text>
+      <rect class="bx" x="380" y="10" width="250" height="44" rx="8"/>
+      <text x="505" y="30" text-anchor="middle" class="b">Câu hỏi đơn giản</text>
+      <text x="505" y="45" text-anchor="middle" class="s">model nhỏ: nhanh, rẻ</text>
+      <rect class="bx" x="380" y="73" width="250" height="44" rx="8"/>
+      <text x="505" y="93" text-anchor="middle" class="b">Tác vụ thông thường</text>
+      <text x="505" y="108" text-anchor="middle" class="s">model cân bằng</text>
+      <rect class="bx" x="380" y="136" width="250" height="44" rx="8"/>
+      <text x="505" y="156" text-anchor="middle" class="b">Suy luận phức tạp</text>
+      <text x="505" y="171" text-anchor="middle" class="s">model lớn: chính xác hơn, đắt hơn</text>
+      <line class="ln" x1="120" y1="95" x2="168" y2="95" marker-end="url(#ah)"/>
+      <line class="ln" x1="310" y1="85" x2="378" y2="34" marker-end="url(#ah)"/>
+      <line class="ln" x1="310" y1="95" x2="378" y2="95" marker-end="url(#ah)"/>
+      <line class="ln" x1="310" y1="105" x2="378" y2="156" marker-end="url(#ah)"/>
+    </svg>
+    <figcaption>Hình 4. Router giảm chi phí trung bình mà không bắt mọi yêu cầu dùng model đắt nhất.</figcaption>
+  </figure>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề hỏi "giảm chi phí mà vẫn giữ chất lượng cho tải hỗn hợp" thì nghĩ tới model router. Nếu có ràng buộc data residency, kiểm tra router và các model phía sau có được triển khai trong vùng cho phép không.</p></div>
+  <h3 class="deeph">Đi sâu 3.1: Chi phí Copilot Studio theo Copilot Credits <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Copilot Credits</b> là đơn vị tính phí. Credit được cấp phát <b>theo environment</b> trong Power Platform admin center.</li>
+  <li>Copilot harness tính phí từ lúc bắt đầu xây; standard harness tính sau khi publish. Credit của Copilot harness bao gồm token LLM, công cụ (kể cả knowledge và MCP) và chính harness.</li>
+  <li><b>Agent flow:</b> mỗi action chạy đều tốn capacity. Environment hết credit thì các lần chạy mới bị chặn (lần đang chạy vẫn hoàn tất). Chạy thử trong flow designer hay test chat thì miễn phí. Chạy tự động (ví dụ do sự kiện) vẫn bị tính và có thể bị chặn dù người dùng có license Microsoft 365 Copilot.</li>
+  <li>Mỗi lần chạy từ topic: một "Classic answer" cộng các action của flow. Qua generative orchestration: một "Autonomous action" cộng các action của flow.</li>
+  <li>Chạy <b>evaluation</b> cũng tốn Copilot Credits.</li>
+  <li>Admin có thể đặt <b>trần credit</b> cho pay-as-you-go.</li>
+</ul>
+<h3 class="deeph">Đi sâu 3.2: Kiểu triển khai model trên Foundry ảnh hưởng chi phí và dữ liệu <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+  <tr><th>Kiểu</th><th>Xử lý dữ liệu</th><th>Ghi chú</th></tr>
+  <tr><td>Global Standard</td><td>Bất kỳ region Azure</td><td>Điểm bắt đầu mặc định, trả theo token</td></tr>
+  <tr><td>Global Provisioned</td><td>Bất kỳ region</td><td>Mua trước dung lượng (PTU), thông lượng đảm bảo</td></tr>
+  <tr><td>Global Batch</td><td>Bất kỳ region</td><td>Bất đồng bộ, mục tiêu 24 giờ, rẻ hơn 50% so với Global Standard</td></tr>
+  <tr><td>Data Zone Standard / Provisioned / Batch</td><td>Trong data zone (US, EU hoặc APAC)</td><td>Batch giảm 50%</td></tr>
+  <tr><td>Standard (theo geography)</td><td>Trong Azure geography, có thể chuyển giữa các region trong đó</td><td>Trả theo token</td></tr>
+  <tr><td>Regional Provisioned</td><td>Trong geography</td><td>PTU</td></tr>
+  <tr><td>Developer</td><td>Bất kỳ region</td><td>Chỉ để đánh giá model đã fine-tune: sống 24 giờ, không SLA, không cam kết residency, tự xóa</td></tr>
+</table></div>
+<ul>
+  <li><b>Standard</b>: tốt nhất có thể (best-effort). <b>Provisioned</b>: thông lượng đảm bảo, độ trễ ổn định hơn. <b>Batch</b>: không cần tức thời, giảm giá.</li>
+  <li>Dữ liệu lưu trữ (at rest) luôn nằm trong geography đã chỉ định cho mọi kiểu. Suy luận Global có thể xử lý ở bất kỳ region; Data Zone giữ trong zone.</li>
+  <li>Data zone EU theo EU Data Boundary (gồm các nước EFTA). Microsoft có thể thêm region vào data zone mà không báo trước.</li>
+  <li>Azure Policy có thể <b>từ chối</b> một kiểu triển khai (ví dụ chặn GlobalStandard) bằng cách nhắm vào trường sku.name của deployment.</li>
+</ul>
+<div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề có ràng buộc "dữ liệu không rời EU" thì Global Standard là đáp án sai; chọn Data Zone (EU) hoặc kiểu theo geography. Đề "xử lý hàng loạt ban đêm, không gấp, giảm chi phí" thì Batch.</p></div>
+<h3 class="deeph">Đi sâu 3.3: Model router <span class="v">đã đối chiếu Learn</span></h3>
+<p><b>Model router</b> là một model định tuyến do Microsoft huấn luyện: nó đánh giá độ khó của từng yêu cầu rồi gửi tới model phù hợp nhất trong một nhóm (pool) hơn 40 model (45 model ở bản 2025-11-18, từ OpenAI, Anthropic, Microsoft AI, xAI, DeepSeek, Meta, Fireworks). Bạn chỉ gọi <b>một tên model</b>.</p>
+<div class="tw"><table>
+  <tr><th>Chế độ</th><th>Cách chọn model</th><th>Hợp với</th></tr>
+  <tr><td><b>Balanced</b> (mặc định)</td><td>Xét các model trong khoảng chất lượng rất nhỏ so với model tốt nhất (khoảng 1–2%) rồi chọn cái rẻ nhất</td><td>Hầu hết workload</td></tr>
+  <tr><td><b>Quality</b></td><td>Chọn model chất lượng cao nhất, bỏ qua chi phí</td><td>Việc quan trọng: rà soát pháp lý, tóm tắt y khoa, suy luận phức tạp</td></tr>
+  <tr><td><b>Cost</b></td><td>Xét khoảng chất lượng rộng hơn (khoảng 5–6%) rồi chọn cái rẻ nhất</td><td>Khối lượng lớn, nhạy ngân sách: phân loại, hỏi đáp đơn giản</td></tr>
+</table></div>
+<h3>Cách dùng và triển khai</h3>
+<ul>
+  <li><b>Auto</b> (preview): đặt model là "auto", không cần deployment; hợp cho prototype và tải nhẹ; luôn xử lý như Global Standard; hạn mức riêng (ngoài West US 3 là 1% hạn mức model router của subscription).</li>
+  <li><b>Deployment riêng:</b> cho production: hạn mức riêng cao hơn, content filter tùy biến, chọn chế độ và tập con model, hỗ trợ <b>Data Zone Standard</b>. Bản <b>2025-11-18</b> là GA và mặc định (khả dụng 32 region cho Global Standard, 23 trong số đó có Data Zone Standard; không có ở Azure Government). Các bản 2025-05-19 và 2025-08-07 ở preview.</li>
+  <li><b>Tập con model (model subset)</b> là "cổng tuân thủ" của bạn: nên chọn ít nhất hai model để có failover. Azure Policy chỉ được đánh giá lúc tạo hoặc cập nhật deployment, <b>không lọc model theo từng yêu cầu</b>; dùng tập con để giới hạn.</li>
+  <li>Xác thực bằng khóa API hoặc Entra ID (vai trò <b>Foundry User</b>).</li>
+</ul>
+<h3>Luồng xử lý một yêu cầu</h3>
+<ol>
+  <li>Tìm model đủ điều kiện (region, Claude đã triển khai, Fireworks đã bật, hỗ trợ tính năng cần như function tool, JSON schema, ảnh).</li>
+  <li>Xếp hạng theo văn bản yêu cầu và áp chế độ định tuyến.</li>
+  <li>Chọn dung lượng theo thứ tự: deployment <b>provisioned (PTU)</b> của bạn (chỉ model OpenAI), rồi deployment pay-as-you-go, rồi dung lượng do router quản lý, rồi model xếp hạng kế tiếp.</li>
+  <li>Gọi model; bỏ các tham số tùy chọn không hỗ trợ (ví dụ temperature với reasoning model) trừ khi bật <code>require_parameters</code> (preview, nếu không còn model nào thì lỗi HTTP 400).</li>
+  <li>Lỗi có thể thử lại (như HTTP 429) thì failover trong phạm vi tập con. Không đổi model giữa chừng một phản hồi; trường <code>model</code> trong kết quả cho biết model nào đã trả lời.</li>
+</ol>
+<h3>Chi phí và giới hạn cần nhớ</h3>
+<ul>
+  <li><b>Chi phí = phí định tuyến trên mỗi 1 triệu token đầu vào + chi phí dùng model được chọn.</b> Nếu chạy trên PTU của bạn thì chỉ trả phí định tuyến.</li>
+  <li><b>Context window hiệu dụng</b> = cửa sổ nhỏ nhất trong các model của pool.</li>
+  <li>Nhận văn bản và ảnh; quyết định định tuyến chỉ dựa trên văn bản; không hỗ trợ audio.</li>
+  <li><b>Claude</b> chỉ được định tuyến khi đã triển khai trong <b>cùng tài nguyên Foundry</b> với kiểu Global Standard khớp; router <b>Data Zone Standard không định tuyến tới Claude</b>. Fireworks chỉ khi subscription đã bật.</li>
+  <li>Hạn mức TPM và RPM của deployment áp dụng cho mọi yêu cầu được định tuyến. Router không lưu prompt.</li>
+  <li>Các bản router có ngày ngừng riêng: 2025-11-18 ngừng 20/05/2027; hai bản preview ngừng 27/01/2027.</li>
+  <li>Preview: Auto, điều khiển theo từng yêu cầu, session affinity (Sticky hết hạn sau 30 phút không có yêu cầu thành công), Messages API cho Claude.</li>
+</ul>
+<div class="box trap"><strong class="k">Bẫy thi</strong><p>"Giảm chi phí cho tải hỗn hợp" thì model router, chế độ Balanced hoặc Cost. "Việc pháp lý cần độ chính xác tối đa" thì Quality. "Dữ liệu không rời EU" thì deployment Data Zone Standard của router (và nhớ Claude sẽ không được định tuyến ở đó). "Dùng Azure Policy để chặn một model lúc chạy" là sai: Policy không lọc theo yêu cầu.</p></div>
+<p><b>Tự kiểm tra:</b> trong ví dụ trên, hai khoản chi phí nào hay bị quên khi chỉ nhìn giá license?</p>
+</section>
