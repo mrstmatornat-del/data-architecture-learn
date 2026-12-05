@@ -31,7 +31,8 @@
 
   /* ---- tiến độ ---- */
   var secs=[].slice.call(document.querySelectorAll('.lm-done'));
-  var quizzes=[].slice.call(document.querySelectorAll('.qz'));
+  var quizzes=[].slice.call(document.querySelectorAll('.lm-quiz .qz'));
+  var allQuiz=[].slice.call(document.querySelectorAll('.qz'));
   function renderProgress(){
     var d=secs.filter(function(b){return st.done[b.dataset.sec]}).length;
     var q=quizzes.filter(function(z){return st.quiz[z.dataset.id]}).length;
@@ -67,10 +68,10 @@
       var qs=[].slice.call(document.querySelectorAll('.qz[data-id^="'+s.dataset.scope+'"]'));
       var ok=qs.filter(function(q){var r=st.quiz[q.dataset.id];return r&&r.ok}).length;
       var n=qs.filter(function(q){return st.quiz[q.dataset.id]}).length;
-      s.textContent=n?('Điểm tự kiểm tra: '+ok+'/'+qs.length):'';
+      s.textContent=n?('Đã làm '+n+'/'+qs.length+', đúng '+ok):'';
     });
   }
-  quizzes.forEach(function(q){var r=st.quiz[q.dataset.id];if(r&&typeof r.pick==='number')mark(q,r.pick,true)});
+  allQuiz.forEach(function(q){var r=st.quiz[q.dataset.id];if(r&&typeof r.pick==='number')mark(q,r.pick,true)});
 
   /* ---- thuật ngữ: popover khi bấm hoặc nhấn Enter ---- */
   var G={};try{G=JSON.parse(document.getElementById('gloss').textContent)}catch(e){}
@@ -123,6 +124,8 @@
     var o=e.target.closest('.qz .opts button');
     if(o){var q=o.closest('.qz');if(q.dataset.locked)return;
       var lis=[].slice.call(q.querySelectorAll('.opts li'));mark(q,lis.indexOf(o.parentNode));return;}
+    var rs=e.target.closest('.qreset');
+    if(rs){var sc=rs.dataset.scope;Object.keys(st.quiz).forEach(function(k){if(k.indexOf(sc)===0&&/^p[0-9]/.test(k))delete st.quiz[k]});save();location.reload();return;}
     if(e.target.id==='pgreset'){if(confirm('Xóa toàn bộ tiến độ và kết quả tự kiểm tra trên trình duyệt này?')){st={done:{},quiz:{},mode:st.mode};save();location.reload();}return;}
     if(e.target.id==='mode'){st.mode=st.mode==='beginner'?'exam':'beginner';save();applyMode();return;}
   });

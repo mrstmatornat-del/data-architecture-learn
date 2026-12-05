@@ -120,6 +120,36 @@ def fold_deep(text):
     return "".join(out) + tail
 
 
+PRACTICE_RE = re.compile(
+    r'<details class="q"><summary>(.*?)</summary>\s*<p class="qq">(.*?)</p>\s*<ol>(.*?)</ol>\s*<div class="ans">(.*?)</div></details>',
+    re.S)
+
+
+def convert_practice(text):
+    """Đổi <details class="q"> (đáp án lộ sẵn) thành câu chọn đáp án: chọn xong mới hiện đáp án và giải thích."""
+    total = text.count('<details class="q"')
+    if not total:
+        return text
+    n = {"i": 0}
+
+    def rep(m):
+        head, qq, ol, ans = m.groups()
+        letter = re.search(r"Đáp án:\s*([A-F])", ans)
+        num = re.search(r"Câu\s+(\d+)", head)
+        opts = re.findall(r"<li>(.*?)</li>", ol, re.S)
+        if not letter or not num or not opts or ord(letter.group(1)) - 65 >= len(opts):
+            sys.exit("Câu luyện tập sai định dạng: " + re.sub(r"<[^>]+>", "", head))
+        n["i"] += 1
+        return ('<div class="qz" data-id="p%s" data-answer="%d"><p class="qh">%s</p><p class="qq">%s</p><ol class="opts">%s</ol>'
+                '<div class="why" hidden>%s</div><p class="qres" role="status" aria-live="polite"></p></div>' % (
+                    num.group(1), ord(letter.group(1)) - 65, head, qq,
+                    "".join('<li><button type="button">%s</button></li>' % o for o in opts), ans))
+    out = PRACTICE_RE.sub(rep, text)
+    if n["i"] != total:
+        sys.exit("Có câu luyện tập không đúng khuôn: %d/%d" % (n["i"], total))
+    return out
+
+
 def decorate(sid, label, text, ctx):
     """Thêm thuật ngữ, đầu chương, cuối chương (lỗi hay gặp, quiz, điều hướng) cho chương có trong meta.json."""
     gloss, metas, figs, order, labels = ctx
@@ -203,7 +233,7 @@ def main():
 
     for idx, folder in enumerate(folders):
         files = sorted(f for f in folder.glob("*.html") if not f.name.startswith("_"))
-        secs = [(a, b, decorate(a, b, c, ctx)) for a, b, c in (section_info(f) for f in files)]
+        secs = [(a, b, convert_practice(decorate(a, b, c, ctx))) for a, b, c in (section_info(f) for f in files)]
         for sid, _, _ in secs:
             if sid in seen_ids:
                 sys.exit("Trùng id: " + sid)

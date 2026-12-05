@@ -162,3 +162,7 @@ details.deep[open]>summary{border-bottom:1px solid var(--line)}
 details.deep>*:not(summary){margin-left:16px;margin-right:16px}
 details.deep>*:last-child{margin-bottom:14px}
 nav a.sub2[hidden]{display:none}
+
+.qh{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--accent)}
+.qz .why b{color:var(--ink)}
+.qbar{margin:10px 0;font-size:14px;color:var(--muted)}
