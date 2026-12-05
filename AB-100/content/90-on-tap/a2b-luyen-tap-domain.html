@@ -1,6 +1,6 @@
 <section class="ch" id="luyen-tap-domain">
   <span class="tag">Tự luyện</span>
-  <h2 class="t">Câu hỏi luyện theo domain (53 câu)</h2>
+  <h2 class="t">Câu hỏi luyện theo domain (59 câu)</h2>
   <p>Ba mươi chín câu tình huống tự soạn, tiếp nối 18 câu ở mục trước, xếp theo domain. Mỗi câu có giải thích vì sao đáp án đúng và vì sao từng đáp án sai. Đây không phải đề thi thật; câu hỏi viết từ các trang Microsoft Learn (11–12/2026), nên khi tên gọi hay giới hạn đổi, hãy đối chiếu lại.</p>
 
   <h3>Domain 1 · Plan</h3>
@@ -214,12 +214,12 @@
   <details class="q"><summary>Câu 59 · Chương 2</summary>
     <p class="qq">IT wants a helpdesk agent that answers @mentions in Teams, built low-code, quickly, and inheriting Microsoft 365 compliance. Which fits BEST?</p>
     <ol><li>Custom engine agent hosted on Azure</li><li>A model trained from scratch</li><li>Declarative agent</li><li>Custom engine agent with its own orchestrator</li></ol>
-    <div class="ans"><b>Đáp án: C.</b> Declarative agent dùng orchestrator và model của Copilot nên kế thừa compliance, Responsible AI, bảo mật của Microsoft 365 và làm được bằng low-code. A và D sai vì cần hosting riêng, tự lo compliance mà yêu cầu không đòi. B sai vì tốn công và không cần thiết.</div></details>
+    <div class="ans"><b>Đáp án: C.</b> Declarative agent dùng orchestrator và model của Copilot nên kế thừa compliance, Responsible AI, bảo mật của Microsoft 365 và làm được bằng low-code. A và D sai vì cần hosting riêng, tự lo compliance mà yêu cầu không đòi hỏi. B sai vì tốn công và không cần thiết.</div></details>
 
   <details class="q"><summary>Câu 60 · Chương 5</summary>
     <p class="qq">A Copilot Studio main agent must call an agent from another vendor that is published over the A2A protocol. What is the right way?</p>
     <ol><li>Create it as a child agent</li><li>Add it as an external agent through the A2A connection</li><li>Use a Foundry agent connection (preview)</li><li>Add it as an MCP tool</li></ol>
-    <div class="ans"><b>Đáp án: B.</b> Copilot Studio liệt kê agent qua giao thức A2A là một cách thêm agent ngoài (nhập URL endpoint của agent). A sai vì child agent nằm bên trong agent chính. C sai vì kết nối Foundry agent dành cho agent xây trên Foundry và đang preview. D sai vì MCP cung cấp tool và resource của một server, không phải agent khác.</div></details>
+    <div class="ans"><b>Đáp án: B.</b> Copilot Studio liệt kê agent qua giao thức A2A là một cách thêm agent ngoài. A sai vì child agent nằm bên trong agent chính. C sai vì kết nối Foundry agent dành cho agent xây trên Foundry và đang preview. D sai vì MCP cung cấp tool và resource của một server, không phải agent khác.</div></details>
 
   <details class="q"><summary>Câu 61 · Chương 6</summary>
     <p class="qq">A voice agent uses GenAI Voice and handles 200 calls a day of 3 minutes each. Using the documented rates (35 credits per minute for GenAI voice), what is the daily voice charge, and are generative answers billed extra?</p>
@@ -252,7 +252,7 @@
     <div class="ans"><b>Đáp án: C.</b> Tài liệu ghi evaluation chỉ hỗ trợ No authentication hoặc Authenticate with Microsoft. A sai vì Authenticate manually không được hỗ trợ. B sai vì đánh giá chạy bằng người dùng đang đăng nhập. D sai vì test set có thể tạo, nhập (CSV) hoặc viết tay.</div></details>
 
   <details class="q"><summary>Câu 67 · Chương 6</summary>
-    <p class="qq">An environment has no Copilot Credits left for agent flows. What happens?</p>
+    <p class="qq">An environment has no Copilot Credits left for agent flows (tenant enforcement applies). What happens?</p>
     <ol><li>All agents stop responding and running flows are cancelled</li><li>New agent flow runs are blocked; the agent still answers non-flow questions and in-progress runs finish</li><li>Power Automate cloud flows in the environment also stop</li><li>Credits are borrowed automatically from another tenant</li></ol>
     <div class="ans"><b>Đáp án: B.</b> Cơ chế enforcement của agent flow chỉ chặn lần chạy mới; agent vẫn trả lời các tương tác không cần flow. A sai vì không dừng agent hay hủy lần chạy đang diễn ra. C sai vì cloud flow dùng licensing của Power Automate. D sai vì không có cơ chế mượn credit từ tenant khác.</div></details>
 
@@ -272,7 +272,37 @@
     <div class="ans"><b>Đáp án: A.</b> Từ 10.0.38 và 10.0.39 có thể tắt feature đó trong Feature management; từ 10.0.40 trở lên feature bật mặc định và bắt buộc. B và C không liên quan tới sidecar. D sai vì ở 10.0.39 vẫn tắt được (từ 10.0.40 thì không).</div></details>
 
   <details class="q"><summary>Câu 71 · Chương 8</summary>
-    <p class="qq">A bad prompt change degraded a Foundry agent in production. Which practice best supports quick rollback?</p>
-    <ol><li>Edit the production agent in place</li><li>Keep versioned agent definitions and redeploy the previous version</li><li>Delete the agent and rebuild</li><li>Retrain the base model</li></ol>
-    <div class="ans"><b>Đáp án: B.</b> Agent trên Foundry là tài sản có phiên bản bất biến (mỗi thay đổi tạo phiên bản mới), nên quay về bản trước bằng cách trỏ deployment về phiên bản cũ. A mất khả năng đối chiếu và hoàn tác. C chậm và mất cấu hình. D không liên quan tới lỗi prompt. Lưu ý: sau publish phải kiểm tra RBAC của danh tính agent.</div></details>
+    <p class="qq">A bad change degraded a Foundry hosted agent in production. Which practice best supports quick rollback?</p>
+    <ol><li>Edit the production agent in place</li><li>Keep versioned agent definitions and deploy the previous version</li><li>Delete the agent and rebuild</li><li>Retrain the base model</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Agent trên Foundry là tài sản có phiên bản bất biến (mỗi thay đổi tạo phiên bản mới), nên quay về bản trước bằng cách triển khai lại phiên bản cũ (đã đối chiếu cho hosted agent: mỗi endpoint phục vụ một phiên bản tại một thời điểm, không chia tải; với prompt agent chưa đối chiếu). A mất khả năng đối chiếu và hoàn tác. C chậm và mất cấu hình. D không liên quan tới lỗi prompt. Lưu ý: sau publish phải kiểm tra RBAC của danh tính agent.</div></details>
+
+  <details class="q"><summary>Câu 72 · Chương 9</summary>
+    <p class="qq">Which Microsoft Entra role is documented as the minimum needed to view all Security Dashboard for AI data and assign recommendations?</p>
+    <ol><li>AI Administrator</li><li>Agent ID Administrator</li><li>Security Reader</li><li>Compliance Administrator</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Security Reader là vai trò tối thiểu để xem toàn bộ dữ liệu và giao việc cho khuyến nghị. A sai vì AI Administrator không xem được toàn bộ (ví dụ model AI, rủi ro bảo mật đám mây). B sai vì Agent ID Administrator thấy rất ít thẻ. D sai vì Compliance Administrator không xem được toàn bộ thẻ. Lưu ý Global Reader và Security Administrator cũng xem được hết, nhưng đề hỏi vai trò tối thiểu.</div></details>
+
+  <details class="q"><summary>Câu 73 · Chương 9</summary>
+    <p class="qq">Finance SharePoint sites are overshared and under permission review. An admin wants Microsoft 365 Copilot and organization-wide search to stop surfacing them for now, without changing permissions. What fits?</p>
+    <ol><li>Turn on Restricted Content Discovery for those sites</li><li>Use it to delete their content from the search index</li><li>Apply it to the users' OneDrive sites instead</li><li>Rely on it to block people who already have access</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Restricted Content Discovery là cài đặt cấp site, hạn chế khả năng khám phá trong tìm kiếm toàn tổ chức và Copilot mà không đổi quyền. B sai vì nó không xóa nội dung khỏi chỉ mục (eDiscovery và gắn nhãn tự động vẫn chạy). C sai vì không dành cho OneDrive. D sai vì người đã có quyền vẫn truy cập trực tiếp được.</div></details>
+
+  <details class="q"><summary>Câu 74 · Chương 5</summary>
+    <p class="qq">An agent built on the Dynamics 365 ERP MCP server must update many vendor records (standard create, read, update, delete). Which tool family is most efficient?</p>
+    <ol><li>Form tools</li><li>Action tools (api_find_actions, api_invoke_action)</li><li>Data tools</li><li>Computer Use on the client</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Data tools làm CRUD qua data entity nên hiệu quả hơn cho thao tác đơn giản. A sai vì form tools dành cho logic gắn với nút hoặc giá trị tính lúc chạy. B sai vì action tools gọi lớp ICustomAPI do nhà phát triển viết sẵn. D sai vì MCP server không dùng phiên client, và Computer Use là công cụ khác.</div></details>
+
+  <details class="q"><summary>Câu 75 · Chương 5</summary>
+    <p class="qq">A team needs a LangGraph agent, a webhook-style payload, and custom CPU and memory for its sandbox. What should it deploy on Foundry Agent Service?</p>
+    <ol><li>A prompt agent defined in the portal</li><li>A hosted agent packaged as a container image</li><li>A Copilot Studio child agent</li><li>A declarative agent in Agent Builder</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Hosted agent là mã của bạn đóng gói thành container, tự chọn framework, giao thức (ví dụ Invocations) và CPU, bộ nhớ. A sai vì prompt agent chỉ gồm prompt và cấu hình công cụ do Foundry chạy hộ. C và D sai vì không phải cách triển khai trên Foundry Agent Service.</div></details>
+
+  <details class="q"><summary>Câu 76 · Chương 7</summary>
+    <p class="qq">A team wants to run two evaluation test sets at once and keep the results for 6 months. What applies?</p>
+    <ol><li>Run both in parallel; results are kept forever</li><li>Run them one at a time and export results to CSV within 89 days</li><li>Results are kept 28 days, like transcripts</li><li>Export is impossible; use the test panel</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Chạy từng test set một, kết quả giữ 89 ngày và xuất CSV để lưu lâu hơn. A sai vì không chạy song song và không lưu vô hạn. C sai vì 28 ngày là thời hạn chi tiết phiên của Monitor. D sai vì có xuất CSV.</div></details>
+
+  <details class="q"><summary>Câu 77 · Chương 3</summary>
+    <p class="qq">A model router deployment will draft legal-review summaries, where accuracy matters more than cost. Which routing mode fits?</p>
+    <ol><li>Cost</li><li>Balanced</li><li>Quality</li><li>Auto, which always picks Quality</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Quality chọn model chất lượng cao nhất cho prompt và bỏ qua chi phí. A sai vì Cost xét dải chất lượng rộng hơn rồi chọn model rẻ nhất. B sai vì Balanced chọn model tiết kiệm chi phí nhất trong dải sát với tốt nhất. D sai vì Auto không "luôn chọn Quality" (mặc định theo Balanced).</div></details>
 </section>

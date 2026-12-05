@@ -162,7 +162,7 @@
 <h3 class="deeph">Đi sâu 4.5: Foundry Tools <span class="v">đã đối chiếu Learn</span></h3>
 <p>Trang "What are Foundry Tools?" (tên mới của Azure AI services) liệt kê dịch vụ hiện hành: <b>Speech, Translator, Language, Content Understanding, Document Intelligence, Vision, Foundry IQ (Azure AI Search), Content Safety, Custom Vision, Immersive Reader</b>. Sắp ngừng, không dùng cho ứng dụng mới: Anomaly Detector, Content Moderator, Language understanding (LUIS), Metrics Advisor, Personalizer, QnA Maker.</p>
 <p>Xác thực: Microsoft Entra, khóa tài nguyên, hoặc Azure Virtual Network. Tầng miễn phí dùng SKU F0.</p>
-<h3 class="deeph">Đi sâu 4.6: Power Platform Well-Architected <span class="u">kiến thức nền</span></h3>
+<h3 class="deeph">Đi sâu 4.6: Power Platform Well-Architected (đã được thay bằng mục 4.z ở cuối chương) <span class="u">kiến thức nền</span></h3>
 <table><tr><th>Trụ cột</th><th>Câu hỏi cốt lõi</th></tr>
 <tr><td>Reliability</td><td>Hệ thống có chịu được lỗi và phục hồi được không?</td></tr>
 <tr><td>Security</td><td>Dữ liệu và danh tính có được bảo vệ không?</td></tr>
@@ -170,7 +170,7 @@
 <tr><td>Performance Efficiency</td><td>Có đáp ứng tải với chi phí hợp lý không?</td></tr>
 <tr><td>Experience Optimization</td><td>Người dùng có dễ dùng, nhất quán không?</td></tr></table>
 <p><b>Tự kiểm tra:</b> vì sao mô tả (description) của tool quan trọng với generative orchestration?</p>
-<h3 class="deeph">Đi sâu 4.x: Task agent, autonomous agent, prompt-and-response <span class="u">một phần</span></h3>
+<h3 class="deeph">Đi sâu 4.x: Task agent, autonomous agent, prompt-and-response <span class="v">đã đối chiếu Learn</span></h3>
 <ul>
   <li><b>Cập nhật sau rà soát:</b> module Learn "Design AI agents for business solutions" <b>có dùng đúng ba nhãn</b> task agent, autonomous agent và prompt-and-response agent (các unit 7, 8, 9). Cách phân loại theo harness ở chương 2 là cách khác của tài liệu hiện tại; hai cách bổ sung cho nhau.</li>
   <li><b>Task agent:</b> agent chuyên biệt hoàn thành các hành động cụ thể thay người dùng. Thành phần: mục tiêu, kỹ năng (hiểu ngôn ngữ, diễn giải dữ liệu, lập kế hoạch, thực thi), hành động, tri thức, ngữ cảnh, an toàn và quy tắc. Hành động đến từ connector Power Platform, custom connector, API, thao tác Dataverse và cloud flow; mỗi hành động cần tham số đầu vào, schema đầu ra, xác thực và xử lý lỗi. Mục tiêu nên hành động được, quan sát được, kiểm thử được. Thực hành tốt: bắt đầu từ một quy trình giá trị cao, dữ liệu sạch và có cấu trúc, cấp quyền tối thiểu, có giám sát, thử các trường hợp biên. <span class="v">đã đối chiếu Learn</span></li>
@@ -182,14 +182,14 @@
   <li><b>Chi phí và giới hạn:</b> mỗi payload tính như một tin nhắn (Copilot Credits); trigger mỗi 10 phút nghĩa là một payload mỗi 10 phút. Có thể bị throttle theo quota. Admin có thể chặn trigger bằng DLP. Cần bật chia sẻ cloud flow nhận biết solution. Tránh chuỗi từ 15 hành động hoặc topic liên tiếp. Agent không phản ứng với trigger mới cho đến khi publish.</li>
   <li><b>Có con người trong vòng lặp:</b> agent flow có thể có bước duyệt của người. Ví dụ Case Management Agent: chế độ đầy đủ tự gửi email; chế độ bán tự chủ chỉ tạo bản nháp cho nhân viên duyệt. <span class="v">đã đối chiếu Learn</span></li>
 </ul>
-<h3 class="deeph">Đi sâu 4.y: Reasoning và voice <span class="v">đã đối chiếu Learn</span></h3>
+<h3 class="deeph">Đi sâu 4.y: Reasoning và voice <span class="u">một phần</span></h3>
 <ul>
   <li><b>Deep reasoning (preview):</b> chỉ Standard harness; cần generative orchestration và bật cài đặt tương ứng; chỉ US và EU (không gồm UK), dùng Azure OpenAI o3, <b>không cam kết data residency</b>. Agent tự quyết khi nào áp dụng; thêm từ khóa "reason" trong một bước để ép dùng. Bẫy: chậm hơn, tốn credit, phần suy luận có thể hiện trong chat mà không tắt được.</li>
   <li><b>Chọn model:</b> thẻ Deep (độ trễ và chi phí cao nhất), Auto (định tuyến động), General (nhanh và rẻ nhất). Không dùng model experimental hoặc preview cho sản xuất. Model mặc định là dự phòng khi model đã chọn không có.</li>
   <li><b>Voice cơ bản:</b> topic cộng classic orchestration (NLU). <b>Voice thời gian thực:</b> generative orchestration với model speech-to-speech (GPT-Realtime; một số model preview). Cả hai hỗ trợ giọng nói và DTMF, biến ngữ cảnh, chuyển cuộc gọi; cần số điện thoại (Azure Communication Services) và Dynamics 365 Contact Center. Thời gian thực hỗ trợ PSTN/SIP, DTMF, barge-in và VAD.</li>
   <li><b>Giá trị mặc định (voice cơ bản):</b> interdigit 3.000 ms; kết thúc DTMF 2.000 ms; kết thúc câu nói 1.500 ms (tối đa 3.000); nhận dạng giọng nói 12.000 ms; không có timeout im lặng mặc định; độ nhạy giọng nói 0,5. Phản hồi khi im lặng mặc định là cúp máy; nhắc lại 0, 1 hoặc 2 lần.</li>
   <li><b>Barge-in</b> hỗ trợ cắt lời bằng giọng nói và DTMF, đặt theo từng nhóm tin nhắn. Nên <b>tắt</b> cho thông báo tuân thủ và tin nhắn đầu tiên.</li>
-  <li><b>Bẫy:</b> chế độ Text và Speech &amp; DTMF loại trừ nhau; phải bật kênh Telephony trước; chỉ DTMF thì các bộ hẹn giờ bị tắt; voice không chạy trong môi trường early-release; chỉ Dynamics 365 Customer Service hỗ trợ voice agent (các nền tảng khác chỉ chat); agent đa ngôn ngữ voice phải dùng No authentication; không hỗ trợ soạn topic bằng Copilot cho voice. Voice thời gian thực trên kênh nhắn tin số là preview.</li>
+  <li><b>Bẫy:</b> chế độ Text và Speech &amp; DTMF loại trừ nhau; phải bật kênh Telephony trước; chỉ DTMF thì các bộ hẹn giờ bị tắt; voice không chạy trong môi trường early-release; trang voice nêu chỉ Dynamics 365 Customer Service hỗ trợ voice agent (các nền tảng khác chỉ chat); hãy đối chiếu với phần Contact Center vì Contact Center cũng cung cấp voice; agent đa ngôn ngữ voice phải dùng No authentication; không hỗ trợ soạn topic bằng Copilot cho voice. Voice thời gian thực trên kênh nhắn tin số là preview.</li>
 </ul>
 <h3 class="deeph">Đi sâu 4.z: Power Platform Well-Architected <span class="v">đã đối chiếu Learn</span></h3>
 <div class="tw"><table>
@@ -225,5 +225,15 @@
   <li>Test case là một câu hỏi hoặc cả hội thoại, có thể kèm đáp án mong đợi; test set là nhóm case do bạn sinh, nhập hoặc viết tay, và mỗi set dùng được nhiều phương pháp chấm cùng lúc.</li>
   <li>Chạy từ giao diện, từ Power Platform REST API hoặc connector, công cụ, flow, nên đưa vào CI/CD được. Chạy với danh nghĩa người dùng đang đăng nhập. Bốn evaluator an toàn: hatefulness/unfairness, nội dung tình dục, bạo lực, tự hại.</li>
   <li><b>Giới hạn:</b> không hỗ trợ Fabric data agent; chỉ hỗ trợ agent "No authentication" và "Authenticate with Microsoft", không hỗ trợ "Authenticate manually". Với agent đa ngôn ngữ, bộ chấm compare meaning loại câu trả lời sai ngôn ngữ. Phạm vi: standard harness.</li>
+</ul>
+<h3 class="deeph">Bổ sung 4.t: Agent flow so với cloud flow, và ngữ cảnh Contact Center <span class="v">đã đối chiếu Learn</span></h3>
+<div class="tw"><table>
+<tr><th></th><th>Agent flow</th><th>Cloud flow (Power Automate)</th></tr>
+<tr><td>Chạy ở đâu</td><td>Bản địa trong Copilot Studio</td><td>Power Automate</td></tr>
+<tr><td>License</td><td>Không cần license Power Automate; dùng dung lượng Copilot Studio (Copilot Credits)</td><td>License Power Automate</td></tr>
+<tr><td>Hết credit</td><td>Lần chạy mới bị chặn, agent vẫn trả lời tương tác không cần flow</td><td>Không bị ảnh hưởng bởi enforcement này</td></tr>
+</table></div>
+<ul>
+  <li><b>Ngữ cảnh khi bàn giao Contact Center (unit 6):</b> ngữ cảnh agent như CaseID, CustomerType, Channel, sentiment; workstream (voice, nhắn tin, chat liên tục); chỉ phơi bày thuộc tính cần thiết. Tên biến phải khớp tên Omnichannel (phân biệt hoa thường), kiểu Global và cho phép nguồn ngoài đặt giá trị.</li>
 </ul>
 </section>
