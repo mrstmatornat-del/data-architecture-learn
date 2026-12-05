@@ -16,7 +16,7 @@
 },
 "token": {
 "t": "Token",
-"d": "Mẩu chữ nhỏ (một từ hoặc một phần từ) mà model đọc và viết. Chi phí và giới hạn thường tính theo số token.",
+"d": "Mẩu chữ nhỏ (một từ hoặc một phần từ) mà model đọc và viết. Chi phí và giới hạn thường tính theo số token. Không nhầm với token xác thực (vé chứng minh danh tính).",
 "m": [
 "token"
 ]
@@ -474,6 +474,120 @@
 "d": "Sáu nguyên tắc: Fairness (công bằng), Reliability and Safety (tin cậy và an toàn), Privacy and Security (riêng tư và bảo mật), Inclusiveness (bao trùm), Transparency (minh bạch), Accountability (trách nhiệm giải trình).",
 "m": [
 "Responsible AI"
+]
+},
+"search-index": {
+"t": "Index (chỉ mục tìm kiếm)",
+"d": "Cuốn mục lục của kho tài liệu: thay vì lật từng trang, hệ thống tra mục lục để tìm đoạn liên quan rất nhanh. RAG tìm trên index chứ không đọc lại cả kho mỗi lần.",
+"m": [
+"index",
+"chỉ mục"
+]
+},
+"api": {
+"t": "API",
+"d": "Cái cửa sổ gọi món của một phần mềm: bạn đưa yêu cầu theo mẫu có sẵn, phần mềm trả kết quả, bạn không cần vào bếp. Agent dùng API để đọc hoặc ghi dữ liệu ở hệ thống khác.",
+"m": [
+"API"
+]
+},
+"low-code": {
+"t": "Low-code và citizen developer",
+"d": "Low-code là xây ứng dụng bằng kéo thả và ít code, như dựng nhà bằng khối lắp ghép. Citizen developer là nhân viên nghiệp vụ (không phải lập trình viên) tự dựng công cụ cho việc của mình; Copilot Studio nhắm vào nhóm này.",
+"m": [
+"low-code",
+"citizen developer"
+]
+},
+"saas": {
+"t": "SaaS",
+"d": "Phần mềm thuê dùng qua mạng, như thuê bao điện thoại: không cài đặt hay nuôi máy chủ, nhà cung cấp lo vận hành. Dynamics 365 và Microsoft 365 là SaaS.",
+"m": [
+"SaaS"
+]
+},
+"region": {
+"t": "Region (vùng) và geography",
+"d": "Vị trí trung tâm dữ liệu của đám mây, như chọn kho hàng đặt ở thành phố nào. Quy định 'dữ liệu không rời EU' nghĩa là phải chọn kiểu triển khai và region nằm trong phạm vi cho phép.",
+"m": [
+"region",
+"geography"
+]
+},
+"nlu-intent-entity": {
+"t": "Intent, entity, node",
+"d": "Intent là ý định của người nói (đổi mật khẩu), entity là chi tiết trong câu (số đơn hàng), node là một bước trong sơ đồ hội thoại. Giống nhân viên tổng đài nghe khách, đoán khách muốn gì, ghi lại thông tin chính, rồi làm từng bước.",
+"m": [
+"intent",
+"entity",
+"node"
+]
+},
+"crm-erp": {
+"t": "CRM và ERP",
+"d": "CRM là sổ khách hàng và cơ hội bán hàng (Sales, Customer Service). ERP là sổ cái vận hành của công ty: tiền, kho, mua hàng (Finance, Supply Chain). Agent bán hàng thường chạm CRM; agent kế toán chạm ERP.",
+"m": [
+"CRM",
+"ERP"
+]
+},
+"finance-operations": {
+"t": "F&O (Finance and Operations)",
+"d": "Cặp ứng dụng ERP của Dynamics 365 gồm Finance và Supply Chain Management. F&O khác Sales, Customer Service và Business Central; mỗi ứng dụng có agent và cách bật Copilot riêng.",
+"m": [
+"F&amp;O",
+"Finance and Operations"
+]
+},
+"dev-test-prod": {
+"t": "Dev, Test, Prod",
+"d": "Ba 'phòng' cho một agent: Dev là xưởng nháp để thử, Test là phòng tổng duyệt, Prod là sân khấu thật có khách. Sửa ở Dev, kiểm ở Test, rồi mới đẩy lên Prod, đừng sửa thẳng trên Prod.",
+"m": [
+"Dev, Test, Prod"
+]
+},
+"git-ci-cd": {
+"t": "Git",
+"d": "Cuốn nhật ký ghi mọi lần sửa file để quay lại bản cũ và biết ai đổi gì. Pipeline CI/CD thường dựa trên Git để tự kiểm và tự đưa bản mới lên các môi trường.",
+"m": [
+"Git"
+]
+},
+"key-vault": {
+"t": "Key Vault",
+"d": "Két sắt cho khóa, mật khẩu và chứng chỉ. Ứng dụng xin mở két khi cần, nên không ai dán bí mật vào mã hay file cấu hình.",
+"m": [
+"Key Vault"
+]
+},
+"rbac": {
+"t": "RBAC (phân quyền theo vai trò)",
+"d": "Cấp quyền theo chức danh chứ không theo từng người, như thẻ ra vào: thẻ 'kế toán' mở phòng kế toán.",
+"m": [
+"RBAC"
+]
+},
+"private-endpoint": {
+"t": "Private endpoint",
+"d": "Cửa hậu nội bộ: dịch vụ chỉ nhận kết nối từ mạng riêng của công ty, không mở ra internet. Giống phòng họp chỉ vào được từ bên trong tòa nhà.",
+"m": [
+"private endpoint"
+]
+},
+"virtual-entity-dual-write": {
+"t": "Virtual entity và dual-write",
+"d": "Hai cách đưa dữ liệu F&O vào Dataverse. Virtual entity là cửa sổ nhìn thẳng vào dữ liệu gốc, luôn mới nhưng không lưu bản sao. Dual-write là bản sao đồng bộ hai chiều nằm sẵn trong Dataverse. Bảng Dataverse giống bảng tính có kiểm soát quyền.",
+"m": [
+"virtual entity",
+"dual-write"
+]
+},
+"auth-token": {
+"t": "Token xác thực (khác token chữ)",
+"d": "Cùng chữ 'token' nhưng hai nghĩa: token chữ là mẩu văn bản model đọc và tính tiền; token xác thực là vé tạm chứng minh bạn là ai, như vé vào cổng có thời hạn. Đừng nhầm hai loại khi đọc về chi phí và bảo mật.",
+"m": [
+"token xác thực",
+"User.AccessToken"
 ]
 }
 }

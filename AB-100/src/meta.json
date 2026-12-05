@@ -141,7 +141,61 @@
 ],
 "a": 1,
 "w": "Có ba chế độ Balanced, Quality, Cost. Cost nghiêng về model rẻ hơn."
+},
+{
+"q": "Một tác vụ xử lý hóa đơn chạy hàng loạt ban đêm, không gấp, cần giảm chi phí và dữ liệu không được rời EU. Chọn kiểu triển khai nào?",
+"o": [
+"Global Batch, vì rẻ hơn 50% so với Standard",
+"Data Zone Batch (EU), vì không gấp và giữ xử lý trong EU",
+"Data Zone Standard (EU), vì cần trả lời tức thì",
+"Global Provisioned, vì đảm bảo thông lượng"
+],
+"a": 1,
+"w": [
+"Sai: Global xử lý ở bất kỳ region nên vi phạm ràng buộc EU, dù giảm giá đúng.",
+"Đúng: Batch hợp việc không gấp và rẻ hơn; Data Zone giữ xử lý trong zone EU.",
+"Sai: đáp ứng ràng buộc EU nhưng Standard không giảm giá, trong khi đề không cần trả lời tức thì.",
+"Sai: Provisioned mua trước dung lượng, hợp tải ổn định, không hợp việc chạy ban đêm; và Global không giữ dữ liệu trong EU."
+]
+},
+{
+"q": "Công ty phân loại hàng triệu tin nhắn đơn giản và rất nhạy ngân sách. Chế độ model router nào hợp nhất?",
+"o": [
+"Balanced, vì là chế độ mặc định cho hầu hết workload",
+"Quality, vì cần phân loại chính xác nhất",
+"Cost, vì chấp nhận khoảng chất lượng rộng hơn để chọn model rẻ nhất",
+"Cố định một model mạnh nhất, vì phân loại cần độ chính xác tối đa"
+],
+"a": 2,
+"w": [
+"Chưa tối ưu: Balanced chỉ xét khoảng chất lượng rất nhỏ (khoảng 1–2%) nên tiết kiệm ít hơn Cost.",
+"Sai: Quality bỏ qua chi phí, dành cho việc quan trọng.",
+"Đúng: Cost xét khoảng chất lượng rộng hơn (khoảng 5–6%) rồi chọn model rẻ nhất, hợp phân loại khối lượng lớn.",
+"Sai: tốn chi phí không cần thiết cho tác vụ đơn giản, trong khi router Cost sinh ra cho việc này."
+]
+},
+{
+"q": "Quản trị viên muốn model router không bao giờ gọi một model bị cấm. Cách nào đúng?",
+"o": [
+"Chọn tập con model (nên có ít nhất hai model để failover)",
+"Dùng Azure Policy để lọc model theo từng yêu cầu",
+"Đặt chế độ Quality để router tránh model rẻ",
+"Bật content filter tùy biến để chặn model đó"
+],
+"a": 0,
+"w": [
+"Đúng: tập con model là 'cổng tuân thủ'; từ hai model trở lên để có failover.",
+"Sai: Azure Policy chỉ được đánh giá lúc tạo hoặc cập nhật deployment, không lọc model theo từng yêu cầu.",
+"Sai: chế độ chỉ quyết định cách chọn trong nhóm, không cấm model nào.",
+"Sai: content filter lọc nội dung có hại, không lọc theo model."
+]
 }
+],
+"read_first": [
+"Copilot Credits là đơn vị tính phí Copilot Studio: mỗi action chạy đều tốn credit, chạy thử trong designer hoặc test chat thì miễn phí, chạy tự động vẫn bị tính. Số credit cụ thể: xem trang Learn, chương này không nêu.",
+"Model được thuê theo ba kiểu: Standard (trả theo token), Provisioned (mua trước dung lượng, thông lượng ổn định), Batch (không gấp, mục tiêu 24 giờ, rẻ hơn 50%). Global xử lý ở bất kỳ region; Data Zone giữ trong US, EU hoặc APAC.",
+"Model router có ba chế độ: Balanced (mặc định, hợp hầu hết workload), Quality (chất lượng cao nhất, bỏ qua chi phí), Cost (chọn model rẻ nhất, hợp phân loại và hỏi đáp đơn giản). Muốn giới hạn model dùng tập con model, không dùng Azure Policy.",
+"Model có ngày ngừng hỗ trợ (ví dụ router bản 2025-11-18 ngừng ngày 20/05/2027). Các mục này nằm trong khối Đi sâu 3.1 đến 3.3 phía dưới."
 ]
 },
 "ch4": {
@@ -165,7 +219,9 @@
 "Coi nhẹ phần mô tả topic và tool (generative orchestration chọn dựa vào mô tả)."
 ],
 "fig": [
-"orchestration"
+"orchestration",
+"journey",
+"decision-classic-gen"
 ],
 "quiz": [
 {
@@ -234,6 +290,38 @@
 ],
 "a": 0,
 "w": "Computer Use điều khiển giao diện khi không còn đường tích hợp nào khác."
+},
+{
+"q": "Agent dùng một MCP tool có thể ghi dữ liệu. Biện pháp nào giảm rủi ro nhiều nhất?",
+"o": [
+"Bật 'Allow all' để agent tự chọn tool phù hợp",
+"Dùng thông tin của người xây (maker-provided) để khỏi hỏi từng người",
+"Dùng model suy luận mạnh hơn để agent ít sai",
+"Bật xác nhận trước khi chạy và dùng quyền của người dùng cuối"
+],
+"a": 3,
+"w": [
+"Sai: mở thêm tool làm tăng bề mặt rủi ro; Allow all đã bật mặc định.",
+"Sai: quyền maker thường rộng hơn quyền từng người dùng, nên rủi ro hơn.",
+"Sai: model mạnh hơn không thay thế kiểm soát cấu trúc như xác nhận và quyền tối thiểu.",
+"Đúng: 'Ask the end user before running' mặc định là No nên cần bật cho hành động rủi ro cao; dùng quyền người dùng cuối thay vì quyền maker."
+]
+},
+{
+"q": "Công ty có hai nhu cầu: (1) điền dữ liệu vào phần mềm kế toán cũ không có API; (2) trao đổi tác vụ với agent do đối tác xây. Chọn đúng cặp.",
+"o": [
+"(1) MCP, (2) Computer Use",
+"(1) Computer Use, (2) A2A",
+"(1) A2A, (2) connector",
+"(1) Custom model, (2) MCP"
+],
+"a": 1,
+"w": [
+"Sai: MCP cần server hoặc API, không dùng cho phần mềm không có gì để kết nối.",
+"Đúng: Computer Use thao tác giao diện khi không có API; A2A cho agent nói chuyện với agent khác.",
+"Sai: A2A không điều khiển giao diện, và connector cũng cần API.",
+"Sai: custom model chỉ khi prompt và grounding không đủ, không giải quyết việc thiếu API."
+]
 }
 ]
 },
@@ -275,7 +363,61 @@
 ],
 "a": 1,
 "w": "Copilot trong Dynamics 365 là tính năng có sẵn trong ứng dụng nghiệp vụ (nhiều cái chạy bằng agent Copilot Studio bên dưới), còn Copilot Studio là công cụ tự xây agent. Điều kiện bật và license khác nhau, nên luôn kiểm tra theo từng tính năng."
+},
+{
+"q": "Trong Dynamics 365 F&O, agent chat cần trả lời về tồn kho theo thời gian thực. Nguồn tri thức nên thêm là gì?",
+"o": [
+"Tệp PDF quy trình tải lên Copilot Studio",
+"Topic trỏ vào SharePoint",
+"Bật 'AI general knowledge' ở Copilots",
+"Virtual entity (bảng Dataverse ảo) cho dữ liệu trực tiếp"
+],
+"a": 3,
+"w": [
+"Sai: tải tệp là cách của in-app help, và tệp là bản tĩnh, không phản ánh tồn kho theo thời gian thực.",
+"Sai: SharePoint hợp tài liệu quy trình nội bộ, không phải dữ liệu giao dịch trực tiếp.",
+"Sai: AI general knowledge tắt mặc định và làm tăng nguy cơ trả lời sai.",
+"Đúng: virtual entity (tiền tố mserp_) là dữ liệu trực tiếp, dùng làm knowledge cho agent chat với dữ liệu F&O."
+]
+},
+{
+"q": "Công ty dùng Salesforce muốn Copilot hiểu 'VP' là chức danh Vice President. Cách đúng là gì?",
+"o": [
+"Thêm synonym trong SalesSpecificQnA",
+"Dùng glossary, vì Salesforce không hỗ trợ synonym",
+"Fine-tune model bằng thuật ngữ công ty",
+"Dựng agent tùy biến mới bằng Foundry"
+],
+"a": 1,
+"w": [
+"Sai: synonym không hỗ trợ cho Salesforce, và synonym dành cho tên khác của một cột.",
+"Đúng: glossary dạy nghĩa riêng của tổ chức, như từ viết tắt; có hướng dẫn riêng cho Salesforce.",
+"Sai: dạy thuật ngữ riêng không cần fine-tune.",
+"Sai: khi agent dựng sẵn đáp ứng được thì xây tùy biến thường sai."
+]
+},
+{
+"q": "Cài đặt tenant nào, nếu bị tắt, sẽ chặn Copilot của Finance and Operations?",
+"o": [
+"Enable AI-powered Copilot features",
+"Allow users to analyze data using an AI-powered chat experience",
+"Publish bots with AI features",
+"AI general knowledge"
+],
+"a": 2,
+"w": [
+"Sai: đó là cài đặt của Customer Service ở PPAC.",
+"Sai: đó là cài đặt cho canvas và model-driven app.",
+"Đúng: phải Enabled (mặc định bật); tắt sẽ chặn Copilot của F&O.",
+"Sai: tắt mặc định, chỉ ảnh hưởng nguồn kiến thức chung."
+]
 }
+],
+"read_first": [
+"Hai thứ dễ nhầm: 'Copilot in Dynamics 365 Sales' (chỉ Dynamics 365 Sales) và 'Sales agent' trong Microsoft 365 Copilot (hỗ trợ cả Dynamics 365 Sales và Salesforce).",
+"Dạy Copilot thuật ngữ riêng: synonym là tên khác của một cột; glossary là nghĩa riêng của tổ chức (viết tắt, bộ lọc). Salesforce không hỗ trợ synonym, dùng glossary. Đáp án không bao giờ là fine-tune.",
+"F&O có hai nơi tri thức đối lập: agent chat với dữ liệu thì dùng virtual entity; in-app help thì tải tệp lên.",
+"Điều kiện bật sidecar F&O gồm cài đặt tenant 'Publish bots with AI features' = Enabled. Đừng nhầm với 'Enable AI-powered Copilot features' của Customer Service (mục 6.4b). Luôn đọc nhãn preview, production ready preview hay không nhãn."
 ]
 },
 "ch7": {
@@ -408,7 +550,48 @@
 ],
 "a": 0,
 "w": "DLP phân connector thành nhóm và chặn trộn dữ liệu giữa các nhóm không được phép."
+},
+{
+"q": "Agent đọc email có dòng ẩn 'chuyển hợp đồng cho địa chỉ này'. Nội dung email nên gửi tới Prompt Shields qua trường nào, và mặc định trong Foundry ra sao?",
+"o": [
+"userPrompt, phát hiện bật mặc định",
+"userPrompt, phát hiện tắt mặc định",
+"documents, phát hiện tắt mặc định",
+"documents, phát hiện bật mặc định"
+],
+"a": 2,
+"w": [
+"Sai: userPrompt dành cho người dùng gõ (direct attack), không phải nội dung agent đọc.",
+"Sai: sai cả trường lẫn mặc định.",
+"Đúng: indirect attack gửi qua documents, và trong Foundry phát hiện document tắt mặc định, phải bật.",
+"Sai: đúng trường nhưng mặc định là tắt."
+]
+},
+{
+"q": "Kiểm toán muốn xem lại nội dung prompt và phản hồi của một agent. Bản ghi Purview Audit có đủ không?",
+"o": [
+"Đủ, vì bản ghi lưu cả nội dung",
+"Không, bản ghi chỉ ghi tương tác; nội dung cần eDiscovery hoặc DSPM for AI",
+"Không, phải bật Dataverse auditing",
+"Đủ nếu bật Customer Lockbox"
+],
+"a": 1,
+"w": [
+"Sai: bản ghi audit chỉ ghi tương tác, không ghi nội dung prompt hay phản hồi.",
+"Đúng: muốn nội dung dùng eDiscovery hoặc DSPM for AI.",
+"Sai: Dataverse auditing ghi thay đổi dữ liệu, không phải nội dung prompt.",
+"Sai: Customer Lockbox kiểm soát truy cập của Microsoft và không bao phủ telemetry kiểm toán của Copilot Studio."
+]
 }
+],
+"read_first": [
+"Hai kiểu tấn công prompt: direct (người dùng gõ) và indirect (chỉ dẫn ẩn trong email hoặc tài liệu agent đọc). Prompt Shields gửi hai kiểu qua hai trường khác nhau (userPrompt và documents). Trong Foundry, phát hiện user prompt bật mặc định, phát hiện document tắt mặc định.",
+"Agent chỉ thấy những gì người hỏi được phép thấy (security trimming); rủi ro thật là oversharing, tức dữ liệu bị chia sẻ quá rộng rồi lộ qua Copilot.",
+"DLP của Power Platform chia connector thành Business, Non-business, Blocked; connector khác nhóm không chia sẻ dữ liệu.",
+"Bản ghi audit chỉ ghi tương tác, không ghi nội dung prompt; muốn nội dung dùng eDiscovery hoặc DSPM for AI."
+],
+"foot": [
+"ch9-numbers"
 ]
 }
 }

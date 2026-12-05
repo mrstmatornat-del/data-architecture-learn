@@ -166,3 +166,7 @@ nav a.sub2[hidden]{display:none}
 .qh{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--accent)}
 .qz .why b{color:var(--ink)}
 .qbar{margin:10px 0;font-size:14px;color:var(--muted)}
+
+.wl{margin:4px 0 0;padding-left:0;list-style:none}
+.wl li{margin:4px 0}
+.box ul{margin:4px 0;padding-left:20px}

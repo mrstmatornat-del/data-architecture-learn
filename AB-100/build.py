@@ -150,6 +150,12 @@ def convert_practice(text):
     return out
 
 
+def why_html(w):
+    if isinstance(w, list):
+        return "<ul class=\"wl\">%s</ul>" % "".join("<li><b>%s.</b> %s</li>" % ("ABCDEF"[i], esc(x)) for i, x in enumerate(w))
+    return esc(w)
+
+
 def decorate(sid, label, text, ctx):
     """Thêm thuật ngữ, đầu chương, cuối chương (lỗi hay gặp, quiz, điều hướng) cho chương có trong meta.json."""
     gloss, metas, figs, order, labels = ctx
@@ -175,6 +181,9 @@ def decorate(sid, label, text, ctx):
         head.append('<p class="lm-pre"><b>Nên biết trước:</b> %s</p>' % ", ".join(chips))
     if m.get("one"):
         head.append('<p class="lm-one"><b>Một câu:</b> %s</p>' % esc(m["one"]))
+    if m.get("read_first"):
+        head.append('<aside class="box ex"><b>Đọc trước chương này</b><ul>%s</ul></aside>' %
+                    "".join("<li>%s</li>" % esc(x) for x in m["read_first"]))
     if m.get("skip"):
         head.append('<p class="lm-skip beg"><b>Lần đầu học:</b> %s</p>' % esc(m["skip"]))
     head.append("</div>")
@@ -186,6 +195,10 @@ def decorate(sid, label, text, ctx):
     text = re.sub(r'(<h2 class="t">.*?</h2>)', lambda mm: mm.group(1) + head_html, text, count=1, flags=re.S)
 
     foot = []
+    for f in m.get("foot", []):
+        if f not in figs:
+            sys.exit("Thiếu src/figs/%s.html (%s)" % (f, sid))
+        foot.append(figs[f])
     if m.get("mistakes"):
         foot.append('<aside class="box trap"><b>Hiểu nhầm hay gặp</b><ul>%s</ul></aside>' %
                     "".join("<li>%s</li>" % esc(x) for x in m["mistakes"]))
@@ -195,9 +208,9 @@ def decorate(sid, label, text, ctx):
             if not 0 <= q["a"] < len(q["o"]):
                 sys.exit("Đáp án quiz ngoài phạm vi: %s q%d" % (sid, n))
             qs.append('<div class="qz" data-id="%sq%d" data-answer="%d"><p class="qq">%s</p><ol class="opts">%s</ol>'
-                      '<p class="why" hidden>%s</p><p class="qres" role="status" aria-live="polite"></p></div>' % (
+                      '<div class="why" hidden>%s</div><p class="qres" role="status" aria-live="polite"></p></div>' % (
                 sid, n, q["a"], esc(q["q"]),
-                "".join('<li><button type="button">%s</button></li>' % esc(o) for o in q["o"]), esc(q["w"])))
+                "".join('<li><button type="button">%s</button></li>' % esc(o) for o in q["o"]), why_html(q["w"])))
         foot.append('<div class="lm-quiz"><h3 class="deeph">Tự kiểm tra</h3>%s<div class="qscore" data-scope="%sq"></div></div>' % ("".join(qs), sid))
     i = order.index(sid)
     prev_a = '<a class="lm-prev" href="#%s">← %s</a>' % (order[i - 1], esc(labels[order[i - 1]])) if i > 0 else "<span></span>"
