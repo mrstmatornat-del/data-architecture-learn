@@ -64,3 +64,10 @@ Sau mỗi lần sửa `content/`, bấm đúp `build.bat` (hoặc `python build.
 ## Lưu ý
 - Nội dung là bản nháp do AI soạn từ study guide AB-100 và Microsoft Learn (11/2026). Tên sản phẩm, giới hạn và trạng thái preview/GA đổi nhanh; hãy đối chiếu Microsoft Learn trước khi thi.
 - Nếu thêm tài liệu của khách hàng, xác nhận hợp đồng của họ cho phép trước khi đưa vào.
+
+## Thành phần học tập (LMS)
+- `src/glossary.json`: bảng thuật ngữ (khóa, `t` tên, `d` định nghĩa, `u` link Learn đã kiểm chứng, `m` chuỗi tự gắn gạch chấm trong bài). Build dừng nếu thiếu khóa.
+- `src/meta.json`: theo id chương: thời lượng, mục tiêu, thuật ngữ nên biết trước, một câu, hiểu nhầm hay gặp, câu tự kiểm tra, sơ đồ (`fig`).
+- `src/figs/*.html`: sơ đồ SVG dùng các lớp màu có sẵn.
+- Tiến độ, kết quả tự kiểm tra và chế độ Người mới/Ôn thi lưu trong localStorage (`ab100.v1`) của từng trình duyệt.
+- `.claude/` (agent, skill) chỉ dành cho thư mục này, không đưa lên repo public.

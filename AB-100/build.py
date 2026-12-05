@@ -10,6 +10,7 @@ Quy ước (xem README.md):
 Thanh trái và mục lục từng domain được tạo tự động từ các file này.
 """
 import html
+import json
 import re
 import sys
 from pathlib import Path
@@ -38,6 +39,57 @@ def read(p):
     return p.read_text(encoding="utf-8")
 
 
+SKIP_TAGS = {"code", "a", "h1", "h2", "h3", "h4", "summary", "dfn", "svg", "script", "style", "button", "title", "pre"}
+
+
+def load_json(name):
+    p = SRC / name
+    return json.loads(read(p)) if p.exists() else {}
+
+
+def _pat(ms):
+    core = re.escape(ms)
+    if not ms.isupper():
+        core = "(?i:%s)" % core
+    return re.compile(r"(?<![\w-])(" + core + r")(?![\w-])")
+
+
+def autotag(body, gloss):
+    """Gắn <dfn data-term> vào lần xuất hiện đầu tiên của mỗi thuật ngữ trong một chương
+    (bỏ qua code, tiêu đề, liên kết, svg, nút)."""
+    pats = [(k, _pat(ms)) for k, v in gloss.items() for ms in v.get("m", [])]
+    done = set()
+    parts = re.split(r"(<[^>]+>)", body)
+    depth = {}
+    for i, part in enumerate(parts):
+        if part.startswith("<"):
+            m = re.match(r"<(/?)([a-zA-Z0-9]+)", part)
+            if m and m.group(2).lower() in SKIP_TAGS and not part.endswith("/>"):
+                n = m.group(2).lower()
+                depth[n] = depth.get(n, 0) + (-1 if m.group(1) else 1)
+            continue
+        if not part.strip() or any(v > 0 for v in depth.values()):
+            continue
+        spans = []
+        for k, pat in pats:
+            if k in done:
+                continue
+            m = pat.search(part)
+            if m:
+                spans.append((m.start(), m.end(), k))
+        spans.sort(key=lambda x: (x[0], -(x[1] - x[0])))
+        chosen, last = [], -1
+        for st, en, k in spans:
+            if st >= last and k not in done:
+                chosen.append((st, en, k))
+                done.add(k)
+                last = en
+        for st, en, k in reversed(chosen):
+            part = part[:st] + '<dfn data-term="%s">%s</dfn>' % (k, part[st:en]) + part[en:]
+        parts[i] = part
+    return "".join(parts)
+
+
 def section_info(path):
     t = read(path)
     sid = re.search(r'<section[^>]*\sid="([^"]+)"', t)
@@ -48,15 +100,93 @@ def section_info(path):
     return sid.group(1), html.unescape(label), t
 
 
+def esc(x):
+    return html.escape(x, quote=True)
+
+
+def decorate(sid, label, text, ctx):
+    """Thêm thuật ngữ, đầu chương, cuối chương (lỗi hay gặp, quiz, điều hướng) cho chương có trong meta.json."""
+    gloss, metas, figs, order, labels = ctx
+    m = metas.get(sid)
+    if not m:
+        return text
+    text = autotag(text, gloss)
+    head = ['<div class="lm-head">']
+    bits = []
+    if m.get("minutes"):
+        bits.append('<span class="lm-time">⏱ khoảng %d phút</span>' % m["minutes"])
+    head.append("".join(bits))
+    if m.get("objectives"):
+        head.append('<div class="lm-obj"><b>Học xong chương này bạn sẽ:</b><ul>%s</ul></div>' %
+                    "".join("<li>%s</li>" % esc(o) for o in m["objectives"]))
+    if m.get("prereq"):
+        chips = []
+        for k in m["prereq"]:
+            if k not in gloss:
+                sys.exit("prereq không có trong glossary: %s (%s)" % (k, sid))
+            chips.append('<dfn data-term="%s">%s</dfn>' % (k, esc(gloss[k]["t"])))
+        head.append('<p class="lm-pre"><b>Nên biết trước:</b> %s</p>' % ", ".join(chips))
+    if m.get("one"):
+        head.append('<p class="lm-one"><b>Một câu:</b> %s</p>' % esc(m["one"]))
+    if m.get("skip"):
+        head.append('<p class="lm-skip beg"><b>Lần đầu học:</b> %s</p>' % esc(m["skip"]))
+    head.append("</div>")
+    for f in m.get("fig", []):
+        if f not in figs:
+            sys.exit("Thiếu sơ đồ src/figs/%s.html (%s)" % (f, sid))
+        head.append(figs[f])
+    head_html = "".join(head)
+    text = re.sub(r'(<h2 class="t">.*?</h2>)', lambda mm: mm.group(1) + head_html, text, count=1, flags=re.S)
+
+    foot = []
+    if m.get("mistakes"):
+        foot.append('<aside class="box trap"><b>Hiểu nhầm hay gặp</b><ul>%s</ul></aside>' %
+                    "".join("<li>%s</li>" % esc(x) for x in m["mistakes"]))
+    if m.get("quiz"):
+        qs = []
+        for n, q in enumerate(m["quiz"], 1):
+            if not 0 <= q["a"] < len(q["o"]):
+                sys.exit("Đáp án quiz ngoài phạm vi: %s q%d" % (sid, n))
+            qs.append('<div class="qz" data-id="%sq%d" data-answer="%d"><p class="qq">%s</p><ol class="opts">%s</ol>'
+                      '<p class="why" hidden>%s</p><p class="qres" role="status" aria-live="polite"></p></div>' % (
+                sid, n, q["a"], esc(q["q"]),
+                "".join('<li><button type="button">%s</button></li>' % esc(o) for o in q["o"]), esc(q["w"])))
+        foot.append('<div class="lm-quiz"><h3 class="deeph">Tự kiểm tra</h3>%s<div class="qscore" data-scope="%sq"></div></div>' % ("".join(qs), sid))
+    i = order.index(sid)
+    prev_a = '<a class="lm-prev" href="#%s">← %s</a>' % (order[i - 1], esc(labels[order[i - 1]])) if i > 0 else "<span></span>"
+    next_a = '<a class="lm-next" href="#%s">%s →</a>' % (order[i + 1], esc(labels[order[i + 1]])) if i + 1 < len(order) else "<span></span>"
+    foot.append('<div class="lm-foot">%s<button type="button" class="lm-done" data-sec="%s" aria-pressed="false">Đánh dấu đã học</button>%s</div>' % (prev_a, sid, next_a))
+    body = text.rstrip()
+    if not body.endswith("</section>"):
+        return text
+    return body[: -len("</section>")] + "".join(foot) + "</section>"
+
+
 def main():
     folders = sorted(p for p in CONTENT.iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
     nav, views, seen_ids = [], [], set()
     last_group = None
     legend = read(SRC / "legend.html").strip() if (SRC / "legend.html").exists() else ""
+    gloss = load_json("glossary.json")
+    metas = load_json("meta.json")
+    figs = {f.stem: read(f).strip() for f in (SRC / "figs").glob("*.html")} if (SRC / "figs").exists() else {}
+    order, labels = [], {}
+    for folder in folders:
+        for f in sorted(folder.glob("*.html")):
+            if f.name.startswith("_"):
+                continue
+            sid, lab, _ = section_info(f)
+            labels[sid] = lab
+            if sid in metas:
+                order.append(sid)
+    for k in metas:
+        if k not in labels:
+            sys.exit("meta.json có id không tồn tại: " + k)
+    ctx = (gloss, metas, figs, order, labels)
 
     for idx, folder in enumerate(folders):
         files = sorted(f for f in folder.glob("*.html") if not f.name.startswith("_"))
-        secs = [section_info(f) for f in files]
+        secs = [(a, b, decorate(a, b, c, ctx)) for a, b, c in (section_info(f) for f in files)]
         for sid, _, _ in secs:
             if sid in seen_ids:
                 sys.exit("Trùng id: " + sid)
@@ -91,8 +221,29 @@ def main():
             body = "\n".join(t for _, _, t in secs)
         views.append('<div class="view%s" id="%s">\n%s\n</div>' % (on, view_id, body))
 
+    # bảng thuật ngữ
+    used = set(re.findall(r'data-term="([^"]+)"', "".join(views)))
+    missing = used - gloss.keys()
+    if missing:
+        sys.exit("Thuật ngữ chưa có trong glossary.json: " + ", ".join(sorted(missing)))
+    items = []
+    for k, v in sorted(gloss.items(), key=lambda kv: kv[1]["t"].lower()):
+        link = ' <a href="%s" target="_blank" rel="noopener">Tài liệu Microsoft Learn ↗</a>' % v["u"] if v.get("u") else ""
+        items.append('<div class="gl" id="g-%s"><dt>%s</dt><dd>%s%s</dd></div>' % (k, esc(v["t"]), esc(v["d"]), link))
+    gview = ('<div class="view" id="thuat-ngu"><header class="hero"><h1>Bảng thuật ngữ</h1>'
+             '<p class="lead">Giải thích bằng lời đơn giản. Thuật ngữ có gạch chấm dưới trong bài sẽ hiện định nghĩa khi bấm. '
+             'Chỉ có link khi đã mở và đối chiếu được trang Microsoft Learn. Định nghĩa là bản tóm tắt do AI soạn, hãy đối chiếu tài liệu chính thức.</p></header>'
+             '<label class="glq-l" for="glq">Lọc thuật ngữ</label><input id="glq" type="search" placeholder="Gõ để lọc">'
+             '<dl>%s</dl></div>' % "".join(items))
+    views.append(gview)
+    nav.append("<h2>Công cụ học</h2>")
+    nav.append('<a href="#thuat-ngu">Bảng thuật ngữ (%d)</a>' % len(gloss))
+    gdata = {k: {"t": v["t"], "d": v["d"], "u": v.get("u", "")} for k, v in gloss.items()}
+    gjson = '<script type="application/json" id="gloss">%s</script>' % json.dumps(gdata, ensure_ascii=False).replace("</", "<" + chr(92) + "/")
+
     tpl = read(SRC / "template.html")
-    out = tpl.replace("{{nav}}", "\n  ".join(nav)).replace("{{views}}", "\n".join(views))
+    out = (tpl.replace("{{nav}}", "\n  ".join(nav)).replace("{{views}}", "\n".join(views))
+              .replace("{{gloss}}", gjson))
     OUT.write_text(out, encoding="utf-8")
     print("OK: %s (%d mục, %d chương)" % (OUT, len(folders), len(seen_ids)))
 
