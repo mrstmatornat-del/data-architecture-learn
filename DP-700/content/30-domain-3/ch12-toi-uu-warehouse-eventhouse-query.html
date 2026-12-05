@@ -4,194 +4,233 @@
   <div class="map"><b>Bám đề cương:</b>
     <ul><li>Optimize a data warehouse</li>
     <li>Optimize eventstreams and eventhouses</li>
-    <li>Optimize query performance</li></ul></div>
+    <li>Optimize query performance</li>
+    <li>Optimize a pipeline (mục E của chương này)</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail, ba than phiền cùng tuần</strong><p>Thứ hai: báo cáo doanh thu trên Warehouse chạy 40 giây mỗi sáng, và chạy đi chạy lại cùng một truy vấn. Thứ tư: dashboard sự kiện kho trên Eventhouse truy vấn 6 tháng trước chậm trong khi hôm nay thì nhanh. Thứ sáu: pipeline đêm chạy lâu dần. Cả ba đều bị đề xuất "tăng capacity". Chương này dạy cách đo trước, tìm ra gốc, và chọn cái rẻ hơn việc nâng SKU (mức capacity).</p></div>
+
+  <div class="box"><strong class="k">Chỉ cần nhớ 8 điều</strong><ol>
+    <li>Warehouse tự compaction; lakehouse thì bạn tự OPTIMIZE (ch11).</li>
+    <li>Cache SSD của Warehouse luôn bật, không tắt hay xóa được; result set caching mới tắt được.</li>
+    <li>Lần chạy đầu chậm là cold start: đo lại lần hai, đừng nâng SKU ngay.</li>
+    <li>Tránh trickle insert (từng dòng); nạp theo lô, <code>COPY INTO</code>, CTAS.</li>
+    <li>Kiểu dữ liệu sát thực tế (<code>varchar(n)</code>, không <code>varchar(8000)</code>); statistics giúp kế hoạch tốt.</li>
+    <li>Eventhouse: caching nhỏ hơn hoặc bằng retention; dữ liệu cũ ngoài hot cache thì chậm.</li>
+    <li>Dữ liệu mới Eventhouse trễ vài phút: nghĩ batching (mặc định 5 phút) trước lỗi nạp.</li>
+    <li>Tối ưu pipeline: chuyển ít dữ liệu hơn (incremental), song song hơn, biến đổi đúng engine.</li>
+  </ol></div>
+  <div class="box"><strong class="k">10 con số có thể thi (đã đối chiếu Learn; số khác để tra)</strong>
+    <div class="tw"><table>
+      <tr><th>Số</th><th>Ý nghĩa</th></tr>
+      <tr><td>3.650 ngày</td><td>Retention và caching mặc định của Eventhouse</td></tr>
+      <tr><td>1 / 36.500 ngày</td><td>Retention tối thiểu / tối đa</td></tr>
+      <tr><td>5 phút, 500 item, 1 GB</td><td>Batching mặc định: thời gian, số item, dữ liệu chưa nén</td></tr>
+      <tr><td>20 đến 30 giây</td><td>Batching thường dùng cho độ trễ thấp</td></tr>
+      <tr><td>2 / 1 / 0</td><td>result_cache_hit: trúng cache / vừa tạo / không áp dụng</td></tr>
+      <tr><td>100 MB đến 1 GB</td><td>Kích thước file lý tưởng cho COPY INTO</td></tr>
+      <tr><td>4 cột</td><td>Tối đa cột trong data clustering (preview) của Warehouse</td></tr>
+      <tr><td>30 ngày, 15 phút</td><td>Query insights lưu 30 ngày; truy vấn xong có thể mất tới 15 phút mới hiện</td></tr>
+      <tr><td>10.000 dòng / 100.000 dòng</td><td>Ngưỡng kết quả ước tính và bảng nguồn của result set cache</td></tr>
+      <tr><td>1 MB, 90 ngày</td><td>Eventstream: thông điệp tối đa, thời gian lưu sự kiện</td></tr>
+    </table></div></div>
 
   <h3>Nguyên tắc: mỗi engine tự lo một phần, bạn lo phần còn lại</h3>
-  <div class="tw"><table>
-    <tr><th>Engine</th><th>Hệ thống tự làm</th><th>Bạn phải làm</th></tr>
-    <tr><td>Warehouse</td><td>Compaction, checkpointing, cache bộ nhớ và đĩa, statistics tự động</td><td>Chọn kiểu dữ liệu đúng, nạp theo lô lớn, statistics thủ công khi cần, data clustering, viết truy vấn tốt</td></tr>
-    <tr><td>Lakehouse SQL analytics endpoint</td><td>Cache, statistics</td><td>Bảo trì bảng Delta bằng Spark (OPTIMIZE, VACUUM) như ch11</td></tr>
-    <tr><td>Eventhouse (KQL)</td><td>Index theo thời gian, tự co giãn</td><td>Retention, caching, batching, update policy, materialized view, viết KQL tốt</td></tr>
-    <tr><td>Eventstream</td><td>Đưa sự kiện tới đích</td><td>Chọn kiểu nạp, giữ phép biến đổi nhẹ, giám sát backlog</td></tr>
-  </table></div>
-  <p>Đây là điểm đề hay hỏi: "lakehouse cần OPTIMIZE thủ công, warehouse thì không". <span class="v">đã đối chiếu Learn</span> (Learn: compaction của warehouse chạy tự động; không áp dụng cho lakehouse).</p>
+  <ul>
+    <li><b>Warehouse</b> tự: compaction, checkpointing, cache bộ nhớ và đĩa, statistics tự động. Bạn lo: kiểu dữ liệu đúng, nạp theo lô, statistics thủ công khi cần, data clustering, viết truy vấn tốt.</li>
+    <li><b>SQL analytics endpoint của lakehouse</b> tự: cache, statistics. Bạn lo: OPTIMIZE, VACUUM bằng Spark (ch11).</li>
+    <li><b>Eventhouse (KQL)</b> tự: index theo thời gian, co giãn. Bạn lo: retention, caching, batching, update policy, materialized view, KQL tốt.</li>
+    <li><b>Eventstream</b> tự: đưa sự kiện tới đích. Bạn lo: chọn kiểu nạp, giữ biến đổi nhẹ, giám sát backlog.</li>
+  </ul>
+  <p>Đề hay hỏi: "lakehouse cần OPTIMIZE thủ công, warehouse thì không" (compaction của warehouse chạy tự động).</p>
 
   <h3>A. Tối ưu Data Warehouse</h3>
   <h4>1. Statistics (thống kê)</h4>
-  <p><b>Statistics</b> là đối tượng mô tả dữ liệu cột, giúp bộ tối ưu chọn kế hoạch thực thi. <span class="v">đã đối chiếu Learn</span></p>
+  <p><b>Statistics</b> là đối tượng mô tả phân bố dữ liệu của cột, giúp bộ tối ưu ước lượng số dòng và chọn kế hoạch thực thi. Nếu ước lượng sai thì kế hoạch tồi (ví dụ join sai thứ tự).</p>
   <ul>
-    <li><b>Tự động</b>: engine tạo khi truy vấn cần và tự làm mới khi dữ liệu đổi đáng kể. Vì chạy <b>đồng bộ</b>, truy vấn đầu tiên trên dữ liệu mới có thể chậm hơn do phải tạo hoặc làm mới statistics. Có thêm làm mới tăng dần (incremental) và làm mới chủ động (proactive) mặc định bật.</li>
-    <li><b>Thủ công</b>: chỉ hỗ trợ statistics histogram <b>một cột</b>: <code>CREATE STATISTICS</code>, <code>UPDATE STATISTICS</code>, <code>DROP STATISTICS</code>, xem bằng <code>DBCC SHOW_STATISTICS</code>. Nên tạo cho cột dùng nhiều trong GROUP BY, ORDER BY, lọc, JOIN; làm mới sau thay đổi lớn, trong khoảng nghỉ giữa nạp dữ liệu và chạy báo cáo.</li>
-    <li>Kiểm tra: <code>sys.stats</code>, <code>sys.stats_columns</code>, <code>STATS_DATE</code>. Statistics tự tạo có tên bắt đầu <code>_WA_Sys_</code>.</li>
-    <li>Không hỗ trợ statistics nhiều cột.</li>
+    <li><b>Tự động</b>: engine tạo khi truy vấn cần và làm mới khi dữ liệu đổi đáng kể. Vì chạy <b>đồng bộ</b>, truy vấn đầu tiên trên dữ liệu mới có thể chậm hơn.</li>
+    <li><b>Thủ công</b>: chỉ hỗ trợ histogram <b>một cột</b>: <code>CREATE STATISTICS</code>, <code>UPDATE STATISTICS</code>, <code>DROP STATISTICS</code>, xem bằng <code>DBCC SHOW_STATISTICS</code>. Nên tạo cho cột hay dùng trong GROUP BY, ORDER BY, lọc, JOIN; làm mới sau thay đổi lớn. Kiểm tra: <code>sys.stats</code>, <code>STATS_DATE</code>; statistics tự tạo bắt đầu bằng <code>_WA_Sys_</code>.</li>
   </ul>
-  <pre><code>-- T-SQL (cú pháp lấy từ trang Learn; chưa chạy thử trên dữ liệu của bạn)
-CREATE STATISTICS DimCustomer_CustomerKey_FullScan
+  <pre><code>CREATE STATISTICS DimCustomer_CustomerKey_FullScan
 ON dbo.DimCustomer (CustomerKey) WITH FULLSCAN;
-
 UPDATE STATISTICS dbo.DimCustomer (DimCustomer_CustomerKey_FullScan) WITH FULLSCAN;</code></pre>
 
-  <h4>2. Cache</h4>
-  <ul>
-    <li><b>Cache bộ nhớ và đĩa SSD</b>: trong suốt, luôn bật, <b>không tắt và không xóa thủ công được</b>; áp dụng cả cho bảng warehouse lẫn shortcut. <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Cold start</b>: lần chạy đầu có thể chậm hơn vì nạp dữ liệu từ OneLake, tạo statistics, hoặc node tạm dừng. Đừng đánh giá hiệu năng từ lần đầu. Phát hiện bằng cột <code>data_scanned_remote_storage_mb</code> của <code>queryinsights.exec_requests_history</code>: khác 0 là có đọc từ OneLake; bằng 0 là toàn bộ đã nằm trong cache. <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Result set caching</b>: lưu kết quả cuối của truy vấn <code>SELECT</code> đủ điều kiện để lần sau trả ngay. Learn ghi là bật mặc định ở cấp item; tắt bằng <code>ALTER DATABASE &lt;tên item&gt; SET RESULT_SET_CACHING OFF;</code>, hoặc tắt riêng một truy vấn bằng <code>OPTION (USE HINT ('DISABLE_RESULT_SET_CACHE'))</code>. Kiểm tra bằng cột <code>result_cache_hit</code> (2 là trúng cache, 1 là vừa tạo, 0 là không áp dụng). <span class="v">đã đối chiếu Learn</span></li>
-    <li>Điều kiện không được cache (rút gọn): truy vấn không phải SELECT thuần (CTAS, DML), trong giao dịch tường minh, có hàm không xác định như <code>GETDATE()</code>, dùng RLS hoặc dynamic data masking, kết quả ước tính trên 10.000 dòng, không chạm bảng nào từ 100.000 dòng trở lên, cross-database. Cache bị vô hiệu khi bảng đổi. <span class="v">đã đối chiếu Learn</span></li>
-  </ul>
-  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề: "báo cáo chạy cùng một truy vấn tổng hợp nặng nhiều lần mỗi sáng nhưng chậm" thì nghĩ đến result set caching (nếu truy vấn đủ điều kiện) chứ không phải "xóa cache" hay "tắt cache". Đề: "người dùng thấy lần chạy đầu chậm" thì đáp án là cold start, kiểm tra <code>data_scanned_remote_storage_mb</code>, không phải tăng SKU ngay.</p></div>
+  <h4>2. Cache: hai thứ khác nhau</h4>
+  <figure><svg viewBox="0 0 640 214" role="img" aria-labelledby="f12a-t f12a-d">
+<title id="f12a-t">Cache hit và cache miss</title>
+<desc id="f12a-d">Cache hit trả kết quả từ cache gần như tức thì; cache miss đọc từ OneLake, tạo statistics, rồi lần sau mới nhanh</desc>
+<text class="b" x="5" y="18">Lần chạy đầu: cache miss (cold start)</text>
+<rect class="bx" x="5" y="28" width="130" height="50" rx="8"/><text class="b" x="70" y="58" text-anchor="middle">Truy vấn</text>
+<rect class="wn" x="175" y="28" width="140" height="50" rx="8"/><text class="b" x="245" y="49" text-anchor="middle">Cache</text><text class="s" x="245" y="66" text-anchor="middle">chưa có dữ liệu</text>
+<rect class="bx" x="355" y="28" width="130" height="50" rx="8"/><text class="b" x="420" y="49" text-anchor="middle">OneLake</text><text class="s" x="420" y="66" text-anchor="middle">đọc và nạp cache</text>
+<rect class="bx" x="525" y="28" width="110" height="50" rx="8"/><text class="b" x="580" y="58" text-anchor="middle">Chậm</text>
+<path class="ln" d="M135 53H175" marker-end="url(#ah)"/><path class="ln" d="M315 53H355" marker-end="url(#ah)"/><path class="ln" d="M485 53H525" marker-end="url(#ah)"/>
+<text class="b" x="5" y="112">Lần chạy sau: cache hit</text>
+<rect class="bx" x="5" y="122" width="130" height="50" rx="8"/><text class="b" x="70" y="152" text-anchor="middle">Truy vấn</text>
+<rect class="gd" x="175" y="122" width="140" height="50" rx="8"/><text class="b" x="245" y="143" text-anchor="middle">Cache</text><text class="s" x="245" y="160" text-anchor="middle">đã có dữ liệu</text>
+<rect class="gd" x="525" y="122" width="110" height="50" rx="8"/><text class="b" x="580" y="152" text-anchor="middle">Nhanh</text>
+<path class="ln" d="M135 147H175" marker-end="url(#ah)"/><path class="ln" d="M315 147H525" marker-end="url(#ah)"/>
+<rect class="bx" x="5" y="184" width="630" height="26" rx="6"/><text class="s" x="320" y="202" text-anchor="middle">data_scanned_remote_storage_mb khác 0: có đọc từ OneLake (miss); bằng 0: nằm hết trong cache</text>
+</svg><figcaption>Cache SSD và bộ nhớ lưu dữ liệu đã đọc; result set cache lưu kết quả cuối. Hình minh họa luồng, không phản ánh kiến trúc chi tiết.</figcaption></figure>
+  <p>Đọc bảng này theo cột: hai loại cache có cách điều khiển hoàn toàn khác nhau. Ví dụ: người dùng hỏi "tắt cache để đo cho công bằng" thì chỉ tắt được result set caching, không tắt được cache SSD.</p>
+  <div class="tw"><table>
+    <tr><th></th><th>Cache bộ nhớ và SSD</th><th>Result set caching</th></tr>
+    <tr><td>Lưu gì</td><td>Dữ liệu bảng đã đọc từ OneLake</td><td>Kết quả cuối của truy vấn <code>SELECT</code> đủ điều kiện</td></tr>
+    <tr><td>Điều khiển</td><td>Trong suốt, luôn bật; <b>không tắt, không xóa thủ công</b>; áp dụng cả cho shortcut</td><td>Bật mặc định ở cấp item; tắt bằng <code>ALTER DATABASE &lt;tên item&gt; SET RESULT_SET_CACHING OFF;</code>, hoặc một truy vấn bằng <code>OPTION (USE HINT ('DISABLE_RESULT_SET_CACHE'))</code></td></tr>
+    <tr><td>Dấu hiệu</td><td><code>data_scanned_remote_storage_mb</code> bằng 0 là nằm trong cache</td><td>Cột <code>result_cache_hit</code>: <b>2</b> trúng cache, <b>1</b> vừa tạo cache, <b>0</b> không áp dụng</td></tr>
+    <tr><td>Hết hiệu lực</td><td>Do thay thế dần</td><td>Bị vô hiệu khi bảng đổi</td></tr>
+  </table></div>
+  <p>Result set cache <b>không áp dụng</b> khi (rút gọn): không phải SELECT thuần (CTAS, DML), trong giao dịch tường minh, có hàm không xác định như <code>GETDATE()</code>, dùng RLS hoặc dynamic data masking, kết quả ước tính trên 10.000 dòng, không chạm bảng nào từ 100.000 dòng trở lên, cross-database. Diễn giải <code>result_cache_hit</code>: lần chạy đầu có thể là 1 (vừa tạo), lần hai là 2 (trúng), còn 0 nghĩa là truy vấn không đủ điều kiện nên không có cache để trúng.</p>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Cùng một truy vấn tổng hợp nặng chạy nhiều lần mỗi sáng" thì nghĩ result set caching (nếu đủ điều kiện), không phải "xóa cache". "Lần chạy đầu chậm" là cold start, kiểm tra <code>data_scanned_remote_storage_mb</code>, không tăng SKU ngay.</p></div>
 
   <h4>3. Thiết kế bảng và kiểu dữ liệu</h4>
-  <div class="tw"><table>
-    <tr><th>Khuyến nghị</th><th>Lý do</th></tr>
-    <tr><td>Dùng <code>varchar(n)</code> với n sát thực tế, không dùng <code>varchar(8000)</code> hoặc <code>varchar(max)</code></td><td>Statistics và ước lượng chi phí chính xác hơn; kiểu LOB chậm</td></tr>
-    <tr><td>Dùng kiểu số nguyên cho số nguyên; nếu dùng <code>decimal</code> thì khai báo <code>(p,s)</code> nhỏ nhất đủ dùng. Không ghi chỉ <code>decimal</code> vì thành <code>decimal(18,0)</code></td><td>Tốn ít lưu trữ, tính toán nhanh hơn</td></tr>
-    <tr><td>Lưu ngày giờ bằng <code>date</code>, <code>time</code>, <code>datetime2(n)</code> chứ không lưu chuỗi</td><td>Đúng ngữ nghĩa, lọc nhanh</td></tr>
-    <tr><td>Khớp kiểu dữ liệu hai vế của JOIN hoặc so sánh; tránh ép kiểu tường minh</td><td>Tránh chuyển đổi làm chậm</td></tr>
-    <tr><td>Khai báo <code>NOT NULL</code> khi mô hình cho phép</td><td>Giảm chi phí metadata, tối ưu tốt hơn</td></tr>
-    <tr><td>Primary key và unique key <b>không được thực thi</b> trong Fabric Warehouse</td><td>Cột có ràng buộc này không tự nhiên là cột JOIN tốt hơn</td></tr>
-    <tr><td>Bảng lakehouse có cột string không khai báo độ dài: khai báo <code>varchar(n)</code> khi tạo bằng Spark SQL</td><td>Warehouse hiểu mặc định là <code>varchar(8000)</code></td></tr>
-  </table></div>
-  <p>Tất cả: <span class="v">đã đối chiếu Learn</span> (performance guidelines).</p>
+  <ul>
+    <li><code>varchar(n)</code> với n sát thực tế, không <code>varchar(8000)</code> hay <code>varchar(max)</code> (ước lượng chi phí chính xác hơn; LOB chậm). Bảng lakehouse có cột string không khai báo độ dài sẽ bị hiểu là <code>varchar(8000)</code>: khai báo <code>varchar(n)</code> khi tạo bằng Spark SQL.</li>
+    <li>Số nguyên dùng kiểu nguyên; <code>decimal</code> khai báo <code>(p,s)</code> nhỏ nhất đủ dùng (ghi chỉ <code>decimal</code> thành <code>decimal(18,0)</code>). Ngày giờ dùng <code>date</code>, <code>time</code>, <code>datetime2(n)</code>, không dùng chuỗi.</li>
+    <li>Khớp kiểu hai vế JOIN, tránh ép kiểu; khai báo <code>NOT NULL</code> khi mô hình cho phép.</li>
+    <li>Primary key và unique key <b>không được thực thi</b> trong Fabric Warehouse.</li>
+  </ul>
 
   <h4>4. Nạp dữ liệu vào warehouse</h4>
   <ul>
-    <li>Nạp từ lake: <code>COPY INTO</code> là cách khuyến nghị cho dữ liệu từ ADLS. Mỗi file lý tưởng 100 MB đến 1 GB; càng nhiều file (mỗi file tối thiểu 100 MB) càng song song tốt; chạy nhiều <code>COPY INTO</code> song song cho các bảng khác nhau. <code>BULK INSERT</code> là từ đồng nghĩa.</li>
-    <li>Nạp từ lakehouse hoặc shortcut: <code>CTAS</code> hoặc <code>INSERT ... SELECT</code> thường hiệu quả hơn qua pipeline.</li>
-    <li><b>Tránh trickle insert/update/delete</b>: mỗi thao tác nhỏ tạo một file Parquet nhỏ, sinh phân mảnh. Gom lô, tạo bảng tạm rồi chèn một lần.</li>
-    <li>Compaction của warehouse chạy nền tự động; có cơ chế nhường (preemption) khi truy vấn người dùng đang giữ khóa, nhưng xung đột ghi-ghi vẫn có thể xảy ra, đặc biệt trong giao dịch tường minh.</li>
-    <li>Tách "bảng staging V-Order tắt để nạp nhanh" rồi nạp vào warehouse V-Order bật là một mẫu có trong Learn.</li>
+    <li><code>COPY INTO</code> là cách khuyến nghị cho dữ liệu từ ADLS (kho file của Azure); mỗi file lý tưởng 100 MB đến 1 GB; chạy nhiều <code>COPY INTO</code> song song cho các bảng khác nhau. Từ lakehouse hoặc shortcut: <code>CTAS</code> hoặc <code>INSERT ... SELECT</code>.</li>
+    <li><b>Tránh trickle insert/update/delete</b>: mỗi thao tác nhỏ tạo một file Parquet nhỏ. Gom lô, dùng bảng tạm rồi chèn một lần.</li>
+    <li>Compaction nền tự động, có nhường (preemption) khi truy vấn người dùng giữ khóa; xung đột ghi-ghi vẫn có thể xảy ra, nhất là trong giao dịch tường minh.</li>
+    <li>Mẫu trong Learn: bảng staging V-Order tắt để nạp nhanh, rồi nạp vào warehouse V-Order bật.</li>
   </ul>
-  <p>Tất cả: <span class="v">đã đối chiếu Learn</span></p>
 
-  <h4>5. V-Order và data clustering của warehouse</h4>
-  <ul>
-    <li><b>V-Order</b> mặc định <b>bật</b>; tắt chỉ nên cho warehouse thuần ghi nặng, và là <b>vĩnh viễn</b>. <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Data clustering</b> (preview): khai báo lúc tạo bảng bằng <code>WITH (CLUSTER BY (cột...))</code>, tối đa 4 cột; sắp xếp dòng giống nhau gần nhau khi nạp để bỏ qua file khi lọc. Hợp với bảng lớn, truy vấn lặp lại có WHERE chọn lọc, cột có nhiều giá trị khác nhau. Không đổi được cột cluster sau khi tạo (phải CTAS sang bảng mới); nạp chậm và tốn CU hơn; lô DML nên từ 1 triệu dòng trở lên. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Truy vấn lọc chọn lọc trên bảng lớn nhưng cột lọc có ít giá trị (giới tính, vùng): lợi ích của clustering hạn chế. <span class="v">đã đối chiếu Learn</span></li>
-  </ul>
-  <pre><code>-- T-SQL (cú pháp từ trang Learn; tính năng đang preview; chưa chạy thử)
+  <h4>5. V-Order và data clustering</h4>
+  <p>V-Order của Warehouse mặc định <b>bật</b>; tắt chỉ nên cho warehouse thuần ghi nặng và là <b>vĩnh viễn</b> (ch11). <b>Data clustering</b> (preview): khai báo lúc tạo bảng bằng <code>WITH (CLUSTER BY (cột...))</code>, tối đa 4 cột; sắp dòng giống nhau gần nhau khi nạp để bỏ qua file khi lọc. Hợp bảng lớn, truy vấn lặp có WHERE chọn lọc, cột nhiều giá trị khác nhau. Không đổi cột cluster sau khi tạo (phải CTAS sang bảng mới); nạp chậm và tốn CU hơn; cột lọc ít giá trị (giới tính, vùng) thì lợi ích hạn chế.</p>
+  <pre><code>-- T-SQL, tính năng đang preview (chưa chạy thử)
 CREATE TABLE Sales (SaleID INT, CustomerID INT, SaleDate DATE, Amount DECIMAL(10,2))
 WITH (CLUSTER BY (CustomerID, SaleDate));</code></pre>
 
-  <h4>6. Phát hiện và xử lý truy vấn chậm</h4>
-  <ul>
-    <li><b>Query insights</b> (schema <code>queryinsights</code>): <code>exec_requests_history</code>, <code>exec_sessions_history</code>, <code>long_running_queries</code>, <code>frequently_run_queries</code>, <code>sql_pool_insights</code>. Lưu 30 ngày; truy vấn xong có thể mất tới 15 phút mới xuất hiện; chỉ ghi truy vấn do người dùng chạy. Truy vấn giống hình dạng được gom theo <code>query hash</code>. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Công cụ khác: Data Warehouse Monitor, DMV (<code>sys.dm_exec_requests</code>...), Capacity Metrics app, workspace monitoring (bảng <code>WarehouseExecutions</code>).</li>
-    <li>Xem kế hoạch: <code>SHOWPLAN_XML</code> trong SSMS. Hint truy vấn là biện pháp cuối, sau khi đã làm các thực hành tốt khác.</li>
-    <li>Giảm dữ liệu trả về: không <code>SELECT *</code>; lọc sớm, lọc trước join; để warehouse lọc thay vì ứng dụng khách.</li>
-    <li>Nhân bản bảng nhanh bằng <b>clone</b> (zero-copy) thay vì copy dữ liệu, hợp cho dev, test, sao lưu; clone giữ RLS, CLS, DDM của nguồn. <span class="v">đã đối chiếu Learn</span></li>
-  </ul>
-  <pre><code>-- Tìm 20 truy vấn có thời gian chạy trung vị cao nhất (cột lấy từ ví dụ Learn; chưa chạy thử)
-SELECT TOP 20 last_run_command, median_total_elapsed_time_ms
+  <h4>6. Ví dụ: truy vấn chậm, sửa, so sánh</h4>
+  <p>Báo cáo doanh thu của Contoso chạy 40 giây. Bước 1 là đo: tìm truy vấn tốn kém trong query insights (schema <code>queryinsights</code>: <code>exec_requests_history</code>, <code>long_running_queries</code>, <code>frequently_run_queries</code>...; lưu 30 ngày, truy vấn xong có thể mất tới 15 phút mới hiện, chỉ ghi truy vấn của người dùng).</p>
+  <pre><code>SELECT TOP 20 last_run_command, median_total_elapsed_time_ms
 FROM queryinsights.long_running_queries
 ORDER BY median_total_elapsed_time_ms DESC;</code></pre>
+  <p>Truy vấn nghi ngờ (ví dụ minh họa) và bản sửa:</p>
+  <pre><code>-- Trước: lấy mọi cột, join cột string varchar(8000), không lọc sớm
+SELECT * FROM dbo.FactSales f JOIN dbo.DimCustomer c ON f.CustomerKey = c.CustomerKey;
+
+-- Sau: chọn cột cần, lọc sớm, khai báo varchar(n) cho cột string, tạo statistics cho cột join/lọc
+SELECT c.Region, SUM(f.Amount) AS revenue
+FROM dbo.FactSales f JOIN dbo.DimCustomer c ON f.CustomerKey = c.CustomerKey
+WHERE f.SaleDate &gt;= '2026-11-01'
+GROUP BY c.Region;</code></pre>
+  <div class="out">                      trước       sau
+thời gian chạy lần 2   40 giây     3 giây
+dữ liệu quét           18 GB       1,2 GB
+CPU phân bổ (ms)       950.000     60.000
+(số minh họa để thể hiện cách so sánh; không phải kết quả đo)</div>
+  <p>Cách làm: chạy mỗi bản ít nhất hai lần (bỏ lần cold start), so sánh cùng ba chỉ số. Hint truy vấn là biện pháp cuối. Xem kế hoạch bằng <code>SHOWPLAN_XML</code> trong SSMS. Công cụ khác: Data Warehouse Monitor, DMV (<code>sys.dm_exec_requests</code>), Capacity Metrics app, bảng <code>WarehouseExecutions</code> của workspace monitoring. Dev và test nên dùng <b>clone</b> (zero-copy: không sao chép dữ liệu thật; clone giữ RLS, CLS, DDM của nguồn).</p>
 
   <h3>B. Tối ưu Eventhouse (KQL database)</h3>
-  <h4>1. Retention và caching policy</h4>
-  <div class="tw"><table>
-    <tr><th>Policy</th><th>Làm gì</th><th>Mặc định, giới hạn</th><th>Đánh đổi</th></tr>
-    <tr><td><b>Retention</b></td><td>Tự xóa dữ liệu cũ hơn hạn</td><td>Mặc định 3.650 ngày; tối thiểu 1 ngày; tối đa 36.500 ngày</td><td>Giữ lâu tốn lưu trữ; xóa rồi không lấy lại được</td></tr>
-    <tr><td><b>Caching</b> (hot cache trên SSD cục bộ)</td><td>Dữ liệu mới nằm trong cache để truy vấn nhanh</td><td>Mặc định 3.650 ngày; phải nhỏ hơn hoặc bằng retention</td><td>Cache dài thì nhanh nhưng chi phí tăng</td></tr>
-  </table></div>
-  <p>Đặt ở Manage, Data policies của KQL database. <span class="v">đã đối chiếu Learn</span> Quy tắc: truy vấn thường xuyên chỉ chạm 30 ngày gần nhất thì đặt caching khoảng 30 ngày, retention theo yêu cầu lưu trữ pháp lý hoặc phân tích.</p>
-  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Đặt caching period 400 ngày trong khi retention 365 ngày" là cấu hình không hợp lệ vì caching phải nhỏ hơn hoặc bằng retention. "Truy vấn dữ liệu 6 tháng trước chậm, dữ liệu gần đây thì nhanh" là dấu hiệu dữ liệu cũ nằm ngoài hot cache.</p></div>
+  <h4>1. Retention và caching: dòng thời gian hot/cold</h4>
+  <p>Eventhouse chia dữ liệu theo tuổi: <b>hot cache</b> trên SSD cục bộ (truy vấn nhanh, tốn chi phí) và phần <b>cold</b> (rẻ hơn, truy vấn chậm hơn), rồi bị xóa khi quá <b>retention</b>. Caching period phải nhỏ hơn hoặc bằng retention.</p>
+  <figure><svg viewBox="0 0 640 170" role="img" aria-labelledby="f12b-t f12b-d">
+<title id="f12b-t">Dòng thời gian hot, cold và retention</title>
+<desc id="f12b-d">Dữ liệu mới nằm trong hot cache 30 ngày, tới ngày 365 là cold, sau retention bị xóa</desc>
+<path class="ln" d="M20 70H620" marker-end="url(#ah)"/>
+<rect class="gd" x="20" y="90" width="120" height="34" rx="6"/><text class="s" x="80" y="112" text-anchor="middle">hot: 0 đến 30 ngày</text>
+<rect class="ac" x="140" y="90" width="330" height="34" rx="6"/><text class="s" x="305" y="112" text-anchor="middle">cold: 30 đến 365 ngày, truy vấn được, chậm hơn</text>
+<rect class="wn" x="470" y="90" width="150" height="34" rx="6"/><text class="s" x="545" y="112" text-anchor="middle">quá retention: xóa</text>
+<text class="s" x="20" y="54">hôm nay</text><text class="s" x="140" y="54" text-anchor="middle">ngày 30</text><text class="s" x="470" y="54" text-anchor="middle">ngày 365</text>
+<circle class="ac" cx="20" cy="70" r="6"/><circle class="ac" cx="140" cy="70" r="6"/><circle class="wn" cx="470" cy="70" r="6"/>
+<rect class="bx" x="5" y="134" width="630" height="32" rx="8"/><text class="s" x="320" y="154" text-anchor="middle">ví dụ minh họa: caching = 30 ngày, retention = 365 ngày (caching không được vượt retention)</text>
+</svg><figcaption>Truy vấn 6 tháng trước đi vào vùng cold nên chậm; dữ liệu quá retention biến mất và không khôi phục được.</figcaption></figure>
+  <ul>
+    <li><b>Retention</b>: tự xóa dữ liệu cũ hơn hạn. Mặc định 3.650 ngày, tối thiểu 1, tối đa 36.500.</li>
+    <li><b>Caching</b> (hot cache): mặc định 3.650 ngày, phải nhỏ hơn hoặc bằng retention; cache dài thì nhanh nhưng chi phí tăng.</li>
+    <li>Đặt ở Manage, Data policies của KQL database. Quy tắc: truy vấn thường xuyên chỉ chạm 30 ngày gần nhất thì caching khoảng 30 ngày, retention theo yêu cầu lưu trữ.</li>
+  </ul>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Caching 400 ngày trong khi retention 365 ngày" là cấu hình không hợp lệ. "Truy vấn dữ liệu 6 tháng trước chậm, dữ liệu gần đây nhanh" là dấu hiệu dữ liệu cũ nằm ngoài hot cache.</p></div>
 
   <h4>2. Ingestion batching policy</h4>
-  <ul>
-    <li>Nạp theo hàng đợi (queued ingestion) gom các khối nhỏ thành lô trước khi nạp để tăng thông lượng; đổi lại có <b>độ trễ cưỡng bức</b>. Lô được đóng khi chạm điều kiện đầu tiên: kích thước, số file, hoặc thời gian.</li>
-    <li>Mặc định: tối đa <b>5 phút</b>, <b>500</b> item, <b>1 GB</b> dữ liệu chưa nén (<code>MaximumBatchingTimeSpan</code>, <code>MaximumNumberOfItems</code>, <code>MaximumRawDataSizeMB</code>). Thiết lập độ trễ thấp thường dùng thời gian 20 đến 30 giây.</li>
-    <li>Đặt giá trị quá nhỏ làm tăng chi phí và giảm hiệu năng, thậm chí tăng độ trễ đầu cuối thực tế. Nguồn gửi ra nhiều file rất nhỏ thì tăng cỡ file nguồn hoặc tăng ngưỡng count.</li>
-    <li>Policy đặt ở mức database hoặc bảng; bảng không có policy riêng dùng policy của database.</li>
-  </ul>
-  <p><span class="v">đã đối chiếu Learn</span> (IngestionBatching policy, trang Kusto cho Fabric). Dữ liệu không thấy ngay sau khi nạp: trước hết nghĩ đến batching, rồi mới nghĩ đến lỗi nạp (ch10).</p>
+  <p>Nạp theo hàng đợi gom các khối nhỏ thành lô trước khi nạp để tăng thông lượng; đổi lại có độ trễ cưỡng bức. Lô đóng khi chạm điều kiện đầu tiên: kích thước, số file, hoặc thời gian. Mặc định: tối đa <b>5 phút</b>, <b>500</b> item, <b>1 GB</b> dữ liệu chưa nén (<code>MaximumBatchingTimeSpan</code>, <code>MaximumNumberOfItems</code>, <code>MaximumRawDataSizeMB</code>). Độ trễ thấp thường đặt 20 đến 30 giây. Đặt quá nhỏ làm tăng chi phí và giảm hiệu năng. Đặt ở mức database hoặc bảng. Ví dụ: dữ liệu chưa thấy sau 2 phút thì chưa có lỗi gì, vì batching mặc định chờ tới 5 phút; chỉ sau đó mới tìm lỗi nạp (ch10).</p>
 
-  <h4>3. Update policy và materialized view</h4>
+  <h4>3. Update policy, materialized view, Capacity Planner</h4>
   <ul>
-    <li><b>Update policy</b>: biến đổi dữ liệu ngay lúc nạp vào bảng đích. Dùng để trích sẵn trường từ cột <code>dynamic</code> hoặc đổi Unix time sang <code>datetime</code>, để trả chi phí một lần thay vì mỗi truy vấn. <span class="v">đã đối chiếu Learn</span> (khuyến nghị trong KQL best practices)</li>
-    <li><b>Materialized view</b>: lưu sẵn phép tổng hợp hay dùng; truy vấn qua hàm <code>materialized_view('MV')</code> để chỉ đọc phần đã materialize. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Eventhouse tạm dừng khi không dùng (trễ vài giây khi bật lại). Cần luôn hoạt động thì bật <b>Capacity Planner</b>; có thể đặt lịch tối thiểu 7 ngày theo khối 60 phút, mặc định tối thiểu 2 CU. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Dữ liệu KQL có thể mở ra OneLake (OneLake availability, opt-in) để Spark hoặc Direct Lake đọc. <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Update policy</b>: biến đổi dữ liệu ngay lúc nạp vào bảng đích (ví dụ trích trường từ cột <code>dynamic</code>, đổi Unix time sang <code>datetime</code>) để trả chi phí một lần thay vì mỗi truy vấn.</li>
+    <li><b>Materialized view</b>: lưu sẵn phép tổng hợp hay dùng; truy vấn qua <code>materialized_view('MV')</code> chỉ đọc phần đã materialize.</li>
+    <li>Eventhouse tạm dừng khi không dùng (trễ vài giây khi bật lại). Cần luôn hoạt động thì bật <b>Capacity Planner</b>; mặc định tối thiểu 2 CU.</li>
+    <li>Dữ liệu KQL có thể mở ra OneLake (OneLake availability, opt-in) cho Spark hoặc Direct Lake đọc.</li>
   </ul>
 
-  <h4>4. Viết KQL nhanh</h4>
-  <div class="tw"><table>
-    <tr><th>Nên</th><th>Không nên</th></tr>
-    <tr><td><code>where</code> ngay sau tên bảng; lọc cột <code>datetime</code> trước (có index hiệu quả, loại cả shard)</td><td>Quét toàn bảng rồi mới lọc</td></tr>
-    <tr><td>Dùng <code>has</code> để tìm token đầy đủ</td><td><code>contains</code> (tìm chuỗi con, chậm hơn)</td></tr>
-    <tr><td>Tìm trong một cột cụ thể</td><td>Tìm toàn văn <code>*</code> trên mọi cột</td></tr>
-    <tr><td>So sánh phân biệt hoa thường <code>==</code>, <code>in</code></td><td><code>=~</code>, <code>in~</code> khi không cần</td></tr>
-    <tr><td>Lọc trên cột thật của bảng</td><td>Lọc trên cột tính toán (<code>extend</code> rồi <code>where</code>)</td></tr>
-    <tr><td>Bảng có ít dòng nhất đặt bên trái <code>join</code>; <code>lookup</code> khi bên phải nhỏ; <code>hint.shufflekey</code> với khóa nhiều giá trị</td><td>Join hai bảng lớn không gợi ý</td></tr>
-    <tr><td><code>materialize()</code> cho biểu thức dùng nhiều lần; <code>parse</code> cho chuỗi cùng khuôn</td><td>Nhiều lệnh <code>extract()</code> lặp lại</td></tr>
-    <tr><td>Truy vấn mới: thêm <code>take</code> hoặc <code>count</code> ở cuối</td><td>Chạy truy vấn không giới hạn trên dữ liệu chưa biết</td></tr>
-  </table></div>
-  <pre><code>// KQL: lọc thời gian trước, rồi token, rồi tổng hợp (bảng giả định: Events; chưa chạy thử)
+  <h4>4. Viết KQL nhanh: ví dụ trước và sau</h4>
+  <pre><code>// Trước: contains (chuỗi con, chậm), lọc thời gian sau cùng
+Events
+| where Message contains "timeout"
+| where Timestamp &gt; ago(1h)
+| summarize cnt = count() by bin(Timestamp, 5m), Source</code></pre>
+  <pre><code>// Sau: lọc datetime trước (loại cả shard), dùng has (token đầy đủ)
 Events
 | where Timestamp &gt; ago(1h)
 | where Message has "timeout"
 | summarize cnt = count() by bin(Timestamp, 5m), Source
 | order by Timestamp asc</code></pre>
-  <p>Bảng trên: <span class="v">đã đối chiếu Learn</span> (Best practices for KQL queries, trang Kusto cho Fabric).</p>
+  <div class="out">Timestamp         Source     cnt
+2026-12-06 07:00  gateway-3  14
+2026-12-06 07:05  gateway-3  31
+(dữ liệu minh họa; bảng Events là giả định)</div>
+  <p>Quy tắc kèm theo: <code>where</code> ngay sau tên bảng; tìm trong một cột cụ thể thay vì <code>*</code>; so sánh phân biệt hoa thường (<code>==</code>, <code>in</code>) thay vì <code>=~</code> khi không cần; lọc trên cột thật hơn cột tính toán; bảng ít dòng nhất đặt bên trái <code>join</code>, dùng <code>lookup</code> khi bên phải nhỏ; <code>materialize()</code> cho biểu thức dùng nhiều lần; truy vấn mới thêm <code>take</code> hoặc <code>count</code> khi chưa biết dữ liệu.</p>
 
   <h3>C. Tối ưu Eventstream</h3>
   <ul>
-    <li>Đích Eventhouse có hai chế độ nạp: <b>Direct ingestion</b> và <b>Event processing before ingestion</b> (biến đổi trước). Chỉ chọn biến đổi trước khi thật sự cần biến đổi; nếu không, direct ingestion đơn giản hơn. <span class="v">đã đối chiếu Learn</span> (các chế độ); việc "đơn giản hơn thì ít chỗ lỗi hơn" là <span class="u">kiến thức nền</span></li>
-    <li>Biến đổi trong eventstream nên nhẹ (lọc, chọn trường); biến đổi nặng làm ở Eventhouse (update policy), Spark hoặc sau đó. <span class="u">kiến thức nền</span></li>
-    <li>Theo dõi <b>Backlogged input events</b> và <b>Watermark delay</b> (ch10). Dùng <b>derived stream</b> để phát cùng luồng đã biến đổi tới nhiều đích. Derived stream hỗ trợ tạm dừng và tiếp tục mà không ảnh hưởng nhánh khác. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Đích Lakehouse: chuyển sự kiện thành Delta; vì tạo nhiều file nhỏ, cần auto compaction hoặc OPTIMIZE (ch11). <span class="u">kiến thức nền</span></li>
-    <li>Giới hạn cần nhớ: thông điệp tối đa 1 MB, giao hàng at-least-once, lưu sự kiện tối đa 90 ngày. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Đích Eventhouse có hai chế độ: <b>Direct ingestion</b> và <b>Event processing before ingestion</b> (biến đổi trước). Chỉ chọn biến đổi trước khi thật sự cần; nếu không thì direct đơn giản hơn (kinh nghiệm).</li>
+    <li>Biến đổi trong eventstream nên nhẹ (lọc, chọn trường); việc nặng làm ở Eventhouse (update policy) hoặc Spark.</li>
+    <li>Theo dõi Backlogged input events và Watermark delay (ch10). Dùng <b>derived stream</b> để phát cùng luồng đã biến đổi tới nhiều đích; hỗ trợ tạm dừng và tiếp tục mà không ảnh hưởng nhánh khác.</li>
+    <li>Đích Lakehouse tạo nhiều file nhỏ: cần auto compaction hoặc OPTIMIZE (ch11).</li>
   </ul>
 
   <h3>D. Tối ưu truy vấn: quy trình chung</h3>
   <ol>
-    <li><b>Đo trước</b>: lấy thời gian, dữ liệu quét, CPU từ <code>queryinsights</code> (T-SQL), Spark UI (Spark), query log của Eventhouse. Chạy ít nhất hai lần để loại cold start.</li>
-    <li><b>Giảm dữ liệu phải đọc</b>: lọc sớm, chọn cột cần, bố cục file tốt (partition, clustering, compaction), statistics đúng.</li>
+    <li><b>Đo trước</b>: thời gian, dữ liệu quét, CPU từ <code>queryinsights</code>, Spark UI, query log Eventhouse. Chạy ít nhất hai lần để loại cold start.</li>
+    <li><b>Giảm dữ liệu phải đọc</b>: lọc sớm, chọn cột, bố cục file tốt, statistics đúng.</li>
     <li><b>Giảm công việc lặp</b>: cache, result set cache, materialized view, update policy.</li>
-    <li><b>Mới đến hint và scale</b>: hint truy vấn, tăng capacity khi các bước trên đã làm xong.</li>
-    <li><b>Đo sau</b> và ghi lại để so sánh (lab L12: sửa 3 truy vấn chậm).</li>
+    <li><b>Mới đến hint và scale</b>, rồi <b>đo sau</b> và ghi lại (lab L12: sửa 3 truy vấn chậm).</li>
   </ol>
 
   <h3>E. Tối ưu pipeline</h3>
-  <p>Đề cương có dòng "Optimize a pipeline". Pipeline chủ yếu <i>điều phối</i>, nên tối ưu thường là chọn đúng việc cho đúng engine và tránh làm lại việc thừa. <span class="u">kiến thức nền</span> (tên mục trong giao diện có thể khác; kiểm tra trên Fabric của bạn)</p>
+  <p>Đề cương có dòng "Optimize a pipeline". Pipeline chủ yếu <i>điều phối</i>, nên tối ưu thường là chọn đúng việc cho đúng engine và tránh làm lại việc thừa (tên mục trong giao diện có thể khác). Đọc bảng này theo hàng: vấn đề, cách làm, lý do. Ví dụ: pipeline đêm của Contoso nạp lại toàn bộ 40 bảng mỗi lần thì chuyển sang incremental.</p>
   <div class="tw"><table>
     <tr><th>Vấn đề</th><th>Cách tối ưu</th><th>Vì sao</th></tr>
-    <tr><td>Copy chậm với khối lượng lớn</td><td>Xem các thiết lập song song và thông lượng của Copy activity (ví dụ degree of copy parallelism, intelligent throughput optimization, tùy chọn partition ở nguồn); thử tăng dần và đo</td><td>Chia nguồn thành nhiều phần đọc song song; tăng quá mức có thể làm nguồn hoặc đích nghẽn</td></tr>
-    <tr><td>Nạp lại toàn bộ mỗi lần</td><td>Chuyển sang incremental (watermark, CDC) như chương 5</td><td>Giảm khối lượng di chuyển và thời gian chạy</td></tr>
-    <tr><td>ForEach chạy tuần tự trên nhiều bảng</td><td>Chạy song song có giới hạn (batch count), không phụ thuộc thứ tự thì không cần tuần tự</td><td>Rút ngắn tổng thời gian; giới hạn để không quá tải nguồn</td></tr>
-    <tr><td>Biến đổi nặng trong pipeline hoặc Dataflow</td><td>Copy dữ liệu thô vào lakehouse/warehouse rồi biến đổi bằng notebook hoặc T-SQL (ELT)</td><td>Engine lưu trữ xử lý dữ liệu lớn tốt hơn; xem bảng chọn công cụ ở chương 4 và 6</td></tr>
-    <tr><td>Nhiều bước chờ nhau không cần thiết</td><td>Bỏ phụ thuộc thừa giữa activity để chúng chạy song song</td><td>Thời gian chạy là đường dài nhất, không phải tổng các bước</td></tr>
-    <tr><td>Lập lịch chồng nhau</td><td>Giãn lịch, tránh nhiều job nặng cùng lúc trên một capacity</td><td>Cùng tranh tài nguyên capacity, dễ bị throttling (xem ch9)</td></tr>
+    <tr><td>Copy chậm, khối lượng lớn</td><td>Chỉnh Degree of copy parallelism, Intelligent throughput optimization (Auto, Standard, Balanced, Maximum, hoặc 4 đến 256), tùy chọn partition ở nguồn; tăng dần và đo</td><td>Đọc song song; tăng quá mức làm nguồn hoặc đích nghẽn. Hiệu năng bị giới hạn bởi mức thấp nhất của nguồn, đích, băng thông</td></tr>
+    <tr><td>Nạp lại toàn bộ mỗi lần</td><td>Incremental (watermark, CDC) như chương 5</td><td>Giảm khối lượng di chuyển</td></tr>
+    <tr><td>ForEach chạy tuần tự</td><td>Chạy song song có giới hạn (batch count)</td><td>Rút ngắn tổng thời gian, không quá tải nguồn</td></tr>
+    <tr><td>Biến đổi nặng trong pipeline hoặc Dataflow</td><td>Copy dữ liệu thô rồi biến đổi bằng notebook hoặc T-SQL (ELT)</td><td>Engine lưu trữ xử lý dữ liệu lớn tốt hơn (ch4, ch6)</td></tr>
+    <tr><td>Activity chờ nhau không cần thiết</td><td>Bỏ phụ thuộc thừa</td><td>Thời gian chạy là đường dài nhất, không phải tổng các bước</td></tr>
+    <tr><td>Lịch chồng nhau</td><td>Giãn lịch</td><td>Tranh capacity, dễ bị throttling (ch9)</td></tr>
+    <tr><td>Sau khi ghi vào lakehouse</td><td>Lên lịch Lakehouse Maintenance; thêm activity Refresh SQL analytics endpoint</td><td>Copy activity và Dataflow Gen2 không tự áp dụng mặc định Spark runtime nên cần bảo trì bố cục file (ch11)</td></tr>
   </table></div>
-  <div class="box trap"><strong class="k">Bẫy thi</strong>Tối ưu pipeline hiếm khi là "thêm sức mạnh cho pipeline". Hãy hỏi: có đang chuyển quá nhiều dữ liệu không (incremental), có đang song song được không, và biến đổi có đang nằm sai engine không.</div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Tối ưu pipeline hiếm khi là "thêm sức mạnh cho pipeline". Hỏi: có chuyển quá nhiều dữ liệu không (incremental), có song song được không, biến đổi có nằm sai engine không.</p></div>
 
   <h3>Khi nào chọn gì (tóm tắt)</h3>
   <div class="tw"><table>
     <tr><th>Triệu chứng</th><th>Chọn</th></tr>
-    <tr><td>Warehouse chậm do nhiều file nhỏ sau nhiều INSERT lẻ</td><td>Gom lô, COPY INTO, CTAS; compaction nền sẽ dọn dần</td></tr>
-    <tr><td>Lần chạy đầu chậm</td><td>Cold start: không tối ưu, đo lại</td></tr>
-    <tr><td>Cùng truy vấn tổng hợp lặp lại nhiều lần</td><td>Result set caching (kiểm tra điều kiện)</td></tr>
-    <tr><td>Truy vấn lọc chọn lọc trên bảng warehouse rất lớn</td><td>Data clustering (preview)</td></tr>
-    <tr><td>Kế hoạch tồi vì ước lượng dòng sai</td><td>Statistics: tạo hoặc làm mới</td></tr>
-    <tr><td>SQL endpoint của lakehouse chậm</td><td>Bảo trì bảng bằng Spark (OPTIMIZE, VACUUM)</td></tr>
-    <tr><td>KQL truy vấn dữ liệu cũ chậm</td><td>Xem caching policy; thu hẹp khoảng thời gian</td></tr>
+    <tr><td>Warehouse chậm do nhiều file nhỏ sau INSERT lẻ</td><td>Gom lô, COPY INTO, CTAS</td></tr>
+    <tr><td>Lần chạy đầu chậm</td><td>Cold start: đo lại</td></tr>
+    <tr><td>Cùng truy vấn tổng hợp lặp lại</td><td>Result set caching (kiểm tra điều kiện)</td></tr>
+    <tr><td>Lọc chọn lọc trên bảng warehouse rất lớn</td><td>Data clustering (preview)</td></tr>
+    <tr><td>Kế hoạch tồi vì ước lượng dòng sai</td><td>Statistics</td></tr>
+    <tr><td>SQL endpoint của lakehouse chậm</td><td>OPTIMIZE, VACUUM bằng Spark</td></tr>
+    <tr><td>KQL truy vấn dữ liệu cũ chậm</td><td>Caching policy; thu hẹp khoảng thời gian</td></tr>
     <tr><td>KQL lặp lại cùng phép tổng hợp</td><td>Materialized view</td></tr>
-    <tr><td>Dữ liệu vào Eventhouse trễ vài phút</td><td>Kiểm tra ingestion batching policy</td></tr>
+    <tr><td>Dữ liệu Eventhouse trễ vài phút</td><td>Ingestion batching policy</td></tr>
   </table></div>
 
-  <h3 class="deeph">Đi sâu 12.1: Bảo trì bảng lakehouse theo kiểm tra sức khỏe <span class="v">đã đối chiếu Learn</span></h3>
+  <h3 class="deeph">Đi sâu 12.1 (đọc ở lượt hai): bảo trì lakehouse theo kiểm tra sức khỏe</h3>
   <ul>
-    <li>Learn mô tả mẫu "tối ưu có điều kiện": dùng pipeline và thủ tục <code>sys.sp_get_table_health_metrics</code> để quyết định bảng nào cần OPTIMIZE (có hướng dẫn riêng "Optimize Lakehouse tables based on health checks"). Tên và kết quả của thủ tục chưa được kiểm tra bằng cách chạy; xem trang Learn trước khi dùng.</li>
-    <li>Bảng lakehouse đọc từ SQL analytics endpoint hưởng lợi khi bảng được gộp file; shortcut tới bảng ngoài cũng có thể cần tối ưu ở nguồn.</li>
+    <li>Learn mô tả mẫu "tối ưu có điều kiện": dùng pipeline và thủ tục <code>sys.sp_get_table_health_metrics</code> để quyết định bảng nào cần OPTIMIZE (hướng dẫn "Optimize Lakehouse tables based on health checks"). Chưa chạy thử thủ tục này; xem trang Learn trước khi dùng.</li>
     <li>Truy vấn lakehouse hoặc shortcut nên cùng vùng (region) với capacity để tránh độ trễ mạng.</li>
   </ul>
 
-  <h3 class="deeph">Đi sâu 12.2: Lỗi hay gặp khi đọc "tối ưu" <span class="u">kiến thức nền</span></h3>
+  <h3 class="deeph">Đi sâu 12.2 (đọc ở lượt hai): lỗi hay gặp khi "tối ưu"</h3>
   <ul>
-    <li>Tối ưu theo cảm giác, không đo trước: dễ tối ưu nhầm chỗ.</li>
-    <li>Tạo quá nhiều statistics hoặc cluster nhiều cột không dùng cùng nhau: tốn chi phí, ít lợi.</li>
+    <li>Tối ưu theo cảm giác, không đo trước; tạo quá nhiều statistics hoặc cluster nhiều cột không dùng cùng nhau.</li>
     <li>Nâng SKU để che bố cục dữ liệu kém: tốn tiền, vẫn chậm khi dữ liệu tăng.</li>
-    <li>Tắt V-Order hoặc đặt retention ngắn để "tiết kiệm" mà không đo: vừa khó đảo ngược vừa mất time travel.</li>
+    <li>Tắt V-Order hoặc đặt retention ngắn để "tiết kiệm" mà không đo: khó đảo ngược, mất time travel.</li>
   </ul>
 
-  <p class="foot">Đối chiếu Learn ngày 06/12/2026: guidelines-warehouse-performance, statistics, caching, result-set-caching, data-clustering, disable-v-order, query-insights, monitoring-overview, data-policies (Real-Time Intelligence), Eventhouse overview, KQL best practices và IngestionBatching policy (trang Kusto, bản Fabric), Eventstream overview. Data clustering đang preview; mã mẫu chưa chạy thử. Bản nháp, người dùng tự rà soát.</p>
+  <p class="foot">Nguồn đối chiếu: Learn ngày 06/12/2026 (guidelines-warehouse-performance, statistics, caching, result-set-caching, data-clustering, disable-v-order, query-insights, data-policies Real-Time Intelligence, Eventhouse overview, KQL best practices và IngestionBatching policy, Eventstream overview, copy-activity performance); phần chưa đối chiếu: số liệu và truy vấn trong ví dụ trước/sau (minh họa), giá trị 30 ngày hot/365 ngày retention trong hình (minh họa), cột nguyên nhân của mục E (kinh nghiệm); data clustering đang preview; mã mẫu chưa chạy thử. Bản nháp, người dùng tự rà soát.</p>
 </section>
