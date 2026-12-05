@@ -104,6 +104,22 @@ def esc(x):
     return html.escape(x, quote=True)
 
 
+def fold_deep(text):
+    """Gập mỗi khối <h3 class="deeph"> (Đi sâu, Bổ sung) thành <details class="deep"> để chương gọn hơn."""
+    tail = ""
+    if text.rstrip().endswith("</section>"):
+        text = text.rstrip()[: -len("</section>")]
+        tail = "</section>"
+    pieces = re.split(r"(?=<h3[\s>])", text)
+    out = []
+    for p in pieces:
+        m = re.match(r'<h3 class="deeph">(.*?)</h3>', p, re.S)
+        if m:
+            p = '<details class="deep"><summary>%s</summary>%s</details>\n' % (m.group(1), p[m.end():])
+        out.append(p)
+    return "".join(out) + tail
+
+
 def decorate(sid, label, text, ctx):
     """Thêm thuật ngữ, đầu chương, cuối chương (lỗi hay gặp, quiz, điều hướng) cho chương có trong meta.json."""
     gloss, metas, figs, order, labels = ctx
@@ -111,6 +127,7 @@ def decorate(sid, label, text, ctx):
     if not m:
         return text
     text = autotag(text, gloss)
+    text = fold_deep(text)
     head = ['<div class="lm-head">']
     bits = []
     if m.get("minutes"):

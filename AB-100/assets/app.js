@@ -15,6 +15,12 @@
     if(!view){view=views[0];el=null;}
     views.forEach(function(v){v.classList.toggle('on',v===view)});
     links.forEach(function(a){a.removeAttribute('aria-current');if(a.getAttribute('href')==='#'+(id||'tong-quan'))a.setAttribute('aria-current','page');});
+    links.forEach(function(a){
+      if(!a.classList.contains('sub2'))return;
+      var t=document.getElementById(a.getAttribute('href').slice(1));
+      var v=t?t.closest('.view'):null;
+      a.hidden=!(v&&v===view);
+    });
     requestAnimationFrame(function(){
       if(el&&!el.classList.contains('view')){el.scrollIntoView({block:'start',behavior:'instant'});}
       else{window.scrollTo({top:0,behavior:'instant'});}
@@ -39,6 +45,7 @@
   /* ---- chế độ người mới / ôn thi ---- */
   function applyMode(){
     document.documentElement.dataset.mode=st.mode;
+    [].forEach.call(document.querySelectorAll('details.deep'),function(d){d.open=(st.mode==='exam')});
     var b=document.getElementById('mode');
     if(b){b.textContent='Chế độ: '+(st.mode==='beginner'?'Người mới':'Ôn thi');b.setAttribute('aria-pressed',st.mode==='beginner');}
   }
