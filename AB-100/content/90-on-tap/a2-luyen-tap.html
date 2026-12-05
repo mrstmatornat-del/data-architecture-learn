@@ -90,6 +90,6 @@
 
   <details class="q"><summary>Câu 18 · Chương 3</summary>
     <p class="qq">An architect deploys model router as Data Zone Standard, but Claude models are never selected even though they are in the subset. What is the reason?</p>
-    <ol><li>A Data Zone Standard router does not route to Claude models.</li><li>Balanced mode always excludes Claude.</li><li>Azure Policy filters Claude at request time.</li><li>Claude's context window is too small.</li></ol>
+    <ol><li>No Data Zone Standard deployment of Claude exists in the resource, so Claude cannot be selected (Claude routes only on Global Standard).</li><li>Balanced mode always excludes Claude.</li><li>Azure Policy filters Claude at request time.</li><li>Claude's context window is too small.</li></ol>
     <div class="ans"><b>Đáp án: A.</b> Router Data Zone Standard không định tuyến tới Claude; Claude cần deployment Global Standard khớp trong cùng tài nguyên. B sai vì chế độ không loại một họ model. C sai vì Azure Policy chỉ đánh giá lúc tạo hoặc cập nhật deployment. D không phải lý do.</div></details>
 </section>

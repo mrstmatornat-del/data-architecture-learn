@@ -125,4 +125,12 @@
   <li>Kiểm thử xuyên nhiều app Dynamics 365: tôi không tìm thấy trang hướng dẫn chính thức riêng. Nguyên tắc chung: kiểm thử theo luồng nghiệp vụ từ đầu đến cuối (ví dụ lead đến đơn hàng đến hóa đơn), dùng chung dữ liệu Dataverse, kiểm tra điểm bàn giao giữa các app. <span class="u">kiến thức nền</span></li>
   <li><b>Thực hành tốt cho prompt Copilot:</b> khung bốn yếu tố <b>mục tiêu, ngữ cảnh, nguồn, kỳ vọng</b>; rõ ràng, ngắn gọn, lặp lại để tinh chỉnh. Chỉ thấy qua kết quả tìm kiếm, chưa đọc trang gốc. <span class="u">kiến thức nền</span></li>
 </ul>
+<h3 class="deeph">Bổ sung 7.9: Phân tích sự cố và tinh chỉnh agent (tuning levers) <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li>Mẫu làm việc của Copilot Studio: <b>"đổi X, chạy lại Y, kỳ vọng Z"</b>. Thứ tự: chẩn đoán trước, rồi sửa cách thiết lập đánh giá, rồi cấu hình agent, rồi mới đến giới hạn nền tảng.</li>
+  <li><b>Các đòn bẩy:</b> instructions, nguồn tri thức, mô tả công cụ, trigger của topic, escalation. Đổi prompt thì phải <b>chạy lại toàn bộ evaluation</b>; đổi cấu hình khác thì chạy tập bị ảnh hưởng cộng một lần kiểm tra ngẫu nhiên ngoài tập đó. Có cảnh báo "instruction budget" (đừng nhồi quá nhiều chỉ dẫn) và lời khuyên chuyển dữ liệu tĩnh vào nguồn tri thức.</li>
+  <li><b>Mức tin cậy:</b> Prompt Optimizer và Agent optimizer của Foundry tôi chỉ thấy qua kết quả tìm kiếm (Agent optimizer ghi preview ở một nơi). <span class="u">một phần</span></li>
+  <li><b>Nguyên tắc nhớ:</b> với prompt theo Microsoft 365 Copilot (mục tiêu, ngữ cảnh, nguồn, kỳ vọng), <b>chỉ mục tiêu là bắt buộc</b>; kết quả giữa các lần chạy có thể khác nhau, nên luôn lặp lại, tinh chỉnh bằng câu tiếp theo và kiểm chứng đầu ra (nguồn: trang hỗ trợ của Microsoft, không phải Learn). <span class="u">một phần</span></li>
+  <li><b>Business Process Modeler:</b> trang ALM của Dynamics 365 nói công cụ này có thể sinh test case và script từ quy trình nghiệp vụ, kèm "automated regression" cho ứng dụng model-driven; tích hợp kiểm thử với Azure DevOps và LCS. Không có trang riêng về kịch bản kiểm thử xuyên nhiều app. <span class="u">một phần</span></li>
+</ul>
 </section>

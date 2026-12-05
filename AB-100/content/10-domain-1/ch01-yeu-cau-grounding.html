@@ -90,7 +90,7 @@
   <li><b>Use information from the web</b> dùng Grounding with Bing Search, cần generative orchestration.</li>
   <li>Custom data và Bing Custom Search không hỗ trợ trong generative orchestration, phải dùng node generative answers. Official sources cũng không tương thích với generative orchestration.</li>
   <li>Mức moderation từ Low tới High, mặc định High. Cài đặt ở cấp topic ghi đè cấp agent.</li>
-  <li>Tenant graph grounding với semantic search cần "Authenticate with Microsoft". Tệp tối đa 200 MB, riêng PDF, PPTX, DOCX tối đa 512 MB. Trên Teams, mỗi câu trả lời hiển thị tối đa 20 trích dẫn.</li>
+  <li>Tenant graph grounding với semantic search cần "Authenticate with Microsoft". Tệp SharePoint và connector tối đa 200 MB <b>khi bật tenant graph grounding với semantic search và maker có license Microsoft 365 cùng tenant</b>; riêng PDF, PPTX, DOCX tối đa 512 MB. Trên Teams, mỗi câu trả lời hiển thị tối đa 20 trích dẫn.</li>
 </ul>
 <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề cho agent dùng 40 website làm nguồn rồi hỏi vì sao hoạt động không như mong đợi: nhớ giới hạn 25 (generative) và 4 (classic).</p></div>
 
@@ -170,5 +170,12 @@
   <li><b>Bẫy:</b> cách chia chunk là lựa chọn "bán vĩnh viễn" (đổi phải lập chỉ mục lại). Chunk quá nhỏ mất ngữ cảnh; quá lớn tốn kém và có thể chạm giới hạn token.</li>
   <li><b>SharePoint cho Copilot:</b> tiêu đề nhất quán, tóm tắt ở đầu trang, ưu tiên danh sách hơn bảng, managed metadata, content type (chính sách, FAQ), thử trên site được quản trị tốt trước.</li>
   <li><b>Fabric data agent:</b> chỉ chọn schema cần dùng; viết hướng dẫn ở mức agent và nguồn dữ liệu, mô tả bảng và cột, câu truy vấn mẫu (3 mẫu đầu được chuyển cho công cụ). Trang riêng về "sẵn sàng dữ liệu" của Dataverse và OneLake tôi chưa đọc. <span class="u">một phần</span></li>
+</ul>
+<h3 class="deeph">Bổ sung 1.z: Phân loại use case, ràng buộc và giấy phép <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Hai nhóm use case theo CAF:</b> <b>hiệu quả cá nhân</b> (Microsoft 365 Copilot, các Copilot trong sản phẩm như GitHub, Power Apps, Power BI, Dynamics 365, Power Automate, Fabric, Entra, Azure; agent theo vai trò như Security, Sales, Service, Finance; Copilot Chat miễn phí có grounding web) và <b>tự động hóa nghiệp vụ</b> (công cụ mở rộng, Copilot Studio, Foundry, Fabric hoặc Azure ML, Container Apps, hạ tầng Azure).</li>
+  <li><b>Bài kiểm tra "có cần generative không":</b> tác vụ xác định (deterministic) có quy trình rõ thì dùng AI không generative hoặc tự động hóa truyền thống; tác vụ không xác định (nội dung biến thiên, cần suy luận) mới hợp generative hoặc agent.</li>
+  <li><b>Ràng buộc về giấy phép là một ràng buộc thiết kế:</b> Copilot cần license Microsoft 365 cộng license Copilot; Copilot Studio cần license riêng hoặc add-on; Copilot trong sản phẩm cần quyền truy cập sản phẩm chủ; Foundry cần tài khoản Azure; agent theo vai trò có yêu cầu truy cập riêng. Quota của Copilot Studio và Foundry tôi chưa đối chiếu. <span class="u">một phần</span></li>
+  <li><b>Dữ liệu cho AI:</b> CAF nói không cần dựng chiến lược dữ liệu hoàn toàn mới trước; hãy xác định dữ liệu từng năng lực cần, bảo đảm truy cập an toàn và được quản trị, rồi cân nhắc nền tảng dữ liệu hợp nhất cho AI và phân tích. Trang Dataverse/OneLake data readiness chưa đọc. <span class="u">một phần</span></li>
 </ul>
 </section>

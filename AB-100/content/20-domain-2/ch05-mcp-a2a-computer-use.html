@@ -85,7 +85,7 @@
 <h3 class="deeph">Đi sâu 5.3: Computer Use <span class="v">một phần</span></h3>
 <ul>
   <li>Mô tả trên Learn: tool "vận hành website và ứng dụng desktop thông qua giao diện người dùng".</li>
-  <li>Ở thời điểm tôi đọc: <b>standard harness hỗ trợ</b>, Microsoft Copilot harness mới ở mức "planned".</li>
+  <li><b>Cập nhật:</b> standard harness hỗ trợ MCP; harness Microsoft Copilot cũng hỗ trợ MCP như một công cụ nhưng ở mức <b>preview</b> (thư viện server Microsoft 365, Foundry IQ, Fabric IQ, hoặc server tùy chỉnh qua URL HTTPS; số server MCP chạy đồng thời trong một hội thoại bị giới hạn và mỗi server tính vào giới hạn công cụ). <span class="v">đã đối chiếu Learn</span></li>
   <li>AI Red Teaming Agent của Foundry <b>không hỗ trợ</b> agent dùng computer use, nghĩa là bạn phải tự có cách kiểm thử an toàn riêng.</li>
   <li>Giới hạn và hướng dẫn bảo mật chi tiết tôi chưa đọc. Theo kiến thức nền: dùng tài khoản chuyên dụng quyền tối thiểu, lưu thông tin đăng nhập trong kho bí mật, chạy trong môi trường cô lập, giám sát và ghi log, vì giao diện thay đổi có thể làm agent hỏng hoặc thao tác sai. <span class="u">kiến thức nền</span></li>
 </ul>
@@ -100,10 +100,10 @@
 <ul>
   <li><b>Cách hoạt động:</b> một Computer-Using Agent (thị giác cộng suy luận) điều khiển giao diện của một máy Windows bằng chuột và bàn phím ảo, cho cả web và ứng dụng desktop. Dùng khi <b>không có API</b>. Cần generative orchestration.</li>
   <li><b>Model:</b> OpenAI CUA và một số model khác ở mức GA; một số model Anthropic mới ở mức experimental. Model Anthropic cần admin bật model bên ngoài.</li>
-  <li><b>Chi phí:</b> 5 credit mỗi bước (15 với model cao cấp). Ví dụ 4 bước là 20 credit.</li>
+  <li><b>Chi phí:</b> 5 credit mỗi bước, hoặc 15 credit khi dùng model cao cấp (đã đối chiếu trang Computer Use). Ví dụ 4 bước là 20 credit (chuẩn) hoặc 60 credit (cao cấp).</li>
   <li><b>Cấu hình:</b> tên, mô tả, model, instructions, đầu vào, máy, kết nối, thông tin xác thực (của maker mặc định, hoặc của người dùng cuối), giám sát của con người, lưu thông tin xác thực (nội bộ hoặc Azure Key Vault), kiểm soát truy cập (allow list), bắt buộc HTTPS.</li>
   <li><b>Bẫy bảo mật:</b> allow list chặn hành động trên site không được phép nhưng <b>không ngăn model mở site đó</b>. Chia sẻ agent với xác thực maker nghĩa là người dùng hành động bằng quyền của maker. Có nguy cơ prompt injection: dùng máy riêng, cô lập, quyền tối thiểu. Giám sát của con người mang tính xác suất, <b>không phải cơ chế an toàn tuyệt đối</b>; yêu cầu gửi qua email Outlook và lượt chạy dừng khi hết thời gian chờ.</li>
-  <li><b>Giới hạn:</b> không có hosted machine group; không màn hình đa; không chạy từ topic; không đồng tác giả; agent publish lên Microsoft Copilot hoặc Teams không hỗ trợ; không CMK với model OpenAI CUA. Trình duyệt hosted: mỗi người dùng một phiên, bị throttle theo nhu cầu, tối đa 3 giờ mỗi phiên, không dành cho sản xuất.</li>
+  <li><b>Giới hạn:</b> không có hosted machine group; không màn hình đa; không chạy từ topic; không đồng tác giả; agent publish lên Microsoft Copilot hoặc Teams không hỗ trợ; không CMK với model OpenAI CUA. Trình duyệt hosted (chưa kiểm chứng được trên trang Computer Use; có thể thuộc tính năng khác): mỗi người dùng một phiên, bị throttle theo nhu cầu, tối đa 3 giờ mỗi phiên, không dành cho sản xuất.</li>
 </ul>
 <h3 class="deeph">Đi sâu 5.y: Đưa model riêng của Foundry vào Copilot Studio <span class="u">một phần</span></h3>
 <ul>
@@ -112,5 +112,23 @@
   <li><b>Quản trị:</b> điều khiển bằng connector "Azure AI Foundry" trong DLP; áp dụng chính sách Responsible AI trong Foundry.</li>
   <li><b>Model chính của agent</b> khác với model trong Prompt tool: bộ chọn chính chỉ cung cấp model do Microsoft cung cấp và model ngoài (Anthropic, Mistral, xAI). Admin phải bật model bên ngoài trong Power Platform admin center và cho phép từng nhà cung cấp trong Microsoft 365 admin center; cài đặt model preview và model ngoài là hai thứ riêng.</li>
   <li><b>Chưa tìm thấy:</b> trang Learn nào nói về model đã tinh chỉnh trong Copilot Studio. Trang này đã cũ (cập nhật 8/2026) và không nói rõ preview hay GA, nên hãy đối chiếu lại trước khi dựa vào.</li>
+</ul>
+<h3 class="deeph">Bổ sung 5.z: Foundry Toolbox, hosted agent và Responses API <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Toolbox:</b> tài nguyên Foundry được quản lý, gói nhiều công cụ sau <b>một endpoint tương thích MCP</b>. Có xác thực Entra và OAuth tập trung, quản trị và guardrail, tạo phiên bản và promote-to-default, tìm công cụ (<code>tool_search</code>, <code>call_tool</code>). Runtime nào hỗ trợ MCP cũng dùng được (Agent Framework, LangGraph, code riêng). Một số công cụ không có qua toolbox (function calling, Bing grounding, computer use, SharePoint, Fabric data agent, Azure Functions) mà chỉ tích hợp trực tiếp. Skill trong toolbox là preview.</li>
+  <li><b>Prompt agent so với hosted agent:</b> prompt agent định nghĩa khai báo trong portal hoặc SDK và Foundry chạy hộ. Hosted agent là image container của bạn (Python hoặc C#, framework bất kỳ); mỗi agent có danh tính Entra riêng và endpoint riêng, mỗi phiên chạy trong sandbox VM cô lập, CPU 0,25–16 vCPU tùy chọn, tự co về 0 sau thời gian nhàn rỗi (mặc định 15 phút) và lưu trạng thái. Tính phí theo phiên trên tài nguyên được cấp (không theo mức sử dụng). Giao thức: Responses, Invocations, WebSocket, Activity, A2A. Phiên bản bất biến, không chia tải. Trang không nói preview hay GA cho hosted agent.</li>
+  <li><b>Responses API thay Assistants API</b> (Agents v2): thuật ngữ đổi từ thread, message, run sang conversation, item, response; SDK azure-ai-projects 2.x. Tôi không tìm thấy mốc ngừng hỗ trợ. Tên đề thi có thể vẫn dùng thuật ngữ cũ.</li>
+</ul>
+<h3 class="deeph">Bổ sung 5.zz: Mẫu mở rộng agent theo module Learn <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>Model tùy chỉnh trong Foundry:</b> cần khi có ngôn ngữ miền riêng, độ chính xác tác động lớn, chủ quyền dữ liệu, quy trình độc nhất, hoặc suy luận khối lượng lớn giá rẻ (model nhỏ). Ba hướng: fine-tune model nền, huấn luyện model nhỏ cho miền, hoặc kết hợp với copilot dựng sẵn. Vận hành: trôi dạt (drift) và quan sát, phiên bản hóa và rollback, MLOps/GenAIOps. Custom thắng ở tính đặc thù miền, tuân thủ, bảo mật và chi phí ở quy mô lớn.</li>
+  <li><b>Agent trong Microsoft 365 Copilot:</b> Agent Builder tạo declarative agent. Khung thiết kế: vấn đề cốt lõi, hành vi và guardrail, dữ liệu và công cụ (Graph, SharePoint, connector). Mẫu phối hợp: tuần tự, song song, vòng phản hồi, điều phối (agent chính ủy quyền).</li>
+  <li><b>Mở rộng agent Copilot Studio:</b> bốn lớp: instruction, skill, integration, pro-code trong VS Code. Mẫu: module hóa, đa agent, theo ngữ cảnh miền. Khung: phù hợp mục đích, khả năng vận hành, tin cậy, truy vết, minh bạch.</li>
+  <li><b>MCP qua F&amp;O:</b> MCP là hợp đồng có cấu trúc cho ngữ cảnh agent được truy cập (thực thể, metadata quy trình, chiều tài chính). Mẫu: suy luận theo ngữ cảnh, tích hợp quy trình, đa agent. Quản trị: quyền tối thiểu theo danh tính người dùng, ghi nhật ký quyết định, AI CoE sở hữu.</li>
+  <li><b>Computer Use:</b> chỉ dùng khi không có API hoặc connector (hệ thống cũ, cổng nhà cung cấp, ứng dụng desktop). Luồng: thị giác và suy luận, lập kế hoạch, hành động, kiểm tra. Ràng buộc: ứng dụng được phép, hành động bị cấm, giới hạn thử lại. Rủi ro: UI đổi làm hỏng; ghi log mọi hành động; quyền tối thiểu.</li>
+  <li><b>Reasoning và voice:</b> reasoning chuẩn so với sâu (deep reasoning là preview); dùng deep cho logic nhiều bước, độ chính xác cao. Voice là IVR: câu ngắn, xác nhận, xử lý cắt lời.</li>
+  <li><b>Tối ưu giải pháp với Microsoft 365, Teams, SharePoint:</b> agent kế thừa quyền của người dùng và grounding qua Graph; trong SharePoint, site là nguồn grounding chính. Mẫu: trợ lý tri thức SharePoint, trợ lý dự án trong Teams, trợ lý chính sách, agent cho chủ site. Quản trị: phiên bản hóa, rà soát nội dung grounding, phối hợp với AI CoE.</li>
+  <li><b>Prompt actions:</b> cấu trúc Prompt Coach là Goal, Context, Instructions, Examples, Output Format. <b>Foundry Tools:</b> ánh xạ yêu cầu sang nhóm công cụ (truy xuất, connector, quy trình, tính toán/ML, suy luận).</li>
+  <li><b>Well-Architected:</b> năm trụ cột Power Platform là Reliability, Security, Operational Excellence, Performance Efficiency, Experience Optimization; Azure WAF thay Experience Optimization bằng Cost Optimization.</li>
 </ul>
 </section>

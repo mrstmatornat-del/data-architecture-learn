@@ -11,9 +11,9 @@
     <div class="ans"><b>Đáp án: C.</b> Giới hạn knowledge phụ thuộc chế độ điều phối: classic cho 4 website, generative cho 25. A không phải cách dùng website làm nguồn. B tăng chi phí vận hành mà không cần thiết. D không phù hợp với nội dung web thay đổi.</div></details>
 
   <details class="q"><summary>Câu 20 · Chương 1</summary>
-    <p class="qq">An agent must never answer from the model's general knowledge. If no knowledge source or tool applies, the Fallback topic should run. Which setting achieves this?</p>
+    <p class="qq">An agent using generative orchestration must block responses on turns that use no knowledge source or tool, so that the Fallback topic runs instead. Which setting achieves this?</p>
     <ol><li>Turn on "Allow ungrounded responses".</li><li>Turn off "Allow ungrounded responses".</li><li>Set content moderation to Low.</li><li>Disable the Bing web search tool only.</li></ol>
-    <div class="ans"><b>Đáp án: B.</b> Khi tắt, lượt nào không dùng knowledge hay tool bị chặn và Fallback được kích hoạt. A cho phép trả lời bằng kiến thức chung. C chỉ đổi mức kiểm duyệt nội dung. D chỉ tắt tìm web, không chặn trả lời không có nguồn.</div></details>
+    <div class="ans"><b>Đáp án: B.</b> Khi tắt (cần generative orchestration), lượt nào không dùng knowledge hay tool bị chặn và Fallback được kích hoạt; câu trả lời từ nguồn mà thiếu trích dẫn trong văn bản có thể bị giữ lại. Lưu ý Learn nói tắt cài đặt này không đảm bảo model không bao giờ dùng kiến thức chung. A cho phép trả lời bằng kiến thức chung. C chỉ đổi mức kiểm duyệt nội dung. D chỉ tắt tìm web, không chặn trả lời không có nguồn.</div></details>
 
   <details class="q"><summary>Câu 21 · Chương 1</summary>
     <p class="qq">Following the Cloud Adoption Framework AI plan, what should be added to the initial estimate for an AI proof of concept?</p>
@@ -70,7 +70,7 @@
   <details class="q"><summary>Câu 31 · Chương 4</summary>
     <p class="qq">An HR intake agent already runs in production with established channels. Behavior must stay predictable and bounded. Which Copilot Studio harness fits?</p>
     <ol><li>Microsoft Copilot harness, because it is newer.</li><li>Customer Conversation harness, because it has chat.</li><li>Standard harness.</li><li>Any harness; they are interchangeable.</li></ol>
-    <div class="ans"><b>Đáp án: C.</b> Standard harness hợp tác vụ ngắn, có ranh giới, agent đã chạy sản xuất với kênh sẵn có. Chuyển sang Copilot harness là tái kiến trúc và nên là quyết định theo business case, không phải nâng cấp mặc định. B dành cho voice và chat với khách hàng, đa agent. D sai vì ba harness khác nhau về khả năng và cách tính phí.</div></details>
+    <div class="ans"><b>Đáp án: C.</b> Standard harness hợp tác vụ ngắn, có ranh giới, agent đã chạy sản xuất với kênh sẵn có. Chuyển sang Copilot harness là tái kiến trúc và nên là quyết định theo business case, không phải nâng cấp mặc định. B hướng tới hội thoại với khách hàng (voice/chat, nhiều agent), không phải lựa chọn mặc định cho agent nội bộ đã chạy ổn; tên các harness còn thay đổi theo thời gian, hãy đối chiếu trang harness mới nhất. D sai vì ba harness khác nhau về khả năng và cách tính phí.</div></details>
 
   <details class="q"><summary>Câu 32 · Chương 4</summary>
     <p class="qq">A team wants to reuse an existing Power Automate cloud flow as an agent flow. Which statement is correct?</p>

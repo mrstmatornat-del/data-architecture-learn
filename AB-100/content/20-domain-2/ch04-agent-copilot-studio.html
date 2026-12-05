@@ -172,7 +172,11 @@
 <p><b>Tự kiểm tra:</b> vì sao mô tả (description) của tool quan trọng với generative orchestration?</p>
 <h3 class="deeph">Đi sâu 4.x: Task agent, autonomous agent, prompt-and-response <span class="u">một phần</span></h3>
 <ul>
-  <li>Tôi <b>không thấy</b> trang Learn dùng đúng ba nhãn "task agent / autonomous agent / prompt-and-response agent"; hãy coi đó là từ vựng của đề thi. Tài liệu hiện phân loại theo harness (xem chương 2).</li>
+  <li><b>Cập nhật sau rà soát:</b> module Learn "Design AI agents for business solutions" <b>có dùng đúng ba nhãn</b> task agent, autonomous agent và prompt-and-response agent (các unit 7, 8, 9). Cách phân loại theo harness ở chương 2 là cách khác của tài liệu hiện tại; hai cách bổ sung cho nhau.</li>
+  <li><b>Task agent:</b> agent chuyên biệt hoàn thành các hành động cụ thể thay người dùng. Thành phần: mục tiêu, kỹ năng (hiểu ngôn ngữ, diễn giải dữ liệu, lập kế hoạch, thực thi), hành động, tri thức, ngữ cảnh, an toàn và quy tắc. Hành động đến từ connector Power Platform, custom connector, API, thao tác Dataverse và cloud flow; mỗi hành động cần tham số đầu vào, schema đầu ra, xác thực và xử lý lỗi. Mục tiêu nên hành động được, quan sát được, kiểm thử được. Thực hành tốt: bắt đầu từ một quy trình giá trị cao, dữ liệu sạch và có cấu trúc, cấp quyền tối thiểu, có giám sát, thử các trường hợp biên. <span class="v">đã đối chiếu Learn</span></li>
+  <li><b>Autonomous agent:</b> làm việc độc lập dựa trên mục tiêu, trigger (đầu vào người dùng, thay đổi hệ thống, prompt theo lịch), instructions, nguồn tri thức và hành động. Quy trình: xác định use case, xây, kiểm thử (độ chính xác, grounding, thực thi hành động), triển khai (ví dụ lên Teams). Giới hạn số nguồn tri thức để câu trả lời chính xác. <span class="v">đã đối chiếu Learn</span></li>
+  <li><b>Prompt-and-response agent:</b> kết hợp NLU, logic topic và hành vi theo sự kiện. Generative answers (node "NLU Boost") là phương án dự phòng khi không topic nào khớp. Topic hệ thống: Greeting, Escalation, Fallback, End of conversation, Multiple topics matched, Error handling. Condition node hỗ trợ if/elseif/else, AND/OR và Power Fx. Event trigger cho phép agent hành động không cần prompt, phải được ủy quyền rõ và có thể ảnh hưởng thanh toán. <span class="v">đã đối chiếu Learn</span></li>
+  <li><b>Cách ghi nhớ:</b> task agent gắn mục tiêu và thực thi hành động; autonomous agent chạy theo trigger không cần người dùng; prompt-and-response agent dựa trên topic và câu trả lời generative.</li>
   <li><b>Tự chủ nhờ event trigger</b> (Recurrence cũng là một trigger). Trigger sự kiện khác trigger topic (cần đầu vào người dùng). Luồng: sự kiện &rarr; payload (JSON hoặc văn bản, thêm hướng dẫn tùy chọn) &rarr; instructions của agent chọn hành động hay topic. Cần generative orchestration. <span class="v">đã đối chiếu Learn</span></li>
   <li><b>Bẫy bảo mật:</b> trigger chỉ dùng thông tin xác thực của <b>maker</b>, nên người dùng agent đã publish có thể chạm dữ liệu bằng quyền của tác giả. Hành động tự chủ phải dùng xác thực maker và không cần đầu vào người dùng.</li>
   <li><b>Chi phí và giới hạn:</b> mỗi payload tính như một tin nhắn (Copilot Credits); trigger mỗi 10 phút nghĩa là một payload mỗi 10 phút. Có thể bị throttle theo quota. Admin có thể chặn trigger bằng DLP. Cần bật chia sẻ cloud flow nhận biết solution. Tránh chuỗi từ 15 hành động hoặc topic liên tiếp. Agent không phản ứng với trigger mới cho đến khi publish.</li>
@@ -197,4 +201,29 @@
 <tr><td>Experience Optimization</td><td>Dễ dùng, phù hợp, tạo giá trị nghiệp vụ</td><td>Thiết kế hội thoại, mức độ tự chủ phù hợp, kênh</td></tr>
 </table></div>
 <p>Mỗi trụ cột có trang nguyên tắc và đánh đổi, cùng công cụ Well-Architected Review. Tôi không tìm thấy trang ánh xạ riêng cho agent; cột thứ ba là suy luận để bạn ôn, không phải nội dung chính thức.</p>
+<h3 class="deeph">Bổ sung 4.q: Quota và giới hạn cần nhớ <span class="v">đã đối chiếu Learn</span></h3>
+<p>Áp dụng cho <b>standard harness</b> (tôi không tìm thấy con số tương đương cho harness Microsoft Copilot).</p>
+<ul>
+  <li><b>Tin nhắn tới agent:</b> 8.000 yêu cầu/phút mỗi môi trường Dataverse (gói trả phí). <b>Tin nhắn generative AI</b> (điều phối generative, công cụ, hành động agent flow, câu trả lời generative): 1–10 pack trả trước: 50/phút và 1.000/giờ; 11–50 pack: 80/phút và 1.600/giờ; 51–150 pack: 100/phút và 2.000/giờ; mỗi 10 pack thêm trên 150: +1/phút và +20/giờ. Môi trường trial/developer: 10/phút và 200/giờ. Môi trường pay-as-you-go: 100/phút và 2.000/giờ. Vượt quota thì người dùng thấy thông báo lỗi.</li>
+  <li><b>Giới hạn web app:</b> 500 nguồn tri thức mỗi agent; 500 tệp, 512 MB mỗi tệp; 100 skill mỗi agent; 1.000 topic mỗi agent (250 trong môi trường Dataverse for Teams); 200 cụm kích hoạt mỗi topic; payload connector 5 MB; 50 agent mỗi team trong ứng dụng Teams. Streaming phản hồi model có timeout 5 phút, không cấu hình được.</li>
+  <li><b>SharePoint:</b> 25 URL site với generative orchestration. Không có license Microsoft 365 Copilot cùng tenant thì câu trả lời generative chỉ dùng tệp dưới 7 MB; có license cộng tenant graph grounding thì tệp tới 200 MB. Danh sách SharePoint: 15 danh sách, truy vấn chỉ trả 2.048 dòng đầu.</li>
+  <li><b>Nguồn không cấu trúc (OneDrive và tệp SharePoint tải lên):</b> 1.000 tệp, 50 thư mục, 10 cấp thư mục con; đồng bộ mỗi 4–6 giờ. Tệp có nhãn Confidential/Highly Confidential hoặc đặt mật khẩu <b>không lập chỉ mục được</b>; ALM không được hỗ trợ.</li>
+  <li><b>Dataverse knowledge:</b> 2 nguồn mỗi agent, 15 bảng mỗi nguồn, cần quyền READ. Tên synonym và glossary tối đa 100 ký tự, mô tả 1.000.</li>
+  <li><b>Toàn tenant:</b> 250.000 Power Platform request mỗi 24 giờ, không tăng theo pack. Kênh Omnichannel giới hạn dữ liệu 28 KB; quá nhiều biến có thể làm handoff lỗi <code>MessageSizeExceeded</code>.</li>
+  <li><b>Công cụ:</b> tối đa 128 công cụ với generative orchestration, khuyến nghị 25–30; mỗi child agent có 128 công cụ riêng. (Trang quota không nêu con số này; nguồn là trang thêm công cụ.)</li>
+</ul>
+<h3 class="deeph">Bổ sung 4.r: Viết instructions cho agent <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li>Instructions chi phối ba việc: chọn công cụ hoặc tri thức, điền đầu vào công cụ, và sinh phản hồi. Agent không làm theo chỉ dẫn nhắc tới công cụ hay nguồn mà nó không có.</li>
+  <li><b>Tên và mô tả</b> của công cụ, nguồn tri thức, topic quyết định việc được chọn; dùng mô tả để nói cả điều <b>không</b> nên làm. Gõ <code>/</code> để tham chiếu công cụ, topic, agent, biến; dùng đúng tên, tránh dấu chấm trong tên topic.</li>
+  <li>Dùng bước đánh số hoặc gạch đầu dòng và Markdown; cấu trúc gợi ý: ràng buộc, định dạng phản hồi, hướng dẫn. Giữ instructions ngắn.</li>
+  <li><b>Bẫy:</b> đừng đụng vào cách diễn đạt trích dẫn, vì có thể làm câu trả lời bị loại khi "Allow ungrounded responses" tắt. Instructions không đổi được thông báo Fallback (sửa topic Fallback), việc kích hoạt Adaptive Card hay cách truy xuất tìm kiếm. Câu hỏi tiếp nối không hoạt động khi tắt ungrounded responses. Hỗ trợ đa ngôn ngữ không được đảm bảo.</li>
+  <li><b>Agent tự chủ:</b> chỉnh payload của trigger và viết instructions cho trigger; trigger có thể bị jailbreak nên hạn chế công cụ và tham số được dùng.</li>
+</ul>
+<h3 class="deeph">Bổ sung 4.s: Đánh giá agent (agent evaluation) <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li>Test case là một câu hỏi hoặc cả hội thoại, có thể kèm đáp án mong đợi; test set là nhóm case do bạn sinh, nhập hoặc viết tay, và mỗi set dùng được nhiều phương pháp chấm cùng lúc.</li>
+  <li>Chạy từ giao diện, từ Power Platform REST API hoặc connector, công cụ, flow, nên đưa vào CI/CD được. Chạy với danh nghĩa người dùng đang đăng nhập. Bốn evaluator an toàn: hatefulness/unfairness, nội dung tình dục, bạo lực, tự hại.</li>
+  <li><b>Giới hạn:</b> không hỗ trợ Fabric data agent; chỉ hỗ trợ agent "No authentication" và "Authenticate with Microsoft", không hỗ trợ "Authenticate manually". Với agent đa ngôn ngữ, bộ chấm compare meaning loại câu trả lời sai ngôn ngữ. Phạm vi: standard harness.</li>
+</ul>
 </section>
