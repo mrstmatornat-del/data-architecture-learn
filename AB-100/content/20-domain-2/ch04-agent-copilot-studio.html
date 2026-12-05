@@ -172,7 +172,7 @@
 <p><b>Tự kiểm tra:</b> vì sao mô tả (description) của tool quan trọng với generative orchestration?</p>
 <h3 class="deeph">Đi sâu 4.x: Task agent, autonomous agent, prompt-and-response <span class="v">đã đối chiếu Learn</span></h3>
 <ul>
-  <li><b>Cập nhật sau rà soát:</b> module Learn "Design AI agents for business solutions" <b>có dùng đúng ba nhãn</b> task agent, autonomous agent và prompt-and-response agent (các unit 7, 8, 9). Cách phân loại theo harness ở chương 2 là cách khác của tài liệu hiện tại; hai cách bổ sung cho nhau.</li>
+  <li>module Learn "Design AI agents for business solutions" <b>có dùng đúng ba nhãn</b> task agent, autonomous agent và prompt-and-response agent (các unit 7, 8, 9). Cách phân loại theo harness ở chương 2 là cách khác của tài liệu hiện tại; hai cách bổ sung cho nhau.</li>
   <li><b>Task agent:</b> agent chuyên biệt hoàn thành các hành động cụ thể thay người dùng. Thành phần: mục tiêu, kỹ năng (hiểu ngôn ngữ, diễn giải dữ liệu, lập kế hoạch, thực thi), hành động, tri thức, ngữ cảnh, an toàn và quy tắc. Hành động đến từ connector Power Platform, custom connector, API, thao tác Dataverse và cloud flow; mỗi hành động cần tham số đầu vào, schema đầu ra, xác thực và xử lý lỗi. Mục tiêu nên hành động được, quan sát được, kiểm thử được. Thực hành tốt: bắt đầu từ một quy trình giá trị cao, dữ liệu sạch và có cấu trúc, cấp quyền tối thiểu, có giám sát, thử các trường hợp biên. <span class="v">đã đối chiếu Learn</span></li>
   <li><b>Autonomous agent:</b> làm việc độc lập dựa trên mục tiêu, trigger (đầu vào người dùng, thay đổi hệ thống, prompt theo lịch), instructions, nguồn tri thức và hành động. Quy trình: xác định use case, xây, kiểm thử (độ chính xác, grounding, thực thi hành động), triển khai (ví dụ lên Teams). Giới hạn số nguồn tri thức để câu trả lời chính xác. <span class="v">đã đối chiếu Learn</span></li>
   <li><b>Prompt-and-response agent:</b> kết hợp NLU, logic topic và hành vi theo sự kiện. Generative answers (node "NLU Boost") là phương án dự phòng khi không topic nào khớp. Topic hệ thống: Greeting, Escalation, Fallback, End of conversation, Multiple topics matched, Error handling. Condition node hỗ trợ if/elseif/else, AND/OR và Power Fx. Event trigger cho phép agent hành động không cần prompt, phải được ủy quyền rõ và có thể ảnh hưởng thanh toán. <span class="v">đã đối chiếu Learn</span></li>
@@ -182,7 +182,7 @@
   <li><b>Chi phí và giới hạn:</b> mỗi payload tính như một tin nhắn (Copilot Credits); trigger mỗi 10 phút nghĩa là một payload mỗi 10 phút. Có thể bị throttle theo quota. Admin có thể chặn trigger bằng DLP. Cần bật chia sẻ cloud flow nhận biết solution. Tránh chuỗi từ 15 hành động hoặc topic liên tiếp. Agent không phản ứng với trigger mới cho đến khi publish.</li>
   <li><b>Có con người trong vòng lặp:</b> agent flow có thể có bước duyệt của người. Ví dụ Case Management Agent: chế độ đầy đủ tự gửi email; chế độ bán tự chủ chỉ tạo bản nháp cho nhân viên duyệt. <span class="v">đã đối chiếu Learn</span></li>
 </ul>
-<h3 class="deeph">Đi sâu 4.y: Reasoning và voice <span class="u">một phần</span></h3>
+<h3 class="deeph">Đi sâu 4.y: Reasoning và voice (số liệu chưa được tôi kiểm lại độc lập) <span class="u">một phần</span></h3>
 <ul>
   <li><b>Deep reasoning (preview):</b> chỉ Standard harness; cần generative orchestration và bật cài đặt tương ứng; chỉ US và EU (không gồm UK), dùng Azure OpenAI o3, <b>không cam kết data residency</b>. Agent tự quyết khi nào áp dụng; thêm từ khóa "reason" trong một bước để ép dùng. Bẫy: chậm hơn, tốn credit, phần suy luận có thể hiện trong chat mà không tắt được.</li>
   <li><b>Chọn model:</b> thẻ Deep (độ trễ và chi phí cao nhất), Auto (định tuyến động), General (nhanh và rẻ nhất). Không dùng model experimental hoặc preview cho sản xuất. Model mặc định là dự phòng khi model đã chọn không có.</li>
@@ -226,7 +226,7 @@
   <li>Chạy từ giao diện, từ Power Platform REST API hoặc connector, công cụ, flow, nên đưa vào CI/CD được. Chạy với danh nghĩa người dùng đang đăng nhập. Bốn evaluator an toàn: hatefulness/unfairness, nội dung tình dục, bạo lực, tự hại.</li>
   <li><b>Giới hạn:</b> không hỗ trợ Fabric data agent; chỉ hỗ trợ agent "No authentication" và "Authenticate with Microsoft", không hỗ trợ "Authenticate manually". Với agent đa ngôn ngữ, bộ chấm compare meaning loại câu trả lời sai ngôn ngữ. Phạm vi: standard harness.</li>
 </ul>
-<h3 class="deeph">Bổ sung 4.t: Agent flow so với cloud flow, và ngữ cảnh Contact Center <span class="v">đã đối chiếu Learn</span></h3>
+<h3 class="deeph">Bổ sung 4.t: Agent flow so với cloud flow, và ngữ cảnh Contact Center (mức unit Learn, chưa đối chiếu trang sản phẩm) <span class="u">một phần</span></h3>
 <div class="tw"><table>
 <tr><th></th><th>Agent flow</th><th>Cloud flow (Power Automate)</th></tr>
 <tr><td>Chạy ở đâu</td><td>Bản địa trong Copilot Studio</td><td>Power Automate</td></tr>
