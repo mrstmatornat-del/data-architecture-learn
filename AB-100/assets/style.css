@@ -170,3 +170,8 @@ nav a.sub2[hidden]{display:none}
 .wl{margin:4px 0 0;padding-left:0;list-style:none}
 .wl li{margin:4px 0}
 .box ul{margin:4px 0;padding-left:20px}
+
+/* nhãn độ tin cậy: chế độ Ôn thi chỉ hiện một nhãn vàng "cần tra lại", nhãn xanh ẩn để bớt nhiễu */
+html[data-mode=exam] .v{display:none}
+html[data-mode=exam] .u{font-size:0}
+html[data-mode=exam] .u::after{content:"cần tra lại Learn";font-size:11px}

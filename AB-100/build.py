@@ -184,6 +184,7 @@ def decorate(sid, label, text, ctx):
     if m.get("read_first"):
         head.append('<aside class="box ex"><b>Đọc trước chương này</b><ul>%s</ul></aside>' %
                     "".join("<li>%s</li>" % esc(x) for x in m["read_first"]))
+    head.append('<p class="lm-skip">Đây là bản tóm tắt do AI soạn, hãy đối chiếu Microsoft Learn trước khi thi. Chuyển sang Chế độ Ôn thi (cột bên trái) để thấy nhãn vàng "cần tra lại Learn" ở những mục chưa chắc.</p>')
     if m.get("skip"):
         head.append('<p class="lm-skip beg"><b>Lần đầu học:</b> %s</p>' % esc(m["skip"]))
     head.append("</div>")
