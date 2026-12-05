@@ -42,7 +42,7 @@
   <a class="sub2" href="#ban-do">Bản đồ phủ đề cương và mức tin cậy</a>
   <a class="sub2" href="#tong-hop">Bảng "khi nào dùng gì"</a>
   <a class="sub2" href="#luyen-tap">Câu hỏi tự luyện</a>
-  <a class="sub2" href="#luyen-tap-domain">Câu hỏi luyện theo domain (39 câu)</a>
+  <a class="sub2" href="#luyen-tap-domain">Câu hỏi luyện theo domain (53 câu)</a>
   <a class="sub2" href="#lo-trinh">Lộ trình 4 tuần gợi ý</a>
   <a class="sub2" href="#nguon">Nguồn và lưu ý</a>
 </nav>
@@ -264,6 +264,13 @@
   <li><b>Ràng buộc về giấy phép là một ràng buộc thiết kế:</b> Copilot cần license Microsoft 365 cộng license Copilot; Copilot Studio cần license riêng hoặc add-on; Copilot trong sản phẩm cần quyền truy cập sản phẩm chủ; Foundry cần tài khoản Azure; agent theo vai trò có yêu cầu truy cập riêng. Quota của Copilot Studio và Foundry tôi chưa đối chiếu. <span class="u">một phần</span></li>
   <li><b>Dữ liệu cho AI:</b> CAF nói không cần dựng chiến lược dữ liệu hoàn toàn mới trước; hãy xác định dữ liệu từng năng lực cần, bảo đảm truy cập an toàn và được quản trị, rồi cân nhắc nền tảng dữ liệu hợp nhất cho AI và phân tích. Trang Dataverse/OneLake data readiness chưa đọc. <span class="u">một phần</span></li>
 </ul>
+<h3 class="deeph">Bổ sung 1.u: Yêu cầu và dữ liệu theo module Learn <span class="v">đã đối chiếu Learn</span></h3>
+<p class="note">Các mục "theo module Learn" dựa trên các unit của module đào tạo AB-100 (cập nhật 28/10/2026). Unit khá cô đọng, một số trích dẫn blog; ngưỡng số liệu trong unit là ví dụ giảng dạy, không phải mặc định của sản phẩm. Với con số sản phẩm hãy dùng tài liệu sản phẩm.</p>
+<ul>
+  <li><b>Grounding Microsoft 365:</b> semantic index cộng Copilot Retrieval API, tôn trọng quyền người dùng.</li>
+  <li><b>Các lớp dữ liệu:</b> cơ sở dữ liệu vận hành, kho phân tích, lớp trí tuệ (tìm kiếm và vector), ứng dụng và agent AI. Azure SQL, Cosmos DB và PostgreSQL hỗ trợ vector hoặc embedding. <b>Các bước pipeline RAG:</b> nạp, làm sạch, chia chunk, embed, lập chỉ mục, truy xuất, ghép prompt, điều phối, giám sát.</li>
+  <li><b>Vai trò kiến trúc sư:</b> tầm nhìn và lộ trình, kiến trúc dữ liệu, tích hợp, bảo mật và đạo đức, giám sát hiệu năng.</li>
+</ul>
 </section>
 
 <section class="ch" id="ch2">
@@ -461,6 +468,22 @@
   <li><b>Ba nền tảng lãnh đạo trong CAF:</b> (1) dẫn dắt việc áp dụng AI: hiến chương, quyền ra quyết định, đo lường giá trị; (2) tập trung quản trị: AI CoE đặt ranh giới Responsible AI; (3) cho nhân viên truy cập kèm đào tạo.</li>
   <li><b>Nhiều app Dynamics 365 trong một giải pháp:</b> không có trang Learn riêng tôi tìm được; đây là cách thiết kế thường gặp: một kịch bản chạy xuyên Sales, Customer Service, Finance trên Dataverse dùng chung, mỗi bước có chủ sở hữu agent rõ ràng, chuyển giao qua ngữ cảnh chung. <span class="u">kiến thức nền</span></li>
 </ul>
+<h3 class="deeph">Bổ sung 2.u: Chiến lược AI theo module Learn <span class="v">đã đối chiếu Learn</span></h3>
+<p class="note">Các mục "theo module Learn" dựa trên các unit của module đào tạo AB-100 (cập nhật 28/10/2026). Unit khá cô đọng, một số trích dẫn blog; ngưỡng số liệu trong unit là ví dụ giảng dạy, không phải mặc định của sản phẩm. Với con số sản phẩm hãy dùng tài liệu sản phẩm.</p>
+<ul>
+  <li><b>CAF và vòng đời agent:</b> module liệt kê sáu giai đoạn (Strategy, Plan, Ready, Govern, Secure, Manage) trong khi trang CAF dùng năm (Strategy là bước đi trước). Ánh xạ vòng đời agent: Plan, Govern và secure, Build, Operate. Tiêu chí sẵn sàng của agent: dữ liệu sẵn có, sẵn sàng quản trị, mô hình danh tính, connector. Đầu ra: Agent Technology Plan, hiến chương quản trị agent, Agent Ops playbook, ảnh chụp RACI. Mục tiêu: ngăn "agent sprawl".</li>
+  <li><b>Ba tầng agent:</b> SaaS, low-code, pro-code, cộng GPU và container cho model tự lưu trữ và cô lập chặt. Loại agent: retrieval, task, autonomous (agent SaaS chỉ có retrieval và task).</li>
+  <li><b>Khi nào chọn multi-agent ngay từ đầu</b> (chỉ khi có ít nhất một điều kiện): vượt ranh giới bảo mật hoặc tuân thủ; nhiều nhóm sở hữu dữ liệu hoặc chu kỳ phát hành riêng; lộ trình trải từ 3–5 chức năng trở lên; hành động có phụ thuộc giữa hai luồng công việc trở lên. Nếu không thì bắt đầu một agent. Mẫu điều phối của Microsoft Agent Framework: sequential, concurrent, group chat, handoff, Magentic. Vai trò agent kết nối trên Foundry: Planner, Researcher, Reviewer, Actuator. Giữ payload bàn giao tối thiểu (ID, không nội dung thô).</li>
+  <li><b>Chọn agent dựng sẵn:</b> tiêu chí: tính lặp lại của tác vụ, mức độ dày tri thức, điểm đau, KPI ROI. Nhóm use case: hỏi đáp tri thức, tóm tắt và báo cáo, hướng dẫn công tác (Safe Travels), nghiên cứu và phân tích, năng suất. Kiểm tra khả thi: dữ liệu nằm trong Microsoft 365, khớp mẫu hội thoại, không cần đa agent. Nguồn tham khảo: Microsoft Scenario Library.</li>
+  <li><b>Quy tắc và ràng buộc:</b> "behavior envelope" (được tóm tắt, không được quyết định, không được thực hiện giao dịch tài chính); người duyệt cho tác vụ rủi ro cao; che trường nhạy cảm; chính sách bộ nhớ (tạm hoặc bền); Foundry cần mạng riêng; có bảng so sánh danh mục quy tắc Copilot Studio và Foundry (truy cập dữ liệu, hành động, quản trị, rủi ro, đánh giá).</li>
+  <li><b>Nguồn tri thức:</b> định hướng kiến trúc: dữ liệu có cấu trúc đưa vào Dataverse, bán cấu trúc vào Azure AI Search, không cấu trúc vào SharePoint, OneDrive hoặc Salesforce qua Dataverse; ngoài ra còn Azure AI Search và Azure OpenAI "on your data". Unit nói tối đa 5 nguồn không cấu trúc mỗi agent và 500 đối tượng tri thức; trang quota nói 500 nguồn và không có giới hạn 5, nên đừng học con số 5 nếu chưa đối chiếu.</li>
+  <li><b>Extend Copilot hay build:</b> extend khi kịch bản là truy xuất hoặc tóm tắt đơn giản và dữ liệu nằm trong Microsoft 365; build khi nhiều bước, khối lượng lớn, ngoài Microsoft 365 hoặc cần tự chủ.</li>
+  <li><b>Model tùy chỉnh:</b> cân năm sự phù hợp (nghiệp vụ, model, dữ liệu, chi phí, vận hành). Chỉ xây khi prompting, tinh chỉnh truy xuất, fine-tuning và model trong danh mục đều thất bại về chỉ số (precision hoặc recall thấp kéo dài). Cần nhiều dữ liệu gán nhãn và kỹ năng MLOps.</li>
+  <li><b>Prompt library:</b> bốn trụ cột: rõ ràng, ngữ cảnh, ràng buộc, định dạng đầu ra. Metadata quản trị: phân loại rủi ro, hệ thống áp dụng, nguồn grounding bắt buộc. Nơi lưu: SharePoint, GitHub Enterprise, Azure DevOps. Người duyệt: chuyên gia miền, Responsible AI, bảo mật. Kiểm thử trên trường hợp biên và các phiên bản model; vòng đời: ngừng dùng, cập nhật, theo dõi trôi dạt. Mô hình trưởng thành prompt 5 mức (Basic đến Enterprise); rubric: độ chính xác, đầy đủ, an toàn, định dạng, suy luận, biến thiên giữa các lần chạy. Cạm bẫy: prompt quá dài, chỉ dẫn mâu thuẫn, lộ dữ liệu nhạy cảm. Module khuyến khích chain-of-thought, còn trang Foundry khuyên không dùng với model suy luận; giữ lưu ý của Foundry.</li>
+  <li><b>SLM:</b> phản mẫu: xây SLM riêng khi RAG trên model tổng quát đã đủ; "SLM luôn an toàn hơn" là hiểu sai. Rủi ro: overfitting, khái quát kém. Bảng điểm thành công: độ chính xác, độ trễ, chi phí mỗi 1.000 yêu cầu, sự cố an toàn, trôi dạt.</li>
+  <li><b>Vai trò:</b> bảo trợ điều hành, trưởng AI CoE, product owner, chuyên gia miền, data steward, Responsible AI officer, trưởng thay đổi và kỹ năng. <b>Đánh giá quy định (7 bước):</b> phân tầng rủi ro workload: thấp là năng suất nội bộ, vừa là hướng khách hàng, cao là quyết định tự động hoặc ngành có quy định; luật được nêu: EU AI Act, LGPD, DPDP, HIPAA, PCI DSS (mức đào tạo, không phải tư vấn pháp lý). <b>AI CoE:</b> đặt trong Cloud CoE, tiến từ tập trung đến lai đến tư vấn; các lỗi thường gặp: người gác cổng, shadow AI, thiếu bảo trợ.</li>
+  <li><b>Nhiều app Dynamics 365:</b> mẫu planner, worker, reviewer; định tuyến theo ý định; hài hòa bảng và schema Dataverse; ứng dụng đa phiên; tôn trọng bảo mật theo hàng (nguồn là blog).</li>
+</ul>
 </section>
 
 <section class="ch" id="ch3">
@@ -577,6 +600,17 @@
   <li><b>Công thức ROI và danh sách TCO ở trên là cách làm phổ biến, không phải công thức chính thức của Learn.</b> Tôi không tìm thấy công thức ROI chính thức nào.</li>
   <li><b>Điều CAF nói:</b> chiến lược hoặc hiến chương AI phải xác định cách đo giá trị của đầu tư AI; mỗi use case cần chỉ số thành công, mốc thời gian và nguồn lực. Thời gian tới ROI điển hình: Microsoft Copilot tính bằng ngày đến tuần; Azure AI và ML tùy chỉnh tính bằng tuần đến tháng. Kế hoạch PoC nên có dự phòng 20–30%.</li>
   <li><b>Động lực chi phí theo nền tảng:</b> Copilot (license); Copilot Studio (credit); Foundry (model và công cụ); Fabric (capacity, lưu trữ, nhân bản); Azure ML (compute); Container Apps (compute cộng dịch vụ đi kèm).</li>
+</ul>
+<h3 class="deeph">Bổ sung 3.y: ROI, TCO và quyết định build/buy/extend theo module Learn <span class="v">đã đối chiếu Learn</span></h3>
+<p class="note">Các mục "theo module Learn" dựa trên các unit của module đào tạo AB-100 (cập nhật 28/10/2026). Unit khá cô đọng, một số trích dẫn blog; ngưỡng số liệu trong unit là ví dụ giảng dạy, không phải mặc định của sản phẩm. Với con số sản phẩm hãy dùng tài liệu sản phẩm.</p>
+<ul>
+  <li><b>Nhóm lợi ích ROI:</b> năng suất, tiết kiệm chi phí, tác động doanh thu, giảm rủi ro, giá trị chiến lược và đổi mới.</li>
+  <li><b>TCO có hai cách chia trong module:</b> năm động lực chi phí (hạ tầng; phát triển và tích hợp; chất lượng và chuẩn bị dữ liệu; chuyên môn và nhân sự; vận hành và license), hoặc năm giai đoạn (phát triển, triển khai, vận hành, quản lý thay đổi, ngừng sử dụng). Đừng nhớ máy móc một cách chia.</li>
+  <li><b>Khung ROI sáu bước:</b> xác định kết quả, xác định động lực, tính TCO, lượng hóa lợi ích, so sánh, xác thực với các bên liên quan (Tài chính, Vận hành, chủ sở hữu nghiệp vụ, AI CoE). Chỉ số so sánh: thời gian hoàn vốn, NPV, tỷ lệ chi phí/lợi ích, ROI quy năm.</li>
+  <li><b>Công thức trong module:</b> Lợi ích năm = (phút tiết kiệm mỗi lượt / 60) &times; số lượt mỗi năm &times; đơn giá lao động; ROI% = (lợi ích năm &minus; TCO năm) / TCO năm &times; 100; hoàn vốn (tháng) = chi phí một lần / lợi ích ròng mỗi tháng. Ví dụ: 6 phút &times; 20.000 lượt &times; 60 USD/giờ = 120.000 USD mỗi tháng.</li>
+  <li><b>Copilot Studio Savings:</b> mô hình theo lượt chạy và theo công cụ; <b>chỉ lượt chạy thành công (đã giải quyết) mới được tính</b>; admin có thể tắt hiển thị tiết kiệm bằng tiền. Cần đường cơ sở "không AI" trước khi đo; dải nhạy cảm lạc quan, kỳ vọng, thận trọng; tóm tắt điều hành một trang kết thúc bằng đề xuất pilot (ví dụ pilot 8 tuần).</li>
+  <li><b>Luồng quyết định build/buy/extend (9 bước, kết thúc bằng mô hình chấm điểm có trọng số):</b> Build: chi phí cao ở mọi hàng, rủi ro là chi phí ban đầu cao và thời gian dài. Buy: chi phí thấp (vận hành mức trung bình), rủi ro là khóa nhà cung cấp và khả năng mở rộng hạn chế. Extend: cân bằng, riêng chuẩn bị dữ liệu cao.</li>
+  <li><b>Model router:</b> module mô tả định tuyến theo cách chung (quy tắc tĩnh, trọng số, dự phòng, theo phiên bản; đơn giản dùng SLM, vừa dùng model đã tinh chỉnh, phức tạp dùng LLM) và không nêu tên chế độ Balanced, Quality, Cost. Phần chương này theo trang sản phẩm Foundry là đúng cho sản phẩm; chỉ cần biết cách mô tả chung khi gặp trong đề.</li>
 </ul>
 </section>
 
@@ -945,8 +979,20 @@
   <li><b>Computer Use:</b> chỉ dùng khi không có API hoặc connector (hệ thống cũ, cổng nhà cung cấp, ứng dụng desktop). Luồng: thị giác và suy luận, lập kế hoạch, hành động, kiểm tra. Ràng buộc: ứng dụng được phép, hành động bị cấm, giới hạn thử lại. Rủi ro: UI đổi làm hỏng; ghi log mọi hành động; quyền tối thiểu.</li>
   <li><b>Reasoning và voice:</b> reasoning chuẩn so với sâu (deep reasoning là preview); dùng deep cho logic nhiều bước, độ chính xác cao. Voice là IVR: câu ngắn, xác nhận, xử lý cắt lời.</li>
   <li><b>Tối ưu giải pháp với Microsoft 365, Teams, SharePoint:</b> agent kế thừa quyền của người dùng và grounding qua Graph; trong SharePoint, site là nguồn grounding chính. Mẫu: trợ lý tri thức SharePoint, trợ lý dự án trong Teams, trợ lý chính sách, agent cho chủ site. Quản trị: phiên bản hóa, rà soát nội dung grounding, phối hợp với AI CoE.</li>
-  <li><b>Prompt actions:</b> cấu trúc Prompt Coach là Goal, Context, Instructions, Examples, Output Format. <b>Foundry Tools:</b> ánh xạ yêu cầu sang nhóm công cụ (truy xuất, connector, quy trình, tính toán/ML, suy luận).</li>
+  <li><b>Prompt actions:</b> unit Learn nêu cấu trúc năm phần Goal, Context, Instructions, Examples, Output Format và gọi là "Prompt Coach"; nhưng trang sản phẩm mô tả Prompt Coach là một template declarative agent của Microsoft 365 Copilot (hướng dẫn người dùng viết prompt tốt hơn). Hãy học năm phần này như hướng dẫn prompt chung, không phải một tính năng Copilot Studio có tài liệu riêng. <b>Foundry Tools:</b> ánh xạ yêu cầu sang nhóm công cụ (truy xuất, connector, quy trình, tính toán/ML, suy luận).</li>
   <li><b>Well-Architected:</b> năm trụ cột Power Platform là Reliability, Security, Operational Excellence, Performance Efficiency, Experience Optimization; Azure WAF thay Experience Optimization bằng Cost Optimization.</li>
+</ul>
+<h3 class="deeph">Bổ sung 5.zzz: F&amp;O MCP server, A2A và agent kết nối <span class="v">đã đối chiếu Learn</span></h3>
+<ul>
+  <li><b>F&amp;O có hai MCP server:</b> server <b>động</b> (hiện hành) và server "tĩnh" cũ (13 công cụ, dựa trên khung connector Dataverse) <b>ngừng ngày 1/10/2026</b>, đừng coi là hiện hành. Server động có ba họ công cụ: <b>data</b> (CRUD qua OData data entity, không có deep insert; từ 10.0.48 <code>data_find_entities_sql</code> thay công cụ tìm OData), <b>form</b> (mở menu item, đặt giá trị control, bấm control; chạy qua API phía máy chủ bằng application view model, giống Computer Use về ý tưởng nhưng không phải CUA), và <b>action</b> (<code>api_find_actions</code>, <code>api_invoke_action</code>, gọi lớp nhà phát triển triển khai <code>ICustomAPI</code>).</li>
+  <li><b>Bảo mật:</b> mọi phản hồi phản ánh <b>vai trò bảo mật của danh tính đã xác thực</b>; truy cập ngoài vai trò bị từ chối. Danh tính agent không cần license F&amp;O nếu giữ vai trò "System agent" (không có quyền riêng), gán thêm vai trò khác để có quyền thực tế.</li>
+  <li><b>Điều kiện:</b> phiên bản từ 10.0.47 (hoặc 10.0.46 PQU-2, 10.0.45 PQU-7); tính năng "Dynamics 365 ERP Model Context Protocol server" bật mặc định trong Feature Management; nền tảng agent phải được thêm vào trang Allowed MCP Clients; môi trường Tier 2 trở lên hoặc Unified Developer Environment (Cloud Hosted Environment không hỗ trợ).</li>
+  <li><b>Tính phí:</b> trong Copilot Studio, lệnh gọi công cụ tính là "Agent Action" mức cố định đã gồm điều phối, không phụ phí MCP; client khác trả chi phí LLM của họ cộng 0,1 Copilot Credit mỗi lần gọi (người dùng Finance Premium và Supply Chain Management Premium được miễn phí thực thi công cụ trên client không phải Copilot Studio).</li>
+  <li><b>Giới hạn:</b> chỉ en-us; ngày và số theo ISO; không hỗ trợ một số control (lịch, radio button, HTML editor, control tùy chỉnh, xem tài liệu, tải tệp); loại trừ form quản trị hệ thống; bộ lọc lưới chỉ có "matches"; không dùng khi bảo trì; không thêm được vào agent sidecar dựng sẵn. Lưu ý unit Learn mô tả MCP như "mô hình ngữ cảnh", còn trang sản phẩm cho thấy nó là máy chủ công cụ (data, form, action) bảo mật theo vai trò.</li>
+  <li><b>A2A trong Copilot Studio:</b> nhập URL endpoint của agent (không phải URL agent card; card đọc từ <code>/.well-known/agent.json</code> để điền sẵn tên và mô tả). Xác thực: None, API key (header hoặc query), hoặc OAuth 2.0. Kết nối A2A dùng hạ tầng custom connector nên agent on-premises hoặc trong mạng ảo dùng được. Payload mang contextId, locale và toàn bộ lịch sử chat trong metadata. A2A <b>không phải HTTP connector</b>: hỗ trợ nhiều lượt trao đổi và ủy quyền một tác vụ thay vì chỉ gọi API. Bảng tích hợp: API qua connector, công cụ MCP qua MCP server, agent Microsoft 365 Agents SDK qua Activity Protocol.</li>
+  <li><b>Agent Foundry (preview):</b> agent Foundry phải bật endpoint Activity protocol (agent mới chỉ mặc định Responses và A2A); hiện chỉ bật được bằng REST API hoặc Python SDK, không bằng portal, nếu không sẽ lỗi 400. Chỉ agent của portal Foundry mới hoạt động (agent portal cũ trả 404). Cần URL endpoint project và Agent Id.</li>
+  <li><b>Các loại agent thêm được:</b> child agent, agent Copilot Studio khác cùng môi trường, agent A2A, agent Foundry (preview), Fabric Data agent (preview), agent Microsoft 365 Agents SDK (preview). <b>Khi nào tách thành agent kết nối:</b> khi chất lượng chọn công cụ giảm, khoảng trên 30–40 lựa chọn (công cụ, topic, agent) (đây là thước đo khác với giới hạn 128 công cụ); các lý do khác: nhóm khác nhau, kênh khác, cài đặt model khác, ALM khác, tái sử dụng. Cái giá: thêm độ trễ do thêm lượt điều phối, bề mặt kiểm thử và quản trị lớn hơn.</li>
+  <li><b>Giới hạn agent kết nối:</b> Fabric Data agent không chuyển hướng từ topic được và không chạy khi agent chính publish lên Microsoft Copilot; agent kết nối cần đăng nhập người dùng không gọi được từ agent chính dùng Generic OAuth 2.0 (token passthrough); agent đã có agent kết nối thì không thể là agent kết nối của agent chính khác; nếu "Allow ungrounded responses" tắt ở agent kết nối mà câu trả lời không có nguồn thì câu trả lời bị loại và người dùng không nhận được kết quả cuối ở lượt đó; trích dẫn có thể mất khi kết quả quay về agent gọi.</li>
 </ul>
 </section>
 
@@ -1092,7 +1138,7 @@
 <h3>AI Builder, prompt và Copilot Credits</h3>
 <ul>
   <li><b>AI Builder:</b> tính năng của Power Platform để tạo và dùng model AI, loại <b>dựng sẵn</b> (prebuilt, ví dụ phân tích cảm xúc, phát hiện ngôn ngữ, trích cụm từ khóa; không dùng generative AI) hoặc <b>tùy biến</b>. Tính năng preview không dành cho sản xuất; admin điều khiển preview trong PPAC; khả dụng khác nhau theo vùng.</li>
-  <li><b>Prompt (prompt builder):</b> dùng generative AI (GPT-4o và GPT-4o Mini trên Azure OpenAI; giới hạn ở một số vùng, có thể bị throttling). Mở từ <b>AI hub</b> (More, AI hub) để vào phần Models và Prompts <span class="u">chỉ qua kết quả tra cứu</span>. Dùng trong Power Apps: thêm prompt ở Data rồi gọi <code>'Tên prompt'.Predict(tham số)</code>, đọc kết quả ở <code>result.text</code>. Prompt có biến đầu vào để xử lý nội dung lúc chạy.</li>
+  <li><b>Prompt (prompt builder):</b> dùng generative AI (GPT-4o và GPT-4o Mini trên Azure OpenAI (danh sách này có thể đã cũ: trang billing đã nhắc model GPT-5 chat, còn GPT-4o có lịch ngừng năm 2027; đối chiếu lại); giới hạn ở một số vùng, có thể bị throttling). Mở từ <b>AI hub</b> (More, AI hub) để vào phần Models và Prompts <span class="u">chỉ qua kết quả tra cứu</span>. Dùng trong Power Apps: thêm prompt ở Data rồi gọi <code>'Tên prompt'.Predict(tham số)</code>, đọc kết quả ở <code>result.text</code>. Prompt có biến đầu vào để xử lý nội dung lúc chạy.</li>
   <li><b>Copilot Credits</b> bắt buộc cho công cụ AI trong agent và agent flow của Copilot Studio; trong Power Automate và Power Apps có thể dùng cùng AI Builder credits hoặc là cơ chế duy nhất. Tiêu tốn khi: prompt trong topic, prompt trong action, model hoặc prompt trong agent flow.</li>
 </ul>
 <div class="tw"><table>
@@ -1292,6 +1338,18 @@
   <li><b>Nguyên tắc nhớ:</b> với prompt theo Microsoft 365 Copilot (mục tiêu, ngữ cảnh, nguồn, kỳ vọng), <b>chỉ mục tiêu là bắt buộc</b>; kết quả giữa các lần chạy có thể khác nhau, nên luôn lặp lại, tinh chỉnh bằng câu tiếp theo và kiểm chứng đầu ra (nguồn: trang hỗ trợ của Microsoft, không phải Learn). <span class="u">một phần</span></li>
   <li><b>Business Process Modeler:</b> trang ALM của Dynamics 365 nói công cụ này có thể sinh test case và script từ quy trình nghiệp vụ, kèm "automated regression" cho ứng dụng model-driven; tích hợp kiểm thử với Azure DevOps và LCS. Không có trang riêng về kịch bản kiểm thử xuyên nhiều app. <span class="u">một phần</span></li>
 </ul>
+<h3 class="deeph">Bổ sung 7.10: Kiểm thử, giám sát và tinh chỉnh theo module Learn <span class="v">đã đối chiếu Learn</span></h3>
+<p class="note">Các mục "theo module Learn" dựa trên các unit của module đào tạo AB-100 (cập nhật 28/10/2026). Unit khá cô đọng, một số trích dẫn blog; ngưỡng số liệu trong unit là ví dụ giảng dạy, không phải mặc định của sản phẩm. Với con số sản phẩm hãy dùng tài liệu sản phẩm.</p>
+<ul>
+  <li><b>Kế hoạch kiểm thử agent:</b> bốn phần: phạm vi, dữ liệu, vai trò, tiêu chí thành công. Vòng đời: Plan, Scenario Design, Execution, Measurement, Analysis, Tuning, Re-Test, Approval, Deployment. Loại kiểm thử: kịch bản, hiệu năng và độ tin cậy, an toàn và tuân thủ, khả dụng. Chỉ số: độ chính xác, thời gian phản hồi, tỷ lệ thành công/thất bại, hiệu quả token, độ phủ tri thức, ổn định, chịu tải, tuân thủ guardrail.</li>
+  <li><b>Xác thực model tùy chỉnh:</b> năm chiều: hiệu năng, chất lượng, an toàn, chi phí, hướng người dùng; thêm throughput, chỉ báo trôi dạt, xác thực vận hành (mở rộng, chịu lỗi, độ tin cậy tích hợp, hỗ trợ giám sát). Ngưỡng minh họa trong unit: độ trễ dưới 2 giây, độ chính xác từ 90%, tỷ lệ thông tin sai từ 3% trở xuống, 0 vi phạm guardrail, chặn 100% đầu ra nhạy cảm, hài lòng từ 4,5/5 (<b>đây là ví dụ giảng dạy, không phải giá trị sản phẩm</b>). Quy trình nhạy cảm cần người duyệt.</li>
+  <li><b>Thực hành prompt tốt (hai cách đóng khung của Microsoft):</b> khóa học dùng Goal, Context, Instructions, Examples (thứ tự mục tiêu, ngữ cảnh, ràng buộc); trang hỗ trợ Microsoft 365 Copilot dùng Goal, Context, Source, Expectations. Vòng đời xác thực prompt: Define Goal, Add Context, Apply Structure, Run, Evaluate, Refine và Re-Test, Approve, Document. Kiểm thử A/B hai biến thể; chạy kịch bản trên nhiều kiểu người dùng; câu hỏi kiểm tra: hai người khác nhau có hiểu prompt giống nhau không. Chỉ số: độ chính xác, nhất quán, tuân thủ định dạng, phù hợp giọng điệu, ít phải hỏi lại.</li>
+  <li><b>Kiểm thử end-to-end nhiều app Dynamics 365 (có unit chính thức):</b> luồng ví dụ Order-to-Cash (Sales, rồi Finance, rồi Customer Service) và Case-to-Resolution (Customer Service, rồi Field Service). Một kịch bản gồm: điều kiện tiên quyết, các bước, hành động AI, dịch chuyển dữ liệu giữa app, hậu điều kiện, đường ngoại lệ hoặc tiêu cực. Điểm tích hợp cần kiểm: đồng bộ thực thể, flow Power Automate và plugin, connector ngoài, vai trò bảo mật, thời điểm làm mới và độ trễ.</li>
+  <li><b>Test case do Copilot sinh:</b> khuôn gồm Test ID, mục đích, điều kiện tiên quyết, đầu vào, bước, kết quả mong đợi, trường hợp biên, phụ thuộc. Mẫu prompt: Goal, Context, Constraints, Quality expectations. Rà soát case sinh ra về: đầy đủ, chính xác, rõ ràng, dễ bảo trì. Mở rộng bằng prompt library, prompt có quản lý phiên bản, CI/CD, và thang trưởng thành kiểm thử 5 mức.</li>
+  <li><b>Công cụ giám sát:</b> Azure Monitor với Log Analytics và KQL, phân tích admin của Microsoft 365, dashboard Copilot và agent, Power Platform admin center (sức khỏe môi trường, tác động connector và DLP), Foundry observability, Power BI. Yếu tố quy trình: mô hình vận hành, cảnh báo theo ngưỡng, nhịp rà soát log, kiểm tra ngẫu nhiên bởi người.</li>
+  <li><b>Phân tích backlog:</b> phân loại theo Accuracy, Knowledge, Performance, UX, Integration, Governance; ưu tiên bằng ma trận tác động/công sức; chạy đường ống từ phản hồi đến cải tiến.</li>
+  <li><b>Tinh chỉnh và chẩn đoán:</b> bốn lớp tinh chỉnh: tri thức, hành vi, hiệu năng, theo quản trị. Luồng chẩn đoán sáu bước: giám sát, tìm bất thường, tương quan, tìm nguyên nhân gốc, tinh chỉnh có đích, xác thực trước và sau. Theo dõi trôi dạt model, mức tiêu thụ token, và hallucination hoặc trả lời lạc đề. Module không có "công cụ AI" cụ thể như Prompt Optimizer; nội dung "dựa trên AI" ở đó chỉ ở mức chung.</li>
+</ul>
 </section>
 
 <section class="ch" id="ch8">
@@ -1435,6 +1493,15 @@
   <li><b>CI/CD:</b> GitHub Action đánh giá <code>microsoft/ai-agent-evals@v3-beta</code> (đang beta) nhận agent-ids dạng <code>tên:phiên bản</code>, chạy dataset JSON với evaluator như <code>builtin.fluency</code>, báo cáo có khoảng tin cậy và so sánh thống kê với agent nền. Dùng đăng nhập liên kết Entra (OIDC); đừng chạy ở mọi commit vì tốn chi phí. Tiện ích azd đánh giá cho cổng PR: <code>--fail-on pass-rate=0.8</code>. Chưa thấy tính năng chính thức xuất/nhập định nghĩa agent thành tệp.</li>
   <li><b>Nhật ký chẩn đoán Foundry:</b> các danh mục Audit, RequestResponse, AzureOpenAIRequestUsage, ManagedNetworkEvent, Trace (bảng AzureDiagnostics); dữ liệu có thể mất tới 2 giờ mới xuất hiện. RequestResponse có số token, tên model, deployment, và callerObjectId (chỉ khi dùng xác thực Entra). Nội dung chi tiết của danh mục Audit tôi chưa tìm thấy trang mô tả.</li>
 </ul>
+<h3 class="deeph">Bổ sung 8.8: ALM cho dữ liệu AI, model tùy chỉnh và các môi trường theo module Learn <span class="v">đã đối chiếu Learn</span></h3>
+<p class="note">Các mục "theo module Learn" dựa trên các unit của module đào tạo AB-100 (cập nhật 28/10/2026). Unit khá cô đọng, một số trích dẫn blog; ngưỡng số liệu trong unit là ví dụ giảng dạy, không phải mặc định của sản phẩm. Với con số sản phẩm hãy dùng tài liệu sản phẩm.</p>
+<ul>
+  <li><b>ALM dữ liệu:</b> dữ liệu "đỏ" (red) là có thể thay đổi và thử nghiệm; dữ liệu "vàng" (gold) được đóng băng và thăng cấp. Các pha A đến G, có cổng và bằng chứng ở mỗi bước. Snapshot bất biến, phiên bản schema và hash, chạy canary trên dữ liệu đã che, duyệt bởi CAB. Cây quyết định vùng và cư trú dữ liệu; lưu giữ và xóa khi ngừng dùng; bảng RACI.</li>
+  <li><b>ALM model tùy chỉnh:</b> các giai đoạn: Plan, Data prep, Develop, Evaluate và Approve, Deploy, Monitor, Retire. Model Card; BYOM (mang model của bạn); registry model có khóa phiên bản và rollback. Cổng 1: đánh giá và an toàn; cổng 2: hiệu năng, chi phí và quản trị. Với F&amp;O: hợp đồng dữ liệu, tập dữ liệu curated và gold, siêu tham số ghi như metadata, kiểm thử bằng dữ liệu ẩn danh, giám sát trôi dạt dự đoán và dữ liệu, danh sách phát hành có kế hoạch rollback. Với CX và Service: đánh số phiên bản ngữ nghĩa (v1.3.2), phát hành bằng Azure DevOps hoặc GitHub Actions, CAB cho bản phát hành AI rủi ro cao.</li>
+  <li><b>Số tầng môi trường khác nhau theo từng unit, đừng học một con số duy nhất:</b> Copilot Studio: Dev (unmanaged), Test và Prod (managed); chỉ dùng managed solution ở Test và Prod. F&amp;O: Dev, Test, Prod với Gate 1 (Dev sang Test) và Gate 2 (Test sang Prod). CX và Service: Dev, Test, UAT/Pre-Prod, Prod.</li>
+  <li><b>Foundry:</b> coi mỗi agent là một artifact có phiên bản, bản production bất biến, changelog và cổng thăng cấp. Unit dùng các từ chung ("đóng gói giải pháp", "cấu hình dưới dạng code, nếu áp dụng"); hãy trả lời theo thuật ngữ của module.</li>
+  <li><b>Lưu ý trọng số kỳ thi:</b> bản study guide tiếng Anh tôi đọc ghi Domain 3 là 20–25% (cập nhật 30/11/2026). Một bản tóm tắt tìm kiếm của trang tiếng Hà Lan nói 40–45%; chưa đọc trang đó, xem là chưa kiểm chứng và nhiều khả năng đã cũ.</li>
+</ul>
 </section>
 
 <section class="ch" id="ch9">
@@ -1565,6 +1632,19 @@
   <li>Lịch sử thay đổi triển khai model: không có trang riêng tôi đã đọc; suy từ RBAC thì tạo, sửa, xóa deployment là thao tác control-plane nên nằm trong Activity Log. <span class="u">kiến thức nền</span></li>
 </ul>
 <div class="box ex"><b>Tình huống:</b> kiểm toán hỏi "ai đã đổi phiên bản model và khi nào, và agent đã dùng tài liệu nào cho câu trả lời đó". Cần ghép: Activity Log (đổi deployment), lịch sử Git hoặc solution history (đổi agent), Purview Audit (tương tác và tài nguyên đã truy cập), và Dataverse audit (thay đổi dữ liệu).</div>
+<h3 class="deeph">Bổ sung 9.9: Quản trị agent, bảo mật và audit theo module Learn <span class="v">đã đối chiếu Learn</span></h3>
+<p class="note">Các mục "theo module Learn" dựa trên các unit của module đào tạo AB-100 (cập nhật 28/10/2026). Unit khá cô đọng, một số trích dẫn blog; ngưỡng số liệu trong unit là ví dụ giảng dạy, không phải mặc định của sản phẩm. Với con số sản phẩm hãy dùng tài liệu sản phẩm.</p>
+<ul>
+  <li><b>Bảo mật và quản trị agent:</b> mỗi agent mỗi môi trường có <b>danh tính riêng</b>; dùng managed identity, không nhúng secret. Khi hành động <b>thay mặt người dùng</b> thì truyền quyền của người đó; khi agent hành động với tư cách chính nó thì dùng vai trò dịch vụ có phạm vi hẹp. Tách các vai trò Maker, Publisher, Environment Admin, Security Admin. Giữ registry agent có chủ sở hữu, phiên bản, mức rủi ro. Dùng cost tag và cảnh báo chi tiêu; cổng phát hành theo kết quả red team; có kế hoạch ứng phó sự cố, gồm cách vô hiệu hóa agent nhanh. MCP và A2A là giao thức chuẩn.</li>
+  <li><b>Bảo mật model:</b> private endpoint, đường ống xác thực, nguồn gốc dữ liệu (data lineage) chống đầu độc, rollback về phiên bản model trước, chuyển cảnh báo về SOC.</li>
+  <li><b>Thao túng prompt:</b> chặn cố gắng chạy mã, loại HTML nguy hiểm hoặc prompt nhúng, giới hạn loại tệp nhận, phòng thủ nhiều lớp.</li>
+  <li><b>Cư trú dữ liệu:</b> agent chưa publish và tính năng preview có thể theo quy tắc cư trú khác nên cần kiểm tra riêng.</li>
+  <li><b>Truy cập dữ liệu grounding và tuning:</b> luồng truy xuất: Prompt, Policy Check, Search Index, Sanitization Layer, Model Context Injection. Dữ liệu tinh chỉnh mới cần quy trình phê duyệt.</li>
+  <li><b>Audit trail:</b> ghi sự kiện model (đăng ký, tinh chỉnh, thăng cấp, rollback, triển khai) và sự kiện dữ liệu (nạp, đổi schema, đổi nhãn, di chuyển qua vùng). Log chứa metadata, không chứa nội dung; bất biến, có dấu thời gian và quy trách nhiệm danh tính. Unit nêu log hoạt động Foundry, xuất sang Azure Monitor, Log Analytics, Sentinel; mô hình lưu giữ minh họa: 90 ngày cho rủi ro thấp, 12–24 tháng cho workload có quy định, vô thời hạn cho lưu trữ sự cố (ví dụ giảng dạy). Phương pháp rà soát Responsible AI thêm kiểm thử công bằng, kiểm tra minh bạch và "tiêu chí ngừng dùng" (sunset) cho model.</li>
+  <li><b>Security Dashboard for AI</b> (ai.security.microsoft.com; trang sản phẩm không nói preview, trang Copilot overview ghi public preview): phủ Copilot, agent Copilot Studio, Foundry và agent bên thứ ba. Vai trò Entra tối thiểu để xem toàn bộ dữ liệu và gán khuyến nghị là <b>Security Reader</b>; AI Administrator, Compliance Administrator, Security Administrator, Global Reader xem được một phần; Agent ID Administrator và Agent Registry Administrator thấy rất ít. Kho agent lấy từ agent đăng ký trong Agent 365; model, MCP server và ứng dụng khác từ khám phá của Defender. Khác với dashboard bảo mật Copilot trong Microsoft 365 admin center (Global Reader để xem, AI Administrator để đổi).</li>
+  <li><b>Agent 365 và Entra Agent ID:</b> Agent ID có cho mọi khách hàng Entra; để mở rộng các tính năng bảo mật của Entra cho agent (Conditional Access, bảo vệ danh tính, quản trị danh tính, Global Secure Access) cần Microsoft Agent 365 (có trong Microsoft 365 E7, mua thêm cho E5, A5, Business Premium). CLI <code>a365 develop-mcp register-external-mcp-server</code> chỉ <b>đăng ký</b> MCP server ngoài; admin phải <b>duyệt</b> ở Microsoft admin center (Requested Agents hoặc Requested Tools); lệnh duyệt/chặn bằng CLI đã bị gỡ. Chi tiết "preview, tới 30 phút" chưa kiểm chứng. RBAC/ABAC cho agent chưa được trang xác nhận.</li>
+  <li><b>Optimizer của Foundry:</b> agent optimizer chấm điểm một hosted agent trên dataset bằng evaluator rồi xếp hạng ứng viên (<code>azd ai agent optimize</code>, cần azd 1.37.0 trở lên); dataset JSONL ở cấp lượt. Nhãn preview và phạm vi (có chỉnh định nghĩa công cụ hay không) chưa kiểm chứng; nhận định trước đây trong chương 8 rằng nó "không chỉnh định nghĩa tool" có thể sai, hãy kiểm tra lại. <span class="u">một phần</span></li>
+</ul>
 </section>
 
 </div>
@@ -1793,7 +1873,7 @@
 
 <section class="ch" id="luyen-tap-domain">
   <span class="tag">Tự luyện</span>
-  <h2 class="t">Câu hỏi luyện theo domain (39 câu)</h2>
+  <h2 class="t">Câu hỏi luyện theo domain (53 câu)</h2>
   <p>Ba mươi chín câu tình huống tự soạn, tiếp nối 18 câu ở mục trước, xếp theo domain. Mỗi câu có giải thích vì sao đáp án đúng và vì sao từng đáp án sai. Đây không phải đề thi thật; câu hỏi viết từ các trang Microsoft Learn (11–12/2026), nên khi tên gọi hay giới hạn đổi, hãy đối chiếu lại.</p>
 
   <h3>Domain 1 · Plan</h3>
@@ -1998,6 +2078,76 @@
     <p class="qq">A team runs one provisioned (PTU) deployment and one fine-tuned model; the base model is being retired. What should they plan?</p>
     <ol><li>Upgrade the PTU deployment manually (in place or side by side), and re-tune or distill the fine-tuned model on the replacement base model.</li><li>Both are upgraded automatically.</li><li>Do nothing; retired models continue to work.</li><li>Switch both to Developer deployments.</li></ol>
     <div class="ans"><b>Đáp án: A.</b> Provisioned và model fine-tune không tự nâng cấp: provisioned nâng tay (tại chỗ hoặc song song), fine-tune phải huấn luyện lại hoặc distill. B sai. C sai: sau khi ngừng, suy luận lỗi. D sai: Developer chỉ để đánh giá model fine-tune, sống 24 giờ.</div></details>
+
+  <details class="q"><summary>Câu 58 · Chương 5</summary>
+    <p class="qq">A company wants a Microsoft 365 Copilot agent that must run its own fine-tuned small language model hosted in Azure. What should it build?</p>
+    <ol><li>A declarative agent in Agent Builder</li><li>A custom engine agent</li><li>A child agent inside a Copilot Studio agent</li><li>Only custom instructions on Copilot</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Custom engine agent cho phép tự chọn model (lớn, nhỏ, đã tinh chỉnh, theo ngành) và tự điều phối. A sai vì declarative agent dùng orchestrator và model của Copilot. C sai vì child agent chỉ là agent nhẹ nằm trong agent lớn, không phải nơi chọn model cho Microsoft 365 Copilot. D sai vì custom instructions không đổi model.</div></details>
+
+  <details class="q"><summary>Câu 59 · Chương 2</summary>
+    <p class="qq">IT wants a helpdesk agent that answers @mentions in Teams, built low-code, quickly, and inheriting Microsoft 365 compliance. Which fits BEST?</p>
+    <ol><li>Custom engine agent hosted on Azure</li><li>A model trained from scratch</li><li>Declarative agent</li><li>Custom engine agent with its own orchestrator</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Declarative agent dùng orchestrator và model của Copilot nên kế thừa compliance, Responsible AI, bảo mật của Microsoft 365 và làm được bằng low-code. A và D sai vì cần hosting riêng, tự lo compliance mà yêu cầu không đòi. B sai vì tốn công và không cần thiết.</div></details>
+
+  <details class="q"><summary>Câu 60 · Chương 5</summary>
+    <p class="qq">A Copilot Studio main agent must call an agent from another vendor that is published over the A2A protocol. What is the right way?</p>
+    <ol><li>Create it as a child agent</li><li>Add it as an external agent through the A2A connection</li><li>Use a Foundry agent connection (preview)</li><li>Add it as an MCP tool</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Copilot Studio liệt kê agent qua giao thức A2A là một cách thêm agent ngoài (nhập URL endpoint của agent). A sai vì child agent nằm bên trong agent chính. C sai vì kết nối Foundry agent dành cho agent xây trên Foundry và đang preview. D sai vì MCP cung cấp tool và resource của một server, không phải agent khác.</div></details>
+
+  <details class="q"><summary>Câu 61 · Chương 6</summary>
+    <p class="qq">A voice agent uses GenAI Voice and handles 200 calls a day of 3 minutes each. Using the documented rates (35 credits per minute for GenAI voice), what is the daily voice charge, and are generative answers billed extra?</p>
+    <ol><li>21,000 Copilot Credits; core activity is included</li><li>6,000 Copilot Credits; core activity is included</li><li>21,000 Copilot Credits plus 2 per generative answer</li><li>45,000 Copilot Credits; core activity is included</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> 600 phút &times; 35 credit mỗi phút = 21.000, và core activity (câu trả lời classic, generative, agent action) đã nằm trong giá voice. B dùng giá Classic Voice (10 mỗi phút). C sai vì generative answer đã gồm trong giá voice. D dùng giá Premium (75 mỗi phút). Hãy đối chiếu lại bảng giá hiện hành trước khi dựa vào các con số.</div></details>
+
+  <details class="q"><summary>Câu 62 · Chương 6</summary>
+    <p class="qq">A canvas app calls a prompt. The environment has no AI Builder credits but has Copilot Studio capacity. What is consumed when users run it?</p>
+    <ol><li>Nothing; prompts in Power Apps are free</li><li>Power Platform requests only</li><li>Copilot Credits</li><li>AI Builder credits by overdraft only</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Trong Power Apps và Power Automate, prompt dùng Copilot Credits khi không còn AI Builder credit. A sai vì chỉ việc thử prompt trong prompt builder mới miễn phí. B sai vì request là hạn mức khác, không phải đơn vị tính cho AI. D sai vì môi trường không có AI Builder credit để trừ.</div></details>
+
+  <details class="q"><summary>Câu 63 · Chương 7</summary>
+    <p class="qq">Before releasing a fine-tuned model, what asset gives a reliable benchmark for testing and re-testing?</p>
+    <ol><li>A golden dataset of agreed inputs and expected outputs</li><li>A random sample of production prompts, different each time</li><li>The fine-tuning training set</li><li>A public leaderboard score</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> CAF Govern nêu golden dataset là chuẩn đối chiếu đáng tin cậy để kiểm thử và đánh giá lặp lại. B sai vì không lặp lại được nên không so sánh được giữa các lần. C sai vì chấm trên dữ liệu đã huấn luyện che mất lỗi. D sai vì benchmark công khai không đo nhiệm vụ của doanh nghiệp.</div></details>
+
+  <details class="q"><summary>Câu 64 · Chương 8</summary>
+    <p class="qq">A team imports its agent solution into Test. The agent uses OneDrive and uploaded-SharePoint folders as knowledge and answers nothing from them. What is the most likely cause?</p>
+    <ol><li>Knowledge sources do not survive solution export</li><li>The test environment lacks Copilot Credits</li><li>Generative orchestration is off</li><li>These knowledge sources do not support ALM, and importing an agent does not process them automatically</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Tài liệu ghi nguồn không cấu trúc (OneDrive, tệp SharePoint tải lên) không hỗ trợ ALM, nên ở môi trường đích phải thêm lại hoặc xử lý lại nguồn (đây là cách xử lý suy ra từ tài liệu). A sai vì không có phát biểu chung như vậy cho mọi nguồn. B sai vì thiếu credit không gây riêng lỗi này. C sai vì chế độ điều phối không liên quan.</div></details>
+
+  <details class="q"><summary>Câu 65 · Chương 9</summary>
+    <p class="qq">Documents are shared with employees at different permission levels. The agent must show each user only what they may open. Which knowledge setup fits?</p>
+    <ol><li>Upload the files directly to the agent</li><li>SharePoint knowledge with Authenticate with Microsoft</li><li>Public website knowledge</li><li>Maker-provided credentials for every search</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Nguồn SharePoint dùng xác thực Entra của người dùng agent nên chỉ trả nội dung người đó truy cập được. A sai vì tệp tải lên không có xác thực. C sai vì website công khai không có xác thực. D sai vì không phải cơ chế được ghi cho SharePoint và sẽ lộ nội dung theo quyền của maker.</div></details>
+
+  <details class="q"><summary>Câu 66 · Chương 7</summary>
+    <p class="qq">A team uses manual authentication and wants to run agent evaluation test sets. What is true?</p>
+    <ol><li>It works with any authentication setting</li><li>Evaluations run as the agent's maker</li><li>Evaluation supports only No authentication or Authenticate with Microsoft, so use one of those in a test environment</li><li>Evaluations cannot use CSV test sets</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Tài liệu ghi evaluation chỉ hỗ trợ No authentication hoặc Authenticate with Microsoft. A sai vì Authenticate manually không được hỗ trợ. B sai vì đánh giá chạy bằng người dùng đang đăng nhập. D sai vì test set có thể tạo, nhập (CSV) hoặc viết tay.</div></details>
+
+  <details class="q"><summary>Câu 67 · Chương 6</summary>
+    <p class="qq">An environment has no Copilot Credits left for agent flows. What happens?</p>
+    <ol><li>All agents stop responding and running flows are cancelled</li><li>New agent flow runs are blocked; the agent still answers non-flow questions and in-progress runs finish</li><li>Power Automate cloud flows in the environment also stop</li><li>Credits are borrowed automatically from another tenant</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Cơ chế enforcement của agent flow chỉ chặn lần chạy mới; agent vẫn trả lời các tương tác không cần flow. A sai vì không dừng agent hay hủy lần chạy đang diễn ra. C sai vì cloud flow dùng licensing của Power Automate. D sai vì không có cơ chế mượn credit từ tenant khác.</div></details>
+
+  <details class="q"><summary>Câu 68 · Chương 4</summary>
+    <p class="qq">An autonomous agent starts on each new order and makes four agent actions per run (no other billable features). There are 300 orders per day, and all users hold Microsoft 365 Copilot licenses. What is the estimated daily credit use?</p>
+    <ol><li>0, because users are licensed</li><li>1,500</li><li>6,000</li><li>26,000</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Agent action 5 credit &times; 4 &times; 300 = 6.000; chạy tự động vẫn bị tính dù người dùng có license Microsoft 365 Copilot. A sai vì phần miễn phí chỉ áp dụng khi người dùng đã xác thực tương tác với agent. B chỉ tính một action mỗi lượt. D không có cơ sở trong bảng giá.</div></details>
+
+  <details class="q"><summary>Câu 69 · Chương 4</summary>
+    <p class="qq">A customer-facing agent in an environment backed by 5 prepaid message packs shows failures at traffic peaks, though total messages are far below 8,000 RPM. Which quota is most likely hit, and what helps?</p>
+    <ol><li>The 8,000 RPM message quota; add knowledge sources</li><li>The generative AI messages quota (50 RPM and 1,000 RPH for 1-10 packs); buy more packs or use pay-as-you-go</li><li>The 1,000-topic limit; delete topics</li><li>The 200 trigger-phrase limit; shorten phrases</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Tin nhắn dùng AI (điều phối generative, công cụ, câu trả lời generative) có hạn mức riêng thấp hơn: 50 RPM và 1.000 RPH cho 1–10 pack; pay-as-you-go là 100 RPM và 2.000 RPH. A sai vì tổng 8.000 RPM không phải ràng buộc đang chạm. C và D là giới hạn cấu hình, không gây lỗi khi lưu lượng đỉnh.</div></details>
+
+  <details class="q"><summary>Câu 70 · Chương 6</summary>
+    <p class="qq">An admin on finance and operations version 10.0.39 wants to turn off the conversational Copilot sidecar. What is the documented way?</p>
+    <ol><li>Disable the feature "User experience for Copilot in Finance and Operations" in Feature management</li><li>Remove virtual entities in Dataverse</li><li>Turn off dual-write</li><li>Nothing; the sidecar cannot be disabled in any version</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Từ 10.0.38 và 10.0.39 có thể tắt feature đó trong Feature management; từ 10.0.40 trở lên feature bật mặc định và bắt buộc. B và C không liên quan tới sidecar. D sai vì ở 10.0.39 vẫn tắt được (từ 10.0.40 thì không).</div></details>
+
+  <details class="q"><summary>Câu 71 · Chương 8</summary>
+    <p class="qq">A bad prompt change degraded a Foundry agent in production. Which practice best supports quick rollback?</p>
+    <ol><li>Edit the production agent in place</li><li>Keep versioned agent definitions and redeploy the previous version</li><li>Delete the agent and rebuild</li><li>Retrain the base model</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Agent trên Foundry là tài sản có phiên bản bất biến (mỗi thay đổi tạo phiên bản mới), nên quay về bản trước bằng cách trỏ deployment về phiên bản cũ. A mất khả năng đối chiếu và hoàn tác. C chậm và mất cấu hình. D không liên quan tới lỗi prompt. Lưu ý: sau publish phải kiểm tra RBAC của danh tính agent.</div></details>
 </section>
 
 <section class="ch" id="lo-trinh">

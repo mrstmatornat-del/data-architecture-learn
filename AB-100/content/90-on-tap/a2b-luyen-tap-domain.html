@@ -1,6 +1,6 @@
 <section class="ch" id="luyen-tap-domain">
   <span class="tag">Tự luyện</span>
-  <h2 class="t">Câu hỏi luyện theo domain (39 câu)</h2>
+  <h2 class="t">Câu hỏi luyện theo domain (53 câu)</h2>
   <p>Ba mươi chín câu tình huống tự soạn, tiếp nối 18 câu ở mục trước, xếp theo domain. Mỗi câu có giải thích vì sao đáp án đúng và vì sao từng đáp án sai. Đây không phải đề thi thật; câu hỏi viết từ các trang Microsoft Learn (11–12/2026), nên khi tên gọi hay giới hạn đổi, hãy đối chiếu lại.</p>
 
   <h3>Domain 1 · Plan</h3>
@@ -205,4 +205,74 @@
     <p class="qq">A team runs one provisioned (PTU) deployment and one fine-tuned model; the base model is being retired. What should they plan?</p>
     <ol><li>Upgrade the PTU deployment manually (in place or side by side), and re-tune or distill the fine-tuned model on the replacement base model.</li><li>Both are upgraded automatically.</li><li>Do nothing; retired models continue to work.</li><li>Switch both to Developer deployments.</li></ol>
     <div class="ans"><b>Đáp án: A.</b> Provisioned và model fine-tune không tự nâng cấp: provisioned nâng tay (tại chỗ hoặc song song), fine-tune phải huấn luyện lại hoặc distill. B sai. C sai: sau khi ngừng, suy luận lỗi. D sai: Developer chỉ để đánh giá model fine-tune, sống 24 giờ.</div></details>
+
+  <details class="q"><summary>Câu 58 · Chương 5</summary>
+    <p class="qq">A company wants a Microsoft 365 Copilot agent that must run its own fine-tuned small language model hosted in Azure. What should it build?</p>
+    <ol><li>A declarative agent in Agent Builder</li><li>A custom engine agent</li><li>A child agent inside a Copilot Studio agent</li><li>Only custom instructions on Copilot</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Custom engine agent cho phép tự chọn model (lớn, nhỏ, đã tinh chỉnh, theo ngành) và tự điều phối. A sai vì declarative agent dùng orchestrator và model của Copilot. C sai vì child agent chỉ là agent nhẹ nằm trong agent lớn, không phải nơi chọn model cho Microsoft 365 Copilot. D sai vì custom instructions không đổi model.</div></details>
+
+  <details class="q"><summary>Câu 59 · Chương 2</summary>
+    <p class="qq">IT wants a helpdesk agent that answers @mentions in Teams, built low-code, quickly, and inheriting Microsoft 365 compliance. Which fits BEST?</p>
+    <ol><li>Custom engine agent hosted on Azure</li><li>A model trained from scratch</li><li>Declarative agent</li><li>Custom engine agent with its own orchestrator</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Declarative agent dùng orchestrator và model của Copilot nên kế thừa compliance, Responsible AI, bảo mật của Microsoft 365 và làm được bằng low-code. A và D sai vì cần hosting riêng, tự lo compliance mà yêu cầu không đòi. B sai vì tốn công và không cần thiết.</div></details>
+
+  <details class="q"><summary>Câu 60 · Chương 5</summary>
+    <p class="qq">A Copilot Studio main agent must call an agent from another vendor that is published over the A2A protocol. What is the right way?</p>
+    <ol><li>Create it as a child agent</li><li>Add it as an external agent through the A2A connection</li><li>Use a Foundry agent connection (preview)</li><li>Add it as an MCP tool</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Copilot Studio liệt kê agent qua giao thức A2A là một cách thêm agent ngoài (nhập URL endpoint của agent). A sai vì child agent nằm bên trong agent chính. C sai vì kết nối Foundry agent dành cho agent xây trên Foundry và đang preview. D sai vì MCP cung cấp tool và resource của một server, không phải agent khác.</div></details>
+
+  <details class="q"><summary>Câu 61 · Chương 6</summary>
+    <p class="qq">A voice agent uses GenAI Voice and handles 200 calls a day of 3 minutes each. Using the documented rates (35 credits per minute for GenAI voice), what is the daily voice charge, and are generative answers billed extra?</p>
+    <ol><li>21,000 Copilot Credits; core activity is included</li><li>6,000 Copilot Credits; core activity is included</li><li>21,000 Copilot Credits plus 2 per generative answer</li><li>45,000 Copilot Credits; core activity is included</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> 600 phút &times; 35 credit mỗi phút = 21.000, và core activity (câu trả lời classic, generative, agent action) đã nằm trong giá voice. B dùng giá Classic Voice (10 mỗi phút). C sai vì generative answer đã gồm trong giá voice. D dùng giá Premium (75 mỗi phút). Hãy đối chiếu lại bảng giá hiện hành trước khi dựa vào các con số.</div></details>
+
+  <details class="q"><summary>Câu 62 · Chương 6</summary>
+    <p class="qq">A canvas app calls a prompt. The environment has no AI Builder credits but has Copilot Studio capacity. What is consumed when users run it?</p>
+    <ol><li>Nothing; prompts in Power Apps are free</li><li>Power Platform requests only</li><li>Copilot Credits</li><li>AI Builder credits by overdraft only</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Trong Power Apps và Power Automate, prompt dùng Copilot Credits khi không còn AI Builder credit. A sai vì chỉ việc thử prompt trong prompt builder mới miễn phí. B sai vì request là hạn mức khác, không phải đơn vị tính cho AI. D sai vì môi trường không có AI Builder credit để trừ.</div></details>
+
+  <details class="q"><summary>Câu 63 · Chương 7</summary>
+    <p class="qq">Before releasing a fine-tuned model, what asset gives a reliable benchmark for testing and re-testing?</p>
+    <ol><li>A golden dataset of agreed inputs and expected outputs</li><li>A random sample of production prompts, different each time</li><li>The fine-tuning training set</li><li>A public leaderboard score</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> CAF Govern nêu golden dataset là chuẩn đối chiếu đáng tin cậy để kiểm thử và đánh giá lặp lại. B sai vì không lặp lại được nên không so sánh được giữa các lần. C sai vì chấm trên dữ liệu đã huấn luyện che mất lỗi. D sai vì benchmark công khai không đo nhiệm vụ của doanh nghiệp.</div></details>
+
+  <details class="q"><summary>Câu 64 · Chương 8</summary>
+    <p class="qq">A team imports its agent solution into Test. The agent uses OneDrive and uploaded-SharePoint folders as knowledge and answers nothing from them. What is the most likely cause?</p>
+    <ol><li>Knowledge sources do not survive solution export</li><li>The test environment lacks Copilot Credits</li><li>Generative orchestration is off</li><li>These knowledge sources do not support ALM, and importing an agent does not process them automatically</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Tài liệu ghi nguồn không cấu trúc (OneDrive, tệp SharePoint tải lên) không hỗ trợ ALM, nên ở môi trường đích phải thêm lại hoặc xử lý lại nguồn (đây là cách xử lý suy ra từ tài liệu). A sai vì không có phát biểu chung như vậy cho mọi nguồn. B sai vì thiếu credit không gây riêng lỗi này. C sai vì chế độ điều phối không liên quan.</div></details>
+
+  <details class="q"><summary>Câu 65 · Chương 9</summary>
+    <p class="qq">Documents are shared with employees at different permission levels. The agent must show each user only what they may open. Which knowledge setup fits?</p>
+    <ol><li>Upload the files directly to the agent</li><li>SharePoint knowledge with Authenticate with Microsoft</li><li>Public website knowledge</li><li>Maker-provided credentials for every search</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Nguồn SharePoint dùng xác thực Entra của người dùng agent nên chỉ trả nội dung người đó truy cập được. A sai vì tệp tải lên không có xác thực. C sai vì website công khai không có xác thực. D sai vì không phải cơ chế được ghi cho SharePoint và sẽ lộ nội dung theo quyền của maker.</div></details>
+
+  <details class="q"><summary>Câu 66 · Chương 7</summary>
+    <p class="qq">A team uses manual authentication and wants to run agent evaluation test sets. What is true?</p>
+    <ol><li>It works with any authentication setting</li><li>Evaluations run as the agent's maker</li><li>Evaluation supports only No authentication or Authenticate with Microsoft, so use one of those in a test environment</li><li>Evaluations cannot use CSV test sets</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Tài liệu ghi evaluation chỉ hỗ trợ No authentication hoặc Authenticate with Microsoft. A sai vì Authenticate manually không được hỗ trợ. B sai vì đánh giá chạy bằng người dùng đang đăng nhập. D sai vì test set có thể tạo, nhập (CSV) hoặc viết tay.</div></details>
+
+  <details class="q"><summary>Câu 67 · Chương 6</summary>
+    <p class="qq">An environment has no Copilot Credits left for agent flows. What happens?</p>
+    <ol><li>All agents stop responding and running flows are cancelled</li><li>New agent flow runs are blocked; the agent still answers non-flow questions and in-progress runs finish</li><li>Power Automate cloud flows in the environment also stop</li><li>Credits are borrowed automatically from another tenant</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Cơ chế enforcement của agent flow chỉ chặn lần chạy mới; agent vẫn trả lời các tương tác không cần flow. A sai vì không dừng agent hay hủy lần chạy đang diễn ra. C sai vì cloud flow dùng licensing của Power Automate. D sai vì không có cơ chế mượn credit từ tenant khác.</div></details>
+
+  <details class="q"><summary>Câu 68 · Chương 4</summary>
+    <p class="qq">An autonomous agent starts on each new order and makes four agent actions per run (no other billable features). There are 300 orders per day, and all users hold Microsoft 365 Copilot licenses. What is the estimated daily credit use?</p>
+    <ol><li>0, because users are licensed</li><li>1,500</li><li>6,000</li><li>26,000</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Agent action 5 credit &times; 4 &times; 300 = 6.000; chạy tự động vẫn bị tính dù người dùng có license Microsoft 365 Copilot. A sai vì phần miễn phí chỉ áp dụng khi người dùng đã xác thực tương tác với agent. B chỉ tính một action mỗi lượt. D không có cơ sở trong bảng giá.</div></details>
+
+  <details class="q"><summary>Câu 69 · Chương 4</summary>
+    <p class="qq">A customer-facing agent in an environment backed by 5 prepaid message packs shows failures at traffic peaks, though total messages are far below 8,000 RPM. Which quota is most likely hit, and what helps?</p>
+    <ol><li>The 8,000 RPM message quota; add knowledge sources</li><li>The generative AI messages quota (50 RPM and 1,000 RPH for 1-10 packs); buy more packs or use pay-as-you-go</li><li>The 1,000-topic limit; delete topics</li><li>The 200 trigger-phrase limit; shorten phrases</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Tin nhắn dùng AI (điều phối generative, công cụ, câu trả lời generative) có hạn mức riêng thấp hơn: 50 RPM và 1.000 RPH cho 1–10 pack; pay-as-you-go là 100 RPM và 2.000 RPH. A sai vì tổng 8.000 RPM không phải ràng buộc đang chạm. C và D là giới hạn cấu hình, không gây lỗi khi lưu lượng đỉnh.</div></details>
+
+  <details class="q"><summary>Câu 70 · Chương 6</summary>
+    <p class="qq">An admin on finance and operations version 10.0.39 wants to turn off the conversational Copilot sidecar. What is the documented way?</p>
+    <ol><li>Disable the feature "User experience for Copilot in Finance and Operations" in Feature management</li><li>Remove virtual entities in Dataverse</li><li>Turn off dual-write</li><li>Nothing; the sidecar cannot be disabled in any version</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Từ 10.0.38 và 10.0.39 có thể tắt feature đó trong Feature management; từ 10.0.40 trở lên feature bật mặc định và bắt buộc. B và C không liên quan tới sidecar. D sai vì ở 10.0.39 vẫn tắt được (từ 10.0.40 thì không).</div></details>
+
+  <details class="q"><summary>Câu 71 · Chương 8</summary>
+    <p class="qq">A bad prompt change degraded a Foundry agent in production. Which practice best supports quick rollback?</p>
+    <ol><li>Edit the production agent in place</li><li>Keep versioned agent definitions and redeploy the previous version</li><li>Delete the agent and rebuild</li><li>Retrain the base model</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Agent trên Foundry là tài sản có phiên bản bất biến (mỗi thay đổi tạo phiên bản mới), nên quay về bản trước bằng cách trỏ deployment về phiên bản cũ. A mất khả năng đối chiếu và hoàn tác. C chậm và mất cấu hình. D không liên quan tới lỗi prompt. Lưu ý: sau publish phải kiểm tra RBAC của danh tính agent.</div></details>
 </section>
