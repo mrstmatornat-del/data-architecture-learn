@@ -1,0 +1,193 @@
+<section class="ch" id="luyen-tap-domain">
+  <span class="tag">Tự luyện</span>
+  <h2 class="t">Câu hỏi luyện theo domain (36 câu)</h2>
+  <p>Ba mươi sáu câu tình huống tự soạn, tiếp nối 24 câu ở mục trước, xếp theo domain (mười hai câu mỗi domain). Mỗi câu có nhiều ràng buộc như đề thi. Chọn một đáp án để xem đáp án đúng. Mỗi câu có giải thích vì sao đáp án đúng và vì sao từng đáp án sai. Đây không phải đề thi thật; câu hỏi chưa đối chiếu study guide hiện hành, nên khi tên gọi hay tính năng đổi, hãy đối chiếu lại trên Microsoft Learn.</p>
+  <p class="qbar"><span class="qscore" data-scope="p"></span> <button type="button" class="lnk qreset" data-scope="p">Làm lại tất cả câu luyện tập</button></p>
+
+  <h3>Domain 1 · Implement and manage an analytics solution</h3>
+
+  <details class="q"><summary>Câu 25 · Chương 1</summary>
+    <p class="qq">A data engineering team wants every notebook in a workspace to run with the same custom Python libraries and the same Spark compute settings. Developers keep installing libraries inline in individual notebooks, and sessions start slowly. What should you do?</p>
+    <ol><li>Create an Environment item with the libraries and Spark settings, and set it as the workspace default.</li><li>Add a pip install command at the top of every notebook.</li><li>Create a OneLake shortcut that contains the libraries.</li><li>Use a deployment pipeline to copy libraries between workspaces.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Environment gom thư viện và cấu hình Spark một chỗ, đặt làm mặc định cho workspace nên mọi notebook dùng chung và đồng nhất. B sai vì mỗi phiên phải cài lại, chậm và dễ lệch phiên bản giữa các notebook. C sai vì shortcut không cài thư viện hay đặt cấu hình Spark. D sai vì deployment pipeline chuyển item giữa các stage, không đặt cấu hình runtime cho notebook trong workspace.</div></details>
+
+  <details class="q"><summary>Câu 26 · Chương 1</summary>
+    <p class="qq">Occasional Spark exploration is needed on about 10 TB of files in an Amazon S3 bucket. The data must not be duplicated into Fabric, no transformation is needed, and nobody wants to build ingestion jobs. Which option meets all requirements?</p>
+    <ol><li>A Copy activity that loads the bucket into the Files area.</li><li>Database mirroring.</li><li>A OneLake shortcut to the S3 bucket from a lakehouse.</li><li>A Dataflow Gen2 that imports all files.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Shortcut đọc tại chỗ, không nhân đôi 10 TB, không cần job nạp, không biến đổi gì. A sai vì tạo bản sao 10 TB, trái yêu cầu không nhân đôi. B sai vì mirroring dành cho nguồn là cơ sở dữ liệu, không phải bucket tệp. D sai vì nhập toàn bộ dữ liệu vào Fabric, vừa nhân đôi vừa tốn công.</div></details>
+
+  <details class="q"><summary>Câu 27 · Chương 1</summary>
+    <p class="qq">Data in an on-premises SQL Server must be loaded into a lakehouse every night. Columns need light cleansing during the load, and the server is not reachable from the internet. Which approach is the most appropriate?</p>
+    <ol><li>A OneLake shortcut that points to the SQL Server.</li><li>A scheduled pipeline whose Copy activity connects through an on-premises data gateway, followed by a transformation step.</li><li>An Eventstream with a custom endpoint.</li><li>Manually exporting CSV files each night and uploading them.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Gateway cho phép kết nối nguồn không ra internet, pipeline lo lịch chạy và thứ tự, bước sau làm sạch. A sai vì shortcut không trỏ trực tiếp tới một SQL Server on-premises. C sai vì Eventstream dành cho luồng sự kiện, không phải nạp batch theo đêm từ cơ sở dữ liệu quan hệ. D sai vì thủ công, dễ sót và không đạt yêu cầu tự động hóa.</div></details>
+
+  <details class="q"><summary>Câu 28 · Chương 2</summary>
+    <p class="qq">Two developers must change the same pipeline in parallel. The team already uses Git integration with a main branch connected to the Dev workspace. What is the recommended way to isolate each developer's work?</p>
+    <ol><li>Both developers edit the Dev workspace directly and commit to main at the same time.</li><li>Developers copy the pipeline to My workspace and paste it back manually.</li><li>Developers use a deployment pipeline as the only branching mechanism.</li><li>Each developer creates a feature branch and works in a separate workspace connected to that branch, then merges through a pull request.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Cách này cô lập thay đổi theo nhánh, hợp nhất qua pull request nên có review và xử lý xung đột. A sai vì sửa chung một workspace và nhánh main thì ghi đè lẫn nhau. B sai vì thủ công, không có lịch sử và không qua review. C sai vì deployment pipeline chuyển nội dung giữa các stage, không thay thế nhánh Git.</div></details>
+
+  <details class="q"><summary>Câu 29 · Chương 2</summary>
+    <p class="qq">A team stores the schema of a Fabric Warehouse as code and wants a CI/CD process that builds the project, validates it, and deploys only the schema differences to each environment. What should they use?</p>
+    <ol><li>A SQL database project built into a dacpac and deployed by the CI/CD pipeline.</li><li>A notebook with CREATE TABLE statements that is run by hand in each environment.</li><li>Sensitivity labels on each table.</li><li>OneLake shortcuts between the environments.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Database project cho phép quản lý lược đồ như mã, build thành dacpac và triển khai phần chênh lệch (chưa chạy thử trên workspace thật). B sai vì thủ công, không so sánh lược đồ và không có bước build kiểm tra. C sai vì nhãn không quản lý hay triển khai lược đồ. D sai vì shortcut chia sẻ dữ liệu, không triển khai cấu trúc bảng.</div></details>
+
+  <details class="q"><summary>Câu 30 · Chương 2</summary>
+    <p class="qq">A deployment pipeline moves a semantic model from Dev to Test to Prod. The model must read from a different data source in each stage, and nobody should edit it by hand after a deployment. Which feature should you configure?</p>
+    <ol><li>A sensitivity label on the Dev workspace.</li><li>Deployment rules on the Test and Prod stages that set the data source for that stage.</li><li>A manual edit of the data source after each deployment.</li><li>A OneLake shortcut in the Prod workspace.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Deployment rule đặt giá trị riêng cho từng stage nên không phải sửa tay sau khi triển khai. A sai vì nhãn không thay nguồn dữ liệu theo stage. C sai vì đúng thứ cần tránh: bước thủ công dễ sai và quên. D sai vì shortcut không đổi cấu hình nguồn của semantic model.</div></details>
+
+  <details class="q"><summary>Câu 31 · Chương 3</summary>
+    <p class="qq">A contractor must create and edit pipelines and notebooks in a workspace, but must not add or remove other people or change workspace settings. Which workspace role should you assign?</p>
+    <ol><li>Viewer.</li><li>Admin.</li><li>Contributor.</li><li>Member.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Contributor tạo và sửa item nhưng không quản lý thành viên hay cài đặt workspace. A sai vì Viewer chỉ xem, không sửa được item. B sai vì Admin có toàn quyền gồm cả quản lý thành viên và cài đặt, vượt mức cần thiết. D sai vì Member có thêm quyền như chia sẻ và quản lý thành viên ở mức thấp hơn, nhiều hơn mức cần thiết (nguyên tắc quyền tối thiểu).</div></details>
+
+  <details class="q"><summary>Câu 32 · Chương 3</summary>
+    <p class="qq">Auditors must read only the tables in the Sales schema of a Warehouse. They must not receive access to the other schemas, and you want to avoid granting a broad workspace role. What should you do?</p>
+    <ol><li>Add them to the workspace as Contributor.</li><li>Add them as workspace Admin so that they can manage schemas themselves.</li><li>Apply dynamic data masking to the whole Warehouse.</li><li>Share the Warehouse with Read access only, then grant SELECT on the Sales schema with T-SQL.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Chia sẻ mức Read chỉ cho phép kết nối, rồi cấp SELECT chi tiết trên schema Sales theo nguyên tắc quyền tối thiểu. A sai vì vai trò rộng, cho nhiều quyền hơn cần thiết. B sai vì quyền quản trị, vượt xa nhu cầu chỉ đọc một schema. C sai vì masking che giá trị cột, không giới hạn schema nào được đọc.</div></details>
+
+  <details class="q"><summary>Câu 33 · Chương 3</summary>
+    <p class="qq">The organization wants users to discover the official curated gold dataset and know that IT approved it, and wants exported data from it to carry a protection classification. Which pair of features should you apply?</p>
+    <ol><li>Promoted endorsement and row-level security.</li><li>Certified endorsement and a Microsoft Purview sensitivity label.</li><li>Dynamic data masking and a OneLake shortcut.</li><li>A deployment rule and a Git branch.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Certified cho biết nguồn chính thức được cấp thẩm quyền duyệt; sensitivity label gắn phân loại và theo dữ liệu khi xuất. A sai vì Promoted do chủ item tự đặt, không phải duyệt chính thức; RLS không phân loại dữ liệu khi xuất. C sai vì không cho biết dữ liệu đã được duyệt và không gắn nhãn. D sai vì đây là công cụ triển khai và quản lý phiên bản, không liên quan tới quản trị dữ liệu.</div></details>
+
+  <details class="q"><summary>Câu 34 · Chương 4</summary>
+    <p class="qq">Every night, a Spark transformation of about 2 TB with a custom Python library must run after raw data is copied from a source, with retries on the copy step. Which design should you choose?</p>
+    <ol><li>A single Dataflow Gen2 that does the copy and the Spark transformation.</li><li>Only a Spark job definition scheduled at a guessed time.</li><li>An Eventstream.</li><li>A pipeline with a Copy activity followed by a Notebook activity.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Pipeline lo thứ tự, retry và lịch; notebook làm biến đổi Spark với thư viện tùy chỉnh. A sai vì Dataflow Gen2 dùng Power Query, không chạy thư viện Python tùy chỉnh trên Spark. B sai vì không có phụ thuộc thật với bước copy và thiếu retry cho bước copy. C sai vì Eventstream xử lý luồng sự kiện, không phải ETL batch hằng đêm.</div></details>
+
+  <details class="q"><summary>Câu 35 · Chương 4</summary>
+    <p class="qq">A pipeline must copy 40 tables that all use the same logic. The table names are stored in a control table. Which design requires the LEAST maintenance?</p>
+    <ol><li>Forty separate Copy activities, one per table.</li><li>Forty Dataflow Gen2 items.</li><li>A Lookup activity that reads the table list, a ForEach activity over the result, and one parameterized Copy activity inside the loop.</li><li>A notebook that must be edited for every new table.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Một Copy được tham số hóa chạy lặp theo danh sách, thêm bảng chỉ cần thêm dòng vào bảng điều khiển. A sai vì bảo trì 40 hoạt động, thêm bảng phải sửa pipeline. B sai vì càng nhiều item phải bảo trì. D sai vì phải sửa mã mỗi lần có bảng mới.</div></details>
+
+  <details class="q"><summary>Câu 36 · Chương 4</summary>
+    <p class="qq">A pipeline Lookup activity returns the rows that changed since the last run. The following load activity must run only when at least one row was returned. Which activity and logic should you use?</p>
+    <ol><li>An If Condition activity that checks whether the Lookup output count is greater than 0.</li><li>A ForEach activity with a batch count of 1.</li><li>A Wait activity of 10 minutes.</li><li>A schedule trigger every minute.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> If Condition rẽ nhánh theo biểu thức, ở đây dựa trên số dòng Lookup trả về. B sai vì ForEach lặp trên danh sách, không phải điều kiện chạy hay không. C sai vì chỉ chờ, không kiểm tra dữ liệu. D sai vì lịch chạy không quyết định bước sau có chạy dựa trên kết quả Lookup.</div></details>
+
+  <h3>Domain 2 · Ingest and transform data</h3>
+
+  <details class="q"><summary>Câu 37 · Chương 5</summary>
+    <p class="qq">A source table has 800 million rows and an updated_at column, but rows are physically deleted at the source. The target Delta table must also reflect deletions, and a full nightly reload does not fit the load window. What is the best approach?</p>
+    <ol><li>Keep a watermark on updated_at only.</li><li>Use change tracking or change data capture at the source to read inserts, updates and deletes, and apply them to the Delta table with MERGE.</li><li>Run a full truncate-and-reload every night.</li><li>Append only new rows and remove duplicates later.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> CDC hoặc change tracking cho cả hàng bị xóa, MERGE áp dụng đủ ba loại thay đổi mà không phải tải lại toàn bộ. A sai vì hàng đã bị xóa vật lý không còn updated_at để đọc nên không bao giờ được phát hiện. C sai vì không vừa cửa sổ tải. D sai vì chỉ thêm hàng nên hàng bị xóa ở nguồn vẫn tồn tại ở đích.</div></details>
+
+  <details class="q"><summary>Câu 38 · Chương 5</summary>
+    <p class="qq">A watermark-based incremental load occasionally misses rows because some source transactions commit late with an updated_at value earlier than the stored watermark. Which change fixes this with the least risk of duplicates?</p>
+    <ol><li>Move the watermark forward by one day on every run.</li><li>Switch to appending without a key.</li><li>Delete the control table and start from zero each run.</li><li>Re-read a small overlap window before the watermark on each run, and apply the rows with an idempotent MERGE.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Đọc chồng lên một khoảng gần đây để bắt dòng đến muộn, MERGE bảo đảm đọc lại không sinh trùng. A sai vì bỏ qua nhiều dữ liệu hơn nữa. B sai vì đọc chồng sẽ sinh trùng, không kiểm soát được. C sai vì tải lại từ đầu, mất tính tăng dần.</div></details>
+
+  <details class="q"><summary>Câu 39 · Chương 5</summary>
+    <p class="qq">A lakehouse customer dimension needs SCD Type 2 so analysts can run as-of reports. When a tracked attribute changes, what should the load do?</p>
+    <ol><li>Close the current row by setting its end date and current flag, and insert a new current row, typically with one MERGE over a staged set of changes.</li><li>Overwrite the attribute in the existing row.</li><li>Replace the entire dimension from the source every run.</li><li>Append the new version without changing the old row.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> SCD 2 đóng bản ghi cũ và thêm bản ghi mới, giữ đủ lịch sử cho báo cáo tại thời điểm. B sai vì đó là Type 1, mất lịch sử. C sai vì mất các phiên bản cũ nên không còn dữ liệu cho báo cáo tại thời điểm. D sai vì hai hàng cùng đang hiệu lực, không biết bản nào đúng tại một ngày.</div></details>
+
+  <details class="q"><summary>Câu 40 · Chương 6</summary>
+    <p class="qq">Raw JSON and Parquet files land daily. Data scientists work in PySpark, and BI analysts only need read-only T-SQL queries on curated tables. No T-SQL writes are required. Which store is the best fit?</p>
+    <ol><li>A Warehouse, because it is the only item that can store tables.</li><li>An Eventhouse.</li><li>A lakehouse, using its SQL analytics endpoint for the analysts.</li><li>A Power BI semantic model only.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Lakehouse lưu tệp và bảng Delta cho Spark, endpoint SQL phục vụ T-SQL chỉ đọc. A sai vì Warehouse không phải lựa chọn duy nhất cho bảng, và không tiện cho tệp thô JSON cùng Spark. B sai vì Eventhouse dành cho dữ liệu sự kiện và KQL. D sai vì semantic model là lớp mô hình cho báo cáo, không lưu tệp thô hay chạy Spark.</div></details>
+
+  <details class="q"><summary>Câu 41 · Chương 6</summary>
+    <p class="qq">You must load Parquet files from an ADLS Gen2 location into a Warehouse table quickly using T-SQL, without building a pipeline. What should you use?</p>
+    <ol><li>INSERT ... VALUES, row by row.</li><li>A shortcut that is created on a Warehouse table.</li><li>An Eventstream destination.</li><li>The COPY INTO statement.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> COPY INTO nạp tệp từ lưu trữ ngoài vào bảng Warehouse bằng T-SQL. A sai vì rất chậm với khối lượng lớn. B sai vì shortcut dùng trong lakehouse, không tạo trên bảng Warehouse. C sai vì Eventstream dành cho luồng sự kiện, không phải nạp tệp Parquet bằng T-SQL.</div></details>
+
+  <details class="q"><summary>Câu 42 · Chương 6</summary>
+    <p class="qq">A one-time copy of 4 TB of historical data from an on-premises SQL Server into a lakehouse must reach the highest throughput, with no transformation. Which tool should you use?</p>
+    <ol><li>A Dataflow Gen2.</li><li>A notebook that reads through JDBC and writes row by row.</li><li>A pipeline Copy activity through an on-premises data gateway.</li><li>An Eventstream.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Copy activity là công cụ chuyển dữ liệu khối lượng lớn, gateway cho phép nguồn on-premises. A sai vì Dataflow Gen2 mạnh ở biến đổi, không phải cho di chuyển khối lượng rất lớn không biến đổi. B sai vì phải tự lo mã, tinh chỉnh và kết nối, không dùng được gateway quản lý sẵn. D sai vì Eventstream không dành cho di chuyển dữ liệu lịch sử.</div></details>
+
+  <details class="q"><summary>Câu 43 · Chương 7</summary>
+    <p class="qq">In Spark you join a 2-billion-row fact DataFrame to a 10,000-row dimension DataFrame. The job spends most of its time shuffling. What should you do?</p>
+    <ol><li>Broadcast the small dimension DataFrame in the join.</li><li>Broadcast the 2-billion-row fact DataFrame instead.</li><li>Collect the fact DataFrame to the driver and join in pandas.</li><li>Repartition the dimension into 5,000 partitions.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Broadcast gửi bảng nhỏ tới mọi executor nên không phải shuffle bảng fact lớn. B sai vì đó là bảng lớn, không thể phát tới mọi executor. C sai vì dồn 2 tỷ hàng lên driver sẽ hết bộ nhớ. D sai vì chia bảng 10.000 hàng ra quá nhiều phần làm tăng chi phí, không bỏ được shuffle.</div></details>
+
+  <details class="q"><summary>Câu 44 · Chương 7</summary>
+    <p class="qq">In an Eventhouse, a table keeps several rows per DeviceId. A query must return only the latest row per device by Timestamp. Which KQL pattern should you use?</p>
+    <ol><li>distinct DeviceId</li><li>summarize arg_max(Timestamp, *) by DeviceId</li><li>take 1</li><li>count by DeviceId</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> arg_max trả về hàng có Timestamp lớn nhất cho mỗi DeviceId, kèm mọi cột. A sai vì distinct chỉ trả danh sách khóa, không giữ các cột của hàng mới nhất. C sai vì lấy một hàng bất kỳ của cả bảng, không phải mỗi thiết bị. D sai vì chỉ đếm số hàng, không trả hàng mới nhất.</div></details>
+
+  <details class="q"><summary>Câu 45 · Chương 7</summary>
+    <p class="qq">A fact row arrives before its customer exists in the customer dimension. Reports must not lose the sale, and the dimension attributes will arrive later. What is the standard handling?</p>
+    <ol><li>Drop the fact row and ask the source to resend it.</li><li>Fail the whole pipeline until the dimension is complete.</li><li>Set the foreign key to NULL permanently.</li><li>Insert an inferred (placeholder) dimension member now, and fill in its attributes when the real record arrives.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Member suy diễn giữ được khóa ngoại và doanh thu, thuộc tính được cập nhật sau. A sai vì mất dữ liệu giao dịch. B sai vì chặn toàn bộ luồng chỉ vì một dòng đến sớm. C sai vì mất liên kết vĩnh viễn nên không gán lại được khi dimension đến.</div></details>
+
+  <details class="q"><summary>Câu 46 · Chương 8</summary>
+    <p class="qq">A team strong in PySpark needs streaming with custom Python logic and a stream-to-stream join, writing the result to a lakehouse Delta table. Which engine fits best?</p>
+    <ol><li>Spark Structured Streaming in a notebook.</li><li>A pipeline scheduled every minute.</li><li>A Dataflow Gen2 refreshed hourly.</li><li>Eventstream operators only.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Structured Streaming cho phép logic Python tùy chỉnh, join luồng và ghi ra Delta. B sai vì đó là batch lặp lại, không phải xử lý luồng. C sai vì batch theo giờ. D sai vì các toán tử no-code không đủ cho logic tùy chỉnh phức tạp.</div></details>
+
+  <details class="q"><summary>Câu 47 · Chương 8</summary>
+    <p class="qq">One stream of device events must be filtered so that only error events go to an Eventhouse, while all events are also stored in a lakehouse. What is the simplest design?</p>
+    <ol><li>Two separate pipelines polling the source.</li><li>One Eventstream with a filter operator feeding the Eventhouse and a second path sending all events to the lakehouse.</li><li>A notebook that runs once a day and splits the data.</li><li>A Dataflow Gen2 with two outputs.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Eventstream hỗ trợ nhiều đích và toán tử lọc, không cần viết code. A sai vì nhân đôi việc, độ trễ cao. C sai vì batch theo ngày, mất tính gần thời gian thực. D sai vì Dataflow Gen2 là batch, không xử lý luồng.</div></details>
+
+  <details class="q"><summary>Câu 48 · Chương 8</summary>
+    <p class="qq">A Structured Streaming job aggregates events into 5-minute windows. Events can arrive up to 10 minutes late, and the streaming state must not grow without bound. What should you configure?</p>
+    <ol><li>No watermark, so that every late event is always accepted.</li><li>A larger repartition count.</li><li>withWatermark on the event time column with a 10-minute delay, combined with the window aggregation.</li><li>A watermark of 10 seconds.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Watermark cho phép nhận dữ liệu đến muộn trong ngưỡng và cho Spark dọn trạng thái cũ. A sai vì trạng thái cửa sổ giữ mãi và tăng không giới hạn. B sai vì không liên quan tới dữ liệu đến muộn hay kích thước trạng thái. D sai vì quá ngắn: sự kiện trễ tới 10 phút sẽ bị bỏ.</div></details>
+
+  <h3>Domain 3 · Monitor and optimize an analytics solution</h3>
+
+  <details class="q"><summary>Câu 49 · Chương 9</summary>
+    <p class="qq">The owner of a semantic model must be emailed whenever a scheduled refresh fails. Which setting should you use?</p>
+    <ol><li>A sensitivity label on the model.</li><li>Row-level security on the model.</li><li>Refresh failure notifications in the semantic model's scheduled refresh settings.</li><li>A Git branch policy.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Cài đặt thông báo lỗi làm mới gửi email cho chủ model hoặc những người được chỉ định. A sai vì nhãn không gửi thông báo. B sai vì RLS lọc dữ liệu, không thông báo lỗi. D sai vì chính sách nhánh không liên quan tới refresh.</div></details>
+
+  <details class="q"><summary>Câu 50 · Chương 9</summary>
+    <p class="qq">A capacity administrator needs to know which items consumed the most capacity units over the past two weeks and whether the capacity was throttled. Which tool should they use?</p>
+    <ol><li>The Microsoft Fabric Capacity Metrics app.</li><li>The lineage view.</li><li>The Git history.</li><li>Dynamic data masking.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Capacity Metrics app phân tích mức dùng capacity theo item và tình trạng quá tải. B sai vì chỉ cho thấy quan hệ giữa các item. C sai vì ghi lịch sử mã, không đo capacity. D sai vì là tính năng bảo mật dữ liệu.</div></details>
+
+  <details class="q"><summary>Câu 51 · Chương 9</summary>
+    <p class="qq">When the average temperature from a stream exceeds a threshold for 5 minutes, the on-call engineer must receive a Teams message automatically. Which Fabric capability fits best?</p>
+    <ol><li>A weekly semantic model refresh.</li><li>A deployment rule on the Prod stage.</li><li>A OneLake shortcut.</li><li>Activator with a rule on the Eventstream or real-time data.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Activator theo dõi điều kiện trên dữ liệu và kích hoạt hành động như gửi Teams. A sai vì quá thưa so với yêu cầu 5 phút. B sai vì chỉ đặt cấu hình khi triển khai. C sai vì shortcut không có logic cảnh báo.</div></details>
+
+  <details class="q"><summary>Câu 52 · Chương 10</summary>
+    <p class="qq">A notebook fails with an out-of-memory error when it calls toPandas() on a DataFrame of 300 million rows. What is the best fix?</p>
+    <ol><li>Call collect() instead of toPandas().</li><li>Keep the processing in Spark, and aggregate or filter the data before converting a small result to pandas.</li><li>Disable the pipeline retry setting.</li><li>Apply a sensitivity label.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> toPandas kéo toàn bộ dữ liệu về driver; giữ xử lý ở Spark rồi mới chuyển kết quả nhỏ. A sai vì collect cũng kéo toàn bộ dữ liệu về driver. C sai vì retry không liên quan tới thiếu bộ nhớ. D sai vì nhãn không ảnh hưởng tới bộ nhớ.</div></details>
+
+  <details class="q"><summary>Câu 53 · Chương 10</summary>
+    <p class="qq">Events are visible in an Eventstream but some are missing from the destination Eventhouse table. Which approach helps you find why ingestion failed?</p>
+    <ol><li>.show tables</li><li>Query the EventhouseIngestionResultsLogs table in workspace monitoring and filter on failed ingestions.</li><li>take 10</li><li>count</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Bảng log kết quả nạp ghi trạng thái và chi tiết lỗi của từng lần nạp, ví dụ lệch schema hay mapping (xem chương 10). A sai vì chỉ liệt kê bảng, không cho biết lỗi nạp. C sai vì xem vài dòng đã có, không giải thích dữ liệu mất. D sai vì chỉ đếm số dòng, không chỉ ra nguyên nhân.</div></details>
+
+  <details class="q"><summary>Câu 54 · Chương 10</summary>
+    <p class="qq">A pipeline Copy activity to a Warehouse is set to retry 3 times, but after a partial failure retries create duplicate rows in the target. What is the best fix?</p>
+    <ol><li>Increase the retry count to 10.</li><li>Remove the retry and run the pipeline by hand.</li><li>Keep the design and deduplicate in reports.</li><li>Make the load idempotent, for example load into a staging table and MERGE, or delete the batch before reloading it.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Retry chỉ an toàn khi tải lại không sinh trùng; staging cộng MERGE hoặc xóa theo batch giúp việc đó. A sai vì càng retry nhiều càng có thể sinh thêm trùng. B sai vì không sửa gốc vấn đề, chỉ chuyển công việc sang người. C sai vì đẩy lỗi dữ liệu xuống báo cáo, gây sai số khác.</div></details>
+
+  <details class="q"><summary>Câu 55 · Chương 11</summary>
+    <p class="qq">A lakehouse has a bronze landing table with heavy ingestion that is rarely read, and a gold table that feeds Direct Lake reports. Where does enabling V-Order make the most sense?</p>
+    <ol><li>On the bronze table only.</li><li>Never, because V-Order slows reads.</li><li>On the gold table, because it is read often, while accepting some write cost; skip it on the write-heavy bronze table.</li><li>On both tables, since the cost is always zero.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> V-Order tối ưu cho đọc với chi phí ghi cao hơn nên hợp với bảng gold. A sai vì bảng này ghi nhiều, ít đọc nên lợi ích ít, chi phí ghi lớn. B sai vì V-Order nhằm cải thiện đọc. D sai vì V-Order có chi phí ghi, không bằng không, và không đáng với bảng ghi nhiều, ít đọc.</div></details>
+
+  <details class="q"><summary>Câu 56 · Chương 11</summary>
+    <p class="qq">A 5 TB Delta table is queried almost always with a filter on order date. You need a partition design that avoids creating a huge number of small files. Which choice is best?</p>
+    <ol><li>Partition by a derived year-month column from the order date.</li><li>Partition by order_id.</li><li>Partition by customer_id.</li><li>Partition by the exact timestamp down to the second.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Cột năm-tháng có cardinality thấp, phù hợp lọc theo ngày và tạo tệp đủ lớn. B sai vì cardinality rất cao tạo vô số phân vùng và tệp nhỏ. C sai vì cardinality cao và không khớp bộ lọc thường dùng. D sai vì cũng tạo cực nhiều phân vùng nhỏ.</div></details>
+
+  <details class="q"><summary>Câu 57 · Chương 11</summary>
+    <p class="qq">A compacted Delta table is filtered frequently by equality on customer_id and product_id, and scans are still reading too much data. Which action best improves data skipping?</p>
+    <ol><li>Run VACUUM with zero retention.</li><li>Add more partitions on customer_id.</li><li>Run OPTIMIZE with ZORDER BY on customer_id and product_id.</li><li>Increase the number of notebooks.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Z-order sắp xếp dữ liệu theo các cột lọc thường dùng nên Spark bỏ qua được nhiều tệp hơn. A sai vì VACUUM xóa tệp cũ, không cải thiện bố trí dữ liệu, và retention quá ngắn gây rủi ro. B sai vì tăng số tệp nhỏ. D sai vì thêm notebook không đổi cách bố trí dữ liệu.</div></details>
+
+  <details class="q"><summary>Câu 58 · Chương 12</summary>
+    <p class="qq">A Warehouse query slowed down right after a very large load. The plan shows poor row estimates, and the data distribution changed a lot. What should you do first?</p>
+    <ol><li>Add a sensitivity label.</li><li>Convert the Warehouse to an Eventhouse.</li><li>Create a OneLake shortcut for the table.</li><li>Update statistics on the affected tables and columns.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Thống kê lỗi thời khiến optimizer ước lượng sai; cập nhật thống kê sau tải lớn là bước đầu tiên hợp lý. A sai vì nhãn không ảnh hưởng tới kế hoạch truy vấn. B sai vì đổi engine không phải bước đầu tiên và không giải quyết ước lượng sai. C sai vì không thay đổi kế hoạch thực thi.</div></details>
+
+  <details class="q"><summary>Câu 59 · Chương 12</summary>
+    <p class="qq">In an Eventhouse, queries over the last 14 days must be fast, while data must be kept for 2 years and is rarely queried beyond 14 days. Which configuration fits?</p>
+    <ol><li>Set a caching policy of 14 days and a retention policy of 2 years.</li><li>Set retention to 14 days only.</li><li>Set caching to 2 years for all data.</li><li>Disable both policies.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Caching policy giữ dữ liệu 14 ngày gần nhất ở bộ nhớ nóng; retention giữ 2 năm với chi phí thấp hơn. B sai vì dữ liệu bị xóa sau 14 ngày, không giữ 2 năm. C sai vì tốn chi phí cho dữ liệu hiếm khi truy vấn. D sai vì mất kiểm soát hiệu năng và chi phí.</div></details>
+
+  <details class="q"><summary>Câu 60 · Chương 12</summary>
+    <p class="qq">A real-time dashboard runs the same daily aggregation over billions of rows every 30 seconds, and it is getting slow and expensive. What is a suitable improvement in an Eventhouse?</p>
+    <ol><li>Run the full aggregation every 5 seconds.</li><li>Create a materialized view that keeps the aggregation up to date incrementally.</li><li>Export to CSV and aggregate in a spreadsheet.</li><li>Use contains instead of has in the filter.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Materialized view tính trước phần tổng hợp nên truy vấn dashboard không phải quét lại toàn bộ. A sai vì càng tăng tải. C sai vì thủ công và không gần thời gian thực. D sai vì contains thường chậm hơn has.</div></details>
+
+</section>

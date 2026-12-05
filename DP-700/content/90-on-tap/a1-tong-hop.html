@@ -1,0 +1,89 @@
+<section class="ch" id="tong-hop">
+  <span class="tag">Tổng hợp</span>
+  <h2 class="t">Bảng "khi nào dùng gì"</h2>
+  <p>Năm bảng quyết định là xương sống của đề tình huống DP-700. Mỗi bảng có tiêu chí, khi nào chọn, khi nào <b>không</b> chọn, và bẫy thi. Đề thường cho 2 đến 3 ràng buộc (kỹ năng đội, độ trễ, khối lượng, nguồn dữ liệu); hãy khớp ràng buộc với tiêu chí trước khi nhìn đáp án. Nhãn <span class="v">đã đối chiếu Learn</span> hoặc <span class="u">kiến thức nền</span> ghi theo từng ô; đối chiếu ngày 06/12/2026.</p>
+
+  <h3>1. Lakehouse, Warehouse hay Eventhouse</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Lakehouse</th><th>Warehouse</th><th>Eventhouse (KQL database)</th></tr>
+    <tr><td>Dùng tốt nhất cho</td><td>Dữ liệu lớn, máy học, dữ liệu phi cấu trúc, bán cấu trúc và có cấu trúc, data engineering</td><td>Kho dữ liệu doanh nghiệp, BI dựa trên SQL, OLAP, giao dịch SQL đầy đủ</td><td>Sự kiện streaming, dữ liệu hoạt động độ chi tiết cao (theo thời gian, vị trí, nội dung JSON hay văn bản) để phân tích tương tác</td></tr>
+    <tr><td>Ngôn ngữ, kỹ năng</td><td>Spark (PySpark, Spark SQL, Scala, R), notebook, Delta Lake</td><td>T-SQL, mô hình star schema, công cụ tương thích SQL Server (SSMS)</td><td>KQL, cũng có T-SQL; có thể không cần code</td></tr>
+    <tr><td>Định dạng dữ liệu</td><td>Delta trong OneLake</td><td>Delta trong OneLake</td><td>Lưu theo thời gian đến; mở ra OneLake bằng OneLake availability (opt-in)</td></tr>
+    <tr><td>Khi nào chọn</td><td>Đội mạnh Spark; dữ liệu đa dạng; cần xử lý lớn hoặc ML; đội T-SQL chỉ cần đọc</td><td>Đội mạnh SQL; cần giao dịch nhiều bảng, DML bằng T-SQL; tự động bảo trì (compaction)</td><td>Telemetry, log, IoT, chuỗi thời gian; truy vấn hàng tỷ sự kiện trong vài giây; phân tích văn bản tự do</td></tr>
+    <tr><td>Khi nào KHÔNG</td><td>Cần viết dữ liệu bằng T-SQL qua SQL analytics endpoint (endpoint chủ yếu để đọc) <span class="u">kiến thức nền</span></td><td>Cần xử lý dữ liệu phi cấu trúc, ML bằng Spark</td><td>Dữ liệu quan hệ kinh doanh cần giao dịch đa bảng, hay OLTP</td></tr>
+    <tr><td>Bảo trì</td><td>Bạn lo: OPTIMIZE, VACUUM, V-Order, bố cục (ch11)</td><td>Hệ thống tự compaction; bạn lo statistics, clustering, kiểu dữ liệu (ch12)</td><td>Bạn lo retention, caching, batching, update policy (ch12)</td></tr>
+  </table></div>
+  <p><span class="v">đã đối chiếu Learn</span> (decision guide: choose a data store), trừ các ô ghi kiến thức nền. Learn còn liệt kê SQL database in Fabric (OLTP) và Cosmos DB in Fabric (NoSQL); nếu đề có yêu cầu OLTP thì không chọn ba lựa chọn trên.</p>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề: "đội chủ yếu T-SQL, cần giao dịch nhiều bảng" thì Warehouse. Đề: "dữ liệu telemetry hàng tỷ dòng, cần truy vấn tương tác và theo cửa sổ thời gian" thì Eventhouse. Đề: "đội có cả PySpark lẫn T-SQL, đội T-SQL chỉ đọc" thì Lakehouse (bài tình huống mẫu của Learn). Một Lakehouse có SQL analytics endpoint không đồng nghĩa là Warehouse.</p></div>
+
+  <h3>2. Dataflow Gen2, pipeline (copy) hay notebook</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Pipeline (copy activity, Copy job)</th><th>Dataflow Gen2</th><th>Notebook (Spark)</th></tr>
+    <tr><td>Mục đích chính</td><td>Di chuyển, nạp dữ liệu, di trú lake và warehouse; biến đổi nhẹ. Copy job: nạp, copy tăng dần, nhân bản</td><td>Nạp, biến đổi, làm sạch, profile dữ liệu</td><td>Nạp, biến đổi, xử lý dữ liệu, profile</td></tr>
+    <tr><td>Người dùng điển hình</td><td>Data engineer, data integrator (Copy job: cả business analyst)</td><td>Data engineer, integrator, business analyst</td><td>Data engineer, data integrator</td></tr>
+    <tr><td>Cách làm</td><td>No code hoặc low code: wizard, canvas</td><td>No code hoặc low code: Power Query</td><td>Code: notebook, Spark job definition</td></tr>
+    <tr><td>Khối lượng</td><td>Thấp đến cao (petabyte, theo Learn)</td><td>Thấp đến cao; Learn minh họa kịch bản dữ liệu thấp đến vừa</td><td>Thấp đến cao</td></tr>
+    <tr><td>Độ phức tạp biến đổi</td><td>Thấp: đổi kiểu, ánh xạ cột, gộp hay tách file, làm phẳng</td><td>Thấp đến cao: hơn 300 hàm biến đổi</td><td>Thấp đến cao: Spark gốc và thư viện mã nguồn mở</td></tr>
+    <tr><td>Nguồn, đích</td><td>Hơn 50 connector nguồn, hơn 40 đích</td><td>Hơn 150 connector nguồn; đích gồm Lakehouse, Azure SQL, Azure Data Explorer, Azure Synapse</td><td>Hàng trăm thư viện Spark</td></tr>
+    <tr><td>Khi nào chọn</td><td>Đưa dữ liệu thô vào bronze quy mô lớn, theo lịch; điều phối nhiều bước (pipeline là bộ điều phối)</td><td>Người quen Power Query; làm sạch, nghiệp vụ trực quan; nhiều đích; khối lượng thấp đến vừa</td><td>Logic phức tạp, tùy biến, dữ liệu rất lớn, cần kiểm thử hoặc quản lý mã nguồn, ML</td></tr>
+    <tr><td>Khi nào KHÔNG</td><td>Cần biến đổi nặng hoặc logic tùy biến trong chính activity copy</td><td>Dữ liệu rất lớn và logic nặng; cần kiểm soát chi tiết hiệu năng</td><td>Đội không có kỹ năng Spark, việc chỉ là copy đơn giản</td></tr>
+  </table></div>
+  <p><span class="v">đã đối chiếu Learn</span> (decision guide: copy activity, dataflow, Eventstream, Spark). Đề cương có dòng "Choose between a pipeline and a notebook" và "dataflows, notebooks, and T-SQL": ba công cụ này thường <b>phối hợp</b> (pipeline gọi notebook và dataflow), không loại trừ nhau. Chọn T-SQL cho biến đổi trong Warehouse khi đội mạnh SQL và dữ liệu đã nằm trong đó (ch06). <span class="u">kiến thức nền</span></p>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Đội không biết Spark, dữ liệu vừa phải, cần biến đổi bằng giao diện trực quan" thì Dataflow Gen2. "Cần sao chép hàng loạt bảng từ nhiều nguồn vào lakehouse theo lịch với ít code nhất" thì pipeline copy activity (hoặc Copy job nếu cần copy tăng dần theo wizard). "Logic dedup phức tạp, tùy biến, dữ liệu lớn" thì notebook. Đừng chọn Dataflow cho mọi thứ chỉ vì "no code".</p></div>
+
+  <h3>3. Shortcut, mirroring hay copy data</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Shortcut</th><th>Mirroring</th><th>Copy (pipeline, Copy job, Dataflow)</th></tr>
+    <tr><td>Bản chất</td><td>Con trỏ tới dữ liệu ở nơi khác; không sao chép; giống symbolic link</td><td>Sao chép liên tục (replicate) từ hệ thống nguồn vào OneLake dạng Delta</td><td>Sao chép theo lần chạy bạn lập lịch hoặc kích hoạt</td></tr>
+    <tr><td>Độ trễ dữ liệu</td><td>Đọc trực tiếp từ nguồn nên luôn mới; có thể trễ do hiệu năng nguồn, mạng</td><td>Gần thời gian thực (thay đổi có thể được đẩy nhanh tới mỗi 15 giây, phụ thuộc nhiều yếu tố)</td><td>Theo lịch; có thể tăng dần bằng watermark hoặc CDC</td></tr>
+    <tr><td>Biến đổi trong lúc đi</td><td>Không</td><td>Không (chỉ nhân bản; biến đổi làm sau)</td><td>Có (mức tùy công cụ)</td></tr>
+    <tr><td>Nguồn hỗ trợ</td><td>OneLake, ADLS Gen2, S3, S3-compatible, GCS, Blob, Dataverse, Iceberg, OneDrive và SharePoint, on-premises qua gateway</td><td>Azure SQL Database, SQL Server, Azure Cosmos DB, Snowflake, Oracle, PostgreSQL, Google BigQuery, SAP... và open mirroring</td><td>Rất nhiều connector</td></tr>
+    <tr><td>Chi phí đáng chú ý</td><td>Shortcut ngoài Azure có thể tốn egress; có thể bật cache (1 đến 28 ngày) cho GCS, S3, S3-compatible, gateway</td><td>Compute nhân bản nền miễn phí; lưu trữ bản sao miễn phí tới 1 TB cho mỗi capacity unit</td><td>Tốn capacity cho mỗi lần chạy</td></tr>
+    <tr><td>Khi nào chọn</td><td>Muốn dùng dữ liệu sẵn có ở lake khác mà không nhân bản, tránh bản sao dư thừa</td><td>CSDL vận hành cần phân tích gần thời gian thực mà không dựng pipeline ETL</td><td>Cần biến đổi, kiểm soát lịch, làm sạch, hoặc nguồn không có mirroring</td></tr>
+    <tr><td>Khi nào KHÔNG</td><td>Cần biến đổi hoặc nguồn chậm, không ổn định; không thể bắt nguồn chịu tải truy vấn</td><td>Nguồn không thuộc danh sách hỗ trợ; cần biến đổi trong lúc nạp</td><td>Chỉ cần đọc dữ liệu sẵn ở lake, không cần bản sao</td></tr>
+  </table></div>
+  <p><span class="v">đã đối chiếu Learn</span> (OneLake shortcuts, Mirroring overview). Lưu ý: xóa shortcut không xóa dữ liệu đích, nhưng xóa <b>tệp bên trong</b> shortcut (khi có quyền ghi ở đích) xóa tệp ở đích. Mirroring có ba loại: database mirroring (sao chép), metadata mirroring (đồng bộ metadata, dữ liệu vẫn ở nguồn qua shortcut), open mirroring. Danh sách nguồn thay đổi thường xuyên; kiểm tra trang Learn khi cần.</p>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Không muốn nhân bản dữ liệu từ S3, muốn truy vấn trong lakehouse" thì shortcut. "CSDL Azure SQL đang chạy giao dịch, cần số liệu phân tích gần thời gian thực, không muốn dựng pipeline" thì mirroring. "Cần làm sạch và biến đổi trước khi vào bảng gold" thì copy hoặc notebook. Mirroring và shortcut đều không biến đổi dữ liệu.</p></div>
+
+  <h3>4. Eventstream, Spark Structured Streaming hay KQL</h3>
+  <p><span class="u">kiến thức nền</span> cho phần so sánh tổng quát (trang decision guide riêng cho streaming không mở được ngày 06/12/2026); từng ô có nhãn khi đã đối chiếu.</p>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Eventstream</th><th>Spark Structured Streaming</th><th>KQL (Eventhouse)</th></tr>
+    <tr><td>Vai trò</td><td>Đưa sự kiện vào Fabric, biến đổi nhẹ không cần code, định tuyến tới nhiều đích <span class="v">đã đối chiếu Learn</span></td><td>Xử lý luồng bằng code Spark trong notebook hoặc Spark job definition, thường ghi vào Delta <span class="u">kiến thức nền</span></td><td>Truy vấn và phân tích dữ liệu thời gian gần thực đã nạp vào Eventhouse; windowing bằng KQL</td></tr>
+    <tr><td>Cách làm</td><td>Canvas kéo thả: Filter, Manage fields, Aggregate, Group by, Union, Expand, Join; toán tử SQL (preview) <span class="v">đã đối chiếu Learn</span></td><td>Code (PySpark, Scala): logic và windowing tùy ý</td><td>Câu truy vấn KQL, update policy, materialized view</td></tr>
+    <tr><td>Nguồn và đích</td><td>Nhiều nguồn (Event Hubs, Kafka, CDC, custom endpoint, sự kiện Fabric...); đích: Eventhouse, Lakehouse, Activator, derived stream, custom endpoint, Spark Notebook (preview) <span class="v">đã đối chiếu Learn</span></td><td>Thư viện Spark; đích Delta, nhiều sink</td><td>Dữ liệu đã nằm trong Eventhouse</td></tr>
+    <tr><td>Khi nào chọn</td><td>Muốn nhận và định tuyến sự kiện không code, đưa vào Eventhouse hoặc Lakehouse, kích hoạt Activator</td><td>Logic trạng thái phức tạp, kết nối với dữ liệu lakehouse lớn, đội mạnh Spark</td><td>Phân tích tương tác, cảnh báo, dashboard thời gian thực trên dữ liệu theo thời gian</td></tr>
+    <tr><td>Khi nào KHÔNG</td><td>Cần logic phức tạp tùy biến, nhiều trạng thái; Learn mô tả biến đổi là mức nhẹ</td><td>Cần giải pháp không code; native execution engine không hỗ trợ Structured Streaming <span class="v">đã đối chiếu Learn</span></td><td>Cần xử lý batch rất lớn hay ML trên dữ liệu phi chuỗi thời gian</td></tr>
+    <tr><td>Đáng nhớ</td><td>Giao hàng at-least-once; thông điệp tối đa 1 MB; lưu tối đa 90 ngày <span class="v">đã đối chiếu Learn</span></td><td>Cần checkpoint và xử lý file nhỏ ở đích Delta</td><td>Batching mặc định tới 5 phút trước khi dữ liệu truy vấn được <span class="v">đã đối chiếu Learn</span></td></tr>
+  </table></div>
+  <p>Ba thứ thường dùng <b>nối tiếp</b>: Eventstream nạp, Eventhouse lưu và truy vấn KQL, Spark đọc phần lịch sử từ OneLake khi cần. Đề cương có mục Create windowing functions: có ở cả ba (Group by trong Eventstream, Spark window, <code>bin()</code> và <code>summarize</code> trong KQL; xem ch08).</p>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Không muốn viết code, nhận sự kiện từ Event Hubs vào Eventhouse" thì Eventstream. "Cần tính phiên (sessionization) với trạng thái phức tạp trên luồng và ghi vào Delta" nghiêng về Spark Structured Streaming. "Phân tích số sự kiện theo 5 phút gần nhất trên dữ liệu đã nạp" thì KQL. Câu hỏi khó nằm ở chỗ đề hỏi công cụ <b>nạp</b> hay công cụ <b>phân tích</b>.</p></div>
+
+  <h3>5. Direct Lake, Import hay DirectQuery</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Direct Lake</th><th>Import</th><th>DirectQuery</th></tr>
+    <tr><td>Xử lý truy vấn</td><td>Engine VertiPaq; nạp cột từ Delta trong OneLake vào bộ nhớ khi cần</td><td>Engine VertiPaq; dữ liệu là bản sao đã nạp vào mô hình</td><td>Chuyển DAX thành truy vấn của nguồn, chạy ở nguồn</td></tr>
+    <tr><td>Refresh</td><td>Chỉ "framing": cập nhật tham chiếu tới phiên bản Delta mới, thường vài giây; có tự cập nhật</td><td>Sao chép dữ liệu, có thể lâu và tốn tài nguyên</td><td>Không cần refresh dữ liệu</td></tr>
+    <tr><td>Nguồn</td><td>Fabric item có Delta trong OneLake (Lakehouse, Warehouse, mirrored database...); Direct Lake on OneLake dùng nhiều nguồn Fabric</td><td>Mọi connector</td><td>Connector hỗ trợ DirectQuery</td></tr>
+    <tr><td>Giấy phép</td><td>Chỉ Fabric capacity (F SKU)</td><td>Mọi giấy phép Fabric hoặc Power BI</td><td>Mọi giấy phép Fabric hoặc Power BI</td></tr>
+    <tr><td>Khi nào chọn</td><td>Dữ liệu lớn trong lakehouse hoặc warehouse, IT làm chuẩn bị dữ liệu ở lake; cần tốc độ như Import, độ trễ thấp, không chờ refresh lớn; lớp gold</td><td>Analyst tự phục vụ, cần Power Query và linh hoạt; nguồn ngoài Fabric; cần tính năng chỉ có ở Import (hybrid table, user-defined aggregation, partition mô hình)</td><td>Dữ liệu phải luôn là bản gốc, không thể sao chép; nguồn đủ nhanh</td></tr>
+    <tr><td>Khi nào KHÔNG</td><td>Không có quyền sửa nguồn Fabric; cần calculated column hay bảng ngoài khả năng; vượt guardrail theo SKU mà chưa tối ưu bảng</td><td>Dữ liệu quá lớn để sao chép; cần độ tươi gần tức thì</td><td>Nguồn không tối ưu cho tải báo cáo; Learn nói thường chậm hơn Import và Direct Lake</td></tr>
+    <tr><td>Chú ý</td><td>Direct Lake on SQL analytics endpoint có thể fallback sang DirectQuery (view, RLS ở endpoint); Direct Lake on OneLake không fallback. Hiệu năng phụ thuộc bảng Delta được tối ưu (V-Order, file và row group)</td><td>Có thể gộp Import và Direct Lake trong một mô hình (composite)</td><td>RLS ở SQL endpoint áp dụng bình thường</td></tr>
+  </table></div>
+  <p><span class="v">đã đối chiếu Learn</span> (Direct Lake overview). Bảng guardrail theo SKU và danh sách giới hạn thay đổi; kiểm tra trang gốc khi cần số liệu cụ thể.</p>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Mô hình trên lakehouse hàng tỷ dòng, muốn hiệu năng gần Import mà không chờ refresh dài" thì Direct Lake. "Báo cáo bỗng chậm vì Direct Lake fallback sang DirectQuery" nghĩ đến Direct Lake on SQL endpoint với view hoặc RLS ở endpoint, hoặc vượt guardrail. "Analyst không có quyền ghi vào lakehouse của IT, cần tự thêm dữ liệu" thì thêm bảng Import (composite).</p></div>
+
+  <h3>Thêm: bảng tra nhanh theo triệu chứng (Domain 3)</h3>
+  <div class="tw"><table>
+    <tr><th>Triệu chứng</th><th>Hướng xử lý</th><th>Chương</th></tr>
+    <tr><td>Muốn thấy mọi lần chạy bị lỗi</td><td>Monitor hub, lọc Failed</td><td>ch9</td></tr>
+    <tr><td>Email miễn phí khi job theo lịch lỗi</td><td>Schedule failure emails</td><td>ch9</td></tr>
+    <tr><td>Notebook hết bộ nhớ ở driver</td><td>Tránh <code>collect()</code>, <code>toPandas()</code></td><td>ch10</td></tr>
+    <tr><td>Bảng Delta có quá nhiều file nhỏ</td><td>OPTIMIZE rồi bật auto compaction</td><td>ch11</td></tr>
+    <tr><td>Giảm dung lượng sau nhiều MERGE</td><td>VACUUM sau OPTIMIZE (giữ retention đủ time travel)</td><td>ch11</td></tr>
+    <tr><td>Warehouse lần chạy đầu chậm</td><td>Cold start; đo lại</td><td>ch12</td></tr>
+    <tr><td>Dữ liệu Eventhouse cũ truy vấn chậm</td><td>Caching policy</td><td>ch12</td></tr>
+  </table></div>
+
+  <p class="foot">Đối chiếu Learn ngày 06/12/2026 cho bảng 1, 2, 3, 5 và các ô ghi nhãn của bảng 4. Phần so sánh streaming tổng quát là kiến thức nền. Tính năng, trạng thái preview và danh sách nguồn thay đổi nhanh; kiểm tra trang Learn trước khi quyết định cho dự án thật. Bản nháp, không phải tư vấn bảo mật hay tuân thủ.</p>
+</section>

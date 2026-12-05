@@ -1,0 +1,117 @@
+<section class="ch" id="ch3">
+  <span class="tag">Domain 1 · Bảo mật và governance</span>
+  <h2 class="t">3. Bảo mật và governance: cấp quyền tối thiểu</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-700, trang cập nhật 30/11/2026):</b>
+    <ul><li>Implement workspace-level access controls</li>
+    <li>Implement item-level access controls</li>
+    <li>Implement row-level, column-level, object-level, and file-level access controls</li>
+    <li>Implement dynamic data masking</li>
+    <li>Apply sensitivity labels to items</li>
+    <li>Endorse items</li></ul></div>
+
+  <p>Bảo mật Fabric là <b>nhiều lớp xếp chồng</b>: người dùng phải qua từng lớp mới tới được dữ liệu. Nguyên tắc xuyên suốt: <b>cấp quyền tối thiểu</b> ở lớp hẹp nhất đáp ứng được yêu cầu. Chương này không phải tư vấn bảo mật hay tuân thủ; hãy rà soát với đội bảo mật. Phần bảo mật, mã hóa, khóa theo IS 19 Secure Development Policy và IS 21/IS 22 của SBI (danh sách policy: https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df).</p>
+
+  <div class="box"><strong class="k">Thứ tự đánh giá</strong>
+    <p>Fabric có ba mức bảo mật, người dùng phải qua cả ba theo thứ tự: (1) xác thực Microsoft Entra, (2) quyền truy cập Fabric, (3) bảo mật dữ liệu trên bảng/tệp. <span class="v">đã đối chiếu Learn</span> (trang permission model, 24/11/2026)</p></div>
+
+  <h3>3.1 Workspace role và item permission</h3>
+  <div class="tw"><table>
+    <tr><th>Vai trò</th><th>Làm được</th></tr>
+    <tr><td><b>Admin</b></td><td>Xem, sửa, chia sẻ, quản lý mọi thứ, gồm quyền; xóa workspace; thêm admin</td></tr>
+    <tr><td><b>Member</b></td><td>Xem, sửa, chia sẻ; thêm member; (theo trang OneLake security) sửa được OneLake security</td></tr>
+    <tr><td><b>Contributor</b></td><td>Xem và sửa mọi nội dung, tạo item, ghi dữ liệu; không chia sẻ, không thêm người</td></tr>
+    <tr><td><b>Viewer</b></td><td>Xem nội dung, đọc dữ liệu qua các tầng mà quyền cho phép; không sửa</td></tr>
+  </table></div>
+  <p class="note">Tóm tắt theo hai trang Learn. Lưu ý: bảng OneLake security ghi Viewer "No*" với đọc dữ liệu OneLake mặc định, và có thể được cấp qua OneLake security role; bảng permission model liệt kê "Read data" cho Viewer. Hai trang nói về hai mặt khác nhau (compute/báo cáo so với đọc trực tiếp OneLake), hãy phân biệt khi gặp tình huống. <span class="v">đã đối chiếu Learn</span></p>
+
+  <ul>
+    <li><b>Workspace role</b> áp dụng cho mọi item trong workspace; vai trò gán cho workspace đó mà thôi, không áp sang workspace khác.</li>
+    <li><b>Item permission</b>: chia sẻ một item cho người không có vai trò workspace. Mặc định chia sẻ cấp quyền <b>Read</b>: xem metadata và báo cáo liên quan, nhưng <b>không đọc dữ liệu trong SQL hay OneLake</b>. Quyền sâu hơn: ReadData (SQL, chỉ ở delegated mode), ReadAll (OneLake qua DefaultReader), Write. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Gán vai trò cho <b>security group</b> thay vì từng người để quản lý dễ hơn. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Gỡ item permission không đủ để chặn người đang có vai trò workspace: phải gỡ cả vai trò workspace. <span class="v">đã đối chiếu Learn</span></li>
+  </ul>
+
+  <h3>3.2 Bảng quyết định: dùng cơ chế nào để hạn chế dữ liệu</h3>
+  <div class="tw"><table>
+    <tr><th>Yêu cầu</th><th>Cơ chế</th><th>Áp dụng ở đâu</th><th>Lưu ý</th></tr>
+    <tr><td>Người dùng chỉ thấy một số dòng</td><td><b>Row-level security (RLS)</b></td><td>T-SQL (Warehouse, SQL analytics endpoint); DAX (semantic model); OneLake security (bảng)</td><td>RLS T-SQL chỉ có hiệu lực với truy vấn SQL; RLS DAX chỉ có hiệu lực qua semantic model</td></tr>
+    <tr><td>Chỉ thấy một số cột</td><td><b>Column-level security (CLS)</b></td><td>T-SQL (GRANT/DENY trên cột); OneLake security</td><td>Cột bị chặn không truy vấn được (khác masking, ở đó cột vẫn trả giá trị đã che)</td></tr>
+    <tr><td>Ẩn cả bảng hoặc cột khỏi báo cáo</td><td><b>Object-level security (OLS)</b></td><td>Semantic model; quyền đối tượng T-SQL</td><td>OLS ở semantic model ẩn tên bảng/cột khỏi người bị chặn</td></tr>
+    <tr><td>Chỉ cho đọc một số thư mục/tệp trong lakehouse</td><td><b>OneLake security role</b> (file/folder-level)</td><td>Lakehouse: <code>Tables/</code>, <code>Files/</code></td><td>Có tác dụng với Viewer hoặc người có Read; Admin/Member/Contributor đã có toàn quyền dữ liệu, không bị ảnh hưởng</td></tr>
+    <tr><td>Che giá trị nhạy cảm nhưng vẫn cho truy vấn</td><td><b>Dynamic data masking (DDM)</b></td><td>Warehouse, SQL analytics endpoint</td><td>Không phải biện pháp bảo mật đầy đủ; có thể suy luận giá trị bằng truy vấn khoảng</td></tr>
+    <tr><td>Chặn rò rỉ qua xuất, chia sẻ, phân loại thông tin</td><td><b>Sensitivity label</b> (Purview)</td><td>Item Fabric/Power BI</td><td>Cần quyền sửa item và license phù hợp</td></tr>
+    <tr><td>Giúp người dùng tìm nội dung đáng tin</td><td><b>Endorsement</b></td><td>Item Fabric/Power BI</td><td>Là nhãn tin cậy, không phải kiểm soát truy cập</td></tr>
+  </table></div>
+
+  <p class="note">Các dòng RLS, DDM, OneLake role đã đối chiếu Learn (các trang ở mục 3.3 đến 3.5 và phần Đi sâu). Các dòng CLS bằng GRANT/DENY trên cột và OLS ở semantic model là <span class="u">kiến thức nền, chưa mở trang column-level-security và OLS</span>.</p>
+
+  <h3>3.3 Row-level security và column-level security trong Warehouse</h3>
+  <p>RLS dùng <b>inline table-valued function</b> làm security predicate, rồi <b>security policy</b> gắn predicate vào bảng. Ví dụ rút gọn theo trang Learn (cần <code>SCHEMABINDING</code>): <span class="v">đã đối chiếu Learn</span> (chưa chạy thử trên workspace của bạn)</p>
+<pre><code>CREATE SCHEMA Security;
+GO
+CREATE FUNCTION Security.tvf_securitypredicate(@SalesRep AS nvarchar(50))
+    RETURNS TABLE
+WITH SCHEMABINDING
+AS
+    RETURN SELECT 1 AS tvf_securitypredicate_result
+WHERE @SalesRep = USER_NAME() OR USER_NAME() = 'manager@contoso.com';
+GO
+CREATE SECURITY POLICY SalesFilter
+ADD FILTER PREDICATE Security.tvf_securitypredicate(SalesRep)
+ON sales.Orders
+WITH (STATE = ON);
+GO</code></pre>
+  <ul>
+    <li>Filter predicate lọc <b>im lặng</b>: ứng dụng không biết có dòng bị loại. Áp dụng cho <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>; <code>INSERT</code> vẫn được, dù dòng sẽ bị lọc ở lần đọc sau.</li>
+    <li>Muốn sửa hàm predicate phải <b>DROP SECURITY POLICY</b> trước, rồi ALTER FUNCTION, rồi tạo lại policy (do schema binding).</li>
+    <li>Security policy áp cho <b>mọi người dùng, kể cả dbo</b>. Muốn Admin/Member/Contributor thấy mọi dòng thì phải viết điều kiện đó vào predicate.</li>
+    <li>Cần quyền <code>ALTER ANY SECURITY POLICY</code> và <code>ALTER</code> trên schema để tạo policy.</li>
+    <li><b>Direct Lake và RLS T-SQL:</b> truy vấn Power BI ở chế độ Direct Lake trên warehouse <b>fallback sang DirectQuery</b> để tuân RLS. Tương tự, nếu có bảo mật định nghĩa trên SQL analytics endpoint, truy vấn của báo cáo trên đó tự fallback sang DirectQuery. <span class="v">đã đối chiếu Learn</span></li>
+  </ul>
+
+  <h3>3.4 Dynamic data masking</h3>
+  <div class="tw"><table>
+    <tr><th>Hàm mask</th><th>Kết quả</th><th>Cú pháp mẫu</th></tr>
+    <tr><td><code>default()</code></td><td>Che toàn bộ theo kiểu dữ liệu (chuỗi thành XXXX, số thành 0, ngày thành 1900-01-01...)</td><td><code>ALTER COLUMN Gender ADD MASKED WITH (FUNCTION = 'default()')</code></td></tr>
+    <tr><td><code>email()</code></td><td>Giữ chữ đầu và hậu tố .com, dạng <code>aXXX@XXXX.com</code></td><td><code>ALTER COLUMN Email ADD MASKED WITH (FUNCTION = 'email()')</code></td></tr>
+    <tr><td><code>random(a, b)</code></td><td>Thay giá trị số bằng số ngẫu nhiên trong khoảng</td><td><code>ALTER COLUMN [Month] ADD MASKED WITH (FUNCTION = 'random(1, 12)')</code></td></tr>
+    <tr><td><code>partial(prefix, padding, suffix)</code> (custom string)</td><td>Giữ đầu/cuối, chèn chuỗi đệm giữa</td><td><code>ALTER COLUMN [Phone Number] ADD MASKED WITH (FUNCTION = 'partial(1,"XXXXXXX",0)')</code></td></tr>
+  </table></div>
+  <ul>
+    <li><b>Ai thấy dữ liệu thật:</b> thành viên role Admin, Member, Contributor của workspace hoặc người có quyền nâng cao trên Warehouse (có <code>CONTROL</code>) thấy dữ liệu gốc mặc định. Người khác thấy dữ liệu đã che, trừ khi được cấp <code>UNMASK</code> trên cột. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Quyền: thêm, đổi, bỏ mask cần <code>ALTER ANY MASK</code> và <code>ALTER</code> trên bảng; xem dữ liệu đã che cần <code>SELECT</code>; xem dữ liệu gốc cần <code>UNMASK</code> trên cột hoặc <code>CONTROL</code> trên database. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Learn cảnh báo: DDM <b>không ngăn</b> người có quyền truy vấn suy ra giá trị (ví dụ lọc <code>Salary &gt; 99999 AND Salary &lt; 100001</code>). Hãy dùng cùng CLS, RLS và quyền chi tiết. <span class="v">đã đối chiếu Learn</span></li>
+  </ul>
+
+  <h3>3.5 Sensitivity label và endorsement</h3>
+  <ul>
+    <li><b>Sensitivity label</b> (Microsoft Purview Information Protection) gắn lên item để phân loại và bảo vệ nội dung nhạy cảm. Điều kiện để gắn: license Power BI Pro hoặc Premium Per User và quyền Edit trên item; nhãn bị xám nghĩa là bạn không có quyền dùng nhãn đó. Gắn từ menu ở tiêu đề item hoặc trong phần settings của item. <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Endorsement</b> có ba huy hiệu: <b>Promoted</b> (người có quyền ghi trên item tự đặt), <b>Certified</b> (chỉ người được Fabric admin chỉ định mới chứng nhận; ai cũng có thể yêu cầu; do admin bật), <b>Master data</b> (chỉ item chứa dữ liệu như lakehouse, semantic model; chỉ người được admin chỉ định). Dashboard Power BI không thể promote hoặc certify. Việc bật Certified có thể ủy quyền cho domain admin. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Audit: dùng <b>Fabric audit log</b> cho hoạt động điều khiển (đổi quyền, tạo shortcut, chia sẻ), và <b>OneLake diagnostics</b> để ghi truy cập dữ liệu qua OneLake API. <span class="v">đã đối chiếu Learn</span></li>
+  </ul>
+
+  <div class="box ex"><strong class="k">Ví dụ</strong>
+    <p>Phòng Sales cần xem báo cáo, mỗi nhân viên chỉ thấy đơn của mình, quản lý thấy cả khu vực, số điện thoại khách phải bị che. Thiết kế: nhân viên không có vai trò workspace, chỉ được chia sẻ report (item permission); RLS lọc theo <code>SalesRep</code>; DDM <code>partial()</code> che số điện thoại; người quản lý được thêm vào điều kiện của predicate. Nếu report dùng Direct Lake, cần thêm quyền đọc dữ liệu hoặc đổi danh tính nguồn dữ liệu (theo trang permission model).</p></div>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Cấp Contributor "cho tiện"</b> trong khi chỉ cần xem: sai nguyên tắc tối thiểu. Viewer hoặc item share thường đúng hơn.</li>
+      <li>Chia sẻ item (Read) <b>không cho đọc dữ liệu SQL/OneLake</b>; muốn đọc phải cấp thêm ReadData/ReadAll hoặc quyền compute.</li>
+      <li><b>RLS đặt ở semantic model (DAX) không bảo vệ</b> người truy vấn SQL endpoint trực tiếp; <b>RLS T-SQL không bảo vệ</b> người đọc thẳng OneLake bằng Spark. Phải khớp cơ chế với đường truy cập.</li>
+      <li><b>Admin, Member, Contributor không bị OneLake security role giới hạn</b> (họ đã có toàn quyền dữ liệu); và họ thấy dữ liệu chưa che trong DDM. Muốn người dùng bị giới hạn thật, đừng cho họ các vai trò này.</li>
+      <li>DDM không phải "bảo mật": đáp án "dùng DDM để ngăn nhân viên A đọc lương" thường sai; dùng CLS hoặc RLS.</li>
+      <li>Certified khác Promoted: tự mình không certify được, chỉ reviewer do admin chỉ định.</li>
+    </ul></div>
+
+  <h3 class="deeph">Đi sâu: OneLake security và truy cập qua shortcut <span class="v">đã đối chiếu Learn</span> (trang Learn 29/09/2026)</h3>
+  <ul>
+    <li><b>Hai mặt phẳng:</b> <i>control plane</i> (làm gì với item: tạo, cấu hình, chia sẻ; đặt bằng workspace role và item permission) và <i>data plane</i> (thấy dữ liệu nào; đặt bằng OneLake security, tới mức thư mục, bảng, schema, dòng, cột).</li>
+    <li>Một <b>OneLake security role</b> gồm: permission (Read hoặc ReadWrite), type (chỉ Grant), data in role (bảng/thư mục/schema, kèm RLS và CLS), members (user, group, danh tính không phải người). Admin và Member có thể tạo role.</li>
+    <li>Mọi lakehouse có role <b>DefaultReader</b>, cho người có quyền ReadAll truy cập dữ liệu lakehouse; có thể sửa hoặc xóa để gỡ quyền đó.</li>
+    <li><b>Truy cập qua SQL analytics endpoint</b> phụ thuộc chế độ (delegated hoặc user identity); tùy chế độ mà cần quyền SQL hay ReadData. Chi tiết từng chế độ chưa đọc.</li>
+    <li>Shortcut: bảo mật thư mục của OneLake áp dụng theo role định nghĩa ở lakehouse chứa dữ liệu. Dùng shortcut với OneLake security cần bật tenant setting "Users can access data stored in OneLake with apps external to Fabric".</li>
+    <li>Mã hóa: dữ liệu OneLake mã hóa khi lưu bằng khóa do Microsoft quản lý theo mặc định, có thể dùng khóa do khách hàng quản lý (customer-managed keys); truyền tải dùng tối thiểu TLS 1.2. Phần khóa và mã hóa của SBI theo IS 21 và IS 22.</li>
+    <li>Tính năng enforce OneLake security trong engine bên thứ ba (authorized engines) đang preview.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> một analyst có vai trò Viewer, muốn chỉ đọc bảng <code>Orders</code> và cột không chứa PII trong lakehouse bằng Spark. Cơ chế nào đáp ứng, và vì sao RLS T-SQL không đủ?</p>
+</section>

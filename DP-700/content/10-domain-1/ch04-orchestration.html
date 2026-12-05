@@ -1,0 +1,99 @@
+<section class="ch" id="ch4">
+  <span class="tag">Domain 1 · Orchestration</span>
+  <h2 class="t">4. Orchestration: pipeline, notebook, Dataflow Gen2</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-700, trang cập nhật 30/11/2026):</b>
+    <ul><li>Choose between a pipeline and a notebook</li>
+    <li>Design and implement schedules and event-based triggers</li>
+    <li>Implement orchestration patterns with notebooks and pipelines, including parameters and dynamic expressions</li></ul></div>
+
+  <p><b>Orchestration</b> là việc điều phối thứ tự, điều kiện, lịch chạy và truyền tham số giữa các bước xử lý dữ liệu. Trong Fabric, <b>pipeline</b> là "nhạc trưởng": nó gọi các activity (copy, notebook, dataflow, stored procedure, gọi pipeline khác...) theo luồng có điều kiện. <b>Notebook</b> và <b>Dataflow Gen2</b> chủ yếu là nơi <i>làm việc biến đổi</i>, nhưng notebook cũng có thể tự gọi notebook khác. Câu hỏi thi thường là: dùng cái nào cho việc nào, và truyền tham số ra sao.</p>
+
+  <h3>4.1 Bảng quyết định: Dataflow Gen2 vs pipeline vs notebook</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Pipeline (copy activity, Copy job)</th><th>Dataflow Gen2</th><th>Notebook (Spark)</th></tr>
+    <tr><td>Vai trò chính</td><td>Di chuyển dữ liệu và điều phối</td><td>Biến đổi dữ liệu kiểu Power Query</td><td>Biến đổi, xử lý phức tạp bằng mã</td></tr>
+    <tr><td>Viết mã?</td><td>Không hoặc ít</td><td>Không hoặc ít (ngôn ngữ M)</td><td>Có (PySpark, Scala, Spark SQL, R)</td></tr>
+    <tr><td>Kỹ năng đội</td><td>ETL, SQL, JSON</td><td>Power Query, M, SQL; hợp analyst</td><td>Python/Spark; hợp data engineer</td></tr>
+    <tr><td>Khối lượng dữ liệu</td><td>Thấp tới cao, mở rộng tốt (ingest quy mô lớn)</td><td>Thấp tới cao theo bảng Learn; khi dữ liệu rất lớn nên đo thử trước khi chọn</td><td>Thấp tới cao, phân tán</td></tr>
+    <tr><td>Độ phức tạp biến đổi</td><td>Thấp: đổi kiểu, map cột, gộp/tách file, làm phẳng</td><td>Thấp tới cao (hàng trăm hàm biến đổi)</td><td>Thấp tới cao, dùng thư viện mã nguồn mở</td></tr>
+    <tr><td>Chọn khi</td><td>Chép dữ liệu thô từ nhiều nguồn vào lakehouse/warehouse; cần điều phối nhiều bước</td><td>Đội quen Power Query, dữ liệu vừa phải, muốn giao diện trực quan, ghi nhiều đích</td><td>Logic phức tạp, dữ liệu lớn, cần thư viện, kiểm thử mã, xử lý không cấu trúc</td></tr>
+    <tr><td>Không chọn khi</td><td>Cần biến đổi phức tạp (dùng notebook/dataflow rồi gọi từ pipeline)</td><td>Cần xử lý rất lớn hoặc logic khó diễn đạt bằng M</td><td>Đội không có kỹ năng mã; việc chỉ là chép dữ liệu</td></tr>
+  </table></div>
+  <p class="note">Các tiêu chí lấy từ decision guide của Learn (cập nhật 02/09/2026): pipeline copy activity phù hợp ingest quy mô lớn, no-code/low-code; Dataflow Gen2 hợp người dùng Power Query với dữ liệu từ thấp tới trung bình theo kịch bản mẫu; Spark cho logic phức tạp bằng mã; <b>Copy job</b> hợp với incremental copy, replication, và có wizard (ví dụ nguồn có CDC); <b>Eventstream</b> cho dữ liệu sự kiện. <span class="v">đã đối chiếu Learn</span> Đây là hướng dẫn chọn, không phải quy tắc cứng: đề thi sẽ cho ràng buộc (kỹ năng đội, khối lượng, nguồn) để bạn lập luận.</p>
+
+  <h3>4.2 Pipeline hay notebook để điều phối?</h3>
+  <p>Study guide có mục "Choose between a pipeline and a notebook". Cách nghĩ ngắn gọn:</p>
+  <div class="tw"><table>
+    <tr><th>Cần</th><th>Chọn</th><th>Vì sao</th></tr>
+    <tr><td>Nhiều bước khác loại (copy, rồi notebook, rồi gửi mail khi lỗi), nhánh điều kiện, lặp qua danh sách, retry, timeout</td><td>Pipeline</td><td>Có activity điều khiển luồng (If, ForEach, Until, Switch...), tham số, lịch, trigger sự kiện. <span class="u">kiến thức nền</span></td></tr>
+    <tr><td>Logic biến đổi dữ liệu lớn, tính toán phức tạp</td><td>Notebook (gọi từ pipeline)</td><td>Spark phân tán; mã kiểm thử được</td></tr>
+    <tr><td>Chỉ chạy một chuỗi notebook phụ thuộc nhau, không cần activity khác</td><td>Notebook gọi notebook (<code>notebookutils.notebook.run</code> hoặc <code>runMultiple</code>) <span class="u">kiến thức nền, tên API chưa đối chiếu</span></td><td>Gọn, dùng chung session Spark</td></tr>
+    <tr><td>Chép dữ liệu thô từ nguồn đa dạng</td><td>Pipeline copy activity hoặc Copy job</td><td>Connector dựng sẵn, không cần mã</td></tr>
+  </table></div>
+
+  <h3>4.3 Schedule và event-based trigger</h3>
+  <ul>
+    <li>Pipeline chạy theo ba cách: <b>on-demand</b>, <b>scheduled</b>, <b>event-based</b>. <span class="v">đã đối chiếu Learn</span> (trang pipeline-runs, 29/09/2026)</li>
+    <li><b>Schedule:</b> đặt tần suất, <b>ngày bắt đầu và ngày kết thúc bắt buộc</b>, múi giờ; không có lịch mở vô hạn (muốn chạy lâu dài, đặt ngày kết thúc rất xa). Một pipeline có thể có <b>nhiều lịch</b> (tối đa 20). Lịch có thể truyền <b>giá trị tham số</b> (nhập trực tiếp, hoặc lấy từ variable library); tên tham số trong lịch phải <b>khớp chính xác</b> tham số của pipeline, tên không khớp bị bỏ qua khi chạy. <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Interval-based schedule</b> (preview): khoảng chạy cố định, không chồng lấn, có tham số Window start time và Window end time; chưa hỗ trợ time slice monitoring và backfill; không enable/disable/sửa được, muốn đổi phải xóa tạo lại. <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Failure notification:</b> email khi <b>lần chạy theo lịch</b> lỗi; <b>không gửi cho chạy on-demand</b>. <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Event trigger:</b> dựa trên Fabric eventstream và Data Activator (item Reflex). Có thể nghe sự kiện tệp (ví dụ file đến trong OneLake hay Azure Blob), job event, workspace event. Tạo bằng nút Trigger trên pipeline canvas; lọc theo trường Subject (tên thư mục, tên tệp, loại tệp, container). <span class="v">đã đối chiếu Learn</span></li>
+    <li>Lấy tên tệp từ sự kiện trong biểu thức: <code>@pipeline()?.TriggerEvent?.FileName</code>. Dấu <code>?</code> giúp xử lý NULL khi bạn chạy thử thủ công (lúc đó tham số trigger không có giá trị). <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Run conditions</b> (preview) cho phép pipeline chờ pipeline thượng nguồn, dữ liệu cần thiết hoặc khoảng thời gian đã phủ trước khi chạy activity; chúng bổ sung cho lịch và trigger, không thay thế. <span class="v">đã đối chiếu Learn</span> (chi tiết chưa đọc)</li>
+  </ul>
+
+  <h3>4.4 Bảng quyết định: schedule hay event trigger?</h3>
+  <div class="tw"><table>
+    <tr><th>Yêu cầu</th><th>Chọn</th><th>Không chọn khi</th></tr>
+    <tr><td>Nạp theo giờ giấc cố định (mỗi đêm 02:00)</td><td>Schedule</td><td>Dữ liệu đến bất thường, cần xử lý ngay khi đến</td></tr>
+    <tr><td>Xử lý ngay khi có tệp mới</td><td>Storage event trigger</td><td>Nhiều tệp nhỏ đến dày đặc mà bạn muốn gom lô (cân nhắc schedule hoặc gom ở bước sau). <span class="u">kiến thức nền</span></td></tr>
+    <tr><td>Chạy sau khi pipeline khác xong</td><td>Gọi bằng activity Invoke pipeline, hoặc job event/run condition</td><td>Hai pipeline độc lập không liên quan</td></tr>
+  </table></div>
+
+  <h3>4.5 Tham số và dynamic expression</h3>
+  <ul>
+    <li><b>Parameter</b> của pipeline khai báo ở cấp pipeline và đọc bằng <code>@pipeline().parameters.TenThamSo</code>. <span class="u">kiến thức nền, cú pháp chuẩn của Data Factory, chưa mở trang parameters</span></li>
+    <li><b>Dynamic expression</b> bắt đầu bằng <code>@</code>, dùng các hàm như <code>concat</code>, <code>formatDateTime</code>, <code>utcNow</code>, và lấy đầu ra activity bằng <code>@activity('Ten').output</code>. <span class="u">kiến thức nền</span></li>
+    <li><b>Notebook</b> nhận tham số qua <b>parameter cell</b>: đánh dấu một cell chứa giá trị mặc định là "parameter cell", activity Notebook trong pipeline ghi đè giá trị đó khi chạy. <span class="u">kiến thức nền, chưa đối chiếu Learn</span></li>
+    <li>Trả giá trị ngược từ notebook về pipeline bằng lệnh thoát có giá trị (<code>notebookutils.notebook.exit</code>); pipeline đọc ở <code>@activity('Notebook1').output.result.exitValue</code>. <span class="u">kiến thức nền, tên API và đường dẫn đầu ra chưa đối chiếu, hãy kiểm tra trước khi dùng</span></li>
+    <li><b>Variable library</b>: lưu giá trị theo môi trường để tham số hóa (ví dụ tên workspace, đường dẫn nguồn) và đi theo deployment pipeline sang các stage. <span class="v">đã đối chiếu Learn</span> (Variable Library xuất hiện trong danh sách item hỗ trợ Git và deployment pipeline, và làm nguồn giá trị tham số khi đặt lịch)</li>
+  </ul>
+
+  <h3>4.6 Ví dụ code ngắn (chưa chạy thử)</h3>
+<pre><code># Cell đầu của notebook, đánh dấu là "parameter cell" (giả định)
+load_date = "2025-01-01"   # pipeline sẽ ghi đè giá trị này
+source_path = "Files/raw/orders"
+
+# Cell sau: dùng tham số
+df = spark.read.format("parquet").load(f"{source_path}/{load_date}")
+print(df.count())</code></pre>
+<pre><code># Biểu thức trong pipeline (dạng dynamic content)
+@pipeline().parameters.LoadDate
+@concat('Files/raw/orders/', pipeline().parameters.LoadDate)
+@pipeline()?.TriggerEvent?.FileName</code></pre>
+
+  <div class="box ex"><strong class="k">Ví dụ</strong>
+    <p>Mỗi đêm cần nạp đơn hàng của ngày hôm trước. Pipeline có tham số <code>LoadDate</code>; lịch 02:00 truyền giá trị (hoặc pipeline tự tính <code>formatDateTime(addDays(utcNow(), -1), 'yyyy-MM-dd')</code>). Bước 1: copy activity chép tệp từ nguồn vào <code>Files/raw</code>. Bước 2: activity Notebook nhận <code>LoadDate</code>, làm sạch và ghi bảng Delta. Bước 3 (nhánh lỗi): gửi email thông báo. Nếu tệp đến không đều, thay lịch bằng storage event trigger và đọc tên tệp qua trigger parameter.</p></div>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li>Đề cho "chép dữ liệu thô quy mô lớn, không có kỹ năng Spark": <b>pipeline copy activity</b>, không phải notebook.</li>
+      <li>Đề cho "đội quen Power Query, dữ liệu vừa phải, muốn giao diện trực quan, nhiều đích": <b>Dataflow Gen2</b>.</li>
+      <li>"Logic phức tạp, dữ liệu lớn, cần thư viện Python": <b>notebook</b>.</li>
+      <li>Nguồn có CDC và muốn incremental qua wizard: <b>Copy job</b> (theo kịch bản của decision guide).</li>
+      <li>Lịch pipeline <b>bắt buộc có ngày kết thúc</b>; tên tham số trong lịch phải khớp; thông báo lỗi lịch không áp cho chạy thủ công.</li>
+      <li>Chạy thử pipeline bằng tay với biểu thức trigger parameter không có <code>?</code> có thể lỗi vì giá trị rỗng.</li>
+      <li>Pipeline là điều phối; đừng chọn pipeline cho việc biến đổi nặng chỉ vì "nó có lịch".</li>
+    </ul></div>
+
+  <h3 class="deeph">Đi sâu: thiết kế luồng điều phối đáng tin <span class="u">phần lớn kiến thức nền; mục lịch và trigger đã đối chiếu Learn</span></h3>
+  <ul>
+    <li><b>Idempotent:</b> thiết kế để chạy lại cùng tham số cho cùng kết quả (ghi đè theo phân vùng ngày, hoặc MERGE theo khóa), vì retry và chạy lại là chuyện thường. Điều này nối sang ch05 về loading pattern.</li>
+    <li><b>Tách cấu hình khỏi logic:</b> đường dẫn, tên bảng, ngày chạy là tham số; giá trị theo môi trường để trong Variable Library để deployment pipeline đổi theo stage (nối với ch02).</li>
+    <li><b>Điều khiển luồng:</b> activity If Condition, ForEach, Until, Switch, Invoke pipeline (nên đối chiếu danh sách activity hiện hành trên Learn). Đường lỗi (on failure) để gửi thông báo, đường hoàn tất để dọn dẹp.</li>
+    <li><b>Spark trong orchestration:</b> mỗi lần pipeline gọi notebook có thể mở session Spark; session mở chậm khi dùng custom pool (ch01). High concurrency mode cho phép chia sẻ session giữa nhiều notebook. Maximum job lifetime ở workspace settings cắt job chạy quá hạn, kể cả notebook chạy từ pipeline. <span class="v">đã đối chiếu Learn</span> (trang workspace settings)</li>
+    <li><b>Event trigger là item Reflex</b> nằm trong workspace, có thể xem ở danh sách item hoặc menu Triggers của pipeline. Khi dùng nhiều môi trường, nhớ triển khai trigger tương ứng (chưa đối chiếu hỗ trợ ALM cho từng loại trigger).</li>
+    <li><b>Giám sát:</b> theo dõi lần chạy ở Monitoring hub (ch09). Lỗi lịch có email, lỗi trigger sự kiện cần cảnh báo riêng.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> một pipeline nạp theo lịch lúc 02:00 đôi khi chạy hai lần do retry. Cần thay đổi gì ở notebook để kết quả không bị trùng?</p>
+</section>

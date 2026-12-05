@@ -1,0 +1,78 @@
+<section class="ch" id="ch2">
+  <span class="tag">Domain 1 · Vòng đời (ALM)</span>
+  <h2 class="t">2. Vòng đời giải pháp: Git, database project, deployment pipeline</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-700, trang cập nhật 30/11/2026):</b>
+    <ul><li>Configure version control</li>
+    <li>Implement database projects</li>
+    <li>Create and configure deployment pipelines</li></ul></div>
+
+  <p><b>Lifecycle management (ALM)</b> trong Fabric là cách đưa thay đổi từ phát triển qua kiểm thử đến sản xuất có kiểm soát. Có ba công cụ, mỗi cái giải một việc khác nhau: <b>Git integration</b> (lưu và quản lý phiên bản định nghĩa item), <b>database project</b> (quản lý schema Warehouse như mã nguồn), <b>deployment pipeline</b> (đưa nội dung qua các stage Dev, Test, Prod). Chúng bổ sung cho nhau, không thay thế nhau.</p>
+
+  <h3>2.1 Git integration</h3>
+  <ul>
+    <li>Tích hợp ở <b>mức workspace</b>: bạn kết nối một workspace với một nhánh của repo; cấu trúc workspace, kể cả thư mục con, được giữ trong repo. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Provider hỗ trợ: <b>Azure DevOps</b> và <b>GitHub</b>, <b>GitHub Enterprise</b> (chỉ bản cloud). <span class="v">đã đối chiếu Learn</span></li>
+    <li>Git lưu <b>định nghĩa item</b> (mã, metadata), <b>không lưu dữ liệu</b>. Item chưa được hỗ trợ vẫn kết nối được, nhưng bị bỏ qua: không lưu, không đồng bộ, không bị xóa. <span class="v">đã đối chiếu Learn</span> (ý định nghĩa không phải dữ liệu: <span class="u">kiến thức nền</span>)</li>
+    <li>Item có hỗ trợ gồm notebook, lakehouse (định nghĩa), pipeline, Dataflow Gen2, warehouse, eventhouse, eventstream, report, semantic model, environment, Variable Library... một số ở trạng thái preview; danh sách đổi nhanh nên mở lại trang trước khi thi. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Quyền: thao tác được hay không phụ thuộc quyền ở cả workspace và repo. <span class="v">đã đối chiếu Learn</span> (chi tiết chưa đọc)</li>
+    <li>Quy trình làm việc điển hình: mỗi lập trình viên có workspace riêng gắn với nhánh riêng, commit rồi mở pull request vào nhánh chính, workspace chính cập nhật từ nhánh chính. <span class="u">kiến thức nền, chưa đối chiếu trang manage-branches</span></li>
+  </ul>
+
+  <h3>2.2 Database project (Warehouse)</h3>
+  <p>Database project xem schema của Warehouse như mã nguồn: các tệp <code>.sql</code> cho bảng, view, hàm, được <b>build thành tệp dacpac</b> rồi <b>publish</b> vào warehouse; việc publish so sánh project với warehouse thực tế và chạy script để hai bên khớp nhau. <span class="v">đã đối chiếu Learn</span> (trang cập nhật 01/10/2026; tính năng này đang <b>preview</b>)</p>
+  <ul>
+    <li>Chỉ hỗ trợ project kiểu <b>SDK-style</b>, nền tảng đích là "Synapse Data Warehouse in Microsoft Fabric". Công cụ: VS Code với hai extension (SQL Database Projects, SQL Server mssql) và .NET SDK. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Có thể tạo project mới hoặc <b>trích từ warehouse hiện có</b>. Dùng <b>publish profile</b> (<code>.publish.xml</code>) cho từng môi trường. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Lần đầu nên chọn <b>Generate Script</b> để rà T-SQL trước, vì bước này không thay đổi warehouse đích. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Tùy chọn triển khai cần thuộc: <code>BlockOnPossibleDataLoss</code> (nên đặt <code>True</code> ở production), <code>DropObjectsNotInSource</code> (chỉ dùng ở dev/test, ở production có thể xóa đối tượng quan trọng), script <b>pre-deployment</b> và <b>post-deployment</b> (nên idempotent). <span class="v">đã đối chiếu Learn</span></li>
+  </ul>
+
+  <h3>2.3 Deployment pipeline</h3>
+  <ul>
+    <li>Gồm <b>từ 2 đến 10 stage</b>; mặc định 3: Development, Test, Production. Khi deploy, Fabric <b>sao chép nội dung</b> từ stage nguồn sang stage đích. Cần chọn ít nhất một item. <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Pairing</b> (ghép cặp): item ở stage này được liên kết với item cùng loại ở stage kế tiếp. Item đã ghép cặp thì bị <b>ghi đè</b> khi deploy, kể cả khi đã đổi tên. Item <b>chưa ghép cặp</b>, dù giống tên, loại và thư mục, sẽ <b>không ghi đè</b> mà tạo bản sao mới rồi ghép cặp. Item thêm sau khi gán workspace vào pipeline không tự ghép cặp. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Item không có ở nguồn thì giữ nguyên ở đích. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Có thể tự động hóa bằng REST API của deployment pipelines. <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Deployment rules</b> (đổi data source, tham số theo stage) và <b>Variable Library</b> (giá trị theo môi trường) là cách tách cấu hình khỏi nội dung. Chi tiết loại rule và item nào hỗ trợ rule <span class="u">kiến thức nền, chưa đối chiếu Learn</span></li>
+    <li><b>Deployment plan</b> (preview) cho phép gắn thứ tự và hành động trước/sau khi deploy một item; mặc định deployment pipeline dùng lineage để suy ra thứ tự phụ thuộc. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Ghi chú về semantic model: từ 12/02/2026, deployment pipeline ngừng hỗ trợ semantic model chưa nâng lên Enhanced Metadata. <span class="v">đã đối chiếu Learn</span></li>
+  </ul>
+
+  <h3>2.4 Bảng quyết định: dùng công cụ ALM nào</h3>
+  <div class="tw"><table>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao</th><th>Không chọn khi</th></tr>
+    <tr><td>Muốn lịch sử thay đổi, quay lui, review mã, làm việc nhiều người trên notebook/pipeline</td><td><b>Git integration</b></td><td>Mỗi commit là một phiên bản định nghĩa item; có nhánh và pull request</td><td>Chỉ cần đẩy nội dung giữa các môi trường mà không cần lịch sử</td></tr>
+    <tr><td>Đưa nội dung Dev &rarr; Test &rarr; Prod, so sánh giữa stage, đổi cấu hình theo stage</td><td><b>Deployment pipeline</b></td><td>Có stage, ghép cặp, rule theo môi trường, giao diện so sánh</td><td>Cần review mã bằng pull request (đó là việc của Git)</td></tr>
+    <tr><td>Thay đổi schema Warehouse có kiểm soát, chạy CI/CD, cần script idempotent</td><td><b>Database project</b> + publish bằng dacpac</td><td>Schema là mã; build kiểm lỗi trước khi publish; có profile cho từng môi trường</td><td>Cần nhanh một thay đổi nhỏ ở môi trường thử, hoặc tính năng còn preview không đáp ứng chính sách sản xuất</td></tr>
+    <tr><td>Muốn CI/CD tự động từ repo</td><td>Git + pipeline CI (Azure DevOps/GitHub Actions) gọi API deploy</td><td>Nhánh chính trong Git là nguồn sự thật, API triển khai</td><td>Đội nhỏ, thủ công vẫn đủ</td></tr>
+  </table></div>
+
+  <div class="box ex"><strong class="k">Ví dụ</strong>
+    <p>Đội có ba workspace Dev, Test, Prod và một Warehouse. Cách làm hợp lý: workspace Dev nối Git (nhánh <code>main</code>); thay đổi schema viết trong database project, build ra dacpac, publish vào Dev bằng profile Dev; nội dung (notebook, pipeline, report) đi từ Dev sang Test bằng deployment pipeline; trước khi lên Prod, chạy Generate Script để review. Rule hoặc Variable Library đổi connection từ nguồn thử sang nguồn thật theo stage.</p></div>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Git không lưu dữ liệu</b> và deployment pipeline không là kho lịch sử phiên bản. Hai thứ này khác nhau; đáp án "dùng deployment pipeline để có lịch sử commit" là sai.</li>
+      <li><b>Ghép cặp theo tên là sai</b>: item trùng tên nhưng chưa ghép cặp sẽ bị nhân đôi chứ không ghi đè.</li>
+      <li>Database project cho Warehouse chỉ hỗ trợ <b>SDK-style</b>; đặt <code>DropObjectsNotInSource</code> ở production là rủi ro.</li>
+      <li>"Sửa trực tiếp ở Prod cho nhanh" gần như luôn là đáp án sai; thay đổi phải đi qua pipeline hoặc Git.</li>
+      <li>Triển khai thay đổi lên môi trường thật còn phải theo quy trình change của tổ chức (với SBI: IS 13 Change Management Policy).</li>
+    </ul></div>
+
+  <h3>2.5 Ví dụ code ngắn (chưa chạy thử)</h3>
+  <p>Script <b>post-deployment</b> idempotent: chỉ thêm dòng tham chiếu nếu chưa có. Cú pháp T-SQL chuẩn, giả định bảng <code>dbo.Region</code> đã có trong project; chưa chạy thử trên Warehouse.</p>
+<pre><code>-- post-deployment: nạp dữ liệu tham chiếu, chạy lại nhiều lần vẫn an toàn
+IF NOT EXISTS (SELECT 1 FROM dbo.Region WHERE RegionCode = 'APAC')
+    INSERT INTO dbo.Region (RegionCode, RegionName) VALUES ('APAC', 'Asia Pacific');</code></pre>
+
+  <h3 class="deeph">Đi sâu: từ Git đến Prod, những chỗ dễ lỗi <span class="v">đã đối chiếu Learn</span> (phần quy trình đề xuất là <span class="u">kiến thức nền</span>)</h3>
+  <ul>
+    <li><b>Hai trục khác nhau:</b> Git trả lời "ai đổi gì, khi nào" (nguồn sự thật cho mã); deployment pipeline trả lời "bản nào đang ở môi trường nào". Một thiết kế thường dùng cả hai: Git cho Dev, deployment pipeline cho các stage sau.</li>
+    <li><b>Dữ liệu không đi theo:</b> deploy hoặc commit chuyển <b>định nghĩa</b> item; bảng dữ liệu trong lakehouse ở stage đích do pipeline nạp dữ liệu của chính stage đó tạo ra. Vì vậy mỗi môi trường cần bước nạp dữ liệu riêng. <span class="u">kiến thức nền cho phần này; Learn có nêu lakehouse "what is tracked"</span></li>
+    <li><b>Warehouse có hai đường ALM:</b> deployment pipeline/Git integration (trang đề cập tới hỗ trợ cho Warehouse) và database project/dacpac. Dùng đường thứ hai khi cần kiểm soát schema chặt chẽ, xem script T-SQL trước khi áp dụng.</li>
+    <li><b>Publish profile</b> giữ tùy chọn khác nhau cho từng môi trường (dev, test, acceptance, production). Đặt chặn mất dữ liệu ở production và nới ở dev.</li>
+    <li><b>Network security và CI/CD:</b> Learn có nhắc workspace-level network security tích hợp với CI/CD; nếu đề hỏi bảo mật mạng cho Git integration thì đây là hướng cần đọc thêm (chưa đọc chi tiết).</li>
+    <li><b>Tính chất preview:</b> giao diện deployment pipeline mới, database project cho Warehouse, nhiều item (ví dụ ML experiment/model, một số semantic model) đang preview tại thời điểm đối chiếu. Đề có thể hỏi nhưng "most questions cover GA" theo study guide.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> một notebook sửa ở Dev, vì sao sau khi deploy sang Test nó không ghi đè notebook cùng tên đã có sẵn ở Test? (gợi ý: pairing)</p>
+</section>

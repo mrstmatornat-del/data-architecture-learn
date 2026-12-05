@@ -1,0 +1,52 @@
+<header class="hero">
+  <h1>Ôn tập DP-700 theo chương</h1>
+  <p class="lead">Bộ tài liệu tiếng Việt cho đội ôn thi Microsoft DP-700 (Fabric Data Engineer Associate). Mỗi domain là một mục riêng ở thanh trái, gồm các chương có hình, ví dụ, bẫy thi và phần "Đi sâu". Thuật ngữ giữ tiếng Anh vì đề thi bằng tiếng Anh.</p>
+</header>
+<section class="ch" id="tong-quan">
+  <span class="tag">Mở đầu</span>
+  <h2 class="t">Tổng quan kỳ thi</h2>
+  <div class="box"><strong class="k">Ngày đối chiếu: 06/12/2026</strong>Thông tin kỳ thi dưới đây lấy từ trang
+    <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-700">study guide DP-700</a>
+    (metadata ghi cập nhật 30/11/2026) và trang
+    <a href="https://learn.microsoft.com/en-us/credentials/certifications/exams/dp-700/">chứng chỉ Fabric Data Engineer Associate</a>
+    (ghi "Last Updated 10/19/2026"). Phần đã đọc không có dòng "skills measured as of" bằng chữ. Đề cương và tính năng Fabric đổi nhanh, hãy mở lại hai trang này trước khi thi. <span class="v">đã đối chiếu Learn</span></div>
+  <ul>
+    <li>Chứng chỉ: Microsoft Certified: Fabric Data Engineer Associate. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Thời lượng: 100 phút; điểm đạt: <b>700</b> (thang điểm của Microsoft). Kỳ thi có người coi thi và có thể có phần tương tác. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Số câu hỏi: hai trang đã đọc không nêu. Xem exam sandbox trên trang kỳ thi để làm quen giao diện.</li>
+    <li>Người dự thi cần giỏi biến đổi dữ liệu bằng SQL, PySpark và KQL, và hiểu loading pattern, kiến trúc dữ liệu, orchestration. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Đa số câu hỏi về tính năng đã GA; có thể có câu về tính năng Preview nếu hay dùng. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Đề thiên về tình huống: chọn giải pháp phù hợp nhất với ràng buộc. Vì vậy mỗi chương tập trung vào "khi nào dùng gì, vì sao, đánh đổi gì". <span class="u">kiến thức nền</span></li>
+  </ul>
+
+  <h3>Ba domain và trọng số</h3>
+  <div class="tw"><table>
+    <tr><th>Domain</th><th>Trọng số</th><th>Chương</th></tr>
+    <tr><td>Implement and manage an analytics solution</td><td>30–35%</td><td>1 đến 4</td></tr>
+    <tr><td>Ingest and transform data</td><td>30–35%</td><td>5 đến 8</td></tr>
+    <tr><td>Monitor and optimize an analytics solution</td><td>30–35%</td><td>9 đến 12</td></tr>
+  </table></div>
+  <p>Ba domain có trọng số như nhau, nên bỏ qua một domain là rủi ro. <span class="v">đã đối chiếu Learn</span></p>
+
+  <h3>Bản đồ Fabric trong một bảng</h3>
+  <p>Hình phía trên cho thấy các thành phần; bảng này nói mỗi thành phần để làm gì. Các item đều lưu dữ liệu về OneLake.</p>
+  <div class="tw"><table>
+    <tr><th>Nhóm</th><th>Item</th><th>Dùng để</th></tr>
+    <tr><td>Lưu trữ</td><td>OneLake, Lakehouse, Warehouse, Eventhouse</td><td>Cất dữ liệu: file và bảng Delta, kho SQL, dữ liệu sự kiện theo thời gian</td></tr>
+    <tr><td>Đưa dữ liệu vào</td><td>Pipeline, Dataflow Gen2, Eventstream, shortcut, mirroring</td><td>Sao chép, biến đổi nhẹ, bắt luồng sự kiện, hoặc trỏ tới dữ liệu có sẵn</td></tr>
+    <tr><td>Xử lý</td><td>Notebook (Spark), T-SQL, KQL</td><td>Biến đổi, làm sạch, tổng hợp</td></tr>
+    <tr><td>Phục vụ</td><td>Semantic model, báo cáo, SQL analytics endpoint</td><td>Cho người dùng cuối và công cụ BI đọc</td></tr>
+    <tr><td>Vận hành</td><td>Workspace, capacity, Git, deployment pipeline, Monitoring hub</td><td>Phân quyền, cấp công suất, quản lý phiên bản, theo dõi</td></tr>
+  </table></div>
+  <p><span class="u">kiến thức nền</span> Tên và phạm vi tính năng có thể đổi; kiểm tra Learn khi cần chắc.</p>
+
+  <h3>Cách học</h3>
+  <ol>
+    <li>Đọc phần "Một câu" và hình đầu chương trước, rồi mới đọc chi tiết.</li>
+    <li>Làm lab nhỏ cho mỗi chương trên dữ liệu mẫu tự sinh hoặc công khai. Dọn tài nguyên sau khi làm.</li>
+    <li>Trả lời phần "Tự kiểm tra" cuối chương, đọc lời giải thích cả với đáp án sai.</li>
+    <li>Cuối mỗi tuần làm lại câu của tuần trước. Xem <a href="#lo-trinh">lộ trình 6 tuần</a>.</li>
+    <li>Tuần cuối làm Practice Assessment chính thức do Microsoft cung cấp (liên kết nằm trên trang study guide).</li>
+  </ol>
+  <div class="box trap"><strong class="k">Lưu ý</strong>Nếu dùng dữ liệu hoặc môi trường của khách hàng để thực hành, hãy xác nhận hợp đồng khách hàng cho phép dùng AI. Tài liệu này là bản nháp tự soạn, không dùng đề thi thật, và không phải tư vấn bảo mật hay tuân thủ.</div>
+</section>

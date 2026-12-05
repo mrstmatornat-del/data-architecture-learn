@@ -1,0 +1,100 @@
+<section class="ch" id="ch9">
+  <span class="tag">Domain 3 · Monitor</span>
+  <h2 class="t">9. Giám sát và cảnh báo</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Monitor data ingestion</li>
+    <li>Monitor data transformation</li>
+    <li>Monitor semantic model refresh</li>
+    <li>Configure alerts</li></ul></div>
+
+  <h3>Bức tranh chung: bốn lớp giám sát</h3>
+  <p><b>Giám sát</b> trong Fabric không phải một công cụ mà là bốn lớp, từ "xem nhanh" đến "lưu lại để truy vấn". Đề thi thường hỏi: cần biết điều gì, ở đâu, nhanh hay lâu dài.</p>
+  <div class="tw"><table>
+    <tr><th>Lớp</th><th>Dùng để</th><th>Giữ lịch sử</th><th>Ghi chú</th></tr>
+    <tr><td>Monitor hub (trang Job runs)</td><td>Một danh sách mọi lần chạy (pipeline, notebook, dataflow, semantic model...) mà bạn có quyền xem</td><td>Xem theo khoảng thời gian chọn; hiện 5 lần chạy gần nhất mỗi item</td><td>Chỉ xem, không phân tích sâu. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Trang chi tiết của từng item</td><td>Lỗi cụ thể: activity của pipeline, log của Spark, bảng và activity của dataflow</td><td>Tùy loại item</td><td>Nơi đọc thông báo lỗi. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Workspace monitoring</td><td>Lưu log và metric vào một Eventhouse để truy vấn KQL, dựng dashboard, tạo alert</td><td>Mặc định 30 ngày</td><td>Tắt sẵn khi tạo; không backfill phần trước khi bật. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Capacity Metrics app</td><td>Ai đang tiêu bao nhiêu capacity, khi nào đỉnh tải</td><td>Theo app</td><td>Trả lời câu hỏi "vì sao chậm hoặc bị throttle". <span class="v">đã đối chiếu Learn</span></td></tr>
+  </table></div>
+  <div class="box"><strong class="k">Trạng thái tính năng (đối chiếu 06/12/2026)</strong><p>Trang Job runs và phần cảnh báo job trong Monitor hub mới đang ghi <b>preview</b> trên Learn. Bản "classic" của Monitoring hub vẫn còn trong một số tài liệu. Đề thi có thể dùng tên cũ "Monitoring hub"; hãy hiểu hai tên là cùng một chỗ.</p></div>
+
+  <h3>Monitor hub: đọc gì, làm gì</h3>
+  <ul>
+    <li>Mở <b>Monitor</b> ở thanh bên, chọn <b>Job runs</b>. Mỗi dòng là một item, cột <b>Last run status</b> có các trạng thái: Queued hoặc not started, In progress, Succeeded, Failed, Canceled.</li>
+    <li>Lọc theo <b>Item type</b>, <b>Status</b>, <b>Workspace</b>, khoảng thời gian; lưu bộ lọc bằng <b>Save view</b>. Trang không tự cập nhật, phải bấm Reload.</li>
+    <li>Bấm một dòng để mở ngăn chi tiết: <b>Run history</b>, thông báo lỗi, xem activity dạng bảng hoặc <b>Gantt chart</b> (giúp thấy activity nào chậm).</li>
+    <li>Trạng thái "Queued" quá lâu: kiểm tra capacity còn chỗ không, chưa phải lỗi code.</li>
+    <li>Một dòng lỗi của pipeline có nút <b>Investigate</b> chạy Operations agent (preview) để gợi ý nguyên nhân; chỉ đọc, không sửa pipeline.</li>
+    <li>Các loại item xuất hiện: Copy job, Dataflow Gen2, Notebook, Pipeline, Semantic model, Spark job definition, Lakehouse (bảo trì bảng), Datamart... Dataflow Gen1 <b>không</b> hiện. <span class="v">đã đối chiếu Learn</span></li>
+  </ul>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Muốn xem mọi lần chạy pipeline và notebook của nhiều workspace trong một màn hình" thì chọn Monitor hub. "Muốn lưu log nhiều ngày để truy vấn KQL và dựng báo cáo" thì chọn workspace monitoring. Đừng lẫn hai thứ: Monitor hub là bảng điều khiển, workspace monitoring là kho log.</p></div>
+
+  <h3>Monitor ingestion và transformation: mỗi công cụ nhìn ở đâu</h3>
+  <div class="tw"><table>
+    <tr><th>Công cụ</th><th>Nhìn ở đâu</th><th>Tín hiệu chính</th></tr>
+    <tr><td>Pipeline (copy, activity)</td><td>Run details: input, output, error của từng activity; Gantt</td><td>Activity nào Failed, thời lượng, số dòng đọc/ghi (copy). Copy activity có thiết lập Intelligent throughput optimization và Degree of copy parallelism để chỉnh tốc độ. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Dataflow Gen2</td><td>Recent runs (refresh history) rồi chọn một lần chạy</td><td>Start time, Status, Duration, Type; mục Tables và Activities; thống kê bytes/rows read, written. Trang lịch sử hiện tối đa 50 lần hoặc 6 tháng; OneLake giữ tới 250 lần hoặc 6 tháng. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Notebook, Spark job</td><td>Trang Spark application: tab Jobs, Resources, Logs, Data, Item snapshots; panel Diagnostics</td><td>Task chậm, executor dùng ra sao, log Livy/Prelaunch/Driver, gợi ý của Spark Advisor. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Eventstream</td><td>Tab Data insights và Runtime logs dưới canvas</td><td>Backlogged input events, Runtime errors, Data conversion errors, Deserialization errors, Watermark delay. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Eventhouse</td><td>Eventhouse monitoring (qua workspace monitoring)</td><td>Bảng log: metrics, command, data operation, ingestion results, query, capacity throttling. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Warehouse, SQL analytics endpoint</td><td>Data Warehouse Monitor, <code>queryinsights</code>, DMV</td><td>Truy vấn đang chạy, chậm, lỗi (xem ch12). <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Bảo trì bảng Lakehouse</td><td>Monitor hub, tìm hoạt động có tên chứa <code>TableMaintenance</code></td><td>Chạy từ menu Maintenance của bảng; chạy qua pipeline thì xem lượt chạy pipeline. <span class="v">đã đối chiếu Learn</span></td></tr>
+  </table></div>
+
+  <h3>Monitor semantic model refresh</h3>
+  <ul>
+    <li><b>Refresh history</b> nằm trong cài đặt semantic model, mỗi lần refresh có trạng thái và thông báo lỗi. Power BI tự thử lại nhiều lần khi lỗi, nên một refresh "chậm" có thể thật ra là đã thử lại; lịch sử cho thấy từng lần thử.</li>
+    <li>Semantic model có lỗi hiện biểu tượng cảnh báo trong danh sách item của workspace.</li>
+    <li>Thời gian tối đa một lần refresh: dưới 2 giờ trên shared capacity; trên Premium tối đa 5 giờ (refresh qua XMLA endpoint có thể vượt mốc 5 giờ). <span class="v">đã đối chiếu Learn</span> (trang refresh-data)</li>
+    <li><b>Direct Lake</b>: "refresh" chỉ là <b>framing</b>, cập nhật tham chiếu đến phiên bản Delta mới nhất, thường vài giây. Tab Direct Lake trong refresh history liệt kê lỗi liên quan; lần framing thành công thường không được liệt kê trừ khi trạng thái đổi. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Nếu dữ liệu Direct Lake không đổi sau khi pipeline chạy xong: kiểm tra bảng Delta có thật sự được ghi chưa, rồi kiểm tra framing (refresh) và chế độ tự cập nhật.</li>
+  </ul>
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Báo cáo doanh thu lúc 8 giờ vẫn là số hôm qua. Monitor hub: pipeline nạp dữ liệu Succeeded lúc 5 giờ. Refresh history của semantic model Import: lần 6 giờ Failed vì thông tin xác thực nguồn hết hạn. Nguyên nhân nằm ở lớp semantic model, không ở pipeline. Bài học: giám sát cả chuỗi, không chỉ khâu đầu.</p></div>
+
+  <h3>Cấu hình alert: chọn loại nào</h3>
+  <div class="tw"><table>
+    <tr><th>Loại</th><th>Chọn khi</th><th>Chi phí và điều kiện</th></tr>
+    <tr><td><b>Schedule failure emails</b> (thông báo job theo lịch lỗi)</td><td>Chỉ cần email khi lượt chạy <b>theo lịch</b> thất bại</td><td>Miễn phí. Cần vai trò Contributor trở lên. Người nhận là user hoặc group trong Entra (gồm khách B2B), không gửi trực tiếp tới email ngoài. Không báo lượt chạy thủ công. Semantic model chưa được hỗ trợ ở trang này. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td><b>Activator-based alert rules</b></td><td>Cần báo cả sự kiện Started, Succeeded; thông báo giàu nội dung; tự động hành động (Teams, Power Automate...)</td><td>Tính vào capacity (Activator). Phải bật workspace monitoring; cần Owner hoặc Contributor; hỗ trợ job pipeline, Spark job, notebook, warehouse, lakehouse, mirrored database... <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Activity-level trong pipeline</td><td>Muốn báo ngay tại một bước</td><td>Thêm activity Outlook hoặc Teams sau activity cần theo dõi. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Alert cấp workspace bằng KQL</td><td>Một luật chung cho mọi pipeline trong workspace</td><td>Workspace monitoring + KQL Queryset + Activator; Activator phải poll thường xuyên hơn cửa sổ thời gian của truy vấn. <span class="v">đã đối chiếu Learn</span></td></tr>
+  </table></div>
+  <p>Ví dụ truy vấn lấy các pipeline lỗi gần đây từ bảng <code>ItemJobEventLogs</code> (rút gọn từ ví dụ trên Learn; chưa chạy thử trên workspace của bạn):</p>
+  <pre><code>// KQL, chạy trên monitoring KQL database (cần bật workspace monitoring)
+ItemJobEventLogs
+| where JobType == 'Pipeline' and JobStatus == 'Failed'
+| where Timestamp &gt; ago(1h)
+| project Timestamp, ItemName, WorkspaceName, JobStartTime, JobEndTime, JobStatus
+| order by Timestamp desc</code></pre>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề cho: "gửi email miễn phí khi pipeline chạy theo lịch bị lỗi" thì chọn <b>Schedule failure emails</b>, không cần Activator. Nếu đề thêm "cũng cần báo khi job bắt đầu" hoặc "tự động mở ticket" thì phải là Activator. Nếu đề nói lượt chạy thủ công cũng cần báo, schedule failure emails không đủ.</p></div>
+
+  <h3>Khi nào chọn gì (tóm tắt)</h3>
+  <div class="tw"><table>
+    <tr><th>Câu hỏi</th><th>Chọn</th></tr>
+    <tr><td>Lần chạy nào của tôi vừa lỗi?</td><td>Monitor hub, lọc Status = Failed</td></tr>
+    <tr><td>Vì sao activity này lỗi?</td><td>Trang chi tiết run của item</td></tr>
+    <tr><td>Muốn lịch sử dài, truy vấn tự do, dashboard</td><td>Workspace monitoring (Eventhouse + KQL)</td></tr>
+    <tr><td>Email khi job theo lịch lỗi, không tốn thêm</td><td>Schedule failure emails</td></tr>
+    <tr><td>Báo theo điều kiện phức tạp hoặc kích hoạt hành động</td><td>Activator (alert rule hoặc KQL trigger)</td></tr>
+    <tr><td>Vì sao capacity bị chậm hoặc throttle?</td><td>Capacity Metrics app</td></tr>
+  </table></div>
+
+  <h3 class="deeph">Đi sâu 9.1: Workspace monitoring và dữ liệu nhạy cảm <span class="v">đã đối chiếu Learn</span></h3>
+  <ul>
+    <li>Quản lý qua một <b>monitoring item</b> chứa Eventhouse; một workspace chỉ có một monitoring item thu telemetry tại một thời điểm. Có thể gửi về Eventhouse của monitoring item khác để gom nhiều workspace (cùng region; chọn xong không đổi được).</li>
+    <li>Mọi người có vai trò Contributor trở lên truy vấn được cơ sở dữ liệu giám sát; cơ sở này chỉ đọc.</li>
+    <li>Log có thể chứa dữ liệu do khách hàng cung cấp (tham số, đầu vào, đầu ra, có thể gồm PII). Trước khi bật, rà dữ liệu sinh ra, đừng để thông tin xác thực hay bí mật lọt vào tham số, và giới hạn người được xem.</li>
+    <li>Chính sách retention và caching của Eventhouse giám sát chỉnh được tại Manage, Data policies (xem ch12).</li>
+    <li>Workspace monitoring dùng capacity; ở vùng chưa hỗ trợ workspace monitoring thì không tạo được alert dựa trên Activator trong Monitor hub.</li>
+  </ul>
+
+  <h3 class="deeph">Đi sâu 9.2: Sổ tay vận hành một ngày <span class="u">kiến thức nền</span></h3>
+  <ol>
+    <li>Đầu ngày: Monitor hub, lọc Failed trong 24 giờ; mở bản view đã lưu.</li>
+    <li>Với mỗi lỗi: xác định lớp (nguồn, pipeline, Spark, dataflow, semantic model, capacity), rồi sang ch10 để tìm nguyên nhân.</li>
+    <li>Ghi nhận lỗi tái diễn bằng truy vấn KQL trên monitoring database; nếu cùng một lỗi lặp lại, sửa gốc thay vì rerun.</li>
+    <li>Hằng tuần: xem thời lượng trung bình (cột Average duration) để phát hiện job chậm dần trước khi nó vượt khung giờ.</li>
+  </ol>
+
+  <p class="foot">Đối chiếu Learn ngày 06/12/2026: Monitor hub, Job runs, job alerts, pipeline alerts, Dataflow Gen2 monitor, Spark application monitoring, Eventstream monitor, Eventhouse monitoring, workspace monitoring, refresh-data, Direct Lake overview. Chưa chạy thử mã mẫu. Tính năng Monitor hub mới đang preview, có thể đổi. Nội dung là bản nháp, người dùng tự rà soát.</p>
+</section>

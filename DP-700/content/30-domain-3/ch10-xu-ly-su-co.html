@@ -1,0 +1,123 @@
+<section class="ch" id="ch10">
+  <span class="tag">Domain 3 · Troubleshoot</span>
+  <h2 class="t">10. Xử lý sự cố</h2>
+  <div class="map"><b>Bám đề cương:</b>
+    <ul><li>Identify and resolve pipeline errors</li>
+    <li>Identify and resolve dataflow errors</li>
+    <li>Identify and resolve notebook errors</li>
+    <li>Identify and resolve eventhouse errors</li>
+    <li>Identify and resolve eventstream errors</li>
+    <li>Identify and resolve T-SQL errors</li></ul></div>
+
+  <h3>Quy trình chung: bốn bước</h3>
+  <p>Đề thi cho một triệu chứng hoặc đoạn thông báo lỗi, hỏi nguyên nhân hoặc bước sửa đúng. Dùng một khung cố định để không bị lạc:</p>
+  <ol>
+    <li><b>Định vị lớp</b>: lỗi ở nguồn, kết nối, công cụ (pipeline, dataflow, Spark, SQL), đích, hay capacity?</li>
+    <li><b>Đọc đúng chỗ</b>: thông báo lỗi ở activity hoặc log chi tiết, không chỉ dòng trạng thái "Failed" của cả job.</li>
+    <li><b>Tách thay đổi</b>: cái gì vừa đổi (code, tham số, quyền, schema nguồn, khối lượng dữ liệu, capacity)?</li>
+    <li><b>Sửa gốc, rồi chạy lại</b> và kiểm tra bằng truy vấn xác nhận. Rerun mà không hiểu nguyên nhân chỉ che lỗi.</li>
+  </ol>
+  <div class="box"><strong class="k">Về độ tin cậy của bảng dưới</strong><p>Cột "Cách xác định" nêu chỗ nhìn trong giao diện đã đối chiếu Learn (nhãn <span class="v">đã đối chiếu Learn</span>). Cột "Nguyên nhân thường gặp" phần lớn là kinh nghiệm thực tế (nhãn <span class="u">kiến thức nền</span>); thông báo lỗi cụ thể thay đổi theo phiên bản, đừng học thuộc câu chữ.</p></div>
+
+  <h3>1. Pipeline</h3>
+  <div class="tw"><table>
+    <tr><th>Triệu chứng</th><th>Nguyên nhân thường gặp</th><th>Cách xác định</th><th>Cách sửa</th></tr>
+    <tr><td>Pipeline Failed, không rõ bước nào</td><td>Một activity lỗi kéo cả pipeline lỗi</td><td>Monitor hub, mở run, xem activity dạng bảng hoặc Gantt, đọc Error của activity đầu tiên Failed <span class="v">đã đối chiếu Learn</span></td><td>Sửa đúng activity đó; các activity sau thường chỉ Skipped</td></tr>
+    <tr><td>Copy activity lỗi xác thực hoặc kết nối</td><td>Connection hết hạn, đổi mật khẩu, mất quyền, firewall hoặc gateway <span class="u">kiến thức nền</span></td><td>Output của activity có mã và thông báo lỗi; thử "Test connection"</td><td>Cập nhật connection, cấp lại quyền; dùng gateway nếu nguồn on-premises</td></tr>
+    <tr><td>Biểu thức động lỗi hoặc ra giá trị rỗng</td><td>Sai tên tham số, sai kiểu, thiếu <code>@</code> hoặc ngoặc <span class="u">kiến thức nền</span></td><td>Xem Input của activity (giá trị sau khi tính biểu thức)</td><td>Sửa biểu thức; gán giá trị thử cho parameter rồi chạy debug</td></tr>
+    <tr><td>Pipeline chạy rất lâu hoặc nằm Queued</td><td>Capacity đang quá tải; hoặc copy chạy tuần tự trên nhiều file nhỏ</td><td>Hub: trạng thái Queued nghĩa là chờ tài nguyên, kiểm tra capacity <span class="v">đã đối chiếu Learn</span>; Capacity Metrics app</td><td>Dời lịch, giảm chạy song song, nâng capacity; với copy: chỉnh Degree of copy parallelism, Intelligent throughput optimization <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Lỗi chập chờn, chạy lại thì qua</td><td>Lỗi tạm thời ở nguồn hoặc mạng</td><td>Run history: cùng pipeline lúc Succeeded lúc Failed</td><td>Đặt retry cho activity (retry, khoảng chờ); vẫn phải điều tra nếu tần suất tăng <span class="u">kiến thức nền</span></td></tr>
+    <tr><td>Notebook activity lỗi dù pipeline đúng</td><td>Lỗi nằm trong notebook</td><td>Mở Spark application của lần chạy đó (xem mục Notebook)</td><td>Sửa notebook; pipeline chỉ là người gọi</td></tr>
+  </table></div>
+  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Pipeline đêm có ForEach gọi copy cho 40 bảng. Một bảng đổi tên cột ở nguồn nên copy bảng đó lỗi, cả ForEach Failed. Hub chỉ nói "Failed"; chỉ khi mở run và đọc activity con mới thấy tên bảng. Cách sửa: cập nhật ánh xạ cột; nếu muốn các bảng khác không bị ảnh hưởng thì thiết kế để lỗi một bảng không dừng cả vòng lặp.</p></div>
+
+  <h3>2. Dataflow Gen2</h3>
+  <div class="tw"><table>
+    <tr><th>Triệu chứng</th><th>Nguyên nhân thường gặp</th><th>Cách xác định</th><th>Cách sửa</th></tr>
+    <tr><td>Refresh Failed</td><td>Nguồn đổi schema, thiếu quyền, hết hạn thông tin xác thực, lỗi biểu thức M <span class="u">kiến thức nền</span></td><td>Recent runs, mở lần chạy, xem mục Tables và Activities, đọc phần lỗi của từng mục <span class="v">đã đối chiếu Learn</span></td><td>Sửa truy vấn hoặc kết nối; chạy lại</td></tr>
+    <tr><td>Cần log kỹ thuật để điều tra sâu hoặc gửi hỗ trợ</td><td>Lỗi trong engine Mashup</td><td>Nút <b>Download detailed logs</b> (ZIP log Power Query Mashup); có sau vài phút, giữ tối đa 28 ngày, cần ít nhất vai trò Viewer; dataflow qua gateway cần bật admin consent cho gateway diagnostics <span class="v">đã đối chiếu Learn</span></td><td>Đọc log JSON Lines, tìm bước lỗi</td></tr>
+    <tr><td>Biểu tượng đỏ ở cột Status trong workspace</td><td>Refresh lỗi hoặc lưu/validate lỗi</td><td>Rê chuột vào biểu tượng. Refresh lỗi thì xem refresh history; save hoặc validate lỗi thì mở editor và chạy validation <span class="v">đã đối chiếu Learn</span></td><td>Sửa theo từng loại</td></tr>
+    <tr><td>Chậm dần khi dữ liệu tăng</td><td>Mất query folding, tải toàn bộ mỗi lần, ghi đích không hợp lý <span class="u">kiến thức nền</span></td><td>So Duration qua các lần; xem thống kê rows và bytes read, written theo activity <span class="v">đã đối chiếu Learn</span></td><td>Chuyển bước nặng xuống nguồn hoặc sang notebook; dùng incremental refresh khi phù hợp</td></tr>
+    <tr><td>Dataflow ghi vào Lakehouse bằng incremental refresh nhưng không chạy được OPTIMIZE</td><td>Hạn chế đã biết của chế độ đích này</td><td>Learn: đích Lakehouse dùng incremental refresh không hỗ trợ <code>OPTIMIZE</code> hay <code>REORG TABLE</code> <span class="v">đã đối chiếu Learn</span></td><td>Theo hướng dẫn hạn chế incremental refresh; cân nhắc cách nạp khác</td></tr>
+  </table></div>
+
+  <h3>3. Notebook (Spark)</h3>
+  <div class="tw"><table>
+    <tr><th>Triệu chứng</th><th>Nguyên nhân thường gặp</th><th>Cách xác định</th><th>Cách sửa</th></tr>
+    <tr><td>Driver Out of Memory</td><td><code>collect()</code>, <code>toPandas()</code> kéo quá nhiều dữ liệu về driver <span class="v">đã đối chiếu Learn</span></td><td>Tab Logs (Driver), mã lệnh nghi vấn; Diagnostics của Spark Advisor</td><td>Tránh kéo dữ liệu về driver; <code>limit</code>, lấy mẫu, ghi ra bảng; nếu bắt buộc thì tăng kích thước driver</td></tr>
+    <tr><td>Executor Out of Memory hoặc spill</td><td>Join, aggregate rộng; cache vượt bộ nhớ <span class="v">đã đối chiếu Learn</span></td><td>Tab Jobs, stage có shuffle lớn; tab Resources</td><td>Lọc cột và dòng trước join; cache có chọn lọc; tăng bộ nhớ nếu cần</td></tr>
+    <tr><td>Vài task chậm hơn hẳn, stage "kéo đuôi"</td><td>Data skew (khóa nóng, nhiều null) <span class="v">đã đối chiếu Learn</span></td><td>Spark UI: chênh lệch lớn giữa thời gian task median và max</td><td>Bật AQE (skew join), repartition, salting khóa, broadcast bảng nhỏ</td></tr>
+    <tr><td>Session không khởi động, hoặc không có log</td><td>Queued, cluster tạo không thành công</td><td>Learn: log có thể không có nếu job đang queued hoặc tạo cluster lỗi <span class="v">đã đối chiếu Learn</span>; kiểm tra capacity và giới hạn Spark</td><td>Chờ hoặc giải phóng capacity; kiểm tra cấu hình pool</td></tr>
+    <tr><td>Lỗi chỉ khi chạy từ pipeline, tay chạy thì ổn</td><td>Tham số truyền vào khác hoặc thiếu</td><td>Tab Item snapshots: xem code và giá trị tham số tại thời điểm chạy <span class="v">đã đối chiếu Learn</span></td><td>Sửa tham số ở pipeline hoặc giá trị mặc định ở notebook</td></tr>
+    <tr><td>Bật native execution engine rồi kết quả hoặc hành vi lạ</td><td>Tính năng chưa được hỗ trợ nên fallback, hoặc giới hạn đã biết (ANSI mode, Structured Streaming không hỗ trợ; so sánh DATETIME với chuỗi) <span class="v">đã đối chiếu Learn</span></td><td>Spark Advisor báo fallback; <code>df.explain()</code> tìm hậu tố Transformer</td><td>Tắt cho truy vấn đó: <code>spark.conf.set('spark.native.enabled','false')</code>; ép kiểu hai vế cho khớp</td></tr>
+    <tr><td>Hai job ghi cùng bảng Delta, một job lỗi xung đột</td><td>Optimistic concurrency: hai thao tác chạm cùng file</td><td>Thông báo lỗi conflict ở bước ghi hoặc MERGE <span class="u">kiến thức nền</span></td><td>Tách ghi theo partition rời nhau và đưa cột partition vào điều kiện MERGE; retry <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td><code>VACUUM</code> bị cảnh báo hoặc từ chối</td><td>Khoảng retention dưới 7 ngày</td><td>Thông báo kiểm tra an toàn retention</td><td>Dùng mặc định 7 ngày; chỉ hạ khi hiểu rõ ảnh hưởng, qua <code>spark.databricks.delta.retentionDurationCheck.enabled</code> <span class="v">đã đối chiếu Learn</span></td></tr>
+  </table></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Notebook lỗi hết bộ nhớ ở driver sau khi gọi <code>toPandas()</code> trên bảng hàng trăm triệu dòng" thì đáp án là tránh kéo toàn bộ dữ liệu về driver, không phải "thêm retry cho pipeline". "Một vài task chạy lâu hơn hẳn" thì nghĩ đến skew, không phải thiếu node.</p></div>
+
+  <h3>4. Eventhouse (KQL database)</h3>
+  <div class="tw"><table>
+    <tr><th>Triệu chứng</th><th>Nguyên nhân thường gặp</th><th>Cách xác định</th><th>Cách sửa</th></tr>
+    <tr><td>Dữ liệu không xuất hiện sau khi nạp</td><td>Ingestion thất bại (sai định dạng, ánh xạ cột, lỗi trong update policy) hoặc chưa tới hạn batching</td><td>Bảng <code>EventhouseIngestionResultsLogs</code> trong workspace monitoring: cột <code>Status</code>, <code>IngestionFailureStatus</code>, <code>IngestionErrorDetails</code>, <code>ShouldRetry</code>, <code>IsIngestionOriginatesFromUpdatePolicy</code>, <code>TableName</code> <span class="v">đã đối chiếu Learn</span></td><td>Sửa mapping hoặc update policy; nạp lại. Nếu chỉ là chậm: batching mặc định 5 phút, xem ch12</td></tr>
+    <tr><td>Truy vấn chậm hoặc bị từ chối giờ cao điểm</td><td>Capacity bị throttle; Eventhouse thiếu kích thước</td><td>Các bảng Capacity throttling logs, Sub-optimal size logs, Scale-out event logs <span class="v">đã đối chiếu Learn</span></td><td>Thêm capacity hoặc giảm tải; bật Capacity Planner nếu cần luôn sẵn sàng</td></tr>
+    <tr><td>Truy vấn đầu tiên sau lúc rảnh chậm vài giây</td><td>Eventhouse tự tạm dừng khi không dùng để tiết kiệm chi phí</td><td>Learn: kích hoạt lại có thể trễ vài giây <span class="v">đã đối chiếu Learn</span></td><td>Chấp nhận, hoặc bật Capacity Planner (luôn hoạt động)</td></tr>
+    <tr><td>Truy vấn dữ liệu cũ chậm bất thường</td><td>Dữ liệu nằm ngoài hot cache</td><td>So caching policy với khoảng thời gian truy vấn</td><td>Tăng caching period (không vượt retention); thu hẹp khoảng thời gian truy vấn</td></tr>
+    <tr><td>Thiếu dữ liệu cũ</td><td>Quá hạn retention policy</td><td>Xem Data policies: retention mặc định 3.650 ngày <span class="v">đã đối chiếu Learn</span></td><td>Tăng retention (tối đa 36.500 ngày); không khôi phục được dữ liệu đã bị xóa</td></tr>
+  </table></div>
+  <p>Truy vấn mẫu tìm lỗi nạp gần đây (tên cột lấy từ trang Learn; chưa chạy thử):</p>
+  <pre><code>// KQL, chạy trên monitoring KQL database
+EventhouseIngestionResultsLogs
+| where Timestamp &gt; ago(1d) and Status != 'Succeeded'
+| project Timestamp, TableName, IngestionFailureStatus, IngestionErrorDetails, ShouldRetry
+| order by Timestamp desc</code></pre>
+  <p>Giá trị chính xác của cột <code>Status</code> chưa được đối chiếu; hãy chạy <code>summarize count() by Status</code> để xem các giá trị thật trước khi lọc.</p>
+
+  <h3>5. Eventstream</h3>
+  <div class="tw"><table>
+    <tr><th>Triệu chứng</th><th>Nguyên nhân thường gặp</th><th>Cách xác định</th><th>Cách sửa</th></tr>
+    <tr><td>Sự kiện vào nhưng không ra đích</td><td>Lỗi chuyển đổi hoặc giải tuần tự; đích lỗi</td><td>Data insights tại nút đích: <b>Data conversion errors</b>, <b>Deserialization errors</b>, <b>Runtime errors</b>; tab Runtime logs (mức warning, error, information) <span class="v">đã đối chiếu Learn</span></td><td>Sửa schema hoặc định dạng đầu vào; sửa phép biến đổi ở Manage fields</td></tr>
+    <tr><td>Đích nhận dữ liệu trễ ngày càng lớn</td><td>Đích xử lý không kịp; backlog</td><td>Metric <b>Backlogged input events</b> và <b>Watermark delay</b> tăng dần <span class="v">đã đối chiếu Learn</span></td><td>Giảm tải, đơn giản hóa phép biến đổi, thêm capacity</td></tr>
+    <tr><td>Nguồn CDC hoặc connector ngừng</td><td>Lỗi ở connector task</td><td>Metric Connector Errors Logged, Connector Processing Errors, Connector Processing Failures, Connector Events Skipped <span class="v">đã đối chiếu Learn</span></td><td>Sửa cấu hình nguồn, quyền, mạng; theo Runtime logs</td></tr>
+    <tr><td>Sự kiện bị mất hoặc nhận trùng</td><td>Giới hạn và bảo đảm giao hàng</td><td>Learn: kích thước thông điệp tối đa 1 MB; giao hàng "at least once" (có thể trùng); lưu sự kiện tối đa 90 ngày <span class="v">đã đối chiếu Learn</span></td><td>Cắt nhỏ sự kiện quá 1 MB; thiết kế đích chịu được trùng (khử trùng lặp, upsert)</td></tr>
+    <tr><td>Eventstream không tạo hoặc chạy được ở capacity nhỏ</td><td>Capacity không đủ</td><td>Learn khuyến nghị dùng eventstream với ít nhất 4 capacity unit (F4) <span class="v">đã đối chiếu Learn</span></td><td>Nâng capacity</td></tr>
+  </table></div>
+
+  <h3>6. T-SQL (Warehouse và SQL analytics endpoint)</h3>
+  <div class="tw"><table>
+    <tr><th>Triệu chứng</th><th>Nguyên nhân thường gặp</th><th>Cách xác định</th><th>Cách sửa</th></tr>
+    <tr><td>Giao dịch lỗi do xung đột ghi (update conflict)</td><td>Warehouse chỉ dùng snapshot isolation; hai ghi đồng thời lên cùng bảng hoặc xung đột với compaction nền</td><td>Thông báo lỗi conflict; xem khóa bằng <code>sys.dm_tran_locks</code> <span class="v">đã đối chiếu Learn</span></td><td>Giữ giao dịch ngắn, luôn COMMIT hoặc ROLLBACK; thêm retry với exponential backoff; gom việc ghi theo lô</td></tr>
+    <tr><td>Giao diện portal chậm hoặc đứng khi duyệt bảng</td><td>Giao dịch tường minh chứa DDL chạy lâu giữ khóa trên catalog view (như <code>sys.tables</code>)</td><td>Tìm giao dịch mở lâu bằng DMV</td><td>Rút ngắn giao dịch; không để mở</td></tr>
+    <tr><td>Cảnh báo "One or more non-scalable operation is detected"</td><td>Một phần truy vấn buộc chạy trên một node (TOP, sắp xếp toàn cục...)</td><td>Thông báo cảnh báo khi chạy truy vấn</td><td>Giảm tập dữ liệu sau lọc; nếu ngữ nghĩa cho phép thì <code>OPTION (FORCE DISTRIBUTED PLAN)</code> <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Lần chạy đầu chậm, lần sau nhanh</td><td>Cold start: tải dữ liệu từ OneLake vào cache, tạo statistics</td><td><code>data_scanned_remote_storage_mb</code> khác 0 trong <code>queryinsights.exec_requests_history</code> <span class="v">đã đối chiếu Learn</span></td><td>Không đánh giá hiệu năng từ lần chạy đầu; đo lại lần sau</td></tr>
+    <tr><td>Chạy <code>VACUUM</code> hoặc <code>OPTIMIZE</code> trong SQL editor bị lỗi</td><td>Đó là lệnh Spark; SQL analytics endpoint và warehouse không hỗ trợ</td><td>Learn: không chạy VACUUM trong SQL analytics endpoint hay SQL editor của warehouse <span class="v">đã đối chiếu Learn</span></td><td>Chạy trong notebook, Spark job definition, hoặc menu Maintenance của lakehouse</td></tr>
+    <tr><td>Truy vấn lakehouse chậm với cột chuỗi</td><td>Cột string Spark không khai báo độ dài bị Warehouse hiểu là <code>varchar(8000)</code></td><td>Xem schema bảng ở endpoint</td><td>Khai báo <code>varchar(n)</code> hợp lý khi tạo bảng bằng Spark SQL <span class="v">đã đối chiếu Learn</span></td></tr>
+  </table></div>
+  <pre><code>-- T-SQL: 20 truy vấn tốn CPU nhất trong 30 phút gần đây (chưa chạy thử trên dữ liệu của bạn)
+SELECT TOP 20 distributed_statement_id, start_time, allocated_cpu_time_ms,
+       data_scanned_remote_storage_mb, status, command
+FROM queryinsights.exec_requests_history
+WHERE start_time &gt;= DATEADD(MINUTE, -30, GETUTCDATE())
+ORDER BY allocated_cpu_time_ms DESC;</code></pre>
+  <p>Các cột <code>distributed_statement_id</code>, <code>allocated_cpu_time_ms</code>, <code>data_scanned_remote_storage_mb</code>, <code>start_time</code>, <code>command</code> có trong ví dụ Learn; cột <code>status</code> chưa được đối chiếu, nếu truy vấn báo thiếu cột hãy bỏ nó.</p>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề cho người dùng chạy <code>OPTIMIZE</code> hoặc <code>VACUUM</code> trong query editor của warehouse và hỏi vì sao lỗi: đáp án là các lệnh bảo trì Delta là lệnh Spark cho lakehouse. Warehouse tự compaction. Cũng đừng chọn "tăng retry" cho lỗi cú pháp hoặc quyền: retry chỉ hợp với lỗi tạm thời.</p></div>
+
+  <h3 class="deeph">Đi sâu 10.1: Phân biệt lỗi tạm thời và lỗi bền vững <span class="u">kiến thức nền</span></h3>
+  <div class="tw"><table>
+    <tr><th>Loại</th><th>Dấu hiệu</th><th>Xử lý</th></tr>
+    <tr><td>Tạm thời</td><td>Lúc lỗi lúc qua, thường lỗi mạng, timeout, throttling</td><td>Retry có độ trễ tăng dần; ghi nhận tần suất</td></tr>
+    <tr><td>Bền vững</td><td>Luôn lỗi từ một thời điểm: đổi schema, quyền, mật khẩu, bug code</td><td>Sửa nguyên nhân; retry vô ích</td></tr>
+    <tr><td>Do tài nguyên</td><td>Lỗi hoặc chậm theo giờ cao điểm</td><td>Capacity: dời lịch, tối ưu, nâng cấp</td></tr>
+  </table></div>
+
+  <h3 class="deeph">Đi sâu 10.2: Thứ tự đọc log cho Spark <span class="v">đã đối chiếu Learn</span></h3>
+  <ol>
+    <li>Mở Spark application từ Monitor hub hoặc Recent runs của notebook.</li>
+    <li>Panel <b>Diagnostics</b>: Spark Advisor có sẵn mẫu cho lỗi và sai lầm phổ biến.</li>
+    <li>Tab <b>Logs</b>: Livy, Prelaunch, Driver; tìm theo từ khóa, tải log về.</li>
+    <li>Tab <b>Jobs</b>: stage nào chậm; mở Spark UI để xem phân bố task.</li>
+    <li>Tab <b>Item snapshots</b>: đối chiếu code và tham số đã chạy.</li>
+    <li>Trong code sản xuất, ghi log qua log4j thay vì <code>print()</code> để tìm được trong log driver; bọc đọc, ghi, biến đổi bằng try/except.</li>
+  </ol>
+
+  <p class="foot">Đối chiếu Learn ngày 06/12/2026: monitoring hub jobs, Dataflow Gen2 monitor, Spark application monitoring, Spark basics, Native execution engine, Eventstream monitor và overview, Eventhouse overview và monitoring, ingestion results logs, Warehouse performance guidelines, query insights, VACUUM, partitioning. Cột nguyên nhân chủ yếu là kiến thức nền. Mã mẫu chưa chạy thử. Bản nháp, người dùng tự rà soát trước khi dùng cho đội.</p>
+</section>

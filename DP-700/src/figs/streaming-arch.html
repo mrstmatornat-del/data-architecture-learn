@@ -1,0 +1,15 @@
+<figure><svg viewBox="0 0 640 235" role="img" aria-labelledby="ft-streaming-arch">
+<title id="ft-streaming-arch">Kiến trúc streaming trong Fabric: nguồn sự kiện vào Eventstream, rồi tới Eventhouse hoặc Lakehouse, kèm cảnh báo và dashboard; nhánh Spark Structured Streaming</title>
+<rect class="bx" x="5" y="70" width="105" height="56" rx="8"/><text class="b" x="57" y="94" text-anchor="middle">Nguồn sự kiện</text><text class="s" x="57" y="112" text-anchor="middle">thiết bị, app, hub</text>
+<rect class="ac" x="150" y="70" width="110" height="56" rx="8"/><text class="b" x="205" y="94" text-anchor="middle">Eventstream</text><text class="s" x="205" y="112" text-anchor="middle">nhận, biến đổi nhẹ</text>
+<rect class="gd" x="320" y="20" width="130" height="56" rx="8"/><text class="b" x="385" y="44" text-anchor="middle">Eventhouse</text><text class="s" x="385" y="62" text-anchor="middle">KQL, truy vấn nhanh</text>
+<rect class="gd" x="320" y="120" width="130" height="56" rx="8"/><text class="b" x="385" y="144" text-anchor="middle">Lakehouse</text><text class="s" x="385" y="162" text-anchor="middle">bảng Delta</text>
+<rect class="ac" x="500" y="8" width="135" height="40" rx="8"/><text class="b" x="567" y="26" text-anchor="middle">Dashboard</text><text class="s" x="567" y="40" text-anchor="middle">thời gian thực</text>
+<rect class="ac" x="500" y="58" width="135" height="40" rx="8"/><text class="b" x="567" y="76" text-anchor="middle">Activator</text><text class="s" x="567" y="90" text-anchor="middle">cảnh báo, hành động</text>
+<rect class="ac" x="500" y="120" width="135" height="56" rx="8"/><text class="b" x="567" y="144" text-anchor="middle">Notebook Spark</text><text class="s" x="567" y="162" text-anchor="middle">Structured Streaming</text>
+<path class="ln" d="M110 98H150" marker-end="url(#ah)"/>
+<path class="ln" d="M260 98H290V48H320" marker-end="url(#ah)"/><path class="ln" d="M290 98V148H320" marker-end="url(#ah)"/>
+<path class="ln" d="M450 36H500" marker-end="url(#ah)"/><path class="ln" d="M450 48L500 72" marker-end="url(#ah)"/>
+<path class="ln" d="M500 148H450" marker-end="url(#ah)"/>
+<rect class="wn" x="5" y="192" width="630" height="38" rx="6"/><text class="s" x="320" y="208" text-anchor="middle">Chọn theo độ trễ, ngôn ngữ và nơi dữ liệu phải nằm:</text><text class="s" x="320" y="222" text-anchor="middle">KQL cho phân tích sự kiện nhanh, Spark khi cần logic phức tạp hoặc Delta.</text>
+</svg><figcaption>Sơ đồ rút gọn các đường chính, không liệt kê hết nguồn và đích mà Eventstream hỗ trợ. Cửa sổ thời gian (tumbling, hopping, sliding, session) làm được ở KQL, Eventstream hoặc Spark; chi tiết ở chương 8.</figcaption></figure>

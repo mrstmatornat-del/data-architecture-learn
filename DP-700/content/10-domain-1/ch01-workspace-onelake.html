@@ -1,0 +1,80 @@
+<section class="ch" id="ch1">
+  <span class="tag">Domain 1 · Workspace và OneLake</span>
+  <h2 class="t">1. Workspace, OneLake: shortcut, mirroring hay copy</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-700, trang cập nhật 30/11/2026):</b>
+    <ul><li>Configure Spark workspace settings</li>
+    <li>Configure domain workspace settings</li>
+    <li>Configure OneLake workspace settings</li>
+    <li>Configure data workflow workspace settings</li>
+    <li>(Nền cho Domain 2) Create and manage shortcuts; Implement mirroring</li></ul></div>
+
+  <p><b>Workspace</b> là vùng chứa các item của Fabric (lakehouse, warehouse, notebook, pipeline...). Mọi cài đặt cấp workspace, quyền theo vai trò và nơi gắn với <b>capacity</b> đều bắt đầu từ đây. <b>OneLake</b> là một data lake logic duy nhất cho cả tenant: mỗi item lưu dữ liệu dạng Delta/Parquet trong OneLake, nên mọi engine (Spark, T-SQL, KQL, Power BI) đọc cùng một bản dữ liệu. <span class="v">đã đối chiếu Learn</span></p>
+
+  <div class="box"><strong class="k">Phân cấp cần nhớ</strong>
+    <p>Tenant, capacity, workspace, item, rồi thư mục <code>Tables/</code> và <code>Files/</code> trong lakehouse. Cài đặt nào nằm ở tầng nào là cách đề thi hỏi "ai được đổi?": tenant setting do Fabric admin, capacity setting do capacity admin, workspace setting do admin của workspace. <span class="v">đã đối chiếu Learn</span> (cấp admin cho Spark settings); phần phân tầng còn lại <span class="u">kiến thức nền</span></p></div>
+
+  <h3>1.1 Bốn nhóm cài đặt workspace trong đề cương</h3>
+  <div class="tw"><table>
+    <tr><th>Nhóm</th><th>Cài gì</th><th>Ai đổi</th><th>Gợi ý chọn</th></tr>
+    <tr><td><b>Spark</b> (Data Engineering/Science &gt; Spark Compute)</td><td>Pool mặc định (starter pool hoặc custom pool), Environment mặc định và runtime, Jobs (job admission, session timeout, maximum job lifetime), High concurrency, logging ML</td><td>Admin của workspace; custom pool cần capacity admin bật "Customized workspace pools"</td><td>Starter pool khởi động nhanh (vài giây), phù hợp mặc định. Custom pool khi cần cỡ node, autoscale, executor riêng, đổi lại session bắt đầu chậm hơn (khoảng 3 phút theo trang Learn)</td></tr>
+    <tr><td><b>Domain</b></td><td>Gán workspace vào một domain (ví dụ Sales, Finance) để quản trị theo miền dữ liệu</td><td>Domain admin hoặc Fabric admin gán; workspace admin xem/đổi theo quyền</td><td>Dùng khi tổ chức theo data mesh: mỗi miền tự quản, có domain admin riêng. <span class="u">kiến thức nền, chưa đối chiếu Learn</span></td></tr>
+    <tr><td><b>OneLake</b></td><td>Tab OneLake trong workspace settings: bật cache cho shortcut, chọn thời gian giữ cache, Reset cache</td><td>Admin của workspace</td><td>Bật cache khi shortcut trỏ ra cloud khác (S3, GCS...) để giảm phí egress</td></tr>
+    <tr><td><b>Data workflow</b></td><td>Cài đặt cho Apache Airflow job (Data workflow) ở cấp workspace: pool/compute cho Airflow</td><td>Admin của workspace</td><td>Chỉ cần khi bạn điều phối bằng DAG Python. Với đa số bài toán, dùng pipeline. <span class="u">kiến thức nền, chưa đối chiếu Learn</span></td></tr>
+  </table></div>
+
+  <div class="box ex"><strong class="k">Ví dụ</strong>
+    <p>Đội dữ liệu có workspace "dev" chạy notebook nhỏ nhưng mỗi lần mở session phải chờ lâu. Kiểm tra: workspace đang dùng custom pool thay vì starter pool. Cách xử lý: đặt lại default pool về starter pool nếu không cần cỡ node riêng. Nếu cần tiết kiệm tài nguyên cho job chạy mãi không dừng, bật "Set maximum job lifetime" (job do người dùng gửi sẽ bị hủy khi quá hạn; job bảo trì hệ thống như optimize, vacuum thì không bị ảnh hưởng). <span class="v">đã đối chiếu Learn</span></p></div>
+
+  <h3>1.2 Bảng quyết định: shortcut vs mirroring vs copy</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Shortcut</th><th>Mirroring</th><th>Copy (pipeline copy activity, Copy job, Dataflow, notebook)</th></tr>
+    <tr><td>Dữ liệu có được sao chép?</td><td>Không, chỉ là con trỏ tới dữ liệu ở nơi khác</td><td>Có, nhân bản liên tục vào OneLake dạng Delta (database mirroring, open mirroring); metadata mirroring thì chỉ đồng bộ metadata và dùng shortcut</td><td>Có, theo lịch hoặc theo lần chạy</td></tr>
+    <tr><td>Nguồn điển hình</td><td>Mục tiêu trong OneLake (lakehouse, warehouse, KQL DB...) hoặc ADLS Gen2, Blob, S3, GCS, Dataverse, OneDrive/SharePoint...</td><td>Azure SQL Database, SQL Server, Cosmos DB, PostgreSQL, Snowflake, Oracle, SAP, BigQuery... (danh sách đổi theo thời gian)</td><td>Hầu như mọi nguồn có connector</td></tr>
+    <tr><td>Độ trễ dữ liệu</td><td>Luôn đọc trực tiếp nguồn, không có độ trễ sao chép</td><td>Gần thời gian thực (thay đổi có thể được đẩy nhanh tới mỗi 15 giây, phụ thuộc nhiều yếu tố)</td><td>Theo lịch bạn đặt</td></tr>
+    <tr><td>Biến đổi trên đường đi</td><td>Không</td><td>Không (nhân bản nguyên trạng)</td><td>Có, tùy công cụ</td></tr>
+    <tr><td>Chi phí và vận hành</td><td>Không tốn lưu trữ nhân bản; có thể tốn egress cloud khác, giảm bằng cache</td><td>Lưu trữ replica miễn phí tới hạn mức theo capacity, compute nhân bản không tính vào capacity (theo trang Learn); truy vấn vẫn tính như thường</td><td>Tốn lưu trữ và compute của chính job copy; phải tự viết và bảo trì pipeline</td></tr>
+    <tr><td>Khi nào KHÔNG chọn</td><td>Cần cô lập tải khỏi nguồn, cần biến đổi, nguồn không cho truy cập ổn định, nguồn là CSDL giao dịch</td><td>Nguồn không nằm trong danh sách hỗ trợ, cần transform trước khi vào lake, cần lịch sử/không muốn nhân bản mọi bảng</td><td>Muốn dữ liệu luôn tươi mà không viết ETL</td></tr>
+  </table></div>
+  <p class="note">Số liệu trong bảng lấy từ trang Learn về shortcut (cập nhật 08/11/2026) và Mirroring overview (02/12/2026). <span class="v">đã đối chiếu Learn</span></p>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Xóa shortcut không xóa dữ liệu nguồn</b>, nhưng nếu bạn xóa file hoặc thư mục <i>bên trong</i> shortcut và có quyền ghi ở nguồn, dữ liệu ở nguồn bị xóa thật.</li>
+      <li>Trong <code>Tables/</code>, shortcut chỉ tạo được ở <b>mức trên cùng</b> (không tạo trong thư mục con); trong <code>Files/</code> tạo ở bất kỳ cấp nào. Tên chứa khoảng trắng thì không được nhận là bảng Delta.</li>
+      <li>"Cần dữ liệu từ Azure SQL Database gần thời gian thực, không muốn viết pipeline": đáp án thường là <b>mirroring</b>, không phải shortcut (shortcut không trỏ trực tiếp được vào CSDL quan hệ) và không phải copy theo lịch.</li>
+      <li>"Dữ liệu nằm ở S3, không muốn chép, muốn giảm phí egress": <b>shortcut + bật cache</b> ở workspace settings. Cache chỉ hỗ trợ một số loại shortcut (GCS, S3, S3-compatible, on-premises gateway) và file lớn hơn 1 GB không được cache.</li>
+      <li>Metadata mirroring (ví dụ Azure Databricks catalog) <b>không sao chép dữ liệu</b>, nó dựa trên shortcut.</li>
+    </ul></div>
+
+  <h3>1.3 Bảng quyết định: Lakehouse vs Warehouse vs Eventhouse</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Lakehouse</th><th>Warehouse</th><th>Eventhouse (KQL database)</th></tr>
+    <tr><td>Dữ liệu</td><td>Có cấu trúc, bán cấu trúc, phi cấu trúc (Delta + Files)</td><td>Có cấu trúc, bảng quan hệ</td><td>Sự kiện, log, telemetry, chuỗi thời gian</td></tr>
+    <tr><td>Ngôn ngữ chính</td><td>PySpark, Spark SQL; T-SQL chỉ đọc qua SQL analytics endpoint</td><td>T-SQL đầy đủ (đọc và ghi, giao dịch nhiều bảng)</td><td>KQL</td></tr>
+    <tr><td>Chọn khi</td><td>Đội dùng Spark, dữ liệu đa dạng, medallion</td><td>Đội mạnh SQL, cần DML T-SQL, stored procedure, mô hình dimensional</td><td>Dữ liệu streaming khối lượng lớn, truy vấn gần thời gian thực</td></tr>
+    <tr><td>Không chọn khi</td><td>Cần ghi T-SQL và giao dịch nhiều bảng</td><td>Dữ liệu phi cấu trúc, xử lý Spark</td><td>Bài toán quan hệ giao dịch thông thường</td></tr>
+  </table></div>
+  <p class="u">Bảng này là tóm tắt kiến thức nền; ch06 sẽ đi sâu với tiêu chí chọn theo tình huống.</p>
+
+  <h3>1.4 Ví dụ code (chưa chạy thử trên workspace của bạn)</h3>
+  <p>Đọc một shortcut Delta ở <code>Tables/</code> trong notebook, theo ví dụ của trang Learn về shortcut: <span class="v">đã đối chiếu Learn</span></p>
+<pre><code># PySpark, notebook gắn với lakehouse có shortcut tên MyShortcut
+df = spark.read.format("delta").load("Tables/MyShortcut")
+display(df)
+# hoặc qua Spark SQL
+display(spark.sql("SELECT * FROM MyLakehouse.MyShortcut LIMIT 1000"))</code></pre>
+<pre><code>-- T-SQL qua SQL analytics endpoint của lakehouse
+SELECT TOP (100) * FROM [MyLakehouse].[dbo].[MyShortcut];</code></pre>
+
+  <h3 class="deeph">Đi sâu: quyền khi đọc qua shortcut và giới hạn cần thuộc <span class="v">đã đối chiếu Learn</span></h3>
+  <ul>
+    <li><b>Danh tính truy cập:</b> với shortcut nội bộ OneLake, OneLake dùng danh tính của người gọi; người đó phải có quyền ở vị trí đích. Ngoại lệ quan trọng: khi truy cập shortcut qua semantic model <b>Direct Lake over SQL</b>, hoặc T-SQL ở <b>delegated identity mode</b>, danh tính người gọi không được chuyển xuống đích, mà dùng danh tính của chủ item (delegate). Cách khắc phục theo Learn: dùng Direct Lake over OneLake, hoặc T-SQL ở user identity mode.</li>
+    <li><b>Shortcut ngoài OneLake (ADLS, S3...)</b> ủy quyền qua <b>cloud connection</b>; chỉ người có quyền trên connection mới bind được.</li>
+    <li><b>Giới hạn (trang Learn 08/11/2026):</b> mỗi item tối đa 100.000 shortcut; tối đa 100 kết nối nguồn duy nhất; một đường dẫn OneLake tối đa 10 shortcut; tối đa 5 shortcut lồng nhau (shortcut trỏ tới shortcut); tên và đường dẫn không chứa "%" hoặc "+". Các số này có thể đổi, hãy mở lại trang trước khi dựa vào chúng.</li>
+    <li><b>Shortcut trong KQL database</b> được coi như external table, truy vấn bằng hàm <code>external_table('Ten')</code>.</li>
+    <li><b>Mirroring tạo ra gì:</b> một tiến trình nhân bản dữ liệu và metadata vào OneLake (đổi sang Parquet/Delta) cùng một SQL analytics endpoint. Dữ liệu mirrored dùng được cho Spark, notebook, Power BI (kể cả Direct Lake) và truy vấn chéo cơ sở dữ liệu bằng tên ba phần. Mirroring tự chạy vacuum; thời gian giữ mặc định là 1 ngày với mirrored database tạo từ portal sau giữa tháng 6/2025 (7 ngày với bản cũ), chỉnh được trong Settings.</li>
+    <li><b>Cần capacity đang chạy:</b> capacity bị tạm dừng hoặc xóa thì mirroring không nhân bản dữ liệu.</li>
+    <li><b>Ba loại mirroring:</b> database mirroring (nhân bản cả CSDL/bảng), metadata mirroring (chỉ metadata, dữ liệu ở lại nguồn, dùng shortcut), open mirroring (ứng dụng của bạn ghi change data vào landing zone theo đặc tả mở). Một số nguồn vẫn ở trạng thái preview (ví dụ MySQL, Dremio, SharePoint List theo trang tại thời điểm đối chiếu).</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> vì sao nên dùng mirroring thay vì pipeline copy theo lịch khi nguồn là Azure SQL Database và yêu cầu gần thời gian thực? Khi nào ngược lại?</p>
+</section>

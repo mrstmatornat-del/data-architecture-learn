@@ -1,0 +1,698 @@
+{
+"tong-quan": {
+"minutes": 10,
+"one": "Học theo thứ tự từ bản đồ Fabric đến từng domain; đề thi hỏi 'chọn công cụ nào, vì sao', nên học đánh đổi chứ không học thuộc.",
+"objectives": [
+"Nêu ba domain của kỳ thi và trọng số mỗi domain",
+"Phân loại các item Fabric theo vai trò lưu trữ, xử lý và phục vụ",
+"Lập kế hoạch học 6 tuần cho lượt đầu"
+],
+"fig": [
+"fabric-map"
+],
+"quiz": [
+{
+"q": "Bạn có 6 tuần và 6 đến 8 giờ mỗi tuần. Cách phân bổ nào hợp với trọng số đề?",
+"o": [
+"Dồn gần hết thời gian vào Domain 2 vì có nhiều code nhất",
+"Chia khá đều ba domain, vì mỗi domain chiếm 30 đến 35%",
+"Bỏ Domain 3 vì ít tính năng mới"
+],
+"a": 1,
+"w": "Ba domain có cùng khoảng trọng số 30 đến 35%, nên bỏ hoặc dồn một domain là rủi ro. Domain 3 (giám sát, xử lý sự cố, tối ưu) cũng chiếm phần ngang các domain khác."
+},
+{
+"q": "Đề thi DP-700 chủ yếu hỏi dạng nào?",
+"o": [
+"Chỉ lý thuyết định nghĩa, không có tình huống",
+"Nhớ tên tham số và cú pháp từng lệnh",
+"Tình huống có ràng buộc, chọn giải pháp phù hợp nhất"
+],
+"a": 2,
+"w": "Đề thiên về tình huống 'chọn phương án phù hợp nhất với ràng buộc'. Cần biết khi nào dùng, khi nào không, đánh đổi gì; cú pháp chỉ là phần phụ."
+}
+]
+},
+"ch1": {
+"minutes": 30,
+"one": "Workspace là nơi đặt mọi item, OneLake là nơi cất dữ liệu, và bạn chọn shortcut, mirroring hay copy tùy dữ liệu nằm đâu và cần tươi đến mức nào.",
+"prereq": [
+"onelake",
+"workspace",
+"capacity",
+"shortcut",
+"mirroring"
+],
+"objectives": [
+"Cấu hình thiết lập workspace (Spark, domain, OneLake, data workflow)",
+"Chọn shortcut, mirroring hay copy data theo ràng buộc của bài toán",
+"Tạo shortcut tới một nguồn dữ liệu mẫu và kiểm tra đọc được"
+],
+"mistakes": [
+"Nghĩ shortcut sao chép dữ liệu (shortcut chỉ là con trỏ, dữ liệu vẫn nằm ở nguồn).",
+"Nghĩ mirroring và shortcut giống nhau (mirroring tạo bản sao Delta trong OneLake, shortcut thì không).",
+"Nghĩ capacity thuộc về từng item (capacity gắn vào workspace và dùng chung)."
+],
+"skip": "Đọc bảng so sánh shortcut, mirroring, copy trước; phần thiết lập workspace chi tiết để sau khi làm lab.",
+"quiz": [
+{
+"q": "Dữ liệu nằm trong một ADLS Gen2 của đối tác. Nhóm muốn truy vấn từ lakehouse mà không tốn thêm dung lượng và không chạy job sao chép. Nên chọn gì?",
+"o": [
+"Tạo shortcut tới thư mục đó",
+"Bật mirroring cho ADLS Gen2",
+"Copy data bằng pipeline hằng đêm"
+],
+"a": 0,
+"w": "Shortcut đọc dữ liệu tại chỗ, không sao chép. Copy tốn lưu trữ và job. Mirroring dành cho cơ sở dữ liệu được hỗ trợ, không phải thư mục file."
+},
+{
+"q": "Một cơ sở dữ liệu Azure SQL vận hành cần được phân tích gần thời gian thực, đội không muốn tự dựng và bảo trì pipeline. Phương án phù hợp nhất?",
+"o": [
+"Mirroring cơ sở dữ liệu vào OneLake",
+"Dataflow Gen2 chạy mỗi phút",
+"Shortcut tới bảng Azure SQL"
+],
+"a": 0,
+"w": "Mirroring sao chép liên tục vào OneLake dạng Delta mà không cần tự xây pipeline. Dataflow mỗi phút nặng và dễ lỗi. Shortcut không áp dụng cho bảng của cơ sở dữ liệu quan hệ theo cách này."
+},
+{
+"q": "Nguồn cần làm sạch nặng và gộp từ ba hệ thống trước khi dùng, đồng thời không muốn tải thêm lên nguồn trong giờ làm việc. Cách nào hợp?",
+"o": [
+"Cấp quyền cho mọi người đọc thẳng nguồn",
+"Chỉ dùng shortcut rồi truy vấn trực tiếp",
+"Copy vào lakehouse theo lịch ngoài giờ rồi biến đổi tại đó"
+],
+"a": 2,
+"w": "Khi cần biến đổi nhiều và tránh tải lên nguồn, một bản sao theo lịch hợp lý. Shortcut vẫn đọc từ nguồn mỗi lần truy vấn; cấp đọc thẳng nguồn vừa tải nguồn vừa mở rộng quyền."
+}
+]
+},
+"ch2": {
+"minutes": 30,
+"one": "Đưa mã và định nghĩa item vào Git, rồi đẩy qua Dev, Test, Prod bằng deployment pipeline với cấu hình riêng mỗi môi trường.",
+"prereq": [
+"alm",
+"git-integration",
+"deployment-pipeline",
+"database-project"
+],
+"objectives": [
+"Cấu hình version control cho workspace bằng Git integration",
+"Triển khai database project cho Warehouse",
+"Tạo deployment pipeline và đặt rule khác nhau theo môi trường"
+],
+"mistakes": [
+"Nghĩ Git lưu cả dữ liệu (Git chỉ lưu định nghĩa item, dữ liệu không nằm trong repo).",
+"Nghĩ deploy Dev sang Test tự đổi kết nối nguồn (cần deployment rule hoặc parameter)."
+],
+"fig": [
+"alm-pipeline"
+],
+"quiz": [
+{
+"q": "Notebook ở Dev đọc lakehouse Dev. Sau khi deploy sang Test, nó phải đọc lakehouse Test mà không sửa tay. Dùng gì?",
+"o": [
+"Copy notebook thủ công rồi sửa tên",
+"Dùng chung một lakehouse cho cả hai môi trường",
+"Deployment rule hoặc tham số theo từng giai đoạn"
+],
+"a": 2,
+"w": "Rule hoặc parameter theo giai đoạn đổi kết nối tự động khi deploy. Sửa tay dễ sai; dùng chung lakehouse làm Dev ảnh hưởng Test."
+},
+{
+"q": "Đội muốn lưu thay đổi schema Warehouse như mã, review bằng pull request và triển khai tự động. Cách nào hợp nhất?",
+"o": [
+"Database project đưa vào Git",
+"Chụp ảnh màn hình schema mỗi tuần",
+"Ghi chú thay đổi trong file Excel"
+],
+"a": 0,
+"w": "Database project giữ định nghĩa schema dạng mã để review và deploy tự động. Hai cách còn lại không kiểm soát phiên bản được."
+},
+{
+"q": "Bạn kết nối workspace với Git. Điều nào đúng?",
+"o": [
+"Chỉ báo cáo được lưu, notebook thì không",
+"Dữ liệu trong bảng được commit lên repo",
+"Định nghĩa các item được lưu vào repo, dữ liệu thì không"
+],
+"a": 2,
+"w": "Git integration lưu định nghĩa item (như notebook, pipeline), không lưu dữ liệu bảng. Phạm vi item được hỗ trợ có thể đổi, cần kiểm tra trước khi dựa vào."
+}
+]
+},
+"ch3": {
+"minutes": 35,
+"one": "Cấp quyền tối thiểu ở đúng tầng: workspace, item, rồi mức dòng, cột, đối tượng; dùng nhãn và endorsement để quản trị.",
+"prereq": [
+"workspace-role",
+"item-permission",
+"rls",
+"dynamic-data-masking",
+"sensitivity-label"
+],
+"objectives": [
+"Cấu hình workspace role và item permission theo quyền tối thiểu",
+"Triển khai RLS, CLS và dynamic data masking trên Warehouse",
+"Áp sensitivity label và endorse item đúng mục đích"
+],
+"mistakes": [
+"Nghĩ dynamic data masking là mã hóa (nó chỉ che giá trị khi truy vấn, không bảo vệ như RLS hay mã hóa).",
+"Cấp vai trò workspace chỉ để người dùng xem một item (vai trò workspace mở quyền rộng; dùng item permission).",
+"Nghĩ sensitivity label tự chặn truy cập (nhãn phân loại và bảo vệ, không thay phân quyền)."
+],
+"fig": [
+"security-layers"
+],
+"quiz": [
+{
+"q": "Nhân viên bán hàng chỉ được thấy đơn hàng của vùng mình trong cùng một bảng. Dùng gì?",
+"o": [
+"Dynamic data masking",
+"Endorsement",
+"Row-level security"
+],
+"a": 2,
+"w": "RLS lọc dòng theo người dùng. Masking che giá trị trong cột nhưng vẫn trả đủ dòng; endorsement chỉ là dấu tin cậy."
+},
+{
+"q": "Một analyst chỉ cần đọc một lakehouse trong workspace có 30 item. Cách nào theo quyền tối thiểu?",
+"o": [
+"Cho vai trò Viewer của workspace",
+"Chia sẻ riêng lakehouse đó (item permission)",
+"Cho vai trò Admin để khỏi bị hỏi lại"
+],
+"a": 1,
+"w": "Item permission giới hạn đúng một item. Viewer của workspace mở quyền cho nhiều item hơn mức cần; Admin quá rộng."
+},
+{
+"q": "Nhóm hỗ trợ cần thấy email dạng aXXX@XXXX.com để nhận diện cột nhưng không đọc được giá trị thật. Giải pháp phù hợp?",
+"o": [
+"Đặt sensitivity label Public",
+"Dynamic data masking trên cột email",
+"Xóa cột email khỏi bảng"
+],
+"a": 1,
+"w": "Masking trả giá trị đã che cho người không đủ quyền. Xóa cột làm mất dữ liệu cho mọi người; label không che dữ liệu."
+}
+]
+},
+"ch4": {
+"minutes": 30,
+"one": "Pipeline điều phối, notebook xử lý logic phức tạp, Dataflow Gen2 cho biến đổi low-code; dùng tham số và trigger để chạy tự động.",
+"prereq": [
+"pipeline",
+"notebook",
+"dataflow-gen2",
+"parameter",
+"dynamic-expression"
+],
+"objectives": [
+"Chọn giữa pipeline, notebook và Dataflow Gen2 theo yêu cầu",
+"Triển khai pipeline gọi notebook có tham số",
+"Cấu hình schedule và event-based trigger"
+],
+"mistakes": [
+"Dùng notebook làm công cụ điều phối (điều phối, nhánh, retry thuộc về pipeline).",
+"Gõ cứng tên bảng hay ngày vào pipeline (nên dùng parameter và dynamic expression).",
+"Nghĩ schedule và event trigger như nhau (schedule chạy theo giờ, event chạy khi có sự kiện như file mới)."
+],
+"fig": [
+"orchestration"
+],
+"quiz": [
+{
+"q": "Cần chạy copy dữ liệu, rồi notebook, rồi gửi thông báo khi một bước lỗi. Công cụ nào làm xương sống?",
+"o": [
+"Dataflow Gen2",
+"Một notebook duy nhất",
+"Pipeline"
+],
+"a": 2,
+"w": "Pipeline là công cụ orchestration với thứ tự, điều kiện, xử lý lỗi. Dataflow và notebook làm biến đổi, không phải điều phối nhiều bước."
+},
+{
+"q": "Một analyst không biết code cần làm sạch dữ liệu từ nhiều nguồn Excel và CSV, khối lượng nhỏ. Chọn gì?",
+"o": [
+"Dataflow Gen2",
+"Notebook PySpark",
+"Spark Structured Streaming"
+],
+"a": 0,
+"w": "Dataflow Gen2 low-code với Power Query hợp người ít code và dữ liệu vừa phải. Notebook đòi kỹ năng code; Structured Streaming dành cho luồng."
+},
+{
+"q": "Pipeline phải chạy ngay khi file mới rơi vào kho lưu trữ. Cách nào đúng?",
+"o": [
+"Chạy tay mỗi sáng",
+"Schedule chạy mỗi 1 phút",
+"Event-based trigger"
+],
+"a": 2,
+"w": "Event-based trigger phản ứng khi có sự kiện. Schedule mỗi phút lãng phí và vẫn trễ; chạy tay không tự động."
+}
+]
+},
+"ch5": {
+"minutes": 35,
+"one": "Chỉ tải phần dữ liệu thay đổi bằng watermark, giữ lịch sử bằng SCD, và làm cho mỗi lần chạy lại không sinh bản trùng.",
+"prereq": [
+"incremental-load",
+"watermark",
+"scd",
+"dimensional-model",
+"idempotent"
+],
+"objectives": [
+"Thiết kế tải full hay incremental theo đặc điểm nguồn",
+"Triển khai incremental load bằng watermark vào bảng Delta",
+"Chuẩn bị dữ liệu cho dimensional model, gồm SCD Type 2"
+],
+"mistakes": [
+"Dùng watermark trên cột có thể sửa mà không đổi giá trị (sẽ bỏ sót thay đổi).",
+"Quên rằng dòng bị xóa ở nguồn không xuất hiện khi lọc theo watermark.",
+"Cập nhật watermark trước khi tải xong (job lỗi sẽ làm mất dữ liệu)."
+],
+"fig": [
+"incremental-load"
+],
+"quiz": [
+{
+"q": "Bảng nguồn có 300 triệu dòng, mỗi ngày đổi khoảng 0,1%, có cột modified_at đáng tin. Cách tải hợp lý?",
+"o": [
+"Incremental theo watermark trên modified_at",
+"Tải lại 7 ngày gần nhất bằng tay",
+"Full load mỗi đêm"
+],
+"a": 0,
+"w": "Chỉ vài phần nghìn dòng đổi, nên incremental theo watermark tiết kiệm nhất. Full load phí tài nguyên; tải tay dễ sót."
+},
+{
+"q": "Yêu cầu: xem được báo cáo doanh số theo địa chỉ khách hàng tại thời điểm mua, dù khách đã đổi địa chỉ. Dùng gì?",
+"o": [
+"SCD Type 1 (ghi đè)",
+"SCD Type 2 (thêm dòng, giữ lịch sử)",
+"Xóa và tải lại bảng khách hàng"
+],
+"a": 1,
+"w": "Type 2 giữ các phiên bản địa chỉ theo ngày hiệu lực. Type 1 ghi đè nên mất lịch sử; xóa tải lại cũng mất."
+},
+{
+"q": "Job incremental lỗi giữa chừng và được chạy lại. Làm sao tránh bản ghi trùng?",
+"o": [
+"Chạy lại hai lần cho chắc",
+"Thiết kế idempotent, ví dụ MERGE theo khóa nghiệp vụ",
+"Tắt cảnh báo"
+],
+"a": 1,
+"w": "Idempotent: chạy lại cho cùng kết quả, MERGE theo khóa là cách phổ biến. Chạy hai lần chỉ làm trùng thêm."
+}
+]
+},
+"ch6": {
+"minutes": 35,
+"one": "Chọn nơi lưu (lakehouse, warehouse, eventhouse) và công cụ biến đổi (dataflow, notebook, T-SQL) theo dạng dữ liệu, kỹ năng đội và độ trễ.",
+"prereq": [
+"lakehouse",
+"warehouse",
+"eventhouse",
+"t-sql",
+"dataflow-gen2"
+],
+"objectives": [
+"Chọn lakehouse, warehouse hay eventhouse theo ràng buộc",
+"Chọn dataflow, notebook hay T-SQL cho biến đổi batch",
+"Ingest dữ liệu bằng pipeline vào store đã chọn"
+],
+"mistakes": [
+"Nghĩ warehouse tốt hơn lakehouse hay ngược lại (mỗi cái hợp một dạng dữ liệu và kỹ năng).",
+"Dùng Eventhouse cho bảng dimension nhỏ ít đổi (hợp hơn với dữ liệu sự kiện theo thời gian).",
+"Chọn công cụ theo thói quen thay vì theo ràng buộc đề bài."
+],
+"fig": [
+"storage-decision"
+],
+"quiz": [
+{
+"q": "Đội giỏi T-SQL cần stored procedure, giao dịch nhiều bảng trên dữ liệu có cấu trúc, phục vụ BI. Chọn store nào?",
+"o": [
+"Lakehouse chỉ với Spark",
+"Eventhouse",
+"Warehouse"
+],
+"a": 2,
+"w": "Warehouse là kho SQL đầy đủ với T-SQL và giao dịch nhiều bảng. Lakehouse hợp Spark và file; Eventhouse hợp dữ liệu sự kiện."
+},
+{
+"q": "Dữ liệu gồm file JSON, ảnh và bảng, nhóm data science dùng Spark. Store nào hợp?",
+"o": [
+"Lakehouse",
+"Warehouse",
+"KQL database"
+],
+"a": 0,
+"w": "Lakehouse lưu được file lẫn bảng Delta và dùng Spark. Warehouse chỉ nhận dữ liệu bảng có cấu trúc."
+},
+{
+"q": "Log thiết bị hàng triệu sự kiện mỗi phút, cần truy vấn ad hoc theo thời gian trong vài giây. Chọn gì?",
+"o": [
+"Dataflow Gen2",
+"Eventhouse với KQL",
+"Warehouse với ghi từng dòng"
+],
+"a": 1,
+"w": "Eventhouse và KQL tối ưu cho dữ liệu sự kiện chuỗi thời gian. Ghi từng dòng vào warehouse không hợp tốc độ này; dataflow là công cụ biến đổi."
+}
+]
+},
+"ch7": {
+"minutes": 35,
+"one": "Biến đổi dữ liệu qua các lớp medallion bằng PySpark, SQL hoặc KQL, xử lý trùng, thiếu, đến muộn, và viết sao cho chạy lại an toàn.",
+"prereq": [
+"spark",
+"pyspark",
+"delta",
+"medallion",
+"late-arriving"
+],
+"objectives": [
+"Triển khai biến đổi join, aggregate, denormalize bằng PySpark và SQL",
+"Xử lý dữ liệu trùng, thiếu và đến muộn",
+"Viết phép ghi idempotent vào bảng Delta"
+],
+"mistakes": [
+"Dùng collect() kéo dữ liệu lớn về driver (nên xử lý phân tán).",
+"Loại trùng mà không chỉ rõ giữ dòng nào (cần sắp theo thời gian rồi giữ dòng mới nhất).",
+"Bỏ dòng thiếu giá trị mà không cân nhắc điền mặc định hay đánh dấu."
+],
+"fig": [
+"medallion"
+],
+"quiz": [
+{
+"q": "Bảng silver có nhiều dòng trùng khóa đơn hàng; cần giữ bản cập nhật mới nhất. Cách nào đúng?",
+"o": [
+"Đánh số dòng theo khóa, sắp theo thời gian giảm dần, giữ số 1",
+"Xóa cả hai dòng trùng",
+"dropDuplicates không sắp xếp, tin vào thứ tự ngẫu nhiên"
+],
+"a": 0,
+"w": "Window với row_number theo khóa và thời gian giữ chính xác dòng mới nhất. Cách đầu có thể giữ dòng cũ; xóa cả hai làm mất dữ liệu."
+},
+{
+"q": "Fact bán hàng đến trước khi dimension khách hàng tương ứng được tải. Xử lý nào hợp lý?",
+"o": [
+"Bỏ dòng fact",
+"Chèn dòng dimension tạm (inferred member) rồi cập nhật khi dữ liệu thật đến",
+"Dừng toàn bộ pipeline"
+],
+"a": 1,
+"w": "Dòng dimension tạm giữ được fact và sửa sau. Bỏ dòng làm sai số liệu; dừng pipeline làm trễ mọi thứ."
+},
+{
+"q": "Job biến đổi chạy lại sau lỗi không được tạo bản trùng ở bảng gold. Chọn cách ghi nào?",
+"o": [
+"Tăng số node Spark",
+"Append mỗi lần chạy",
+"MERGE theo khóa hoặc ghi đè đúng partition của kỳ xử lý"
+],
+"a": 2,
+"w": "MERGE hoặc ghi đè đúng phạm vi làm job idempotent. Append sinh trùng; thêm node không liên quan tới tính đúng."
+}
+]
+},
+"ch8": {
+"minutes": 35,
+"one": "Chọn Eventstream cho luồng ít code, Spark Structured Streaming cho logic phức tạp, KQL cho phân tích sự kiện; dùng cửa sổ thời gian để tổng hợp.",
+"prereq": [
+"eventstream",
+"eventhouse",
+"kql",
+"structured-streaming",
+"windowing"
+],
+"objectives": [
+"Chọn streaming engine theo yêu cầu độ trễ và độ phức tạp",
+"Dựng luồng Eventstream vào Eventhouse",
+"Viết truy vấn dùng tumbling window"
+],
+"mistakes": [
+"Dùng Spark Structured Streaming cho việc Eventstream làm được ít code hơn.",
+"Nhầm tumbling với hopping (tumbling không chồng lấn, hopping thì chồng).",
+"Bỏ qua dữ liệu đến muộn khi tính theo cửa sổ (cần watermark hoặc chính sách xử lý)."
+],
+"fig": [
+"streaming-arch"
+],
+"quiz": [
+{
+"q": "Cần đưa sự kiện từ Event Hubs vào Eventhouse, chỉ lọc nhẹ vài trường, ưu tiên ít code. Chọn gì?",
+"o": [
+"Notebook Structured Streaming",
+"Pipeline chạy mỗi giờ",
+"Eventstream"
+],
+"a": 2,
+"w": "Eventstream là công cụ ít code cho luồng thời gian thực. Notebook nặng hơn cần thiết; pipeline mỗi giờ không phải streaming."
+},
+{
+"q": "Cần đếm số sự kiện mỗi 5 phút, mỗi sự kiện chỉ thuộc một khoảng. Cửa sổ nào?",
+"o": [
+"Tumbling window 5 phút",
+"Hopping window 5 phút, bước 1 phút",
+"Session window"
+],
+"a": 0,
+"w": "Tumbling là cửa sổ cố định, không chồng lấn. Hopping làm một sự kiện thuộc nhiều cửa sổ; session theo khoảng im lặng."
+},
+{
+"q": "Luồng cần join với bảng Delta lớn và có logic trạng thái phức tạp bằng Python. Engine hợp nhất?",
+"o": [
+"Dataflow Gen2",
+"Spark Structured Streaming",
+"Chỉ KQL update policy"
+],
+"a": 1,
+"w": "Structured Streaming dùng DataFrame và đọc được bảng Delta, hợp logic phức tạp. Update policy và dataflow không phù hợp cho cách này."
+}
+]
+},
+"ch9": {
+"minutes": 30,
+"one": "Theo dõi lịch sử chạy ở Monitoring hub, và thiết lập cảnh báo để biết lỗi trước người dùng.",
+"prereq": [
+"monitoring-hub",
+"alert",
+"activator",
+"semantic-model",
+"pipeline"
+],
+"objectives": [
+"Giám sát việc ingest và biến đổi bằng Monitoring hub",
+"Theo dõi refresh của semantic model",
+"Cấu hình alert khi pipeline hoặc refresh lỗi"
+],
+"mistakes": [
+"Chỉ xem pipeline mà quên refresh của semantic model (báo cáo vẫn hiện dữ liệu cũ).",
+"Chỉ có cảnh báo khi lỗi, không có khi chạy quá lâu hoặc không chạy.",
+"Dựa vào việc có người vào kiểm tra tay mỗi sáng."
+],
+"fig": [
+"monitoring"
+],
+"quiz": [
+{
+"q": "Muốn xem tập trung trạng thái các lần chạy của pipeline, notebook và dataflow trong tuần qua. Xem ở đâu?",
+"o": [
+"Trang Settings của workspace",
+"Báo cáo Power BI của từng item",
+"Monitoring hub"
+],
+"a": 2,
+"w": "Monitoring hub liệt kê lịch sử chạy nhiều loại item tại một chỗ. Hai nơi kia không có tổng hợp này."
+},
+{
+"q": "Báo cáo hiện dữ liệu cũ dù pipeline ngày hôm qua chạy xanh. Nguyên nhân nên kiểm tra trước?",
+"o": [
+"Refresh của semantic model",
+"Giá capacity",
+"Tên workspace"
+],
+"a": 0,
+"w": "Pipeline thành công nhưng semantic model Import chưa refresh sẽ cho dữ liệu cũ. Hai mục kia không liên quan."
+},
+{
+"q": "Đội muốn nhận tin Teams khi pipeline lỗi. Cách phù hợp?",
+"o": [
+"Tăng số lần retry lên vô hạn",
+"Thiết lập cảnh báo/thông báo khi lỗi (ví dụ qua Activator hoặc activity thông báo trong pipeline)",
+"Đợi người dùng báo"
+],
+"a": 1,
+"w": "Cảnh báo chủ động đưa lỗi đến người phụ trách. Retry vô hạn che lỗi thay vì báo."
+}
+]
+},
+"ch10": {
+"minutes": 35,
+"one": "Khi lỗi, đọc thông báo và log theo thứ tự: item nào, bước nào, lỗi gì; rồi sửa đúng nguyên nhân gốc.",
+"prereq": [
+"monitoring-hub",
+"spark-session",
+"pipeline",
+"eventstream",
+"t-sql"
+],
+"objectives": [
+"Xác định nguyên nhân lỗi pipeline từ chi tiết activity",
+"Xử lý lỗi notebook, dataflow và T-SQL từ thông báo lỗi",
+"Khắc phục sự cố Eventstream và Eventhouse"
+],
+"mistakes": [
+"Chạy lại ngay mà không đọc thông báo lỗi.",
+"Sửa triệu chứng (tăng timeout) thay vì nguyên nhân (truy vấn hoặc dữ liệu).",
+"Bỏ qua lỗi quyền hoặc thông tin đăng nhập hết hạn, trong khi đó là nguyên nhân thường gặp."
+],
+"quiz": [
+{
+"q": "Pipeline có 6 activity bị lỗi. Cách nhanh nhất tìm nguyên nhân?",
+"o": [
+"Xóa pipeline tạo lại",
+"Tăng capacity",
+"Mở lần chạy và xem chi tiết lỗi của activity thất bại"
+],
+"a": 2,
+"w": "Chi tiết activity cho biết bước nào lỗi và thông báo cụ thể. Tạo lại hay tăng capacity không xác định được nguyên nhân."
+},
+{
+"q": "Notebook báo hết bộ nhớ sau khi gọi collect() trên bảng lớn. Sửa thế nào?",
+"o": [
+"Giữ dữ liệu phân tán, chỉ lấy phần nhỏ cần thiết về driver",
+"Chạy lại đến khi thành công",
+"Đổi sang Python thuần"
+],
+"a": 0,
+"w": "collect() kéo toàn bộ dữ liệu về driver nên hết bộ nhớ. Giữ xử lý phân tán và chỉ lấy kết quả nhỏ. Chạy lại không đổi nguyên nhân."
+},
+{
+"q": "Eventstream đột ngột không đưa dữ liệu vào đích. Bước kiểm tra đầu tiên hợp lý?",
+"o": [
+"Đổi ngôn ngữ truy vấn",
+"Xem trạng thái nguồn và đích của eventstream, và thông tin kết nối có còn hợp lệ",
+"Xóa Eventhouse"
+],
+"a": 1,
+"w": "Bắt đầu từ trạng thái nguồn, đích và kết nối (quyền, thông tin đăng nhập hết hạn). Xóa Eventhouse làm mất dữ liệu."
+}
+]
+},
+"ch11": {
+"minutes": 35,
+"one": "Bảng Delta nhanh khi file đủ lớn và gọn: gộp file nhỏ, dọn file cũ, chọn partition cẩn thận, và biết V-Order đánh đổi gì.",
+"prereq": [
+"v-order",
+"optimize",
+"vacuum",
+"partition",
+"small-files"
+],
+"objectives": [
+"Tối ưu bảng lakehouse bằng OPTIMIZE và VACUUM",
+"Chọn partition hợp lý cho bảng Delta",
+"Đo hiệu quả trước và sau khi tối ưu"
+],
+"fig": [
+"optimize-flow"
+],
+"mistakes": [
+"Partition theo cột có quá nhiều giá trị (sinh vô số file nhỏ).",
+"Đặt retention của VACUUM quá ngắn (mất time travel và có thể ảnh hưởng đọc đang chạy).",
+"Nghĩ V-Order luôn miễn phí (đọc nhanh hơn nhưng ghi tốn thêm)."
+],
+"quiz": [
+{
+"q": "Job streaming ghi liên tục tạo hàng chục nghìn file nhỏ, truy vấn chậm dần. Làm gì?",
+"o": [
+"Chạy VACUUM với retention 0",
+"Thêm partition theo giây",
+"Chạy OPTIMIZE để gộp file"
+],
+"a": 2,
+"w": "OPTIMIZE gộp file nhỏ thành file lớn. VACUUM xóa file cũ chứ không gộp; partition theo giây sinh thêm file nhỏ."
+},
+{
+"q": "Bảng 50 GB, cột customer_id có 5 triệu giá trị khác nhau. Có nên partition theo customer_id?",
+"o": [
+"Có, để lọc theo khách nhanh",
+"Không, quá nhiều partition sinh file nhỏ",
+"Có, vì partition luôn nhanh hơn"
+],
+"a": 1,
+"w": "Cột có cardinality cao sinh quá nhiều partition và file nhỏ. Nên partition theo cột ít giá trị như ngày hoặc để bảng không partition."
+},
+{
+"q": "Bạn bật V-Order cho bảng chủ yếu được đọc bởi báo cáo Direct Lake. Điều nào đúng?",
+"o": [
+"Không ảnh hưởng gì",
+"Đọc thường nhanh hơn, nhưng ghi tốn thêm",
+"Ghi nhanh hơn, đọc chậm hơn"
+],
+"a": 1,
+"w": "V-Order tối ưu cho đọc (Direct Lake, SQL endpoint) với chi phí ghi cao hơn. Cần đo trên bài toán của bạn."
+}
+]
+},
+"ch12": {
+"minutes": 35,
+"one": "Làm truy vấn nhanh bằng cách giảm dữ liệu phải đọc: lọc sớm, thống kê tốt, cache và retention hợp lý.",
+"prereq": [
+"warehouse",
+"eventhouse",
+"statistics",
+"caching-policy",
+"retention-policy"
+],
+"objectives": [
+"Tối ưu truy vấn T-SQL trên Warehouse",
+"Tối ưu truy vấn KQL và chính sách Eventhouse",
+"Sửa ba truy vấn chậm và đo kết quả"
+],
+"mistakes": [
+"Dùng SELECT * khi chỉ cần vài cột.",
+"Nghĩ tăng capacity luôn là cách sửa truy vấn chậm (nên xem truy vấn trước).",
+"Trong KQL, lọc thời gian muộn thay vì lọc sớm."
+],
+"quiz": [
+{
+"q": "Truy vấn KQL quét hàng tỷ dòng chỉ để lấy dữ liệu 1 giờ qua. Cải thiện đầu tiên?",
+"o": [
+"Thêm nhiều cột vào kết quả",
+"Bỏ retention policy",
+"Đặt điều kiện lọc thời gian ngay đầu truy vấn"
+],
+"a": 2,
+"w": "Lọc thời gian sớm giảm lượng dữ liệu phải xử lý. Thêm cột hay bỏ retention không giúp tốc độ."
+},
+{
+"q": "Truy vấn T-SQL trên Warehouse chậm bất thường sau một đợt nạp lớn. Điều nên nghĩ tới?",
+"o": [
+"Thống kê (statistics) đã cũ",
+"Đổi tên bảng",
+"Giảm số cột của báo cáo"
+],
+"a": 0,
+"w": "Sau nạp lớn, thống kê cũ làm bộ tối ưu chọn plan kém. Cập nhật statistics là bước hợp lý để thử."
+},
+{
+"q": "Chỉ dữ liệu 7 ngày gần nhất được truy vấn thường xuyên; dữ liệu cũ hiếm khi dùng. Eventhouse nên cấu hình gì?",
+"o": [
+"Xóa dữ liệu ngay sau 1 ngày dù cần",
+"Caching policy giữ 7 ngày ở hot cache, retention theo yêu cầu lưu trữ",
+"Tắt hết policy"
+],
+"a": 1,
+"w": "Hot cache cho phần gần đây giúp nhanh, retention quyết định giữ bao lâu theo yêu cầu. Xóa sớm vi phạm nhu cầu."
+}
+]
+}
+}

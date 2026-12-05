@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Dựng lại AB-100 từ nguồn (đảm bảo index.html khớp content/)
         run: python3 AB-100/build.py
+      - name: Dựng lại DP-700 từ nguồn (đảm bảo index.html khớp content/)
+        run: python3 DP-700/build.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

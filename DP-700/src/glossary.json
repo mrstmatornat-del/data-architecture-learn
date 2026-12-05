@@ -1,0 +1,737 @@
+{
+"fabric": {
+"t": "Microsoft Fabric",
+"d": "Nền tảng phân tích gộp của Microsoft: lưu trữ, tích hợp dữ liệu, kỹ thuật dữ liệu, thời gian thực, kho dữ liệu và báo cáo nằm chung một chỗ, dùng chung OneLake.",
+"m": [
+"Microsoft Fabric",
+"Fabric"
+]
+},
+"onelake": {
+"t": "OneLake",
+"d": "Kho lưu trữ dữ liệu logic duy nhất của cả tenant Fabric, giống 'OneDrive cho dữ liệu'. Mọi item Fabric ghi dữ liệu vào đây, chủ yếu ở định dạng Delta/Parquet.",
+"m": [
+"OneLake"
+]
+},
+"workspace": {
+"t": "Workspace",
+"d": "Khu làm việc chứa các item Fabric (lakehouse, pipeline, notebook...). Là ranh giới phân quyền và gắn với một capacity.",
+"m": [
+"workspace",
+"workspaces"
+]
+},
+"capacity": {
+"t": "Capacity",
+"d": "Lượng sức mạnh tính toán đã mua, dùng chung cho các workspace gắn vào nó. Mọi tác vụ (Spark, pipeline, truy vấn) đều trừ vào capacity.",
+"m": [
+"capacity",
+"capacities"
+]
+},
+"cu": {
+"t": "CU (Capacity Unit)",
+"d": "Đơn vị đo công suất tính toán của Fabric. Mỗi tác vụ tiêu tốn một lượng CU; dùng quá mức có thể bị làm chậm (throttling).",
+"m": [
+"CU",
+"CUs",
+"Capacity Unit"
+]
+},
+"throttling": {
+"t": "Throttling",
+"d": "Việc hệ thống cố ý làm chậm hoặc từ chối tác vụ khi tải vượt quá công suất cho phép.",
+"m": [
+"throttling"
+]
+},
+"lakehouse": {
+"t": "Lakehouse",
+"d": "Item lưu dữ liệu dạng file và bảng Delta trong OneLake, xử lý chủ yếu bằng Spark. Hợp với dữ liệu thô, bán cấu trúc và khoa học dữ liệu.",
+"m": [
+"lakehouse",
+"lakehouses"
+]
+},
+"warehouse": {
+"t": "Warehouse",
+"d": "Kho dữ liệu SQL đầy đủ của Fabric, truy vấn và ghi bằng T-SQL, bảng lưu dạng Delta trong OneLake. Hợp với đội quen SQL và dữ liệu có cấu trúc.",
+"m": [
+"warehouse",
+"warehouses",
+"Fabric Data Warehouse"
+]
+},
+"sql-analytics-endpoint": {
+"t": "SQL analytics endpoint",
+"d": "Điểm truy cập T-SQL chỉ đọc tự sinh cho lakehouse, để truy vấn bảng Delta bằng SQL mà không cần Spark.",
+"m": [
+"SQL analytics endpoint"
+]
+},
+"eventhouse": {
+"t": "Eventhouse",
+"d": "Item chứa một hoặc nhiều KQL database, tối ưu cho dữ liệu sự kiện, log, telemetry theo thời gian với truy vấn nhanh.",
+"m": [
+"eventhouse",
+"eventhouses"
+]
+},
+"kql-database": {
+"t": "KQL database",
+"d": "Cơ sở dữ liệu nằm trong Eventhouse, truy vấn bằng KQL, hợp với dữ liệu chuỗi thời gian khối lượng lớn.",
+"m": [
+"KQL database",
+"KQL databases"
+]
+},
+"kql": {
+"t": "KQL",
+"d": "Kusto Query Language: ngôn ngữ truy vấn theo kiểu đường ống (bảng | where | summarize) dùng cho Eventhouse và log.",
+"m": [
+"KQL",
+"Kusto Query Language"
+]
+},
+"eventstream": {
+"t": "Eventstream",
+"d": "Item bắt, biến đổi nhẹ và chuyển dữ liệu sự kiện theo thời gian thực từ nguồn (như Event Hubs) tới đích (như Eventhouse, lakehouse), ít code.",
+"m": [
+"eventstream",
+"eventstreams"
+]
+},
+"pipeline": {
+"t": "Pipeline",
+"d": "Luồng điều phối gồm các activity (copy, notebook, dataflow, điều kiện, vòng lặp...) chạy theo thứ tự và lịch. Giỏi ở orchestration và di chuyển dữ liệu.",
+"m": [
+"pipeline",
+"pipelines",
+"data pipeline"
+]
+},
+"copy-activity": {
+"t": "Copy activity",
+"d": "Activity trong pipeline để sao chép dữ liệu lượng lớn giữa nguồn và đích mà không cần viết code biến đổi.",
+"m": [
+"Copy activity",
+"copy data"
+]
+},
+"dataflow-gen2": {
+"t": "Dataflow Gen2",
+"d": "Công cụ biến đổi dữ liệu low-code dùng giao diện Power Query. Hợp với analyst, dữ liệu vừa phải, nhiều nguồn.",
+"m": [
+"Dataflow Gen2",
+"dataflow",
+"dataflows"
+]
+},
+"notebook": {
+"t": "Notebook",
+"d": "Sổ tay chạy code (thường PySpark, cũng có Spark SQL, Scala, R) trên Spark. Linh hoạt nhất cho biến đổi phức tạp và dữ liệu lớn.",
+"m": [
+"notebook",
+"notebooks"
+]
+},
+"semantic-model": {
+"t": "Semantic model",
+"d": "Mô hình dữ liệu cho báo cáo: bảng, quan hệ, measure DAX. Power BI báo cáo đọc từ semantic model (trước đây gọi là dataset).",
+"m": [
+"semantic model",
+"semantic models"
+]
+},
+"direct-lake": {
+"t": "Direct Lake",
+"d": "Chế độ semantic model đọc trực tiếp file Delta trong OneLake, cho tốc độ gần Import mà không phải copy dữ liệu vào model.",
+"m": [
+"Direct Lake"
+]
+},
+"import-mode": {
+"t": "Import",
+"d": "Chế độ semantic model nạp bản sao dữ liệu vào bộ nhớ; nhanh khi truy vấn nhưng phải refresh để cập nhật.",
+"m": [
+"chế độ Import",
+"Import mode",
+"Import"
+]
+},
+"directquery": {
+"t": "DirectQuery",
+"d": "Chế độ semantic model gửi truy vấn thẳng tới nguồn mỗi lần dùng; dữ liệu luôn mới nhưng tốc độ phụ thuộc nguồn.",
+"m": [
+"DirectQuery"
+]
+},
+"delta": {
+"t": "Delta (Delta Lake)",
+"d": "Định dạng bảng mở trên nền file Parquet, thêm giao dịch ACID, lịch sử phiên bản và schema. Là định dạng bảng chuẩn trong Fabric.",
+"m": [
+"Delta Lake",
+"Delta table",
+"Delta tables",
+"Delta"
+]
+},
+"parquet": {
+"t": "Parquet",
+"d": "Định dạng file lưu theo cột, nén tốt, đọc nhanh cho phân tích. Delta dùng Parquet làm file dữ liệu.",
+"m": [
+"Parquet"
+]
+},
+"delta-log": {
+"t": "Delta log",
+"d": "Thư mục _delta_log ghi mọi thay đổi của bảng Delta dưới dạng các commit. Nhờ nó có ACID và time travel.",
+"m": [
+"Delta log",
+"_delta_log",
+"transaction log"
+]
+},
+"time-travel": {
+"t": "Time travel",
+"d": "Đọc bảng Delta ở một phiên bản hoặc thời điểm trong quá khứ. Bị giới hạn bởi dữ liệu chưa bị VACUUM xóa.",
+"m": [
+"time travel"
+]
+},
+"merge": {
+"t": "MERGE",
+"d": "Lệnh upsert: cập nhật dòng đã có, chèn dòng mới, tùy chọn xóa, trong một thao tác. Cách phổ biến để tải incremental.",
+"m": [
+"MERGE"
+]
+},
+"schema-evolution": {
+"t": "Schema evolution",
+"d": "Khả năng bảng cho phép thêm hoặc đổi cột khi dữ liệu nguồn đổi cấu trúc, thay vì báo lỗi.",
+"m": [
+"schema evolution"
+]
+},
+"v-order": {
+"t": "V-Order",
+"d": "Cách ghi file Parquet có sắp xếp và nén đặc biệt của Microsoft, giúp đọc nhanh hơn (nhất là Direct Lake, SQL endpoint) nhưng ghi tốn thêm.",
+"m": [
+"V-Order",
+"VOrder"
+]
+},
+"optimize": {
+"t": "OPTIMIZE",
+"d": "Lệnh gộp nhiều file nhỏ của bảng Delta thành file lớn hơn để truy vấn nhanh hơn.",
+"m": [
+"OPTIMIZE",
+"table maintenance"
+]
+},
+"vacuum": {
+"t": "VACUUM",
+"d": "Lệnh xóa file Delta cũ không còn được bảng tham chiếu để giải phóng dung lượng. Đặt retention quá ngắn làm mất time travel.",
+"m": [
+"VACUUM"
+]
+},
+"small-files": {
+"t": "Small files problem",
+"d": "Quá nhiều file rất nhỏ (thường do ghi streaming hoặc ghi lặt vặt) khiến đọc chậm vì mất thời gian mở từng file.",
+"m": [
+"small files",
+"small file problem",
+"vấn đề file nhỏ"
+]
+},
+"partition": {
+"t": "Partition",
+"d": "Chia bảng thành các thư mục theo giá trị một cột (như ngày) để bỏ qua dữ liệu không cần đọc. Chọn cột nhiều giá trị khác nhau sẽ sinh quá nhiều partition.",
+"m": [
+"partition",
+"partitions",
+"partitioning",
+"partition by"
+]
+},
+"spark": {
+"t": "Apache Spark",
+"d": "Engine xử lý dữ liệu phân tán, chạy code song song trên nhiều node. Notebook và Spark job trong Fabric dùng Spark.",
+"m": [
+"Apache Spark",
+"Spark"
+]
+},
+"pyspark": {
+"t": "PySpark",
+"d": "API Python của Spark, dùng DataFrame để đọc, biến đổi, ghi dữ liệu lớn.",
+"m": [
+"PySpark"
+]
+},
+"spark-session": {
+"t": "Spark session",
+"d": "Một phiên Spark đang chạy dành cho notebook hoặc job; khởi động tốn thời gian và chiếm tài nguyên capacity.",
+"m": [
+"Spark session",
+"Spark sessions"
+]
+},
+"structured-streaming": {
+"t": "Spark Structured Streaming",
+"d": "Cách xử lý luồng của Spark: coi luồng như bảng liên tục nhận dòng mới, viết bằng DataFrame như batch.",
+"m": [
+"Structured Streaming",
+"Spark Structured Streaming"
+]
+},
+"t-sql": {
+"t": "T-SQL",
+"d": "Biến thể SQL của Microsoft dùng cho Warehouse và SQL analytics endpoint.",
+"m": [
+"T-SQL"
+]
+},
+"etl": {
+"t": "ETL / ELT",
+"d": "ETL biến đổi trước khi nạp; ELT nạp dữ liệu thô vào đích rồi biến đổi ngay tại đó. Fabric thường theo hướng ELT.",
+"m": [
+"ETL",
+"ELT"
+]
+},
+"batch": {
+"t": "Batch",
+"d": "Xử lý dữ liệu theo từng đợt (mỗi giờ, mỗi ngày), khác với streaming xử lý liên tục từng sự kiện.",
+"m": [
+"xử lý batch",
+"batch processing",
+"tải batch",
+"batch"
+]
+},
+"streaming": {
+"t": "Streaming",
+"d": "Xử lý dữ liệu liên tục ngay khi sự kiện đến, độ trễ tính bằng giây hoặc ít hơn.",
+"m": [
+"streaming",
+"dữ liệu streaming"
+]
+},
+"shortcut": {
+"t": "Shortcut",
+"d": "Con trỏ trong OneLake tới dữ liệu ở nơi khác (OneLake khác, ADLS Gen2, S3...). Đọc dữ liệu tại chỗ, không sao chép.",
+"m": [
+"shortcut",
+"shortcuts"
+]
+},
+"mirroring": {
+"t": "Mirroring",
+"d": "Tính năng sao chép liên tục một cơ sở dữ liệu ngoài (như Azure SQL) vào OneLake dưới dạng Delta, gần thời gian thực, không cần tự dựng pipeline.",
+"m": [
+"mirroring",
+"mirrored database"
+]
+},
+"medallion": {
+"t": "Medallion (bronze, silver, gold)",
+"d": "Kiến trúc nhiều lớp: bronze là dữ liệu thô, silver đã làm sạch, gold sẵn sàng cho báo cáo. Mỗi lớp sạch hơn lớp trước.",
+"m": [
+"medallion",
+"medallion architecture"
+]
+},
+"full-load": {
+"t": "Full load",
+"d": "Mỗi lần tải lại toàn bộ dữ liệu nguồn và thay thế đích. Đơn giản nhưng tốn khi dữ liệu lớn.",
+"m": [
+"full load",
+"tải full",
+"tải toàn bộ"
+]
+},
+"incremental-load": {
+"t": "Incremental load",
+"d": "Chỉ tải phần dữ liệu mới hoặc thay đổi kể từ lần trước. Nhanh và rẻ hơn nhưng cần cách xác định cái gì đã đổi.",
+"m": [
+"incremental load",
+"tải incremental"
+]
+},
+"watermark": {
+"t": "Watermark (tải dữ liệu)",
+"d": "Giá trị đánh dấu điểm đã tải tới (như ngày sửa lớn nhất). Lần sau chỉ lấy dòng có giá trị lớn hơn watermark. Trong streaming, watermark còn là ngưỡng chấp nhận sự kiện đến muộn.",
+"m": [
+"watermark",
+"watermarks"
+]
+},
+"cdc": {
+"t": "CDC (Change Data Capture)",
+"d": "Cơ chế nguồn ghi lại dòng nào được thêm, sửa, xóa, để tải đúng phần thay đổi, kể cả dòng bị xóa.",
+"m": [
+"CDC",
+"change data capture"
+]
+},
+"idempotent": {
+"t": "Idempotent",
+"d": "Chạy lại nhiều lần cho cùng một kết quả, không sinh bản trùng. Quan trọng khi job lỗi rồi chạy lại.",
+"m": [
+"idempotent",
+"idempotency"
+]
+},
+"scd": {
+"t": "SCD (Slowly Changing Dimension)",
+"d": "Cách xử lý thuộc tính chiều thay đổi chậm. Type 1 ghi đè; Type 2 giữ lịch sử bằng thêm dòng mới có ngày hiệu lực.",
+"m": [
+"SCD",
+"slowly changing dimension",
+"SCD Type 2"
+]
+},
+"dimensional-model": {
+"t": "Dimensional model",
+"d": "Cách thiết kế bảng cho phân tích gồm bảng fact (số đo) và bảng dimension (ngữ cảnh), thường theo star schema.",
+"m": [
+"dimensional model",
+"dimensional modeling",
+"star schema"
+]
+},
+"fact-table": {
+"t": "Fact table",
+"d": "Bảng chứa số đo của sự kiện (doanh số, số lượng) cùng khóa nối tới các dimension.",
+"m": [
+"fact table",
+"bảng fact",
+"fact"
+]
+},
+"dimension-table": {
+"t": "Dimension table",
+"d": "Bảng mô tả ngữ cảnh (khách hàng, sản phẩm, ngày) để lọc và nhóm số đo.",
+"m": [
+"dimension table",
+"bảng dimension",
+"dimension",
+"dimensions"
+]
+},
+"surrogate-key": {
+"t": "Surrogate key",
+"d": "Khóa nhân tạo (thường số tăng dần) trong bảng dimension, thay cho khóa nghiệp vụ, để nối ổn định và hỗ trợ SCD.",
+"m": [
+"surrogate key"
+]
+},
+"late-arriving": {
+"t": "Late-arriving data",
+"d": "Dữ liệu đến trễ so với thời điểm nó xảy ra, hoặc fact đến trước dimension. Cần cách xử lý để không mất hay sai số liệu.",
+"m": [
+"late-arriving",
+"late arriving",
+"dữ liệu đến muộn"
+]
+},
+"dedup": {
+"t": "Deduplication",
+"d": "Loại bản ghi trùng, thường giữ dòng mới nhất theo khóa nghiệp vụ.",
+"m": [
+"deduplication",
+"dedup",
+"loại trùng",
+"duplicates"
+]
+},
+"denormalize": {
+"t": "Denormalize",
+"d": "Gộp bảng đã chuẩn hóa thành bảng rộng hơn, chấp nhận lặp dữ liệu để truy vấn đỡ phải join.",
+"m": [
+"denormalize",
+"denormalization",
+"denormalized"
+]
+},
+"windowing": {
+"t": "Windowing",
+"d": "Chia luồng sự kiện vào các cửa sổ thời gian để tính tổng hợp (đếm, trung bình theo khoảng).",
+"m": [
+"windowing",
+"window function",
+"windowing function"
+]
+},
+"tumbling-window": {
+"t": "Tumbling window",
+"d": "Cửa sổ thời gian cố định, liền nhau, không chồng lấn (như mỗi 5 phút). Mỗi sự kiện thuộc đúng một cửa sổ.",
+"m": [
+"tumbling window"
+]
+},
+"hopping-window": {
+"t": "Hopping window",
+"d": "Cửa sổ cố định nhưng bước nhảy nhỏ hơn độ dài nên chồng lấn; một sự kiện có thể thuộc nhiều cửa sổ.",
+"m": [
+"hopping window",
+"hopping"
+]
+},
+"sliding-window": {
+"t": "Sliding window",
+"d": "Cửa sổ chỉ xuất hiện khi có sự kiện, tính trên khoảng thời gian gần nhất quanh sự kiện đó.",
+"m": [
+"sliding window",
+"sliding"
+]
+},
+"session-window": {
+"t": "Session window",
+"d": "Cửa sổ gom các sự kiện gần nhau; kết thúc khi im lặng quá một khoảng cho trước (như phiên người dùng).",
+"m": [
+"session window"
+]
+},
+"update-policy": {
+"t": "Update policy (Eventhouse)",
+"d": "Quy tắc trong KQL database tự chạy truy vấn biến đổi dữ liệu mới vào bảng này thành bảng đích khác khi có dữ liệu đến.",
+"m": [
+"update policy"
+]
+},
+"retention-policy": {
+"t": "Retention policy",
+"d": "Quy định giữ dữ liệu bao lâu trước khi bị xóa tự động. Dùng để kiểm soát dung lượng và chi phí.",
+"m": [
+"retention policy",
+"retention"
+]
+},
+"caching-policy": {
+"t": "Caching policy",
+"d": "Quy định phần dữ liệu gần đây nào của Eventhouse được giữ ở bộ nhớ nhanh (hot cache) để truy vấn nhanh hơn.",
+"m": [
+"caching policy",
+"hot cache"
+]
+},
+"statistics": {
+"t": "Statistics (thống kê)",
+"d": "Thông tin về phân bố dữ liệu giúp bộ tối ưu truy vấn chọn kế hoạch tốt. Thống kê cũ có thể làm truy vấn chậm.",
+"m": [
+"statistics",
+"thống kê bảng"
+]
+},
+"alm": {
+"t": "ALM (Application Lifecycle Management)",
+"d": "Quản lý vòng đời giải pháp: kiểm soát phiên bản, kiểm thử, triển khai qua các môi trường Dev, Test, Prod.",
+"m": [
+"ALM",
+"vòng đời ứng dụng"
+]
+},
+"git-integration": {
+"t": "Git integration",
+"d": "Tính năng nối workspace với một repo Git để lưu phiên bản, tạo nhánh và commit định nghĩa item.",
+"m": [
+"Git integration",
+"version control",
+"kiểm soát phiên bản"
+]
+},
+"deployment-pipeline": {
+"t": "Deployment pipeline",
+"d": "Công cụ đẩy nội dung giữa các giai đoạn (Dev, Test, Prod) của workspace, có rule đổi kết nối theo môi trường.",
+"m": [
+"deployment pipeline",
+"deployment pipelines",
+"deployment rule",
+"deployment rules"
+]
+},
+"database-project": {
+"t": "Database project",
+"d": "Dự án mã nguồn chứa định nghĩa schema của cơ sở dữ liệu (như Warehouse) để đưa vào Git và triển khai tự động.",
+"m": [
+"database project",
+"database projects",
+"SQL database project"
+]
+},
+"rls": {
+"t": "RLS (Row-level security)",
+"d": "Bảo mật mức dòng: mỗi người chỉ thấy các dòng được phép, ví dụ theo vùng bán hàng.",
+"m": [
+"RLS",
+"row-level security"
+]
+},
+"cls": {
+"t": "CLS (Column-level security)",
+"d": "Bảo mật mức cột: ẩn một số cột với người dùng không được phép.",
+"m": [
+"CLS",
+"column-level security"
+]
+},
+"ols": {
+"t": "OLS (Object-level security)",
+"d": "Bảo mật mức đối tượng: ẩn cả bảng hoặc cột khỏi người dùng trong semantic model.",
+"m": [
+"OLS",
+"object-level security"
+]
+},
+"dynamic-data-masking": {
+"t": "Dynamic data masking",
+"d": "Che một phần giá trị (như email) khi người không đủ quyền truy vấn, dữ liệu gốc vẫn nằm nguyên. Là che mắt, không phải mã hóa.",
+"m": [
+"dynamic data masking",
+"data masking"
+]
+},
+"sensitivity-label": {
+"t": "Sensitivity label",
+"d": "Nhãn phân loại độ nhạy (như Confidential) gắn vào item, đi theo dữ liệu khi xuất ra. Quản lý qua Microsoft Purview.",
+"m": [
+"sensitivity label",
+"sensitivity labels"
+]
+},
+"endorsement": {
+"t": "Endorsement",
+"d": "Đánh dấu item là Promoted hoặc Certified để người dùng biết đâu là nguồn đáng tin.",
+"m": [
+"endorsement",
+"endorse"
+]
+},
+"workspace-role": {
+"t": "Workspace role",
+"d": "Vai trò trong workspace (Admin, Member, Contributor, Viewer) quyết định quyền trên mọi item trong workspace đó.",
+"m": [
+"workspace role",
+"workspace roles",
+"workspace-level access"
+]
+},
+"item-permission": {
+"t": "Item permission",
+"d": "Quyền cấp riêng cho một item (như chia sẻ một lakehouse), không cần cấp vai trò cả workspace. Hợp nguyên tắc quyền tối thiểu.",
+"m": [
+"item permission",
+"item-level access"
+]
+},
+"least-privilege": {
+"t": "Least privilege",
+"d": "Nguyên tắc chỉ cấp quyền tối thiểu đủ để làm việc.",
+"m": [
+"least privilege",
+"quyền tối thiểu"
+]
+},
+"purview": {
+"t": "Microsoft Purview",
+"d": "Dịch vụ quản trị dữ liệu của Microsoft: danh mục dữ liệu, sensitivity label, audit, tuân thủ.",
+"m": [
+"Purview",
+"Microsoft Purview"
+]
+},
+"domain": {
+"t": "Domain (Fabric)",
+"d": "Cách nhóm workspace theo miền nghiệp vụ (như Tài chính, Bán hàng) để quản trị theo từng miền.",
+"m": [
+"Fabric domain",
+"domain workspace settings"
+]
+},
+"lineage": {
+"t": "Lineage",
+"d": "Sơ đồ dòng chảy dữ liệu: item nào cấp dữ liệu cho item nào. Dùng để đánh giá tác động khi sửa.",
+"m": [
+"lineage"
+]
+},
+"trigger": {
+"t": "Trigger (schedule, event)",
+"d": "Điều kiện khởi chạy pipeline: theo lịch (schedule) hoặc khi có sự kiện (như file mới đến).",
+"m": [
+"trigger",
+"triggers",
+"event-based trigger"
+]
+},
+"parameter": {
+"t": "Parameter",
+"d": "Giá trị truyền vào pipeline, notebook, dataflow lúc chạy để dùng lại một luồng cho nhiều tình huống.",
+"m": [
+"parameter",
+"parameters",
+"tham số"
+]
+},
+"dynamic-expression": {
+"t": "Dynamic expression",
+"d": "Biểu thức trong pipeline tính giá trị lúc chạy (ngày hiện tại, output của activity trước) thay vì giá trị cố định.",
+"m": [
+"dynamic expression",
+"dynamic expressions",
+"dynamic content"
+]
+},
+"monitoring-hub": {
+"t": "Monitoring hub",
+"d": "Trang tập trung xem lịch sử chạy của các item (pipeline, notebook, dataflow, refresh) và trạng thái, lỗi.",
+"m": [
+"Monitoring hub",
+"monitoring hub",
+"run history"
+]
+},
+"activator": {
+"t": "Activator",
+"d": "Công cụ Fabric tạo hành động tự động (gửi email, Teams, chạy item) khi dữ liệu thỏa điều kiện hay có sự kiện.",
+"m": [
+"Activator",
+"Fabric Activator"
+]
+},
+"alert": {
+"t": "Alert (cảnh báo)",
+"d": "Thông báo tự động khi có lỗi hoặc điều kiện bất thường, để người phụ trách phản ứng sớm.",
+"m": [
+"alert",
+"alerts",
+"cảnh báo"
+]
+},
+"refresh": {
+"t": "Refresh",
+"d": "Cập nhật dữ liệu của semantic model Import từ nguồn, theo lịch hoặc thủ công.",
+"m": [
+"semantic model refresh"
+]
+},
+"z-order": {
+"t": "Z-Order",
+"d": "Cách sắp xếp dữ liệu theo nhiều cột khi gộp file để truy vấn lọc theo các cột đó bỏ qua được nhiều file hơn.",
+"m": [
+"Z-Order",
+"ZORDER"
+]
+},
+"liquid-clustering": {
+"t": "Liquid clustering",
+"d": "Kỹ thuật gom cụm dữ liệu bảng Delta linh hoạt, thay cho partition và Z-Order, cho phép đổi cột gom cụm về sau.",
+"m": [
+"liquid clustering"
+]
+}
+}

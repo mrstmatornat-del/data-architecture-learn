@@ -1,0 +1,484 @@
+<section class="ch" id="thuc-hanh">
+  <span class="tag">Thực hành</span>
+  <h2 class="t">Mười hai bài lab và môi trường thử</h2>
+  <p>Đề DP-700 là đề tình huống: tự tay làm một lần giúp bạn hiểu vì sao đáp án đúng đúng. Mười hai bài dưới đây do người soạn tự đặt, mỗi bài ứng với một chương (L1 cho chương 1, L12 cho chương 12). Dữ liệu mẫu đều tự sinh bằng vài dòng code, không dùng dữ liệu khách hàng.</p>
+  <div class="box trap"><b>Chưa chạy thử.</b> Toàn bộ code và các bước trong trang này được soạn từ kiến thức nền, <b>chưa được chạy thử</b> trên một tenant Fabric thật. Giao diện Fabric đổi nhanh: tên nút, tên tab, hay hành vi mặc định có thể khác. Nếu một bước không khớp, ghi lại chỗ lệch và đối chiếu tài liệu Microsoft Learn hiện hành thay vì làm theo máy móc. Người dẫn lớp nên chạy thử mọi lab trước buổi học.</div>
+
+  <h3>Môi trường và nguyên tắc chung <span class="u">kiến thức nền</span></h3>
+  <ul>
+    <li><b>Chỉ dùng tenant và workspace lab, không dùng production.</b> Tạo workspace riêng cho mỗi bài, đặt tên rõ như <code>lab-dp700-L5</code>. Đừng chạy lab trong workspace đang có dữ liệu hay pipeline thật.</li>
+    <li><b>Capacity:</b> dùng bản dùng thử (trial) của Fabric hoặc một capacity lab do đội cấp. Điều kiện, thời hạn và giới hạn của trial thay đổi, hãy đọc trang Microsoft hiện hành trước khi đăng ký. Nếu dùng capacity trả phí, nhớ tạm dừng (pause) khi xong để không phát sinh chi phí.</li>
+    <li><b>Tài khoản:</b> dùng tài khoản lab được cấp theo quy trình cấp quyền của SBI (IS 02 Access Control Policy). Không dán mật khẩu, token, connection string vào code hay vào repo.</li>
+    <li><b>Dịch vụ mới:</b> nếu bạn định dùng một dịch vụ hoặc SaaS chưa từng dùng cho lab, gửi qua form New Third-Party trước khi dùng (IS 14, IS 26); ISMS team sẽ xác nhận.</li>
+    <li><b>Dữ liệu:</b> chỉ dùng dữ liệu tự sinh. Nếu muốn mang tình huống thật vào lab, hãy ẩn danh hóa, và xác nhận hợp đồng khách hàng cho phép dùng AI.</li>
+    <li><b>Code và repo:</b> mã trong lab nằm dưới IS 19 Secure Development Policy; thay đổi deploy giữa môi trường chịu IS 13 Change Management Policy. Danh sách policy: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df" target="_blank" rel="noopener">trang policy SBI</a>. Trang này không diễn giải nội dung policy.</li>
+    <li><b>Ghi lại:</b> sau mỗi bài viết ba dòng: bạn đã làm gì, điều gì ngạc nhiên, câu thi nào bài này giúp bạn trả lời. Kết quả chỉ để bạn tự cải thiện.</li>
+  </ul>
+
+  <div class="tw"><table>
+    <tr><th>Lab</th><th>Chương</th><th>Làm gì</th><th>Cần</th><th>Thời gian ước tính</th></tr>
+    <tr><td>L1</td><td>1</td><td>Workspace, shortcut tới nguồn mẫu</td><td>Trial/capacity</td><td>45 phút</td></tr>
+    <tr><td>L2</td><td>2</td><td>Nối Git, deploy Dev sang Test</td><td>Repo Git lab riêng tư</td><td>60 phút</td></tr>
+    <tr><td>L3</td><td>3</td><td>RLS và masking trên Warehouse</td><td>Tài khoản lab thứ hai</td><td>60 phút</td></tr>
+    <tr><td>L4</td><td>4</td><td>Pipeline gọi notebook, có tham số và trigger</td><td>Trial/capacity</td><td>60 phút</td></tr>
+    <tr><td>L5</td><td>5</td><td>Incremental load bằng watermark</td><td>Trial/capacity</td><td>60 phút</td></tr>
+    <tr><td>L6</td><td>6</td><td>Một bài toán, hai công cụ, so sánh</td><td>Trial/capacity</td><td>75 phút</td></tr>
+    <tr><td>L7</td><td>7</td><td>Làm sạch, dedup, dữ liệu đến muộn</td><td>Trial/capacity</td><td>60 phút</td></tr>
+    <tr><td>L8</td><td>8</td><td>Eventstream sang Eventhouse, tumbling window</td><td>Trial/capacity</td><td>60 phút</td></tr>
+    <tr><td>L9</td><td>9</td><td>Cảnh báo khi pipeline lỗi</td><td>Trial/capacity</td><td>45 phút</td></tr>
+    <tr><td>L10</td><td>10</td><td>Bộ lỗi cài sẵn, tìm và sửa</td><td>Trial/capacity</td><td>75 phút</td></tr>
+    <tr><td>L11</td><td>11</td><td>Đo trước/sau OPTIMIZE</td><td>Trial/capacity</td><td>45 phút</td></tr>
+    <tr><td>L12</td><td>12</td><td>Sửa ba truy vấn chậm</td><td>Trial/capacity</td><td>60 phút</td></tr>
+  </table></div>
+  <p>Thời gian là ước tính của người soạn, chưa đo thực tế.</p>
+
+  <!-- ========== L1 ========== -->
+  <h3>L1. Workspace, OneLake và shortcut (chương 1)</h3>
+  <p><b>Mục tiêu.</b> Dựng workspace, tạo hai lakehouse, và dùng shortcut để đọc dữ liệu của lakehouse này từ lakehouse kia mà không sao chép. Phân biệt được shortcut với copy.</p>
+  <p><b>Chuẩn bị.</b> Một workspace lab gắn trial hoặc capacity lab. Hai lakehouse: <code>lh_src</code> (nguồn) và <code>lh_consumer</code> (nơi dùng). Dữ liệu mẫu: mở notebook gắn với <code>lh_src</code> và chạy đoạn dưới.</p>
+  <pre><code>from pyspark.sql import functions as F
+df = (spark.range(1, 10001)
+      .withColumn("product", F.concat(F.lit("SP-"), (F.col("id") % 50).cast("string")))
+      .withColumn("qty", (F.rand(1) * 10 + 1).cast("int")))
+df.write.mode("overwrite").format("delta").saveAsTable("sales_demo")
+print(spark.table("sales_demo").count())   # mong đợi 10000</code></pre>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Tạo workspace lab, mở Workspace settings, xem các mục (Spark, OneLake, domain). Chỉ xem, chưa đổi.</li>
+    <li>Tạo <code>lh_src</code> và <code>lh_consumer</code>. Chạy đoạn code trên ở <code>lh_src</code>.</li>
+    <li>Trong <code>lh_consumer</code>, tạo shortcut (mục Tables), nguồn là OneLake, trỏ tới bảng <code>sales_demo</code> của <code>lh_src</code>.</li>
+    <li>Quan sát: bảng xuất hiện ở <code>lh_consumer</code> với biểu tượng shortcut. Thêm 100 dòng vào <code>sales_demo</code> ở <code>lh_src</code> rồi đếm lại ở <code>lh_consumer</code>.</li>
+    <li>Tự trả lời: nếu nguồn là ADLS Gen2 ngoài Fabric thì điều gì khác (xác thực, chi phí egress)? Khi nào chọn mirroring hay copy thay shortcut?</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra</b> (SQL analytics endpoint của <code>lh_consumer</code> hoặc notebook):</p>
+  <pre><code>SELECT COUNT(*) AS n FROM sales_demo;               -- 10000, rồi 10100 sau khi thêm dòng
+SELECT product, SUM(qty) AS total FROM sales_demo GROUP BY product ORDER BY total DESC;</code></pre>
+  <p><b>Dọn dẹp.</b> Xóa shortcut trước (xóa shortcut không xóa dữ liệu nguồn, đây là kiến thức nền, hãy tự kiểm chứng ở bước này), rồi xóa workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Bảng shortcut không hiện: làm mới lakehouse explorer; bảng nguồn phải là Delta hợp lệ ở thư mục Tables.</li>
+    <li>Đếm ở endpoint SQL chưa thấy dòng mới: có thể còn độ trễ đồng bộ metadata; đợi một lúc rồi thử lại.</li>
+    <li>Nhầm shortcut với bản sao: sửa dữ liệu ở nguồn thì mọi nơi dùng shortcut thấy ngay.</li>
+  </ul>
+
+  <!-- ========== L2 ========== -->
+  <h3>L2. Git integration và deploy Dev sang Test (chương 2)</h3>
+  <p><b>Mục tiêu.</b> Nối workspace Dev với một repo Git, commit một thay đổi, rồi dùng deployment pipeline đưa từ Dev sang Test. Biết quy tắc theo môi trường (deployment rules) dùng để làm gì.</p>
+  <p><b>Chuẩn bị.</b> Hai workspace lab: <code>lab-dp700-dev</code>, <code>lab-dp700-test</code>. Một <b>repo Git lab riêng tư, mới tạo, chỉ dùng cho lab</b> (Azure DevOps hoặc GitHub tùy tổ chức cho phép). Không dùng repo public của dự án này và không để lộ token. Đăng nhập kết nối Git bằng tài khoản lab qua giao diện Fabric, không dán token vào chat hay ghi chú. Dữ liệu mẫu: một lakehouse có bảng nhỏ từ L1 và một notebook trống tên <code>nb_demo</code>.</p>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Ở workspace Dev, vào Workspace settings, mục Git integration, kết nối tới repo lab, chọn nhánh <code>main</code> hoặc nhánh lab.</li>
+    <li>Commit lần đầu các item (notebook, lakehouse). Mở repo, xem cấu trúc thư mục Fabric tạo ra.</li>
+    <li>Sửa <code>nb_demo</code> (thêm một dòng <code>print("v2")</code>), thấy trạng thái thay đổi, commit với thông điệp có nghĩa.</li>
+    <li>Tạo deployment pipeline, gán Dev và Test, rồi deploy từ Dev sang Test. Test lúc này chưa có item nào, deploy sẽ tạo mới.</li>
+    <li>Thêm một deployment rule (ví dụ đổi lakehouse mặc định hoặc một tham số theo môi trường) nếu loại item hỗ trợ, deploy lại và kiểm tra.</li>
+    <li>Tự trả lời: vì sao không nên sửa trực tiếp ở Test? Vì sao Git theo dõi code mà dữ liệu thì không?</li>
+  </ol>
+  <p><b>Kiểm tra kết quả.</b> Ở workspace Test: có notebook <code>nb_demo</code> bản v2; trang so sánh của deployment pipeline báo hai giai đoạn giống nhau; lịch sử commit trong repo có thông điệp của bạn. Chạy <code>nb_demo</code> ở Test, in ra <code>v2</code>.</p>
+  <p><b>Dọn dẹp.</b> Ngắt kết nối Git trong settings, xóa deployment pipeline, xóa hai workspace, xóa repo lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Không đủ quyền để kết nối Git hoặc tạo deployment pipeline: cần vai trò phù hợp ở workspace và quyền ở repo; xin quản trị lab, không dùng tài khoản của người khác.</li>
+    <li>Xung đột giữa workspace và repo: chọn bên nào là nguồn đúng khi đồng bộ; đọc kỹ thông báo trước khi bấm.</li>
+    <li>Không phải item nào cũng được Git hoặc deployment pipeline hỗ trợ: đối chiếu danh sách hỗ trợ hiện hành trên Learn.</li>
+    <li>Thay đổi deploy trên môi trường thật cần theo quy trình thay đổi của SBI (IS 13); lab này chỉ ở môi trường thử.</li>
+  </ul>
+
+  <!-- ========== L3 ========== -->
+  <h3>L3. RLS và dynamic data masking trên Warehouse (chương 3)</h3>
+  <p><b>Mục tiêu.</b> Lọc dòng theo người dùng bằng Row-Level Security và che cột email bằng dynamic data masking; kiểm tra bằng một tài khoản chỉ có quyền đọc.</p>
+  <p><b>Chuẩn bị.</b> Một Warehouse trong workspace lab. Một tài khoản lab thứ hai (ghi là <code>labuser@contoso.example</code> trong code, thay bằng tài khoản lab thật) được cấp quyền đọc tối thiểu theo quy trình cấp quyền (IS 02). Dữ liệu mẫu tự sinh bằng T-SQL:</p>
+  <pre><code>CREATE TABLE dbo.sales_rls (
+    sale_id   INT,
+    region    VARCHAR(20),
+    rep_email VARCHAR(100) MASKED WITH (FUNCTION = 'email()'),
+    amount    DECIMAL(10,2)
+);
+INSERT INTO dbo.sales_rls VALUES
+ (1,'North','a.nguyen@contoso.example',100.00),
+ (2,'North','b.tran@contoso.example',250.00),
+ (3,'South','c.le@contoso.example',75.50),
+ (4,'South','d.pham@contoso.example',310.00);
+
+CREATE TABLE dbo.user_region (user_email VARCHAR(100), region VARCHAR(20));
+INSERT INTO dbo.user_region VALUES ('labuser@contoso.example','North');</code></pre>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Tạo bảng và dữ liệu như trên bằng tài khoản chủ Warehouse.</li>
+    <li>Tạo hàm vị từ và chính sách bảo mật:</li>
+  </ol>
+  <pre><code>CREATE SCHEMA sec;
+GO
+CREATE FUNCTION sec.fn_region_filter(@region AS VARCHAR(20))
+RETURNS TABLE WITH SCHEMABINDING AS
+RETURN SELECT 1 AS allowed
+       FROM dbo.user_region u
+       WHERE u.user_email = USER_NAME() AND u.region = @region;
+GO
+CREATE SECURITY POLICY sec.region_policy
+ADD FILTER PREDICATE sec.fn_region_filter(region) ON dbo.sales_rls
+WITH (STATE = ON);</code></pre>
+  <ol start="3">
+    <li>Cấp quyền SELECT cho tài khoản lab thứ hai trên <code>dbo.sales_rls</code> (không cấp UNMASK).</li>
+    <li>Đăng nhập (hoặc dùng cửa sổ riêng) bằng tài khoản thứ hai, chạy <code>SELECT * FROM dbo.sales_rls</code>.</li>
+    <li>Tự trả lời: RLS lọc dòng, masking che giá trị, OLS/CLS làm gì khác? Vì sao masking không phải là cơ chế bảo mật mạnh một mình?</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b></p>
+  <pre><code>-- tài khoản thứ hai: chỉ thấy 2 dòng North, email bị che
+SELECT * FROM dbo.sales_rls;
+-- chủ Warehouse: kiểm tra cột đã gắn mask
+SELECT OBJECT_NAME(object_id) AS tbl, name, masking_function
+FROM sys.masked_columns;</code></pre>
+  <p><b>Dọn dẹp.</b> <code>DROP SECURITY POLICY sec.region_policy;</code> rồi xóa hàm, bảng, schema; thu hồi quyền của tài khoản lab thứ hai; xóa workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Tài khoản có vai trò cao ở workspace (ví dụ Admin, Member) có thể không bị lọc như mong đợi: kiểm tra bằng tài khoản chỉ có quyền đọc tối thiểu. Hành vi chính xác theo vai trò: kiến thức nền, cần đối chiếu Learn.</li>
+    <li>Quên <code>SCHEMABINDING</code> hoặc để chính sách ở trạng thái OFF thì không lọc gì.</li>
+    <li>Bảng ánh xạ <code>user_region</code> sai chữ hoa/thường hoặc sai tên đăng nhập nên thấy 0 dòng.</li>
+    <li>Cú pháp T-SQL hoặc view hệ thống có thể khác giữa Warehouse và SQL Server; nếu lỗi, đối chiếu tài liệu Warehouse hiện hành.</li>
+  </ul>
+
+  <!-- ========== L4 ========== -->
+  <h3>L4. Pipeline gọi notebook, có tham số và trigger (chương 4)</h3>
+  <p><b>Mục tiêu.</b> Dựng pipeline có tham số, truyền tham số vào notebook bằng dynamic expression, và đặt lịch chạy.</p>
+  <p><b>Chuẩn bị.</b> Một workspace lab, một lakehouse <code>lh_orch</code>, một notebook <code>nb_log_run</code> gắn lakehouse đó. Trong notebook, đặt ô đầu là ô tham số (parameter cell) và ô sau ghi log:</p>
+  <pre><code># ô 1: đánh dấu là parameter cell
+run_date = "1900-01-01"
+
+# ô 2
+from pyspark.sql import functions as F
+(spark.createDataFrame([(run_date,)], ["run_date"])
+      .withColumn("logged_at", F.current_timestamp())
+      .write.mode("append").format("delta").saveAsTable("run_log"))</code></pre>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Tạo pipeline, thêm tham số <code>p_run_date</code> kiểu string, giá trị mặc định <code>2025-01-01</code>.</li>
+    <li>Thêm activity Notebook trỏ tới <code>nb_log_run</code>. Ở base parameters thêm <code>run_date</code> với biểu thức <code>@pipeline().parameters.p_run_date</code>.</li>
+    <li>Chạy thủ công với giá trị mặc định, rồi chạy lại với <code>2025-02-02</code>.</li>
+    <li>Đặt lịch (schedule) chạy mỗi vài phút trong thời gian ngắn để quan sát, sau đó tắt lịch.</li>
+    <li>Mở rộng (nếu còn thời gian): xem tùy chọn trigger theo sự kiện (ví dụ file mới đến) có trong môi trường của bạn không; ghi lại điều kiện cần.</li>
+    <li>Tự trả lời: khi nào chọn pipeline, khi nào Dataflow Gen2, khi nào notebook thuần?</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b></p>
+  <pre><code>SELECT run_date, logged_at FROM run_log ORDER BY logged_at;
+-- mong đợi có dòng 2025-01-01, 2025-02-02, và thêm dòng theo lịch</code></pre>
+  <p><b>Dọn dẹp.</b> Tắt schedule trước, rồi xóa pipeline, notebook, lakehouse hoặc xóa workspace lab. Quên tắt lịch là cách tốn capacity nhanh nhất.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Notebook luôn ghi <code>1900-01-01</code>: ô tham số chưa được đánh dấu là parameter cell hoặc tên tham số không khớp (phân biệt chữ hoa thường).</li>
+    <li>Biểu thức gõ như chuỗi thường thay vì chọn chế độ dynamic content.</li>
+    <li>Lịch chạy chồng lên lần chạy trước khi notebook chưa xong, gây ghi trùng.</li>
+  </ul>
+
+  <!-- ========== L5 ========== -->
+  <h3>L5. Incremental load bằng watermark vào Delta (chương 5)</h3>
+  <p><b>Mục tiêu.</b> Cài đặt incremental load: đọc watermark, lấy dòng mới hoặc đổi, MERGE vào bảng Delta, ghi watermark mới. Kiểm tra chạy lại không sinh bản ghi trùng.</p>
+  <p><b>Chuẩn bị.</b> Workspace lab, lakehouse <code>lh_inc</code>, một notebook. Nguồn giả lập là bảng <code>src_orders</code> tự sinh:</p>
+  <pre><code>from pyspark.sql import functions as F
+src = (spark.range(1, 1001)
+       .withColumn("amount", (F.rand(42) * 1000).cast("decimal(10,2)"))
+       .withColumn("modified_at",
+           (F.unix_timestamp(F.current_timestamp()) - (F.col("id") % 600) * 60).cast("timestamp")))
+src.write.mode("overwrite").format("delta").saveAsTable("src_orders")
+
+# bảng đích rỗng và bảng watermark
+src.limit(0).write.format("delta").mode("overwrite").saveAsTable("silver_orders")
+spark.sql("CREATE TABLE IF NOT EXISTS etl_watermark (table_name STRING, last_value TIMESTAMP) USING DELTA")</code></pre>
+  <p><b>Các bước.</b> Mỗi lần chạy lặp lại đoạn sau:</p>
+  <pre><code>from delta.tables import DeltaTable
+row = spark.sql("SELECT MAX(last_value) AS m FROM etl_watermark WHERE table_name = 'orders'").first()
+wm = row.m if row.m is not None else "1900-01-01 00:00:00"
+
+new = spark.table("src_orders").filter(F.col("modified_at") &gt; F.lit(wm).cast("timestamp"))
+n_new = new.count()
+if n_new &gt; 0:
+    (DeltaTable.forName(spark, "silver_orders").alias("t")
+        .merge(new.alias("s"), "t.id = s.id")
+        .whenMatchedUpdateAll().whenNotMatchedInsertAll().execute())
+    new_wm = new.agg(F.max("modified_at")).first()[0]       # lấy từ lô, không dùng giờ hiện tại
+    spark.sql(f"INSERT INTO etl_watermark VALUES ('orders', TIMESTAMP'{new_wm}')")
+print("rows processed:", n_new)</code></pre>
+  <ol>
+    <li>Chạy lần 1: mong đợi xử lý 1000 dòng.</li>
+    <li>Chạy lần 2 ngay sau đó: mong đợi 0 dòng.</li>
+    <li>Mô phỏng thay đổi ở nguồn: sửa 50 dòng (đổi <code>amount</code> và đặt <code>modified_at</code> = bây giờ) và thêm 20 dòng mới:</li>
+  </ol>
+  <pre><code>spark.sql("UPDATE src_orders SET amount = amount + 1, modified_at = current_timestamp() WHERE id &lt;= 50")
+extra = (spark.range(1001, 1021)
+         .withColumn("amount", F.lit(5).cast("decimal(10,2)"))
+         .withColumn("modified_at", F.current_timestamp()))
+extra.write.mode("append").format("delta").saveAsTable("src_orders")</code></pre>
+  <ol start="4">
+    <li>Chạy lại đoạn incremental: mong đợi 70 dòng. Chạy tiếp: 0 dòng.</li>
+    <li>Thử phá: xóa một dòng ở nguồn (<code>DELETE FROM src_orders WHERE id = 500</code>), chạy lại, quan sát dòng 500 vẫn còn ở đích. Ghi ra cách xử lý (cờ xóa mềm hoặc so khóa).</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b></p>
+  <pre><code>SELECT COUNT(*) AS n, COUNT(DISTINCT id) AS n_id FROM silver_orders;   -- n = n_id
+SELECT id, COUNT(*) FROM silver_orders GROUP BY id HAVING COUNT(*) &gt; 1;  -- 0 dòng
+SELECT * FROM etl_watermark ORDER BY last_value;</code></pre>
+  <p><b>Dọn dẹp.</b> Xóa các bảng <code>src_orders</code>, <code>silver_orders</code>, <code>etl_watermark</code> hoặc xóa workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Dùng giờ hiện tại làm watermark mới: dòng đến muộn nằm giữa hai thời điểm sẽ bị lọt. Dùng giá trị lớn nhất của lô.</li>
+    <li>Dùng <code>append</code> thay vì MERGE: chạy lại sinh trùng.</li>
+    <li>Ghi watermark trước khi MERGE xong: lỗi giữa chừng làm mất dữ liệu.</li>
+    <li>Lọc <code>&gt;=</code> hay <code>&gt;</code>: với <code>&gt;=</code> có thể đọc lại dòng biên (an toàn nhờ MERGE), với <code>&gt;</code> có thể bỏ sót khi nhiều dòng cùng timestamp.</li>
+  </ul>
+
+  <!-- ========== L6 ========== -->
+  <h3>L6. Một bài toán, hai công cụ, so sánh (chương 6)</h3>
+  <p><b>Mục tiêu.</b> Làm cùng một phép biến đổi bằng Dataflow Gen2 và bằng notebook, đo và so sánh thời gian, độ dễ bảo trì, khả năng kiểm soát; rút ra tiêu chí chọn công cụ.</p>
+  <p><b>Chuẩn bị.</b> Workspace lab, lakehouse <code>lh_cmp</code>. Sinh khoảng 2 triệu dòng (tăng giảm tùy capacity lab):</p>
+  <pre><code>from pyspark.sql import functions as F
+n = 2_000_000
+df = (spark.range(n)
+      .withColumn("order_date", F.date_add(F.lit("2025-01-01"), (F.col("id") % 365).cast("int")))
+      .withColumn("customer_id", (F.rand(7) * 5000).cast("int"))
+      .withColumn("amount", (F.rand(9) * 500).cast("decimal(10,2)")))
+# cố ý thêm ~2% dòng trùng
+df = df.unionByName(df.sample(0.02, seed=3))
+df.write.mode("overwrite").format("delta").saveAsTable("orders_big")</code></pre>
+  <p><b>Bài toán.</b> Bỏ dòng trùng theo <code>id</code>, rồi tính tổng <code>amount</code> theo <code>order_date</code> và <code>customer_id</code>, ghi ra bảng mới.</p>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li><b>Cách A, notebook:</b> <code>dropDuplicates(["id"])</code>, <code>groupBy("order_date","customer_id").agg(F.sum("amount"))</code>, ghi <code>agg_notebook</code>. Ghi lại thời gian chạy.</li>
+    <li><b>Cách B, Dataflow Gen2:</b> nguồn là bảng <code>orders_big</code>, dùng Remove duplicates theo <code>id</code>, Group by, đích là lakehouse với tên bảng <code>agg_dataflow</code>. Ghi lại thời gian chạy từ Monitoring hub.</li>
+    <li>Điền bảng so sánh: thời gian, số thao tác phải bấm hoặc số dòng code, dễ kiểm thử, dễ đưa vào Git, ai trong đội làm được.</li>
+    <li>Tự trả lời: nếu khối lượng là 50 triệu dòng và đội chỉ biết SQL, bạn chọn gì? Nếu cần chạy trong pipeline có phụ thuộc, bạn chọn gì?</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b></p>
+  <pre><code>SELECT COUNT(*) AS a FROM agg_notebook;
+SELECT COUNT(*) AS b FROM agg_dataflow;                       -- hai số bằng nhau
+SELECT SUM(amount) FROM agg_notebook;
+SELECT SUM(amount) FROM agg_dataflow;                         -- hai tổng bằng nhau</code></pre>
+  <p><b>Dọn dẹp.</b> Xóa dataflow, notebook, ba bảng, hoặc xóa workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>So sánh không công bằng: lần chạy Spark đầu có thời gian khởi động session; đo cả lần hai.</li>
+    <li>Dataflow Gen2 ghi chồng bảng khiến đếm sai khi chạy lại; kiểm tra chế độ ghi (replace hay append).</li>
+    <li>Kết luận từ một lần đo: lặp lại ít nhất hai lần và ghi rõ đây chỉ là mẫu nhỏ của capacity lab.</li>
+  </ul>
+
+  <!-- ========== L7 ========== -->
+  <h3>L7. Làm sạch, dedup và dữ liệu đến muộn (chương 7)</h3>
+  <p><b>Mục tiêu.</b> Làm sạch dữ liệu bẩn (trùng, thiếu, sai kiểu), giữ bản ghi mới nhất, và xử lý dòng đến muộn sao cho chạy lại vẫn cho kết quả như cũ (idempotent).</p>
+  <p><b>Chuẩn bị.</b> Workspace lab, lakehouse <code>lh_clean</code>. Dữ liệu bẩn tự sinh:</p>
+  <pre><code>from pyspark.sql import functions as F
+rows = [
+ (1, "A001", "2025-03-01 08:00:00", "100.5"),
+ (2, "A002", "2025-03-01 09:00:00", None),        # thiếu số tiền
+ (3, "A001", "2025-03-01 10:00:00", "120.0"),     # cùng khóa A001, mới hơn
+ (4, "A003", "2025-03-01 11:00:00", "abc"),       # sai kiểu
+ (5, "A002", "2025-03-01 09:00:00", "55"),        # trùng event time với dòng 2
+ (6, "A004", "2025-02-20 07:00:00", "30"),        # đến muộn: event time cũ
+]
+raw = spark.createDataFrame(rows, ["row_id","biz_key","event_time","amount_txt"])
+raw.write.mode("overwrite").format("delta").saveAsTable("bronze_events")</code></pre>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Đọc <code>bronze_events</code>, ép kiểu: <code>F.to_timestamp("event_time")</code>, <code>F.col("amount_txt").cast("decimal(10,2)")</code>. Quan sát <code>abc</code> thành null thay vì báo lỗi.</li>
+    <li>Tách dòng lỗi sang bảng <code>quarantine_events</code> (số tiền null hoặc không ép được kiểu), không vứt đi.</li>
+    <li>Dedup giữ bản mới nhất theo <code>biz_key</code> bằng window:</li>
+  </ol>
+  <pre><code>from pyspark.sql.window import Window
+w = Window.partitionBy("biz_key").orderBy(F.col("event_time").desc(), F.col("row_id").desc())
+latest = (clean.withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn"))
+latest.write.mode("overwrite").format("delta").saveAsTable("silver_events")</code></pre>
+  <ol start="4">
+    <li>Thêm dòng đến muộn mới vào bronze (ví dụ biz_key <code>A001</code> với event_time cũ hơn), chạy lại, kiểm tra bản ghi mới nhất không bị đè bởi dòng cũ.</li>
+    <li>Chạy toàn bộ hai lần liên tiếp, so sánh kết quả: phải giống nhau.</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b></p>
+  <pre><code>SELECT biz_key, COUNT(*) FROM silver_events GROUP BY biz_key HAVING COUNT(*) &gt; 1;  -- 0 dòng
+SELECT * FROM quarantine_events;    -- chứa dòng 2 và dòng 4
+SELECT * FROM silver_events WHERE biz_key = 'A001';  -- còn bản 120.0</code></pre>
+  <p><b>Dọn dẹp.</b> Xóa ba bảng hoặc xóa workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Dùng <code>dropDuplicates(["biz_key"])</code> mà không sắp xếp: giữ bản ghi bất kỳ, kết quả không ổn định.</li>
+    <li>Cast sai kiểu cho ra null âm thầm, dữ liệu mất mà không báo lỗi.</li>
+    <li>Hai dòng cùng event_time: cần thêm một khóa phụ để xếp thứ tự, nếu không kết quả không xác định.</li>
+  </ul>
+
+  <!-- ========== L8 ========== -->
+  <h3>L8. Eventstream sang Eventhouse, tumbling window (chương 8)</h3>
+  <p><b>Mục tiêu.</b> Đưa luồng sự kiện vào Eventhouse qua Eventstream và truy vấn theo cửa sổ thời gian cố định (tumbling window) bằng KQL.</p>
+  <p><b>Chuẩn bị.</b> Workspace lab, một Eventhouse (có KQL database) và một Eventstream. Dữ liệu: dùng nguồn dữ liệu mẫu có sẵn của Eventstream nếu môi trường của bạn có (tên và cột tùy phiên bản, không cần kết nối ngoài); nếu không có, dùng nguồn tùy chỉnh và tự gửi sự kiện giả từ một notebook, không đưa khóa hay chuỗi kết nối vào repo.</p>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Tạo Eventstream, thêm nguồn mẫu, thêm đích là KQL database của Eventhouse (bảng mới, tên <code>Events</code>), publish.</li>
+    <li>Đợi vài phút cho dữ liệu chảy, mở KQL database và xem <code>Events | take 10</code>.</li>
+    <li>Đếm số sự kiện theo cửa sổ 1 phút:</li>
+  </ol>
+  <pre><code>Events
+| summarize cnt = count() by bin(ingestion_time(), 1m)
+| order by cnt desc</code></pre>
+  <ol start="4">
+    <li>Thêm điều kiện thời gian (<code>| where ingestion_time() &gt; ago(10m)</code>) và so sánh với truy vấn không giới hạn.</li>
+    <li>Mở rộng: thử toán tử nhóm theo cửa sổ trong Eventstream (nếu có trong môi trường), ghi lại khác biệt giữa tumbling, hopping, sliding, session.</li>
+    <li>Tự trả lời: khi nào chọn Eventhouse, khi nào Lakehouse với Spark Structured Streaming cho cùng luồng này?</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b></p>
+  <pre><code>Events | count                                                  // tăng dần khi chạy lại
+Events | summarize min(ingestion_time()), max(ingestion_time())
+.show table Events details                                    // xem số hàng và dung lượng</code></pre>
+  <p><b>Dọn dẹp.</b> Dừng hoặc xóa Eventstream trước (nguồn chạy liên tục sẽ tiếp tục tiêu thụ capacity), rồi xóa Eventhouse và workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Bảng rỗng: Eventstream chưa publish hoặc đích chưa cấu hình đúng; kiểm tra trạng thái các node.</li>
+    <li>Nhầm <code>ingestion_time()</code> (giờ nạp) với thời điểm sự kiện thật; đề thi hay hỏi sự khác biệt này khi có dữ liệu đến muộn. Hàm này chỉ dùng được khi chính sách ingestion time bật cho bảng; nếu lỗi, dùng cột thời gian sự kiện.</li>
+    <li>Để Eventstream chạy qua đêm.</li>
+  </ul>
+
+  <!-- ========== L9 ========== -->
+  <h3>L9. Cảnh báo khi pipeline lỗi (chương 9)</h3>
+  <p><b>Mục tiêu.</b> Cố ý làm pipeline lỗi, thấy lỗi ở Monitoring hub, và dựng một cơ chế báo (activity thông báo ở nhánh lỗi, hoặc cảnh báo bằng công cụ có sẵn).</p>
+  <p><b>Chuẩn bị.</b> Workspace lab, một notebook <code>nb_fail</code> chứa duy nhất dòng <code>raise ValueError("lab: cố ý lỗi")</code>, một pipeline chạy notebook đó. Người nhận cảnh báo là chính bạn (tài khoản lab), không gửi tới người ngoài.</p>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Chạy pipeline, quan sát trạng thái Failed trong Monitoring hub, mở chi tiết activity để đọc thông báo lỗi.</li>
+    <li>Thêm một activity thông báo (ví dụ gửi email hoặc Teams, tùy loại activity có sẵn trong môi trường của bạn) nối từ nhánh On fail của activity notebook; nội dung có tên pipeline và biểu thức lỗi, ví dụ <code>@activity('Notebook1').error.message</code> (đổi theo tên activity thật).</li>
+    <li>Chạy lại, kiểm tra thông báo đến.</li>
+    <li>Thử cách khác: xem Fabric có công cụ cảnh báo theo sự kiện công việc (job events) cho workspace không; ghi lại điều kiện và quyền cần có.</li>
+    <li>Tự trả lời: khác biệt giữa kiểm tra "pipeline chạy" và "dữ liệu đúng"? Cảnh báo nào thiếu nếu pipeline thành công nhưng nạp 0 dòng?</li>
+  </ol>
+  <p><b>Kiểm tra kết quả.</b> Monitoring hub có hai lần chạy Failed; hộp thư lab nhận một thông báo cho mỗi lần chạy sau khi gắn nhánh lỗi. Chưa có truy vấn dữ liệu cho bài này; nếu muốn, ghi log vào bảng <code>run_log</code> ở nhánh lỗi và đếm số dòng.</p>
+  <p><b>Dọn dẹp.</b> Xóa pipeline và notebook; gỡ cảnh báo nếu có; xóa workspace lab. Báo cáo lại mọi email lạ do thao tác nhầm (xem phần tuân thủ cuối trang).</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Kết nối gửi thư cần đăng nhập tài khoản; tổ chức có thể chặn. Đây là một dịch vụ cần đi qua quy trình dịch vụ mới nếu chưa từng dùng.</li>
+    <li>Nối thông báo vào nhánh thành công (On success) thay vì On fail.</li>
+    <li>Tên activity trong biểu thức không khớp với tên thật.</li>
+  </ul>
+
+  <!-- ========== L10 ========== -->
+  <h3>L10. Bộ lỗi cài sẵn: tìm và sửa (chương 10)</h3>
+  <p><b>Mục tiêu.</b> Đọc thông báo lỗi, xác định tầng gây lỗi (nguồn, notebook, pipeline, ghi vào đích) và sửa; ghi nhật ký sự cố ngắn.</p>
+  <p><b>Chuẩn bị.</b> Workspace lab và lakehouse <code>lh_bug</code>. Tạo dữ liệu và ba ô lỗi sau (chạy từng ô, ghi lại thông báo lỗi trước khi sửa):</p>
+  <pre><code>from pyspark.sql import functions as F
+base = spark.range(1, 101).withColumn("amount", (F.rand(1) * 100).cast("decimal(10,2)"))
+base.write.mode("overwrite").format("delta").saveAsTable("tgt")
+
+# Lỗi 1: tên cột sai
+spark.table("tgt").select("id", "amout").show()
+
+# Lỗi 2: ghi thêm cột lạ vào bảng Delta có schema khác
+bad = base.withColumn("note", F.lit("x"))
+bad.write.mode("append").format("delta").saveAsTable("tgt")
+
+# Lỗi 3: không báo lỗi nhưng kết quả sai (cast làm null)
+spark.createDataFrame([("1",), ("2x",)], ["v"]).select(F.col("v").cast("int")).show()</code></pre>
+  <p>Lỗi 4 (pipeline): dùng pipeline của L4, sửa biểu thức thành <code>@pipeline().parameters.p_date</code> trong khi tham số tên <code>p_run_date</code>, và chạy. Lỗi 5 (T-SQL, nếu có Warehouse từ L3): <code>SELECT * FROM dbo.bang_khong_ton_tai;</code>.</p>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Với mỗi lỗi, ghi: thông báo (chép nguyên văn), tầng nào, bạn đoán nguyên nhân gì, đã xác minh bằng cách nào.</li>
+    <li>Sửa từng lỗi. Gợi ý hướng: lỗi 1 kiểm tra <code>.columns</code>; lỗi 2 chọn cột đúng hoặc cho phép đổi schema có chủ đích (<code>mergeSchema</code>), cân nhắc rủi ro; lỗi 3 kiểm tra số null sau khi cast và đưa dòng lỗi vào bảng cách ly; lỗi 4 đọc biểu thức trong chi tiết activity.</li>
+    <li>Tự trả lời: lỗi nào nguy hiểm nhất (không báo lỗi mà dữ liệu sai)? Làm sao phát hiện sớm?</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b></p>
+  <pre><code>SELECT COUNT(*) FROM tgt;                         -- vẫn 100 nếu lỗi 2 đã bị chặn đúng
+DESCRIBE TABLE tgt;                               -- schema không có cột lạ ngoài ý muốn
+SELECT COUNT(*) FROM (SELECT CAST(v AS INT) c FROM VALUES ('1'),('2x') t(v)) WHERE c IS NULL;  -- 1</code></pre>
+  <details>
+    <summary>Gợi ý đáp án (mở sau khi tự thử)</summary>
+    <p>Lỗi 1: cột là <code>amount</code>, không phải <code>amout</code> (lỗi phân tích tên cột). Lỗi 2: schema không khớp khi append; sửa bằng bỏ cột thừa hoặc đổi schema có chủ đích. Lỗi 3: cast ra null âm thầm, cần đếm null và cách ly. Lỗi 4: tham số không tồn tại nên biểu thức sai. Lỗi 5: đối tượng không tồn tại.</p>
+  </details>
+  <p><b>Dọn dẹp.</b> Xóa bảng <code>tgt</code> hoặc workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Sửa bằng cách tắt kiểm tra (mergeSchema bừa bãi) thay vì tìm nguyên nhân.</li>
+    <li>Chỉ đọc dòng lỗi cuối cùng mà bỏ qua nguyên nhân gốc ở phía trên.</li>
+    <li>Thông báo lỗi thực tế có thể khác nội dung mô tả ở đây tùy phiên bản; đó là bình thường.</li>
+  </ul>
+
+  <!-- ========== L11 ========== -->
+  <h3>L11. Đo trước/sau OPTIMIZE (chương 11)</h3>
+  <p><b>Mục tiêu.</b> Tạo vấn đề file nhỏ, đo, chạy OPTIMIZE và VACUUM, đo lại, và giải thích kết quả.</p>
+  <p><b>Chuẩn bị.</b> Workspace lab, lakehouse <code>lh_opt</code>. Sinh bảng gồm nhiều file nhỏ bằng nhiều lần ghi nhỏ:</p>
+  <pre><code>from pyspark.sql import functions as F
+for i in range(200):
+    (spark.range(i * 5000, (i + 1) * 5000)
+          .withColumn("v", F.rand(i))
+          .write.mode("append").format("delta").saveAsTable("t_small"))</code></pre>
+  <p>Đoạn này có thể mất vài phút; giảm số vòng lặp nếu capacity lab yếu.</p>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Đo trước: ghi số file và dung lượng, rồi thời gian một truy vấn mẫu (chạy hai lần, lấy lần hai):</li>
+  </ol>
+  <pre><code>DESCRIBE DETAIL t_small;   -- xem numFiles, sizeInBytes
+SELECT COUNT(*), AVG(v) FROM t_small WHERE v &gt; 0.9;</code></pre>
+  <ol start="2">
+    <li>Chạy <code>OPTIMIZE t_small;</code>. Xem <code>DESCRIBE HISTORY t_small</code> để thấy thao tác và chỉ số.</li>
+    <li>Đo sau: <code>DESCRIBE DETAIL</code> và truy vấn mẫu như bước 1.</li>
+    <li>Chạy <code>VACUUM t_small;</code> với thời gian giữ mặc định. Không đặt thời gian giữ về 0 và không tắt kiểm tra an toàn: làm vậy có thể phá time travel và làm hỏng các lần đọc đang chạy.</li>
+    <li>Điền bảng: số file trước/sau, thời gian truy vấn trước/sau.</li>
+    <li>Tự trả lời: V-Order giúp gì, khi nào không cần? Vì sao partition theo cột nhiều giá trị lại tạo file nhỏ? OPTIMIZE có đáng chạy trên bảng nhỏ không?</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b></p>
+  <pre><code>DESCRIBE DETAIL t_small;      -- numFiles giảm rõ rệt sau OPTIMIZE
+SELECT COUNT(*) FROM t_small; -- vẫn 1000000, dữ liệu không đổi
+DESCRIBE HISTORY t_small;     -- thấy phiên bản OPTIMIZE</code></pre>
+  <p><b>Dọn dẹp.</b> <code>DROP TABLE t_small;</code> hoặc xóa workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Không thấy khác biệt thời gian: dữ liệu quá nhỏ hoặc cache; số file giảm vẫn là kết quả hợp lệ để ghi lại.</li>
+    <li>Cho rằng VACUUM làm nhanh truy vấn: VACUUM dọn file cũ để giải phóng dung lượng, không phải gộp file.</li>
+    <li>Hành vi mặc định của V-Order, tự động tối ưu ghi (optimize write) và các cấu hình Spark thay đổi theo phiên bản runtime; đối chiếu Learn hiện hành.</li>
+  </ul>
+
+  <!-- ========== L12 ========== -->
+  <h3>L12. Sửa ba truy vấn chậm (chương 12)</h3>
+  <p><b>Mục tiêu.</b> Nhận ra và sửa ba kiểu truy vấn kém hiệu quả: hàm bọc cột lọc, chọn thừa cột, lọc KQL sai chỗ. Đo hiệu quả bằng số liệu từ chính môi trường.</p>
+  <p><b>Chuẩn bị.</b> Workspace lab. Một lakehouse sinh dữ liệu, một Warehouse, một Eventhouse. Sinh dữ liệu đơn hàng ở lakehouse (khoảng 3 triệu dòng, chỉnh theo capacity):</p>
+  <pre><code>from pyspark.sql import functions as F
+df = (spark.range(3_000_000)
+      .withColumn("order_date", F.date_add(F.lit("2024-01-01"), (F.col("id") % 730).cast("int")))
+      .withColumn("customer_id", (F.rand(5) * 20000).cast("int"))
+      .withColumn("amount", (F.rand(6) * 300).cast("decimal(10,2)"))
+      .withColumn("note", F.concat(F.lit("ghi chu dai "), F.col("id").cast("string"))))
+df.write.mode("overwrite").format("delta").saveAsTable("orders_l12")</code></pre>
+  <p>Trong Warehouse, nạp bản sao bằng truy vấn giữa các item (tên lakehouse thay bằng tên của bạn):</p>
+  <pre><code>CREATE TABLE dbo.orders AS SELECT * FROM lh_l12.dbo.orders_l12;</code></pre>
+  <p>Trong KQL database, sinh log tự động:</p>
+  <pre><code>.set-or-replace Logs &lt;|
+range i from 1 to 500000 step 1
+| extend ts = ago(1d * rand()), level = iff(rand() &lt; 0.02, "ERROR", "INFO")
+| extend msg = strcat("order ", tostring(i), " level ", level)</code></pre>
+  <p><b>Ba truy vấn chậm cần sửa.</b></p>
+  <pre><code>-- Q1 (T-SQL): hàm bọc cột lọc, SELECT *
+SELECT * FROM dbo.orders WHERE YEAR(order_date) = 2025;
+
+-- Q2 (T-SQL): lấy mọi cột rồi mới tổng hợp, DISTINCT không cần thiết
+SELECT DISTINCT customer_id, SUM(amount) OVER (PARTITION BY customer_id) AS total
+FROM (SELECT * FROM dbo.orders) x;
+
+-- Q3 (KQL): lọc chuỗi trước thời gian, dùng contains
+Logs | where msg contains "ERROR" | where ts &gt; ago(1h) | count</code></pre>
+  <p><b>Các bước.</b></p>
+  <ol>
+    <li>Chạy từng truy vấn, ghi thời gian và dữ liệu đã quét (nếu giao diện hiển thị).</li>
+    <li>Viết lại: Q1 dùng khoảng ngày (<code>order_date &gt;= '2025-01-01' AND order_date &lt; '2026-01-01'</code>) và chỉ chọn cột cần. Q2 dùng <code>GROUP BY customer_id</code> trên đúng hai cột. Q3 lọc <code>ts</code> trước, rồi dùng cột <code>level == "ERROR"</code> thay vì tìm chuỗi.</li>
+    <li>Chạy lại và so sánh. Trong Warehouse, thử xem lịch sử truy vấn của hệ thống (schema <code>queryinsights</code>) để đối chiếu thời gian.</li>
+    <li>Tự trả lời: khi nào cần cập nhật thống kê (statistics) hay quan tâm cache? Policy nào của Eventhouse (cache, retention) ảnh hưởng thời gian truy vấn?</li>
+  </ol>
+  <p><b>Truy vấn kiểm tra.</b> Kết quả bản sửa phải giống bản gốc:</p>
+  <pre><code>SELECT COUNT(*) FROM dbo.orders WHERE YEAR(order_date) = 2025;
+SELECT COUNT(*) FROM dbo.orders WHERE order_date &gt;= '2025-01-01' AND order_date &lt; '2026-01-01';  -- bằng nhau
+
+Logs | where ts &gt; ago(1h) | where level == "ERROR" | count</code></pre>
+  <p><b>Dọn dẹp.</b> Xóa bảng và item sinh dữ liệu, hoặc xóa workspace lab.</p>
+  <p><b>Lỗi hay gặp.</b></p>
+  <ul>
+    <li>Với dữ liệu nhỏ, chênh lệch thời gian không rõ; điều rút ra là cách viết, không phải con số tuyệt đối.</li>
+    <li>Engine có thể tự tối ưu lại một số dạng (đặc biệt KQL); khác biệt có thể nhỏ hơn dự đoán. Hãy đo thay vì tin.</li>
+    <li>Tên schema <code>queryinsights</code> và cột trong đó chưa được đối chiếu; nếu không có, bỏ qua bước đó.</li>
+    <li>Cú pháp <code>.set-or-replace</code> cần quyền ghi trên KQL database.</li>
+  </ul>
+
+  <h3>Dọn dẹp chung và khi có sự cố</h3>
+  <ul>
+    <li>Cuối mỗi buổi lab: tắt schedule, dừng Eventstream, xóa workspace lab, tạm dừng capacity trả phí.</li>
+    <li>Nếu lỡ dán bí mật hoặc token vào code, chat hay repo: xóa, thu hồi (rotate) ngay và báo security@sbi-group.com. Nếu nghi ngờ lộ dữ liệu hoặc phishing, dừng lại và báo ngay địa chỉ đó. Câu hỏi bảo mật chung: infosec@sbi-group.com.</li>
+    <li>Trang này là bản nháp để học, không phải tư vấn bảo mật hay tuân thủ. Người dùng tự rà soát trước khi dựa vào.</li>
+  </ul>
+</section>

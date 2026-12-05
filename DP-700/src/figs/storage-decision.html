@@ -1,0 +1,13 @@
+<figure><svg viewBox="0 0 640 250" role="img" aria-labelledby="ft-storage-decision">
+<title id="ft-storage-decision">Cây quyết định chọn nơi lưu: Eventhouse cho dữ liệu sự kiện và KQL, Warehouse cho T-SQL, Lakehouse cho Spark và file</title>
+<rect class="ac" x="190" y="8" width="260" height="46" rx="8"/><text class="b" x="320" y="28" text-anchor="middle">Dữ liệu là sự kiện/log liên tục,</text><text class="s" x="320" y="44" text-anchor="middle">cần truy vấn gần thời gian thực bằng KQL?</text>
+<rect class="gd" x="500" y="8" width="135" height="46" rx="8"/><text class="b" x="567" y="29" text-anchor="middle">Eventhouse</text><text class="s" x="567" y="44" text-anchor="middle">(KQL database)</text>
+<path class="ln" d="M450 31H500" marker-end="url(#ah)"/><text class="s" x="475" y="24" text-anchor="middle">Có</text>
+<rect class="ac" x="190" y="100" width="260" height="46" rx="8"/><text class="b" x="320" y="120" text-anchor="middle">Đội chủ yếu viết T-SQL?</text><text class="s" x="320" y="136" text-anchor="middle">cần bảng quan hệ, giao dịch, DML đầy đủ</text>
+<path class="ln" d="M320 54V100" marker-end="url(#ah)"/><text class="s" x="332" y="82">Không</text>
+<rect class="gd" x="500" y="100" width="135" height="46" rx="8"/><text class="b" x="567" y="121" text-anchor="middle">Warehouse</text><text class="s" x="567" y="136" text-anchor="middle">(T-SQL, quan hệ)</text>
+<path class="ln" d="M450 123H500" marker-end="url(#ah)"/><text class="s" x="475" y="116" text-anchor="middle">Có</text>
+<rect class="gd" x="190" y="188" width="260" height="46" rx="8"/><text class="b" x="320" y="208" text-anchor="middle">Lakehouse (Delta + file)</text><text class="s" x="320" y="224" text-anchor="middle">Spark, file, dữ liệu bán/phi cấu trúc</text>
+<path class="ln" d="M320 146V188" marker-end="url(#ah)"/><text class="s" x="332" y="172">Không</text>
+<rect class="wn" x="5" y="70" width="165" height="110" rx="6"/><text class="b" x="87" y="92" text-anchor="middle">Lưu ý khi thi</text><text class="s" x="87" y="112" text-anchor="middle">Không loại trừ nhau: có thể</text><text class="s" x="87" y="127" text-anchor="middle">dùng cả ba trong một giải</text><text class="s" x="87" y="142" text-anchor="middle">pháp. Lakehouse có điểm</text><text class="s" x="87" y="157" text-anchor="middle">cuối SQL chỉ đọc; ghi T-SQL</text><text class="s" x="87" y="172" text-anchor="middle">đầy đủ cần Warehouse.</text>
+</svg><figcaption>Cây quyết định rút gọn, không thay cho việc đọc kỹ ràng buộc của đề (kỹ năng đội, độ trễ, loại dữ liệu, bảo mật). Các nhánh chính xác hơn nằm ở chương 6.</figcaption></figure>

@@ -1,0 +1,151 @@
+<section class="ch" id="ch8">
+  <span class="tag">Domain 2 · Ingest and transform data</span>
+  <h2 class="t">8. Streaming: Eventstream, Spark Structured Streaming, KQL và windowing</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-700, mục "Ingest and transform streaming data"):</b>
+    <ul><li>Choose an appropriate streaming engine</li>
+    <li>Process data by using eventstreams</li>
+    <li>Process data by using Spark structured streaming</li>
+    <li>Process data by using KQL</li>
+    <li>Create windowing functions</li></ul>
+    <p>Study guide đã mở (cập nhật 2026-11-30). Code chưa chạy thử; tên cột, bảng là dữ liệu mẫu.</p></div>
+
+  <h3>Batch khác streaming ở đâu</h3>
+  <p>Batch xử lý một tập dữ liệu hữu hạn theo lịch. Streaming xử lý <b>dòng sự kiện không có điểm kết thúc</b>, nên mọi phép tổng hợp phải gắn với một <b>cửa sổ thời gian</b> (window). Đổi lại là độ trễ giây đến phút. Nếu báo cáo chỉ xem mỗi sáng, batch rẻ và dễ hơn.</p>
+
+  <h3>Chọn engine: Eventstream, Spark Structured Streaming hay KQL</h3>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Eventstream</th><th>Spark Structured Streaming</th><th>KQL (Eventhouse)</th></tr>
+    <tr><td>Vai trò</td><td>Thu nạp, biến đổi nhẹ, định tuyến sự kiện tới đích</td><td>Xử lý dòng bằng code, logic phức tạp, ghi Delta</td><td>Truy vấn, phân tích dữ liệu sự kiện đã nạp; tổng hợp theo thời gian</td></tr>
+    <tr><td>Cách làm</td><td>No code / low code (canvas), có SQL operator (preview)</td><td>Code PySpark/Scala trong notebook hoặc Spark job definition</td><td>Truy vấn KQL; update policy, materialized view</td></tr>
+    <tr><td>Kỹ năng</td><td>SQL, JSON, messaging</td><td>Spark</td><td>KQL, SQL</td></tr>
+    <tr><td>Nguồn</td><td>Event Hubs, IoT Hub, Kafka, CDC của DB, custom endpoint, sự kiện Fabric, v.v.</td><td>Kafka, Event Hubs, file, Delta, thư viện Spark</td><td>Dữ liệu đã nằm trong Eventhouse (hoặc shortcut)</td></tr>
+    <tr><td>Đích</td><td>Eventhouse, Lakehouse, Activator, derived stream, custom endpoint, Spark notebook (preview)</td><td>Delta/Lakehouse, và bất kỳ sink Spark nào</td><td>Bảng khác trong Eventhouse, dashboard, Power BI</td></tr>
+    <tr><td>Chọn khi</td><td>Cần nạp sự kiện nhanh, ít code, lọc và định tuyến</td><td>Cần join phức tạp, ML, thư viện, kiểm soát chi tiết, xử lý lệch thời gian</td><td>Cần truy vấn tương tác trên dữ liệu thời gian, phát hiện bất thường, geo, time series</td></tr>
+    <tr><td>KHÔNG chọn khi</td><td>Cần biến đổi phức tạp nhiều bước</td><td>Đội không có kỹ năng Spark; chỉ cần nạp và định tuyến</td><td>Làm công cụ nạp từ nguồn; cần mô hình quan hệ</td></tr>
+  </table></div>
+  <p><span class="v">đã đối chiếu Learn</span> cho các dòng nguồn, đích, kỹ năng, "no code, low code" (trang "Eventstreams overview" cập nhật 2026-11-17 và decision guide cập nhật 2026-09-02). Dòng "Chọn khi" và "KHÔNG chọn khi" là diễn giải của người soạn từ các trang đó và <span class="u">kiến thức nền</span>.</p>
+  <div class="box"><strong class="k">Chúng thường đi cùng nhau</strong>
+    <p>Mẫu phổ biến: <b>Eventstream</b> thu nạp và lọc, ghi vào <b>Eventhouse</b>; phân tích bằng <b>KQL</b>; song song ghi bản lưu trữ vào <b>Lakehouse</b> (Delta) cho Spark xử lý nặng. Eventstream có thể gắn nhiều destination cùng lúc mà không ảnh hưởng nhau.</p></div>
+
+  <h3>Eventstream: nguồn, toán tử, đích</h3>
+  <ul>
+    <li><b>Toán tử no code</b> <span class="v">đã đối chiếu Learn</span>: Filter, Manage fields, Aggregate, Group by, Union, Expand, Join; ngoài ra có SQL operator (preview) cho logic bằng code với cú pháp tương tự Azure Stream Analytics.</li>
+    <li><b>Đích hỗ trợ thêm toán tử trước khi ghi</b>: Lakehouse, Eventhouse (chế độ "event processing before ingestion"), derived stream, Activator. Đích khác thì thêm derived stream rồi nối tiếp.</li>
+    <li><b>Eventhouse có hai chế độ ingest</b>: direct ingestion và event processing before ingestion.</li>
+    <li><b>Giới hạn và bảo đảm</b>: kích thước thông điệp tối đa 1 MB, lưu sự kiện tối đa 90 ngày, giao hàng <b>at least once</b>; cần capacity từ F4 trở lên (theo trang Learn).</li>
+    <li>Hạ tầng bên dưới: tạo eventstream sinh một Event Hubs namespace; có endpoint Kafka để gửi hoặc nhận.</li>
+  </ul>
+  <div class="box ex"><strong class="k">Ví dụ SQL operator của Eventstream: tumbling window mỗi phút, lấy từ trang Learn</strong>
+<pre><code>SELECT System.Timestamp AS WindowEnd, city, SUM(salesAmount) AS TotalSales
+INTO output
+FROM input
+GROUP BY city, TumblingWindow(minute, 1)</code></pre>
+    <p><span class="v">đã đối chiếu Learn</span> Mặc định Eventstream xử lý theo <b>arrival time</b>. Muốn theo thời điểm sự kiện, thêm <code>TIMESTAMP BY eventTime</code>; có thể đặt ngưỡng cho sự kiện đến muộn và sai thứ tự trong Advanced settings. SQL operator không dùng chung đường xử lý với toán tử built-in khác và không xâu chuỗi nhiều SQL operator.</p></div>
+
+  <h3>Bốn loại cửa sổ (windowing)</h3>
+  <div class="tw"><table>
+    <tr><th>Cửa sổ</th><th>Hình dạng</th><th>Một sự kiện thuộc</th><th>Dùng cho</th></tr>
+    <tr><td>Tumbling</td><td>Độ dài cố định, liền nhau, không chồng lấn</td><td>Đúng một cửa sổ</td><td>Tổng mỗi phút, mỗi giờ</td></tr>
+    <tr><td>Hopping</td><td>Độ dài cố định (size), cửa sổ mới mở sau mỗi bước (hop); chồng lấn khi hop &lt; size</td><td>Một hoặc nhiều cửa sổ</td><td>Trung bình trượt 5 phút, cập nhật mỗi phút</td></tr>
+    <tr><td>Sliding</td><td>Cửa sổ chỉ phát sinh khi có sự kiện vào hoặc ra; độ dài cố định</td><td>Nhiều cửa sổ, không có cửa sổ rỗng</td><td>"Có hơn 10 lỗi trong bất kỳ 5 phút nào"</td></tr>
+    <tr><td>Session</td><td>Độ dài thay đổi, kết thúc khi im lặng (gap) quá ngưỡng</td><td>Một phiên</td><td>Phiên duyệt web, chuỗi thao tác của một người dùng</td></tr>
+  </table></div>
+  <p><span class="v">đã đối chiếu Learn</span> cho <code>TumblingWindow</code> và <code>HoppingWindow(minute, 5, 1)</code> (cửa sổ 5 phút, đánh giá mỗi phút) qua ví dụ SQL operator. Định nghĩa Sliding và Session là <span class="u">kiến thức nền</span> theo ngữ nghĩa Azure Stream Analytics (<code>SlidingWindow(minute, 5)</code>, <code>SessionWindow(minute, 5, 10)</code>), chưa đối chiếu Learn.</p>
+  <div class="box trap"><strong class="k">Bẫy thi: tên gọi lệch giữa các engine</strong>
+    <ul><li>Trong <b>Spark</b>, <code>window(col, "10 minutes", "5 minutes")</code> là cửa sổ <b>hopping</b> nhưng Spark gọi là "sliding". Cửa sổ <b>sliding</b> của Stream Analytics là loại khác (chỉ phát khi có thay đổi nội dung). Đọc kỹ mô tả hành vi, đừng chỉ nhìn tên.</li>
+    <li>Cửa sổ "mỗi phút, tính 5 phút gần nhất" là hopping (size 5, hop 1), không phải tumbling.</li>
+    <li>Tumbling là hopping đặc biệt có hop = size.</li>
+    <li>Tổng hợp theo <b>arrival time</b> làm kết quả lệch khi sự kiện đến muộn; đề tình huống về "thiết bị mất kết nối rồi gửi bù" đòi event time.</li></ul></div>
+
+  <h3>Windowing bằng Spark Structured Streaming</h3>
+  <div class="box ex"><strong class="k">Ví dụ PySpark: tumbling, hopping và session window kèm watermark (Spark 3.2 trở lên; chưa chạy thử)</strong>
+<pre><code>from pyspark.sql import functions as F
+
+events = (spark.readStream.table("bronze_events")        # nguồn mẫu: bảng Delta
+          .withColumn("event_time", F.col("event_time").cast("timestamp"))
+          .withWatermark("event_time", "10 minutes"))    # chấp nhận trễ tối đa 10 phút
+
+# Tumbling 5 phút
+tumbling = events.groupBy(F.window("event_time", "5 minutes"), "device_id") \
+                 .agg(F.avg("temp").alias("avg_temp"))
+
+# Hopping: cửa sổ 10 phút, trượt mỗi 5 phút (Spark gọi là sliding)
+hopping = events.groupBy(F.window("event_time", "10 minutes", "5 minutes"), "device_id") \
+                .agg(F.count("*").alias("n"))
+
+# Session: đóng phiên khi im lặng quá 5 phút
+sessions = events.groupBy(F.session_window("event_time", "5 minutes"), "user_id") \
+                 .agg(F.count("*").alias("clicks"))
+
+(tumbling.writeStream.format("delta").outputMode("append")
+         .option("checkpointLocation", "Files/checkpoints/tumbling")
+         .trigger(processingTime="1 minute")
+         .toTable("silver_temp_5min"))</code></pre>
+    <p>Với <code>outputMode("append")</code> và watermark, một cửa sổ chỉ được ghi ra khi watermark đã vượt qua cuối cửa sổ, nên kết quả ra chậm hơn độ dài cửa sổ cộng độ trễ cho phép. Dữ liệu trễ hơn watermark bị bỏ qua khỏi cửa sổ.</p></div>
+  <p><span class="v">đã đối chiếu Learn</span> Trang "Data streaming into a lakehouse with Spark" (cập nhật 2026-02-25) nêu: <code>format("delta")</code>, <code>outputMode("append")</code>, <code>toTable(...)</code>, <code>checkpointLocation</code>, <code>trigger(processingTime="1 minute")</code> để gom sự kiện thành file lớn hơn; dùng Optimized Write để khỏi tự repartition; production nên chạy bằng <b>Spark job definition</b> có retry policy thay vì notebook; Monitoring hub có tab Structured Streaming (Input Rate, Process Rate, Batch Duration...).</p>
+
+  <h3>Windowing bằng KQL</h3>
+  <div class="box ex"><strong class="k">Ví dụ KQL: tumbling bằng bin(); hopping bằng range; session bằng row_window_session (chưa chạy thử)</strong>
+<pre><code>// Tumbling 5 phút: bin() làm tròn xuống bội số của 5m
+Telemetry
+| where Timestamp &gt; ago(1h)
+| summarize avg_temp = avg(Temp), n = count() by bin(Timestamp, 5m), DeviceId
+
+// Hopping: cửa sổ 5m, bước 1m. Mỗi sự kiện được nhân vào 5 cửa sổ chứa nó
+let size = 5m; let hop = 1m;
+Telemetry
+| where Timestamp &gt; ago(1h)
+| extend k = range(0, toint(size / hop) - 1, 1)
+| mv-expand k to typeof(int)
+| extend WindowStart = bin(Timestamp, hop) - k * hop
+| summarize n = count() by WindowStart, DeviceId
+
+// Session: im lặng quá 30m thì mở phiên mới (cần dữ liệu đã sort)
+Clicks
+| sort by UserId asc, Timestamp asc
+| extend SessionId = row_window_session(Timestamp, 2h, 30m, UserId != prev(UserId))
+| summarize start = min(Timestamp), end = max(Timestamp), clicks = count() by UserId, SessionId</code></pre>
+    <p><span class="v">đã đối chiếu Learn</span> chỉ cho <code>bin(value, roundTo)</code> ("làm tròn xuống bội số của roundTo", thường đi với <code>summarize ... by</code>). Mẫu hopping bằng <code>range</code> và <code>mv-expand</code> và hàm <code>row_window_session</code> là <span class="u">kiến thức nền, chưa đối chiếu Learn</span>; kiểm tra chữ ký hàm trước khi dùng.</p></div>
+  <p><b>KQL không có "streaming window" liên tục như Eventstream hay Spark</b>: truy vấn chạy trên dữ liệu đã nạp, mỗi lần chạy tính lại. Muốn kết quả tổng hợp luôn có sẵn, dùng materialized view hoặc update policy (<span class="u">kiến thức nền</span>); muốn cảnh báo theo điều kiện, nối Activator.</p>
+
+  <h3>Loading pattern cho streaming: ba việc phải xử lý</h3>
+  <ol>
+    <li><b>Trùng:</b> giao hàng at least once, nên đích cần khử trùng theo khóa sự kiện (<code>arg_max</code> trong KQL; <code>dropDuplicatesWithinWatermark</code> hoặc <code>dropDuplicates</code> kèm watermark trong Spark, <span class="u">kiến thức nền</span>).</li>
+    <li><b>Đến muộn / sai thứ tự:</b> chọn event time, đặt ngưỡng trễ chấp nhận được.</li>
+    <li><b>Phục hồi:</b> Spark dùng <code>checkpointLocation</code> để tiếp tục đúng chỗ sau khi dừng; không xóa thư mục checkpoint nếu muốn giữ trạng thái.</li>
+  </ol>
+
+  <div class="box trap"><strong class="k">Bẫy thi tổng hợp</strong>
+    <ul><li>"Nạp sự kiện từ Event Hubs vào Eventhouse, không code": Eventstream, không phải notebook.</li>
+    <li>"Cần join dòng sự kiện với mô hình ML hoặc logic phức tạp": Spark Structured Streaming.</li>
+    <li>"Phân tích tương tác trên hàng tỷ dòng log theo thời gian": Eventhouse và KQL.</li>
+    <li>"Lọc, đổi tên cột, định tuyến một luồng tới nhiều đích": toán tử Eventstream + derived stream.</li>
+    <li>Streaming job production chạy bằng notebook thủ công là câu trả lời sai; dùng Spark job definition có retry policy.</li></ul></div>
+
+  <h3 class="deeph">Đi sâu 8.1: Chọn engine theo ràng buộc <span class="u">kiến thức nền</span></h3>
+  <ol>
+    <li><b>Độ trễ cần?</b> Giây: Eventstream hoặc Spark streaming trigger ngắn rồi Eventhouse. Phút trở lên: batch micro hoặc pipeline lịch ngắn có thể đủ.</li>
+    <li><b>Biến đổi gì?</b> Lọc, đổi tên, đổi kiểu, định tuyến: Eventstream. Join nhiều nguồn, ML, logic tùy ý: Spark.</li>
+    <li><b>Đích?</b> Truy vấn tương tác theo thời gian: Eventhouse. Lịch sử Delta cho BI, ML: Lakehouse.</li>
+    <li><b>Kỹ năng đội?</b> Không có Spark: Eventstream + KQL. Có Spark và cần kiểm soát: Spark.</li>
+    <li><b>Vận hành:</b> Spark streaming cần job chạy liên tục và retry; Eventstream do Fabric quản lý.</li>
+  </ol>
+  <p><b>Đánh đổi:</b> Eventstream đơn giản nhưng ít linh hoạt; Spark linh hoạt nhất nhưng tốn công vận hành và capacity chạy liên tục; KQL tuyệt vời cho phân tích nhưng không phải công cụ nạp.</p>
+
+  <h3 class="deeph">Đi sâu 8.2: Eventstream và OneLake, CDC, DeltaFlow <span class="v">đã đối chiếu Learn</span></h3>
+  <ul>
+    <li>Eventstream có nguồn CDC cho Azure SQL Database, SQL Managed Instance, PostgreSQL, MySQL, MongoDB, SQL Server on VM, Cosmos DB, Oracle (preview): chụp snapshot ban đầu rồi theo dõi thay đổi dòng. Đây là cách nạp "incremental có bắt delete" ở chế độ streaming.</li>
+    <li><b>DeltaFlow (Preview)</b> biến sự kiện CDC thô (JSON Debezium lồng nhau) thành dòng dạng bảng, tự đăng ký schema và tự quản bảng đích; hiện áp dụng cho một số nguồn CDC (Azure SQL Database, SQL MI, SQL Server on VM, PostgreSQL). Trạng thái preview có thể đổi: kiểm tra lại trước khi dùng cho đề hoặc dự án.</li>
+    <li>Có nguồn là sự kiện của chính Fabric: workspace item events, OneLake events, job events (làm mới semantic model, chạy pipeline, notebook), capacity events. Các sự kiện này nuôi tự động hóa kiểu "file mới vào OneLake thì chạy pipeline" (chương 4).</li>
+    <li>Schema-aware eventstream và Schema Registry (event schema sets GA) giúp quản lý schema; nhiều tính năng liên quan còn preview.</li>
+  </ul>
+
+  <h3 class="deeph">Đi sâu 8.3: Bảng so sánh Spark Structured Streaming và KQL trong xử lý trùng và trễ <span class="u">kiến thức nền</span></h3>
+  <div class="tw"><table>
+    <tr><th>Vấn đề</th><th>Spark Structured Streaming</th><th>KQL</th></tr>
+    <tr><td>Trùng</td><td>Khử trùng theo khóa trong trạng thái (giới hạn bằng watermark); hoặc MERGE trong <code>foreachBatch</code></td><td><code>summarize arg_max(...) by key</code> lúc truy vấn; hoặc materialized view lưu bản mới nhất</td></tr>
+    <tr><td>Đến muộn</td><td>Watermark: bỏ dữ liệu trễ hơn ngưỡng khỏi cửa sổ</td><td>Không có watermark; truy vấn tính lại trên toàn bộ dữ liệu đã nạp nên bản muộn tự được tính vào lần chạy sau</td></tr>
+    <tr><td>Phục hồi sau lỗi</td><td>Checkpoint và retry policy của job definition</td><td>Dữ liệu đã nạp là bền; ingest do Eventstream hoặc pipeline đảm nhiệm</td></tr>
+  </table></div>
+  <p>Ý chính: Spark tổng hợp <b>lúc dữ liệu chảy qua</b> (cần watermark để giới hạn bộ nhớ), KQL tổng hợp <b>lúc truy vấn</b> (đúng với dữ liệu đến muộn nhưng tốn compute mỗi lần chạy, trừ khi có materialized view).</p>
+</section>
