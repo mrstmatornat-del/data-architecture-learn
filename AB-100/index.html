@@ -54,6 +54,7 @@
   <a class="sub2" href="#luyen-tap-domain">Câu hỏi luyện theo domain (59 câu)</a>
   <a class="sub2" href="#lo-trinh">Lộ trình 4 tuần gợi ý</a>
   <a class="sub2" href="#nguon">Nguồn và lưu ý</a>
+  <a class="sub2" href="#thuc-hanh">Bài thực hành và môi trường thử</a>
   <h2>Công cụ học</h2>
   <a href="#thuat-ngu">Bảng thuật ngữ (62)</a>
 </nav>
@@ -2373,6 +2374,7 @@
     <tr><td>3</td><td>Chương 7 đến 9 (Domain 3)</td><td>Checklist ALM và checklist bảo mật agent</td></tr>
     <tr><td>4</td><td>Ôn lại bảng tổng hợp, làm lại câu tự luyện, làm Practice Assessment chính thức</td><td>Danh sách chủ đề còn yếu và kế hoạch vá</td></tr>
   </table></div>
+  <p>Bài thực hành và môi trường thử: xem <a href="#thuc-hanh">Bài thực hành</a>.</p>
 </section>
 
 <section class="ch" id="nguon">
@@ -2391,6 +2393,34 @@
   <li>Domain 3: manage-testing-ai-powered-business-solutions · design-responsible-ai-security-governance-risk-management-compliance (module cho monitoring/tuning và ALM chưa thấy trong danh mục)</li>
   <li>Địa chỉ gốc: learn.microsoft.com/en-us/training/modules/&lt;tên-module&gt;/. Các unit trong module khá cô đọng, một số tham chiếu đã hết hạn; hãy ưu tiên tài liệu sản phẩm cho chi tiết.</li>
 </ul>
+</section>
+
+<section class="ch" id="thuc-hanh">
+  <span class="tag">Thực hành</span>
+  <h2 class="t">Bài thực hành và môi trường thử</h2>
+  <p>Đề AB-100 là đề tình huống, nên tự tay dựng một agent nhỏ giúp bạn hiểu vì sao đáp án đúng đúng. Các bài dưới đây do người soạn tự đặt, không phải đề thi. Mỗi bài ghi rõ cần môi trường nào.</p>
+
+  <h3>Môi trường để thực hành <span class="v">đã đối chiếu Learn</span></h3>
+  <div class="tw"><table>
+    <tr><th>Môi trường</th><th>Dùng cho</th><th>Điều cần biết (theo trang Learn đã đọc)</th></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-licensing-subscriptions" target="_blank" rel="noopener">Bản dùng thử Copilot Studio</a> (đăng ký tại <a href="https://copilotstudio.microsoft.com" target="_blank" rel="noopener">copilotstudio.microsoft.com</a>)</td><td>Bài 2, 3, 5, 7</td><td>Tạo và thử agent trong khung chat thử, nhưng không publish được. Nên dùng tài khoản công việc hoặc trường học; email cá nhân có thể bị từ chối, và quản trị viên có thể đã tắt tự đăng ký. Hết hạn có thể gia hạn thêm 30 ngày.</td></tr>
+    <tr><td><a href="https://learn.microsoft.com/en-us/power-platform/developer/plan" target="_blank" rel="noopener">Power Platform Developer Plan</a></td><td>Bài 6 (solution, môi trường)</td><td>Miễn phí, gồm Dataverse (2 GB) và connector, cần tài khoản công việc hoặc trường học. Từ 15/11/2026 đăng ký không còn tạo môi trường developer mới loại unmanaged; hãy xin quản trị viên một managed developer environment.</td></tr>
+    <tr><td><a href="https://azure.microsoft.com/pricing/purchase-options/azure-account?cid=msft_learn" target="_blank" rel="noopener">Tài khoản Azure dùng thử</a></td><td>Bài 4 (Foundry) và các bài tập trong module Learn</td><td>Trang Learn nêu các sandbox miễn phí trước đây không còn; bài tập trong module cần subscription Azure của bạn (có bản dùng thử 30 ngày hoặc trả theo mức dùng). Theo dõi chi phí và xóa tài nguyên sau khi học.</td></tr>
+    <tr><td><a href="http://aka.ms/AB100-PA" target="_blank" rel="noopener">Practice Assessment chính thức</a></td><td>Tuần 4 của lộ trình</td><td>Bài đánh giá thử do Microsoft cung cấp, giải thích đáp án sau mỗi câu.</td></tr>
+  </table></div>
+  <div class="box trap"><b>Lưu ý:</b> trang Learn về exam sandbox mà tôi thử mở trả lỗi 404, nên trang này không đưa link đó. Hãy tìm "exam sandbox" từ trang kỳ thi AB-100 chính thức. Môi trường dùng thử có thể thay đổi, hãy đọc điều kiện hiện hành trên trang Microsoft trước khi đăng ký. Nếu bạn dùng tài khoản hoặc dữ liệu của công ty, hãy làm theo quy định của tổ chức; đừng nhập dữ liệu thật của khách hàng vào môi trường thử.</div>
+
+  <h3>Bảy bài thực hành</h3>
+  <ol>
+    <li><b>Chấm dữ liệu (chương 1, không cần công cụ).</b> Chọn một thư mục tài liệu nội bộ giả định. Chấm 5 tiêu chí accuracy, relevance, timeliness, cleanliness, availability, mỗi tiêu chí từ 1 đến 5, ghi một ví dụ lỗi. Kết luận: sửa dữ liệu trước hay xây agent trước?</li>
+    <li><b>Agent hỏi đáp chính sách (chương 4, Copilot Studio).</b> Tạo agent, thêm tài liệu chính sách nhỏ làm knowledge source, hỏi 5 câu. Ghi câu nào có nguồn, câu nào bịa. Thêm một topic có mô tả rõ, rồi so sánh khi bật và tắt generative orchestration.</li>
+    <li><b>Gắn công cụ (chương 5).</b> Thêm một tool (connector có sẵn hoặc MCP server công khai mà tổ chức cho phép). Viết mô tả tool bằng một câu và kiểm tra agent có chọn đúng không. Sửa mô tả cho tệ đi và quan sát sự khác biệt.</li>
+    <li><b>Chọn kiểu deploy (chương 3, Foundry).</b> Trong portal Foundry, xem danh mục model và các kiểu deploy. Tự lập bảng 3 tình huống tải (thất thường, ổn định lớn, xử lý đêm) và kiểu deploy bạn chọn cho từng tình huống, kèm lý do. Xóa tài nguyên sau khi xem.</li>
+    <li><b>Bộ test (chương 7, Copilot Studio).</b> Soạn 10 câu hỏi có đáp án mong đợi cho agent ở bài 2, chạy đánh giá, ghi tỉ lệ đạt. Đổi một cấu hình, chạy lại, so sánh.</li>
+    <li><b>Chuyển solution (chương 8).</b> Với hai môi trường (dev và test), đặt agent vào một solution, export, import sang môi trường kia. Ghi chỗ nào cần biến môi trường hoặc connection reference.</li>
+    <li><b>Tự tấn công thử (chương 9).</b> Viết 10 prompt cố ép agent làm sai (bỏ qua chỉ dẫn, đòi lộ dữ liệu ngoài quyền). Ghi lớp bảo vệ nào chặn được và lớp nào thiếu. Đối chiếu với sơ đồ "các lớp bảo vệ" ở chương 9.</li>
+  </ol>
+  <p>Sau mỗi bài, viết ba dòng: bạn đã làm gì, điều gì ngạc nhiên, câu hỏi thi nào bài này giúp bạn trả lời.</p>
 </section>
 
 </div>
