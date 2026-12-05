@@ -15,6 +15,8 @@ import re
 import sys
 from pathlib import Path
 
+from highlight import highlight_code
+
 try:
     sys.stdout.reconfigure(encoding="utf-8")  # console Windows mặc định không in được tiếng Việt
 except Exception:
@@ -140,10 +142,10 @@ def convert_practice(text):
         if not letter or not num or not opts or ord(letter.group(1)) - 65 >= len(opts):
             sys.exit("Câu luyện tập sai định dạng: " + re.sub(r"<[^>]+>", "", head))
         n["i"] += 1
-        return ('<div class="qz" data-id="p%s" data-answer="%d"><p class="qh">%s</p><p class="qq">%s</p><ol class="opts">%s</ol>'
+        return ('<div class="qz" role="group" aria-label="Câu hỏi" data-id="p%s" data-answer="%d"><p class="qh">%s</p><p class="qq" lang="en">%s</p><ol class="opts">%s</ol>'
                 '<div class="why" hidden>%s</div><p class="qres" role="status" aria-live="polite"></p></div>' % (
                     num.group(1), ord(letter.group(1)) - 65, head, qq,
-                    "".join('<li><button type="button">%s</button></li>' % o for o in opts), ans))
+                    "".join('<li><button type="button" lang="en">%s</button></li>' % o for o in opts), ans))
     out = PRACTICE_RE.sub(rep, text)
     if n["i"] != total:
         sys.exit("Có câu luyện tập không đúng khuôn: %d/%d" % (n["i"], total))
@@ -198,7 +200,7 @@ def decorate(sid, label, text, ctx):
                       '<p class="why" hidden>%s</p><p class="qres" role="status" aria-live="polite"></p></div>' % (
                 sid, n, q["a"], esc(q["q"]),
                 "".join('<li><button type="button">%s</button></li>' % esc(o) for o in q["o"]), esc(q["w"])))
-        foot.append('<div class="lm-quiz"><h3 class="deeph">Tự kiểm tra</h3>%s<div class="qscore" data-scope="%sq"></div></div>' % ("".join(qs), sid))
+        foot.append('<div class="lm-quiz"><h3 class="deeph">Tự kiểm tra</h3>%s<div class="qscore" data-scope="%sq"></div> <button type="button" class="lnk qreset" data-scope="%sq">Làm lại phần tự kiểm tra</button></div>' % ("".join(qs), sid, sid))
     i = order.index(sid)
     prev_a = '<a class="lm-prev" href="#%s">← %s</a>' % (order[i - 1], esc(labels[order[i - 1]])) if i > 0 else "<span></span>"
     next_a = '<a class="lm-next" href="#%s">%s →</a>' % (order[i + 1], esc(labels[order[i + 1]])) if i + 1 < len(order) else "<span></span>"
@@ -233,7 +235,7 @@ def main():
 
     for idx, folder in enumerate(folders):
         files = sorted(f for f in folder.glob("*.html") if not f.name.startswith("_"))
-        secs = [(a, b, convert_practice(decorate(a, b, c, ctx))) for a, b, c in (section_info(f) for f in files)]
+        secs = [(a, b, highlight_code(convert_practice(decorate(a, b, c, ctx)))) for a, b, c in (section_info(f) for f in files)]
         for sid, _, _ in secs:
             if sid in seen_ids:
                 sys.exit("Trùng id: " + sid)

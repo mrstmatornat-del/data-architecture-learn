@@ -4,12 +4,32 @@
   <div class="map"><b>Bám đề cương (study guide DP-700, mục "Ingest and transform batch data"):</b>
     <ul><li>Transform data by using PySpark, SQL, and KQL</li>
     <li>Denormalize data; Group and aggregate data</li>
-    <li>Handle duplicate, missing, and late-arriving data</li></ul>
-    <p>Study guide đã mở (cập nhật 2026-11-30). Mọi đoạn code dưới đây dùng dữ liệu mẫu tự nghĩ ra và <b>chưa chạy thử</b>; kiểm tra trên bảng nhỏ trước khi dùng.</p></div>
+    <li>Handle duplicate, missing, and late-arriving data</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: đơn hàng bị gửi lặp ở Contoso Retail</strong>
+    <p>Hệ thống bán hàng của Contoso gửi lại file đơn hàng mỗi khi có thay đổi trạng thái, nên bảng bronze <code>bronze_orders</code> chứa nhiều phiên bản của cùng một đơn (mới tạo, đã thanh toán, đã giao). Báo cáo doanh thu chỉ được đếm phiên bản mới nhất. Vài đơn còn đến muộn vài ngày, và một số dòng thiếu quốc gia. Đội có ba công cụ: notebook PySpark (Lakehouse), T-SQL (Warehouse) và KQL (Eventhouse). Chương này cho thấy cùng một việc viết trong cả ba ngôn ngữ, với dữ liệu mẫu và kết quả cụ thể.</p></div>
+
+  <h3>Nền tảng nhanh (cho người chưa biết Spark và KQL)</h3>
+  <p><b>DataFrame</b> là một bảng do Spark giữ và xử lý song song trên nhiều máy: có cột, có kiểu, và mỗi phép biến đổi (<code>filter</code>, <code>select</code>, <code>groupBy</code>) trả về DataFrame mới chứ không sửa bảng cũ (xem hình ở mục "Denormalize"). Spark chỉ thật sự chạy khi gặp hành động như <code>count()</code> hay <code>write</code>.</p>
+  <p><b>Window function</b> tính trên một "cửa sổ" các dòng liên quan mà không gộp dòng. <code>ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY modified_at DESC)</code> chia dòng thành nhóm theo <code>order_id</code>, trong mỗi nhóm xếp bản mới nhất lên đầu và đánh số 1, 2, 3... vào cột <code>rn</code>. Bảng mẫu có đủ 6 dòng ở mục "Xử lý trùng". <b>QUALIFY</b> là WHERE chạy sau window function, thay cho truy vấn con: <code>QUALIFY ROW_NUMBER() OVER (...) = 1</code>.</p>
+  <p><b>KQL</b> (Kusto Query Language) là chuỗi toán tử nối bằng <code>|</code>, dữ liệu chảy từ trên xuống. Bảng mẫu <code>Sales(Ts, City, Amt)</code> có 5 dòng: (10:02, Hue, 100), (10:17, Hue, 50), (10:41, Hanoi, 200), (11:05, Hanoi, 80), (11:20, Hue, 70). Mười toán tử cơ bản, viết sau <code>Sales |</code>:</p>
+  <div class="tw"><table>
+    <tr><th>Toán tử</th><th>Ví dụ</th><th>Kết quả</th></tr>
+    <tr><td>where</td><td><code>where Amt &gt; 75</code></td><td>3 dòng: 100, 200, 80</td></tr>
+    <tr><td>project</td><td><code>project City, Amt</code></td><td>chỉ còn 2 cột</td></tr>
+    <tr><td>extend</td><td><code>extend Big = Amt &gt;= 100</code></td><td>thêm cột Big: true, false, true, false, false</td></tr>
+    <tr><td>summarize</td><td><code>summarize total = sum(Amt) by City</code></td><td>Hue 220; Hanoi 280</td></tr>
+    <tr><td>join</td><td><code>join kind=inner Cities on City</code></td><td>mỗi dòng thêm cột Region lấy từ bảng Cities</td></tr>
+    <tr><td>take</td><td><code>take 2</code></td><td>2 dòng bất kỳ (không có thứ tự)</td></tr>
+    <tr><td>sort</td><td><code>sort by Amt desc</code></td><td>200, 100, 80, 70, 50</td></tr>
+    <tr><td>top</td><td><code>top 2 by Amt desc</code></td><td>200, 100</td></tr>
+    <tr><td>distinct</td><td><code>distinct City</code></td><td>Hue, Hanoi</td></tr>
+    <tr><td>bin</td><td><code>summarize count() by bin(Ts, 1h)</code></td><td>10:00 có 3 dòng; 11:00 có 2 dòng</td></tr>
+  </table></div>
 
   <h3>Medallion: nơi mỗi phép biến đổi thuộc về</h3>
-  <p>Medallion chia dữ liệu thành ba lớp: <b>bronze</b> (thô, đúng như nguồn, chỉ thêm), <b>silver</b> (đã làm sạch, khử trùng, chuẩn hóa kiểu), <b>gold</b> (đã tổng hợp, sẵn cho báo cáo). Quy tắc: không sửa bronze; làm sạch ở bronze sang silver; tổng hợp ở silver sang gold. Nhờ vậy bug ở silver có thể chạy lại từ bronze. <span class="u">kiến thức nền</span> (đây là mẫu thiết kế, không phải tính năng).</p>
-
+  <p>Medallion chia dữ liệu thành ba lớp: <b>bronze</b> (thô, đúng như nguồn, chỉ thêm), <b>silver</b> (đã làm sạch, khử trùng, chuẩn hóa kiểu), <b>gold</b> (đã tổng hợp, sẵn cho báo cáo). Quy tắc: không sửa bronze; làm sạch ở bronze sang silver; tổng hợp ở silver sang gold. Nhờ vậy bug ở silver có thể chạy lại từ bronze. Đây là mẫu thiết kế, không phải tính năng của Fabric.</p>
+  <p>Bảng tra nhanh: mỗi hàng là một việc, mỗi cột là một ngôn ngữ. Ví dụ: cần "giữ bản mới nhất" thì PySpark dùng <code>row_number()</code>, T-SQL dùng <code>QUALIFY</code>, KQL dùng <code>arg_max</code>.</p>
   <div class="tw"><table>
     <tr><th>Việc</th><th>PySpark</th><th>T-SQL (Warehouse)</th><th>KQL (Eventhouse)</th></tr>
     <tr><td>Join</td><td><code>df.join(d, "key", "left")</code></td><td><code>JOIN</code> / <code>LEFT JOIN</code></td><td><code>join kind=leftouter</code></td></tr>
@@ -18,10 +38,25 @@
     <tr><td>Giá trị thiếu</td><td><code>fillna</code>, <code>dropna</code>, <code>coalesce</code></td><td><code>COALESCE</code>, <code>ISNULL</code></td><td><code>coalesce</code>, <code>isnull</code>, <code>isempty</code></td></tr>
     <tr><td>Upsert</td><td>Delta <code>merge</code></td><td><code>MERGE</code></td><td>Không có MERGE; dùng <code>arg_max</code> khi đọc, hoặc materialized view</td></tr>
   </table></div>
-  <p><span class="v">đã đối chiếu Learn</span> cho <code>MERGE</code>, <code>QUALIFY</code>, <code>GROUP BY ALL</code> trong Fabric Warehouse (trang T-SQL surface area, cập nhật 2026-10-14). Các dòng PySpark và KQL là <span class="u">kiến thức nền</span>.</p>
+  <p><code>MERGE</code>, <code>QUALIFY</code>, <code>GROUP BY ALL</code> được hỗ trợ trong Fabric Warehouse theo trang T-SQL surface area (cập nhật 2026-10-14).</p>
 
   <h3>Denormalize, join và aggregate</h3>
-  <p><b>Denormalize</b> là gộp dữ liệu từ nhiều bảng chuẩn hóa vào một bảng rộng để truy vấn không phải join lại. Hợp với gold hoặc bảng phục vụ BI; đánh đổi là dư thừa dữ liệu và khó cập nhật khi dimension đổi. <span class="u">kiến thức nền</span></p>
+  <p><b>Denormalize</b> là gộp dữ liệu từ nhiều bảng chuẩn hóa vào một bảng rộng để truy vấn không phải join lại. Hợp với gold hoặc bảng phục vụ BI; đánh đổi là dư thừa dữ liệu và khó cập nhật khi dimension đổi. Hình dưới cho thấy bảng <code>Sales</code> đi qua ba phép biến đổi của DataFrame:</p>
+  <figure><svg viewBox="0 0 640 180" role="img" aria-labelledby="f7a-t f7a-d">
+    <title id="f7a-t">Bảng đi qua filter, select, groupBy</title>
+    <desc id="f7a-d">5 dòng Sales; filter amt lớn hơn hoặc bằng 70 còn 4 dòng; select city và amt bỏ cột ts; groupBy city cộng amt ra Hue 170 và Hanoi 280.</desc>
+    <text class="s" x="10" y="18">df</text><text class="s" x="170" y="18">.filter("amt &gt;= 70")</text><text class="s" x="330" y="18">.select("city","amt")</text><text class="s" x="490" y="18">.groupBy("city").sum("amt")</text>
+    <rect class="bx" x="10" y="28" width="140" height="118" rx="8"/><rect class="wn" x="14" y="70" width="132" height="16" rx="3"/>
+    <text class="b" x="20" y="46">ts    city   amt</text><text x="20" y="82">10:02 Hue 100</text><text x="20" y="98">10:17 Hue 50</text><text x="20" y="114">10:41 Hanoi 200</text><text x="20" y="130">11:05 Hanoi 80</text><text x="20" y="146" class="s"> </text>
+    <rect class="ac" x="170" y="28" width="140" height="118" rx="8"/>
+    <text class="b" x="180" y="46">ts    city   amt</text><text x="180" y="82">10:02 Hue 100</text><text x="180" y="98">10:41 Hanoi 200</text><text x="180" y="114">11:05 Hanoi 80</text><text x="180" y="130">11:20 Hue 70</text>
+    <rect class="ac" x="330" y="28" width="140" height="118" rx="8"/>
+    <text class="b" x="340" y="46">city   amt</text><text x="340" y="82">Hue 100</text><text x="340" y="98">Hanoi 200</text><text x="340" y="114">Hanoi 80</text><text x="340" y="130">Hue 70</text>
+    <rect class="gd" x="490" y="28" width="140" height="118" rx="8"/>
+    <text class="b" x="500" y="46">city   total</text><text x="500" y="82">Hue 170</text><text x="500" y="98">Hanoi 280</text>
+    <path class="ln" d="M150 87H170" marker-end="url(#ah)"/><path class="ln" d="M310 87H330" marker-end="url(#ah)"/><path class="ln" d="M470 87H490" marker-end="url(#ah)"/>
+    <text class="s" x="10" y="170">Dòng 10:17 (amt 50) bị filter loại; mỗi bước tạo DataFrame mới. Số minh họa.</text>
+  </svg><figcaption>Bảng Sales qua filter (5 dòng còn 4), select (bỏ cột ts) và groupBy (còn 2 dòng).</figcaption></figure>
   <div class="box ex"><strong class="k">Ví dụ PySpark: join fact với dimension rồi tổng hợp (chưa chạy thử)</strong>
 <pre><code>from pyspark.sql import functions as F
 
@@ -38,47 +73,80 @@ gold = (wide.groupBy("year", "month", "region")
                  F.countDistinct("sale_id").alias("orders")))
 
 gold.write.mode("overwrite").format("delta").saveAsTable("gold_sales_by_region_month")</code></pre>
-    <p><span class="v">đã đối chiếu Learn</span> Hướng dẫn lakehouse của Fabric có cùng khuôn: đọc fact và dimension, <code>join</code>, <code>groupBy</code> rồi <code>sum</code>, ghi Delta bằng <code>mode("overwrite")</code> (trang "Lakehouse tutorial - Prepare and transform lakehouse data").</p></div>
+    <p>Hướng dẫn lakehouse của Fabric có cùng khuôn: đọc fact và dimension, <code>join</code>, <code>groupBy</code> rồi <code>sum</code>, ghi Delta bằng <code>mode("overwrite")</code> (trang "Lakehouse tutorial - Prepare and transform lakehouse data").</p></div>
 
   <h3>Xử lý trùng (duplicate)</h3>
-  <p>Trùng xuất hiện vì nguồn gửi lại, giao hàng "at least once" (Eventstream), hoặc chạy lại job. Hai kiểu: trùng <b>hoàn toàn</b> (mọi cột giống) và trùng <b>theo khóa</b> (cùng key, khác nội dung, cần chọn bản nào).</p>
-  <div class="box ex"><strong class="k">Ví dụ PySpark, T-SQL và KQL cho cùng một việc: giữ bản mới nhất theo khóa (chưa chạy thử)</strong>
+  <p>Trùng xuất hiện vì nguồn gửi lại, giao hàng "at least once" (Eventstream, xem chương 8), hoặc chạy lại job. Hai kiểu: trùng <b>hoàn toàn</b> (mọi cột giống) và trùng <b>theo khóa</b> (cùng key, khác nội dung, cần chọn bản nào). Bảng bronze mẫu của Contoso, theo thứ tự đến; cột <code>rn</code> là kết quả của <code>ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY modified_at DESC)</code>:</p>
+  <div class="tw"><table>
+    <tr><th>order_id</th><th>modified_at</th><th>status</th><th>rn</th><th>Giữ (rn = 1)?</th></tr>
+    <tr><td>A1</td><td>09:00</td><td>new</td><td>3</td><td>Không</td></tr>
+    <tr><td>A1</td><td>10:15</td><td>shipped</td><td>1</td><td>Có</td></tr>
+    <tr><td>B2</td><td>11:00</td><td>paid</td><td>1</td><td>Có</td></tr>
+    <tr><td>A1</td><td>09:30</td><td>paid</td><td>2</td><td>Không</td></tr>
+    <tr><td>B2</td><td>09:10</td><td>new</td><td>2</td><td>Không</td></tr>
+    <tr><td>C3</td><td>08:00</td><td>new</td><td>1</td><td>Có</td></tr>
+  </table></div>
+  <figure><svg viewBox="0 0 640 190" role="img" aria-labelledby="f7b-t f7b-d">
+    <title id="f7b-t">Khử trùng bằng ROW_NUMBER theo từng nhóm order_id</title>
+    <desc id="f7b-d">Nhóm A1 có 3 dòng rn 1 đến 3, nhóm B2 có 2 dòng, nhóm C3 có 1 dòng. Chỉ dòng rn bằng 1 được giữ: A1 shipped, B2 paid, C3 new.</desc>
+    <rect class="bx" x="10" y="10" width="190" height="105" rx="8"/><text class="b" x="20" y="28">PARTITION: A1</text>
+    <rect class="gd" x="18" y="38" width="174" height="22" rx="4"/><text x="26" y="53">10:15 shipped   rn=1</text>
+    <rect class="bx" x="18" y="64" width="174" height="22" rx="4"/><text x="26" y="79">09:30 paid      rn=2</text>
+    <rect class="bx" x="18" y="90" width="174" height="22" rx="4"/><text x="26" y="105">09:00 new       rn=3</text>
+    <rect class="bx" x="225" y="10" width="190" height="105" rx="8"/><text class="b" x="235" y="28">PARTITION: B2</text>
+    <rect class="gd" x="233" y="38" width="174" height="22" rx="4"/><text x="241" y="53">11:00 paid      rn=1</text>
+    <rect class="bx" x="233" y="64" width="174" height="22" rx="4"/><text x="241" y="79">09:10 new       rn=2</text>
+    <rect class="bx" x="440" y="10" width="190" height="105" rx="8"/><text class="b" x="450" y="28">PARTITION: C3</text>
+    <rect class="gd" x="448" y="38" width="174" height="22" rx="4"/><text x="456" y="53">08:00 new       rn=1</text>
+    <path class="ln" d="M105 115V140" marker-end="url(#ah)"/><path class="ln" d="M320 115V140" marker-end="url(#ah)"/><path class="ln" d="M535 115V140" marker-end="url(#ah)"/>
+    <rect class="gd" x="10" y="142" width="620" height="38" rx="8"/><text class="b" x="320" y="165" text-anchor="middle">Giữ rn = 1: A1 shipped, B2 paid, C3 new (6 dòng còn 3)</text>
+  </svg><figcaption>Mỗi order_id là một nhóm riêng; trong nhóm, bản mới nhất nhận rn = 1.</figcaption></figure>
+
+  <div class="box ex"><strong class="k">Cùng một việc, ba ngôn ngữ: giữ bản mới nhất theo khóa (chưa chạy thử)</strong>
 <pre><code># PySpark
 from pyspark.sql import Window, functions as F
 w = Window.partitionBy("order_id").orderBy(F.col("modified_at").desc())
 silver = (spark.table("bronze_orders")
           .withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn"))
-# Trùng hoàn toàn thì đơn giản hơn: spark.table("bronze_orders").dropDuplicates()
-# dropDuplicates(["order_id"]) giữ MỘT dòng bất kỳ, không bảo đảm là bản mới nhất.</code></pre>
+silver.show()</code></pre>
 <pre><code>-- T-SQL (Warehouse): QUALIFY được hỗ trợ theo trang Learn
 SELECT *
 FROM stg.orders
 QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY modified_at DESC) = 1;</code></pre>
 <pre><code>// KQL: arg_max giữ dòng có modified_at lớn nhất cho mỗi order_id
 Orders
-| summarize arg_max(modified_at, *) by order_id</code></pre></div>
+| summarize arg_max(modified_at, *) by order_id</code></pre>
+<div class="out">order_id  modified_at  status
+A1        10:15        shipped
+B2        11:00        paid
+C3        08:00        new
+(cả ba ngôn ngữ cho cùng 3 dòng; thứ tự dòng và thứ tự cột có thể khác)</div>
+    <p>Trùng hoàn toàn thì đơn giản hơn: <code>spark.table("bronze_orders").dropDuplicates()</code>. Còn <code>dropDuplicates(["order_id"])</code> giữ MỘT dòng bất kỳ của mỗi khóa, không bảo đảm là bản mới nhất: với A1 nó có thể trả về bản <code>new</code>.</p></div>
   <div class="box trap"><strong class="k">Bẫy thi</strong>
     <ul><li><code>dropDuplicates(["key"])</code> không có thứ tự: nếu đề yêu cầu "giữ bản mới nhất" thì phải dùng <code>row_number()</code> hoặc <code>arg_max</code>.</li>
     <li>Khử trùng phải làm <b>trước</b> MERGE: nhiều dòng nguồn khớp cùng một dòng đích sẽ làm MERGE lỗi.</li>
-    <li>Không khử trùng ở bronze: bronze giữ nguyên để truy vết.</li></ul></div>
+    <li>Không khử trùng ở bronze: bronze giữ nguyên để truy vết.</li>
+    <li>KQL <code>join</code> mặc định là <code>innerunique</code>, không phải inner join như SQL (xem Đi sâu 7.2).</li></ul></div>
 
   <h3>Xử lý giá trị thiếu (missing)</h3>
-  <p>Ba lựa chọn, chọn theo nghiệp vụ chứ không theo thói quen: <b>bỏ dòng</b> (<code>dropna</code>, khi cột khóa thiếu thì dòng vô nghĩa), <b>điền mặc định</b> (<code>fillna</code>, <code>COALESCE</code>, ví dụ "Unknown" cho dimension), <b>giữ NULL và đánh dấu</b> (khi thiếu cũng là thông tin). Điền giá trị suy ra (nội suy, trung bình) chỉ khi nghiệp vụ cho phép; ghi lại là dữ liệu đã bị điền.</p>
+  <p>Ba lựa chọn, chọn theo nghiệp vụ chứ không theo thói quen: <b>bỏ dòng</b> (<code>dropna</code>, khi cột khóa thiếu thì dòng vô nghĩa), <b>điền mặc định</b> (<code>fillna</code>, <code>COALESCE</code>, ví dụ "Unknown" cho dimension), <b>giữ NULL và đánh dấu</b> (khi thiếu cũng là thông tin). Điền giá trị suy ra (nội suy, trung bình) chỉ khi nghiệp vụ cho phép; ghi lại là dữ liệu đã bị điền. Ví dụ với 3 dòng (<code>order_id</code>, <code>country</code>): (A1, VN), (B2, NULL), (NULL, VN):</p>
 <pre><code># PySpark
 cleaned = (df.dropna(subset=["order_id"])                       # khóa thiếu: bỏ
-             .fillna({"country": "Unknown", "discount": 0.0}))  # cột phụ: điền mặc định
-
--- T-SQL
-SELECT order_id, COALESCE(country, 'Unknown') AS country FROM stg.orders WHERE order_id IS NOT NULL;
-
-// KQL
+             .fillna({"country": "Unknown", "discount": 0.0}))  # cột phụ: điền mặc định</code></pre>
+<pre><code>-- T-SQL
+SELECT order_id, COALESCE(country, 'Unknown') AS country FROM stg.orders WHERE order_id IS NOT NULL;</code></pre>
+<pre><code>// KQL
 Orders | where isnotnull(order_id) | extend country = iff(isempty(country), "Unknown", country)</code></pre>
+<div class="out">order_id  country
+A1        VN
+B2        Unknown
+(dòng có order_id NULL bị bỏ)</div>
 
   <h3>Dữ liệu đến muộn (late-arriving data)</h3>
   <p>Có hai nghĩa, đề thi dùng cả hai:</p>
   <ul>
-    <li><b>Late-arriving fact</b>: dòng sự kiện đến sau khi kỳ đã được tổng hợp (đơn ngày 5 đến ngày 8). Cách xử lý: nạp theo <b>event time</b> và cho phép tính lại phân vùng bị ảnh hưởng, hoặc upsert theo khóa với điều kiện <code>modified_at</code>. Watermark theo thời gian nạp thay vì thời gian sự kiện giúp không bỏ sót.</li>
-    <li><b>Late-arriving dimension</b>: fact đến trước khi dimension tương ứng tồn tại. Cách xử lý phổ biến: tạo dòng dimension tạm ("inferred member") với surrogate key, rồi cập nhật khi dimension thật đến. <span class="u">kiến thức nền</span></li>
+    <li><b>Late-arriving fact</b>: dòng sự kiện đến sau khi kỳ đã được tổng hợp (đơn ngày 5 đến ngày 8). Cách xử lý: nạp theo <b>event time</b> (lúc sự kiện xảy ra) và cho phép tính lại phân vùng bị ảnh hưởng, hoặc upsert theo khóa với điều kiện <code>modified_at</code>. Mốc incremental theo thời gian nạp thay vì thời gian sự kiện giúp không bỏ sót (chương 5).</li>
+    <li><b>Late-arriving dimension</b>: fact đến trước khi dimension tương ứng tồn tại. Cách xử lý phổ biến: tạo dòng dimension tạm ("inferred member") với surrogate key, rồi cập nhật khi dimension thật đến.</li>
   </ul>
   <div class="box ex"><strong class="k">Ví dụ T-SQL: upsert an toàn với bản đến muộn và bản cũ (Warehouse; chưa chạy thử)</strong>
 <pre><code>MERGE dbo.silver_orders AS t
@@ -90,20 +158,20 @@ WHEN MATCHED AND s.modified_at &gt; t.modified_at THEN
 WHEN NOT MATCHED THEN
     INSERT (order_id, amount, status, modified_at)
     VALUES (s.order_id, s.amount, s.status, s.modified_at);</code></pre>
-    <p>Điều kiện <code>s.modified_at &gt; t.modified_at</code> làm bản cũ đến muộn không ghi đè bản mới hơn. Đây cũng là chìa khóa của <b>idempotent</b>: chạy lại cho kết quả giống lần đầu.</p></div>
-  <div class="box ex"><strong class="k">Ví dụ KQL: dữ liệu đến muộn trong Eventhouse (chưa chạy thử)</strong>
+    <p>Ví dụ: silver đang có A1 ở <code>modified_at = 10:15</code> (shipped). Lô sau mang bản A1 lúc 09:30 (paid) đến muộn: <code>09:30 &gt; 10:15</code> sai nên dòng không bị cập nhật, silver vẫn là shipped. Đây cũng là chìa khóa của <b>idempotent</b>: chạy lại cho kết quả giống lần đầu.</p></div>
+  <div class="box ex"><strong class="k">Ví dụ KQL: đo dữ liệu đến muộn trong Eventhouse (chưa chạy thử)</strong>
 <pre><code>// So sánh thời điểm sự kiện với thời điểm bảng nhận dữ liệu để đo độ trễ
 Events
 | extend IngestedAt = ingestion_time()
 | extend DelayMin = datetime_diff('minute', IngestedAt, EventTime)
 | summarize p95 = percentile(DelayMin, 95), late_over_10m = countif(DelayMin &gt; 10)</code></pre>
-    <p><code>ingestion_time()</code> chỉ dùng được khi bảng bật IngestionTime policy (<span class="u">kiến thức nền, chưa đối chiếu Learn</span>); nếu hàm trả null, kiểm tra policy này.</p></div>
+    <p><code>ingestion_time()</code> chỉ dùng được khi bảng bật IngestionTime policy (kiến thức nền, chưa đối chiếu Learn); nếu hàm trả null, kiểm tra policy này.</p></div>
   <div class="box trap"><strong class="k">Bẫy thi</strong>
     <ul><li>Phân biệt <b>event time</b> (khi sự kiện xảy ra) và <b>ingestion/processing time</b> (khi hệ thống nhận). Cửa sổ và thống kê theo ngày nên dùng event time.</li>
     <li>Append thuần không bảo vệ khỏi dữ liệu đến muộn hay chạy lại; cần MERGE hoặc ghi đè theo phân vùng.</li>
     <li>Ghi đè cả bảng silver mỗi lần thì đúng nhưng đắt; ghi đè theo phân vùng (replaceWhere) hoặc MERGE rẻ hơn.</li></ul></div>
 
-  <h3 class="deeph">Đi sâu 7.1: Khuôn idempotent cho Delta trong Spark <span class="u">kiến thức nền</span></h3>
+  <h3 class="deeph">Đi sâu 7.1: Khuôn idempotent cho Delta trong Spark</h3>
   <p>Ba cách làm cho job chạy lại an toàn, theo thứ tự đơn giản đến linh hoạt:</p>
   <ol>
     <li><b>Overwrite cả bảng</b> từ bronze: dễ nhất, chỉ hợp bảng nhỏ.</li>
@@ -112,12 +180,14 @@ Events
   </ol>
   <p>Chọn theo hình dạng thay đổi: thay đổi theo ngày thì replaceWhere; thay đổi rải rác theo khóa thì MERGE. Đánh đổi của MERGE là chi phí quét file để tìm khớp (chương 11 nói về tối ưu).</p>
 
-  <h3 class="deeph">Đi sâu 7.2: KQL cho người đã biết SQL <span class="u">kiến thức nền</span></h3>
+  <h3 class="deeph">Đi sâu 7.2: KQL cho người đã biết SQL</h3>
   <ul>
-    <li>KQL là chuỗi toán tử nối bằng <code>|</code>; đọc từ trên xuống. <code>where</code> = WHERE, <code>summarize ... by</code> = GROUP BY, <code>project</code> = SELECT cột, <code>extend</code> = thêm cột, <code>take</code> = LIMIT.</li>
+    <li>Tương ứng gần đúng: <code>where</code> = WHERE, <code>summarize ... by</code> = GROUP BY, <code>project</code> = SELECT cột, <code>extend</code> = thêm cột, <code>take</code> = LIMIT.</li>
     <li>Lọc theo thời gian trước tiên (<code>where Timestamp &gt; ago(1h)</code>) vì bảng Eventhouse được tổ chức theo thời gian.</li>
     <li><code>join</code> mặc định là <code>innerunique</code> (khử trùng bảng trái theo khóa join), khác với INNER JOIN của SQL: nếu cần SQL-style inner join thì ghi rõ <code>kind=inner</code>. Đây là bẫy hay gặp.</li>
-    <li><span class="v">đã đối chiếu Learn</span> <code>bin(value, roundTo)</code> làm tròn xuống bội số của <i>roundTo</i>, thường dùng trong <code>summarize ... by bin(Timestamp, 1h)</code>; cũng là nền của tumbling window (chương 8).</li>
+    <li><code>bin(value, roundTo)</code> làm tròn xuống bội số của <i>roundTo</i>, thường dùng trong <code>summarize ... by bin(Timestamp, 1h)</code>; cũng là nền của tumbling window (chương 8).</li>
   </ul>
-  <p>Kết quả mong đợi khi dùng đúng: cùng một khuôn khử trùng, tổng hợp, xử lý thiếu, đến muộn viết được cả ba ngôn ngữ; đề thi cho đoạn code và hỏi "đoạn nào đúng" hoặc "thiếu bước nào".</p>
+  <p>Cùng một khuôn khử trùng, tổng hợp, xử lý thiếu, đến muộn viết được cả ba ngôn ngữ; đề thi cho đoạn code và hỏi "đoạn nào đúng" hoặc "thiếu bước nào".</p>
+
+  <p class="foot">Nguồn đối chiếu: study guide DP-700 (2026-11-30); T-SQL surface area của Warehouse (2026-10-14); Lakehouse tutorial - Prepare and transform lakehouse data. Phần chưa đối chiếu: cú pháp PySpark và KQL trong bảng tra nhanh, <code>ingestion_time()</code>, medallion (mẫu thiết kế). Mã mẫu chưa chạy thử; kết quả và số trong bảng, hình là số minh họa tính tay. Nếu có chương "Nền tảng" ở mục Tổng quan, xem thêm ở đó.</p>
 </section>

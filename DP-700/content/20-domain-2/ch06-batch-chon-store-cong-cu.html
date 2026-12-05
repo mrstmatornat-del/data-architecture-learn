@@ -5,11 +5,28 @@
     <ul><li>Choose an appropriate data store</li>
     <li>Choose between dataflows, notebooks, and T-SQL for data transformation</li>
     <li>Create and manage shortcuts to data; Implement mirroring</li>
-    <li>Ingest data by using pipelines</li></ul>
-    <p>Study guide mở được trên learn.microsoft.com (cập nhật 2026-11-30). Code trong chương chưa chạy thử.</p></div>
+    <li>Ingest data by using pipelines</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: ba yêu cầu khác nhau của Contoso Retail</strong>
+    <p>Contoso Retail chuyển phân tích sang Fabric và nhận ba yêu cầu cùng tuần. <b>(1)</b> Tám analyst giỏi SQL cần báo cáo doanh thu theo cửa hàng mỗi sáng, trên bảng bán hàng khoảng 200 triệu dòng (số minh họa), và phải tự sửa bảng dimension bằng T-SQL. <b>(2)</b> Nhóm data science nhận khoảng 3 TB file JSON clickstream mỗi tháng và muốn huấn luyện mô hình bằng PySpark. <b>(3)</b> 5.000 tủ lạnh có cảm biến, mỗi tủ gửi một sự kiện mỗi 10 giây (500 sự kiện mỗi giây), và vận hành muốn cảnh báo trong vài giây khi nhiệt độ vượt ngưỡng. Cả ba đều lưu trên OneLake (kho lưu trữ dùng chung của Fabric), nhưng không thể dùng cùng một store cho cả ba.</p></div>
 
   <h3>Quyết định 1: Lakehouse, Warehouse hay Eventhouse</h3>
-  <p>Cả ba cùng lưu trên OneLake. Khác nhau ở <b>kiểu dữ liệu, ngôn ngữ, và kiểu truy vấn</b>.</p>
+  <p>Cả ba cùng lưu trên OneLake. Khác nhau ở <b>kiểu dữ liệu, ngôn ngữ, và kiểu truy vấn</b>. Trước khi xem bảng, đây là lời giải cho ba yêu cầu của Contoso.</p>
+
+  <figure><svg viewBox="0 0 640 300" role="img" aria-labelledby="f6a-t f6a-d">
+    <title id="f6a-t">Ba yêu cầu của Contoso và store được chọn</title>
+    <desc id="f6a-d">Yêu cầu 1: analyst SQL, 200 triệu dòng, sửa bằng T-SQL, chọn Warehouse. Yêu cầu 2: 3 TB JSON, PySpark, chọn Lakehouse. Yêu cầu 3: 500 sự kiện mỗi giây, cảnh báo vài giây, chọn Eventhouse.</desc>
+    <rect class="bx" x="10" y="15" width="300" height="75" rx="8"/><text class="b" x="20" y="35">1. Báo cáo doanh thu mỗi sáng</text><text class="s" x="20" y="54">8 analyst SQL, 200 triệu dòng fact (số minh họa)</text><text class="s" x="20" y="70">cần UPDATE, MERGE dimension bằng T-SQL</text>
+    <rect class="bx" x="10" y="110" width="300" height="75" rx="8"/><text class="b" x="20" y="130">2. Huấn luyện mô hình</text><text class="s" x="20" y="149">khoảng 3 TB JSON mỗi tháng (số minh họa)</text><text class="s" x="20" y="165">đội dùng PySpark, notebook</text>
+    <rect class="bx" x="10" y="205" width="300" height="75" rx="8"/><text class="b" x="20" y="225">3. Cảnh báo tủ lạnh</text><text class="s" x="20" y="244">5.000 tủ x 1 sự kiện / 10 giây = 500 sự kiện/giây</text><text class="s" x="20" y="260">cần truy vấn và cảnh báo trong vài giây</text>
+    <path class="ln" d="M310 52H380" marker-end="url(#ah)"/><path class="ln" d="M310 147H380" marker-end="url(#ah)"/><path class="ln" d="M310 242H380" marker-end="url(#ah)"/>
+    <rect class="ac" x="380" y="15" width="250" height="75" rx="8"/><text class="b" x="392" y="38">Warehouse</text><text class="s" x="392" y="56">T-SQL ghi được, star schema, giao dịch</text><text class="s" x="392" y="72">nhiều bảng</text>
+    <rect class="gd" x="380" y="110" width="250" height="75" rx="8"/><text class="b" x="392" y="133">Lakehouse</text><text class="s" x="392" y="151">Spark, file phi cấu trúc, Delta</text><text class="s" x="392" y="167">SQL endpoint chỉ đọc</text>
+    <rect class="wn" x="380" y="205" width="250" height="75" rx="8"/><text class="b" x="392" y="228">Eventhouse (KQL database)</text><text class="s" x="392" y="246">dữ liệu sự kiện theo thời gian</text><text class="s" x="392" y="262">truy vấn tương tác bằng KQL</text>
+  </svg><figcaption>Từ ba yêu cầu đến ba store: tín hiệu quyết định là ngôn ngữ của đội, kiểu dữ liệu và độ trễ.</figcaption></figure>
+
+  <p><b>Warehouse</b> là kho dữ liệu dùng T-SQL, chạy trên engine <b>MPP</b> (massively parallel processing: một truy vấn được chia cho nhiều nút tính cùng lúc). Nó hợp với <b>OLAP</b> (online analytical processing: truy vấn gom, tổng hợp nhiều dòng để làm báo cáo, khác với OLTP là ghi từng giao dịch nhỏ) và với <b>star schema</b> (bảng fact ở giữa, các bảng dimension tỏa ra như cánh sao). <b>Lakehouse</b> lưu bảng Delta và file thô, làm việc bằng Spark. <b>Eventhouse</b> chứa KQL database, tối ưu cho dữ liệu sự kiện có dấu thời gian.</p>
+  <p>Cách đọc bảng dưới: mỗi cột là một store, mỗi hàng là một tiêu chí; hàng "KHÔNG chọn khi" là hàng đề thi hay khai thác. Ví dụ áp dụng: yêu cầu 2 có file JSON và đội Spark, nên hàng "Hợp nhất với" của Lakehouse khớp nhất.</p>
   <div class="tw"><table>
     <tr><th>Tiêu chí</th><th>Lakehouse</th><th>Warehouse</th><th>Eventhouse (KQL database)</th></tr>
     <tr><td>Hợp nhất với</td><td>Big data, machine learning, dữ liệu phi cấu trúc, bán cấu trúc, có cấu trúc; data engineering</td><td>Enterprise data warehouse, BI dựa SQL, OLAP, hỗ trợ giao dịch SQL đầy đủ</td><td>Dữ liệu sự kiện streaming, dữ liệu hoạt động chi tiết cao (thời gian, không gian, JSON/text) cho phân tích tương tác</td></tr>
@@ -19,39 +36,54 @@
     <tr><td>Dữ liệu trong OneLake dạng open table</td><td>Mặc định</td><td>Mặc định</td><td>Tùy chọn (opt-in OneLake availability)</td></tr>
     <tr><td>KHÔNG chọn khi</td><td>Đội chỉ biết T-SQL và cần ghi bằng T-SQL, cần giao dịch nhiều bảng</td><td>Dữ liệu phi cấu trúc, cần Spark/ML trực tiếp trên file</td><td>Dữ liệu batch nhỏ, cần giao dịch, join nhiều bảng quan hệ lớn</td></tr>
   </table></div>
-  <p><span class="v">đã đối chiếu Learn</span> (trang "Fabric decision guide - choose a data store", cập nhật 2026-09-16). Cùng trang còn liệt kê SQL database in Fabric (OLTP, T-SQL) và Cosmos DB in Fabric (NoSQL) là các store khác; đề DP-700 tập trung ba store ở bảng trên.</p>
-  <div class="box ex"><strong class="k">Tình huống điển hình</strong>
-    <p>Đội có kỹ năng pha trộn PySpark và T-SQL; phần lớn người dùng T-SQL chỉ đọc, không cần INSERT, UPDATE, DELETE; vài kỹ sư dùng notebook. Chọn <b>Lakehouse</b>: kỹ sư dùng Spark, người dùng SQL đọc qua SQL analytics endpoint. Nếu cả đội viết T-SQL và cần ghi bằng T-SQL, chọn <b>Warehouse</b>. Nếu là luồng sự kiện cần truy vấn trong vài giây, chọn <b>Eventhouse</b>. (Ba tình huống này lấy ý từ kịch bản trên trang Learn.)</p></div>
+  <p>Cùng trang decision guide còn liệt kê SQL database in Fabric (OLTP, T-SQL) và Cosmos DB in Fabric (NoSQL) là các store khác; đề DP-700 tập trung ba store ở bảng trên. "SQL analytics endpoint" là cổng T-SQL chỉ đọc mà mỗi Lakehouse tự có.</p>
+  <div class="box ex"><strong class="k">Biến thể hay gặp trong đề</strong>
+    <p>Đội có kỹ năng pha trộn PySpark và T-SQL; phần lớn người dùng T-SQL chỉ đọc, không cần INSERT, UPDATE, DELETE; vài kỹ sư dùng notebook. Chọn <b>Lakehouse</b>: kỹ sư dùng Spark, người dùng SQL đọc qua SQL analytics endpoint. Nếu cả đội viết T-SQL và cần ghi bằng T-SQL, chọn <b>Warehouse</b>. Nếu là luồng sự kiện cần truy vấn trong vài giây, chọn <b>Eventhouse</b>. (Ba biến thể này lấy ý từ kịch bản trên trang Learn.)</p></div>
   <div class="box trap"><strong class="k">Bẫy thi</strong>
     <ul><li>Tên "SQL analytics endpoint" khiến nhiều người nghĩ ghi được bằng T-SQL. Thực tế endpoint của Lakehouse chỉ đọc; muốn ghi bằng T-SQL cần Warehouse.</li>
     <li>Cả Lakehouse và Warehouse đều cho truy vấn chéo nhau bằng tên ba phần (<code>Item.schema.table</code>), nên "cần join hai store" không buộc phải copy dữ liệu.</li>
     <li>Eventhouse không phải "Warehouse nhanh hơn": nó tối ưu cho dữ liệu sự kiện theo thời gian, chứ không cho mô hình star schema.</li></ul></div>
 
   <h3>Quyết định 2: Dataflow Gen2, pipeline, notebook hay T-SQL</h3>
+  <p>Bảng này dài; đọc theo cột "Người dùng chính" trước vì kỹ năng đội thường quyết định đáp án. Ví dụ: analyst của Contoso chỉ biết Power Query (công cụ biến đổi dữ liệu kéo thả quen thuộc từ Excel và Power BI) thì chọn Dataflow Gen2; kỹ sư Python thì notebook.</p>
   <div class="tw"><table>
     <tr><th>Công cụ</th><th>Hợp với</th><th>Người dùng chính</th><th>Khối lượng, độ phức tạp</th><th>KHÔNG chọn khi</th></tr>
     <tr><td>Pipeline (Copy activity)</td><td>Di chuyển, ingest, biến đổi nhẹ (đổi kiểu, map cột, gộp file); điều phối</td><td>Data engineer, data integrator</td><td>Thấp đến cao (quy mô petabyte theo trang Learn); biến đổi nhẹ</td><td>Cần logic nghiệp vụ phức tạp</td></tr>
     <tr><td>Copy job</td><td>Ingest, incremental copy, replication bằng wizard</td><td>Analyst, integrator</td><td>Thấp đến cao; biến đổi nhẹ</td><td>Cần biến đổi nhiều bước</td></tr>
     <tr><td>Dataflow Gen2</td><td>Ingest, biến đổi, wrangling, profiling bằng Power Query (hơn 300 hàm biến đổi)</td><td>Analyst biết Power Query, data engineer</td><td>Thấp đến cao; trang Learn nêu kịch bản "thấp đến trung bình"</td><td>Dữ liệu rất lớn, cần tinh chỉnh hiệu năng sâu</td></tr>
     <tr><td>Notebook (Spark)</td><td>Ingest, biến đổi, xử lý phức tạp, dùng thư viện mã nguồn mở</td><td>Data engineer</td><td>Thấp đến cao; phức tạp bất kỳ</td><td>Đội không có kỹ năng code, tác vụ chỉ là copy</td></tr>
-    <tr><td>T-SQL (Warehouse)</td><td>Biến đổi trên dữ liệu đã nằm trong Warehouse hoặc Lakehouse (đọc), ELT bằng SQL</td><td>Data warehouse developer, người giỏi SQL</td><td>Phụ thuộc engine MPP của Warehouse</td><td>Dữ liệu phi cấu trúc, ML</td></tr>
+    <tr><td>T-SQL (Warehouse)</td><td>Biến đổi trên dữ liệu đã nằm trong Warehouse hoặc Lakehouse (đọc), <b>ELT</b> bằng SQL</td><td>Data warehouse developer, người giỏi SQL</td><td>Phụ thuộc engine MPP của Warehouse</td><td>Dữ liệu phi cấu trúc, ML</td></tr>
   </table></div>
-  <p><span class="v">đã đối chiếu Learn</span> cho các dòng pipeline, Copy job, Dataflow Gen2, Spark (trang "Fabric decision guide - copy activity, dataflow, Eventstream, or Spark", cập nhật 2026-09-02). Dòng T-SQL là <span class="u">kiến thức nền</span>.</p>
+  <p><b>ELT</b> (extract, load, transform) là nạp dữ liệu thô vào đích trước rồi biến đổi ngay trong engine của đích; khác ETL là biến đổi trước khi nạp. Dòng T-SQL ở bảng là kinh nghiệm, chưa có trong trang Learn.</p>
   <div class="box"><strong class="k">Cách đọc đề: ba tín hiệu</strong>
     <ol><li><b>Kỹ năng đội</b> hầu như luôn là tín hiệu quyết định: biết Power Query, chọn Dataflow Gen2; biết SQL, T-SQL; biết Python, notebook; không muốn code mà chỉ copy, pipeline.</li>
     <li><b>Độ phức tạp biến đổi</b>: chỉ copy và map cột thì pipeline; logic nhiều bước, thư viện ngoài thì notebook.</li>
     <li><b>Đích</b>: đích là Warehouse và cần ELT bằng SQL thì T-SQL; muốn nhiều đích khác nhau (Lakehouse, Azure SQL, ADX) từ một dataflow thì Dataflow Gen2.</li></ol></div>
 
   <h3>Quyết định 3: Shortcut, mirroring hay copy</h3>
+  <p>Ba cách đưa dữ liệu bên ngoài vào tầm với của Fabric, khác nhau ở chỗ có chép dữ liệu hay không. Contoso có ba nguồn: bucket S3 (kho file của AWS) chứa ảnh sản phẩm và file Parquet, cơ sở dữ liệu ERP trên Azure SQL, và một ứng dụng SaaS marketing.</p>
+  <figure><svg viewBox="0 0 640 250" role="img" aria-labelledby="f6b-t f6b-d">
+    <title id="f6b-t">Ba nguồn của Contoso và cách đưa vào Fabric</title>
+    <desc id="f6b-d">Bucket S3 dùng shortcut, không chép dữ liệu. Azure SQL ERP dùng mirroring, bản sao Delta tự đồng bộ. Ứng dụng SaaS dùng pipeline Copy theo lịch.</desc>
+    <rect class="bx" x="10" y="20" width="190" height="60" rx="8"/><text class="b" x="105" y="43" text-anchor="middle">Bucket S3</text><text class="s" x="105" y="62" text-anchor="middle">file Parquet, đọc nhiều</text>
+    <rect class="bx" x="10" y="95" width="190" height="60" rx="8"/><text class="b" x="105" y="118" text-anchor="middle">Azure SQL (ERP)</text><text class="s" x="105" y="137" text-anchor="middle">cần gần realtime</text>
+    <rect class="bx" x="10" y="170" width="190" height="60" rx="8"/><text class="b" x="105" y="193" text-anchor="middle">Ứng dụng SaaS</text><text class="s" x="105" y="212" text-anchor="middle">có connector, cập nhật theo ngày</text>
+    <path class="ln" d="M200 50H260" marker-end="url(#ah)"/><path class="ln" d="M200 125H260" marker-end="url(#ah)"/><path class="ln" d="M200 200H260" marker-end="url(#ah)"/>
+    <rect class="ac" x="260" y="20" width="170" height="60" rx="8"/><text class="b" x="345" y="43" text-anchor="middle">Shortcut</text><text class="s" x="345" y="62" text-anchor="middle">con trỏ, không chép</text>
+    <rect class="gd" x="260" y="95" width="170" height="60" rx="8"/><text class="b" x="345" y="118" text-anchor="middle">Mirroring</text><text class="s" x="345" y="137" text-anchor="middle">bản sao Delta tự đồng bộ</text>
+    <rect class="wn" x="260" y="170" width="170" height="60" rx="8"/><text class="b" x="345" y="193" text-anchor="middle">Copy (pipeline)</text><text class="s" x="345" y="212" text-anchor="middle">chép theo lịch, biến đổi nhẹ</text>
+    <path class="ln" d="M430 50H470" marker-end="url(#ah)"/><path class="ln" d="M430 125H470" marker-end="url(#ah)"/><path class="ln" d="M430 200H470" marker-end="url(#ah)"/>
+    <rect class="bx" x="470" y="20" width="160" height="210" rx="8"/><text class="b" x="550" y="115" text-anchor="middle">OneLake</text><text class="s" x="550" y="135" text-anchor="middle">Lakehouse, Warehouse</text><text class="s" x="550" y="151" text-anchor="middle">đọc bằng Spark, SQL</text>
+  </svg><figcaption>Chọn theo hai câu hỏi: dữ liệu có cần được chép không, và cần mới đến mức nào.</figcaption></figure>
   <div class="tw"><table>
     <tr><th>Tiêu chí</th><th>Shortcut</th><th>Mirroring</th><th>Copy (pipeline, Copy job)</th></tr>
     <tr><td>Dữ liệu có bị sao chép?</td><td>Không, chỉ là con trỏ (như symbolic link)</td><td>Có, bản sao Delta trong OneLake, tự đồng bộ</td><td>Có, theo lịch hoặc kích hoạt</td></tr>
-    <tr><td>Nguồn điển hình</td><td>ADLS Gen2, S3, GCS, Blob, Dataverse, OneLake khác</td><td>CSDL vận hành: Azure SQL, SQL Server, Cosmos DB, PostgreSQL, Snowflake, Oracle...</td><td>Rất nhiều connector (trang Learn: hơn 50)</td></tr>
+    <tr><td>Nguồn điển hình</td><td>ADLS Gen2 (kho file phân tích của Azure), S3, GCS, Blob, Dataverse, OneLake khác</td><td>CSDL vận hành: Azure SQL, SQL Server, Cosmos DB, PostgreSQL, Snowflake, Oracle...</td><td>Rất nhiều connector (trang Learn: hơn 50)</td></tr>
     <tr><td>Độ trễ</td><td>Đọc trực tiếp nguồn</td><td>Gần thời gian thực (thay đổi có thể công bố mỗi 15 giây theo Learn)</td><td>Theo lịch chạy</td></tr>
     <tr><td>Biến đổi trong lúc nạp</td><td>Không</td><td>Không (chỉ replicate)</td><td>Nhẹ (pipeline) hoặc tùy ý (qua notebook, dataflow)</td></tr>
-    <tr><td>KHÔNG chọn khi</td><td>Nguồn chậm hoặc tốn phí egress mà đọc nhiều lần; cần cách ly khỏi nguồn</td><td>Nguồn không nằm trong danh sách hỗ trợ; cần biến đổi trước khi lưu</td><td>Cần dữ liệu thời gian thực không code (mirroring hoặc shortcut phù hợp hơn)</td></tr>
+    <tr><td>KHÔNG chọn khi</td><td>Nguồn chậm hoặc tốn phí egress (phí lấy dữ liệu ra khỏi nhà cung cấp cloud) mà đọc nhiều lần; cần cách ly khỏi nguồn</td><td>Nguồn không nằm trong danh sách hỗ trợ; cần biến đổi trước khi lưu</td><td>Cần dữ liệu thời gian thực không code (mirroring hoặc shortcut phù hợp hơn)</td></tr>
   </table></div>
-  <p><span class="v">đã đối chiếu Learn</span> (trang OneLake shortcuts cập nhật 2026-11-08; trang Mirroring overview cập nhật 2026-12-02). Mirroring có ba loại: database mirroring, metadata mirroring (dùng shortcut, không chép dữ liệu, ví dụ Azure Databricks catalog) và open mirroring (tự ghi change data vào landing zone).</p>
+  <p>Mirroring có ba loại: database mirroring, metadata mirroring (dùng shortcut, không chép dữ liệu, ví dụ Azure Databricks catalog) và open mirroring (tự ghi change data vào landing zone, tức thư mục nhận file thay đổi).</p>
   <div class="box trap"><strong class="k">Bẫy thi</strong>
     <ul><li>Shortcut trong thư mục <b>Tables</b> chỉ tạo được ở cấp cao nhất và nên trỏ tới dữ liệu Delta; ở <b>Files</b> tạo ở mọi cấp, mọi định dạng.</li>
     <li>Xóa shortcut không xóa dữ liệu đích, nhưng xóa file hoặc thư mục <i>bên trong</i> shortcut (khi bạn có quyền ghi ở đích) thì xóa thật ở đích.</li>
@@ -59,7 +91,7 @@
     <li>"Cần dữ liệu CSDL vận hành gần realtime trong Fabric, ít công sức": mirroring. "Dữ liệu đã nằm trong S3 hay ADLS, không muốn chép": shortcut.</li></ul></div>
 
   <h3>Ví dụ: ingest rồi biến đổi bằng T-SQL trong Warehouse</h3>
-  <div class="box ex"><strong class="k">Ví dụ T-SQL (chưa chạy thử; tên item là giả định)</strong>
+  <div class="box ex"><strong class="k">Ví dụ T-SQL (tên item là giả định; chưa chạy thử)</strong>
 <pre><code>-- Lakehouse "lh_sales" có bảng Delta dbo.orders (đọc qua SQL analytics endpoint).
 -- Từ Warehouse "wh_sales", truy vấn chéo bằng tên ba phần rồi ghi vào Warehouse:
 CREATE TABLE dbo.fact_orders AS
@@ -72,16 +104,18 @@ INSERT INTO dbo.fact_orders
 SELECT o.order_id, o.customer_id, o.order_date, o.amount
 FROM lh_sales.dbo.orders AS o
 WHERE o.order_date &gt; (SELECT MAX(order_date) FROM dbo.fact_orders);</code></pre>
-    <p>Điểm cần nhớ cho đề: cùng workspace, không cần Copy activity để đưa dữ liệu từ Lakehouse sang Warehouse khi chỉ cần biến đổi bằng SQL.</p></div>
+<div class="out">Lần 1: bảng fact_orders được tạo từ các đơn có order_date từ 2026-01-01
+Lần 2: chỉ chèn các đơn có order_date lớn hơn ngày lớn nhất đã có</div>
+    <p>Điểm cần nhớ cho đề: cùng workspace, không cần Copy activity để đưa dữ liệu từ Lakehouse sang Warehouse khi chỉ cần biến đổi bằng SQL. Lưu ý: cách lọc theo <code>MAX(order_date)</code> bỏ sót đơn đến muộn có ngày cũ; xem mục watermark và dữ liệu đến muộn (chương 5 và 7).</p></div>
 
   <h3>Ingest bằng pipeline: ba việc cần biết</h3>
   <ul>
-    <li><b>Copy activity</b> là công cụ chính để đưa dữ liệu thô vào bronze (Lakehouse Files hoặc Tables, hoặc Warehouse). Tên file đích có thể dựng động bằng expression, ví dụ gắn <code>pipeline().RunId</code> (khuôn có trong hướng dẫn Learn) <span class="v">đã đối chiếu Learn</span>.</li>
+    <li><b>Copy activity</b> là công cụ chính để đưa dữ liệu thô vào bronze (Lakehouse Files hoặc Tables, hoặc Warehouse). Tên file đích có thể dựng động bằng expression, ví dụ gắn <code>pipeline().RunId</code> (khuôn có trong hướng dẫn Learn).</li>
     <li><b>Tham số và dynamic content</b> cho phép dùng cùng một pipeline cho nhiều bảng (ForEach + tham số tên bảng). Chi tiết ở chương 4.</li>
     <li>Pipeline hợp để <b>điều phối</b>: Copy, rồi gọi notebook hoặc dataflow, rồi stored procedure; xử lý lỗi qua nhánh On success, On fail.</li>
   </ul>
 
-  <h3 class="deeph">Đi sâu 6.1: Cây quyết định chọn store theo ràng buộc <span class="u">kiến thức nền</span></h3>
+  <h3 class="deeph">Đi sâu 6.1: Cây quyết định chọn store theo ràng buộc</h3>
   <ol>
     <li>Dữ liệu là sự kiện theo thời gian, cần truy vấn trong giây, khối lượng lớn? <b>Eventhouse.</b></li>
     <li>Cần ghi bằng T-SQL, giao dịch nhiều bảng, mô hình star schema, đội SQL? <b>Warehouse.</b></li>
@@ -90,7 +124,7 @@ WHERE o.order_date &gt; (SELECT MAX(order_date) FROM dbo.fact_orders);</code></p
   </ol>
   <p><b>Đánh đổi:</b> tách nhiều store tăng tính phù hợp theo khối lượng công việc nhưng thêm chỗ để quản trị quyền và lịch nạp. Đề thi thường thưởng giải pháp dùng <b>ít bước sao chép nhất</b> mà vẫn đúng yêu cầu.</p>
 
-  <h3 class="deeph">Đi sâu 6.2: Cách tạo shortcut và các giới hạn <span class="v">đã đối chiếu Learn</span></h3>
+  <h3 class="deeph">Đi sâu 6.2: Cách tạo shortcut và các giới hạn</h3>
   <p>Trang OneLake shortcuts nêu: tạo được trong Lakehouse và KQL database; có thể tạo qua portal hoặc REST API; truy cập qua Spark (<code>spark.read.format("delta").load("Tables/MyShortcut")</code>), SQL analytics endpoint, KQL (<code>external_table('MyShortcut')</code>) và semantic model Direct Lake. Quyền: với shortcut nội bộ OneLake, identity của người gọi được dùng để kiểm tra quyền ở đích.</p>
   <ul>
     <li>Giới hạn nêu trên trang: mỗi item tối đa 100.000 shortcut, tối đa 100 kết nối nguồn khác nhau, một đường dẫn OneLake tối đa 10 shortcut, chuỗi shortcut trỏ shortcut tối đa 5 cấp. Đề hiếm hỏi số cụ thể; cần nhớ là có giới hạn.</li>
@@ -99,13 +133,15 @@ WHERE o.order_date &gt; (SELECT MAX(order_date) FROM dbo.fact_orders);</code></p
   </ul>
   <p><b>Khi chọn khác:</b> nếu cần cách ly khỏi nguồn (tránh tải đọc lặp), cần biến đổi hoặc tính phí egress cao, dùng copy thay shortcut.</p>
 
-  <h3 class="deeph">Đi sâu 6.3: Mirroring chi tiết <span class="v">đã đối chiếu Learn</span></h3>
+  <h3 class="deeph">Đi sâu 6.3: Mirroring chi tiết</h3>
   <ul>
     <li>Mirroring tạo trong workspace: tiến trình replicate dữ liệu và metadata vào OneLake (chuyển sang Parquet/Delta) và một <b>SQL analytics endpoint</b> để truy vấn T-SQL.</li>
     <li>Có thể truy vấn chéo giữa mirrored database, Warehouse và SQL analytics endpoint của Lakehouse bằng tên ba phần.</li>
-    <li>Dùng được với <b>Direct Lake</b> trên dữ liệu đã mirror.</li>
+    <li>Dùng được với <b>Direct Lake</b> (chế độ semantic model đọc thẳng file Delta trong OneLake) trên dữ liệu đã mirror.</li>
     <li>Chi phí: compute nền để replicate không tính vào capacity; mỗi CU mua kèm 1 TB lưu trữ mirroring miễn phí (trên capacity F2 trở lên). Truy vấn bằng SQL, Spark, Power BI tính phí bình thường.</li>
     <li>Mirroring tự chạy vacuum; retention mặc định là 1 ngày với mirrored database tạo từ portal sau giữa tháng 6/2025 (cũ hơn: 7 ngày), chỉnh được trong Settings.</li>
     <li>Danh sách nguồn hỗ trợ đổi nhanh (một số còn preview): hãy kiểm tra trang Learn trước khi trả lời "nguồn X có mirror được không".</li>
   </ul>
+
+  <p class="foot">Nguồn đối chiếu: study guide DP-700 (2026-11-30); "Fabric decision guide - choose a data store" (2026-09-16); "Fabric decision guide - copy activity, dataflow, Eventstream, or Spark" (2026-09-02); OneLake shortcuts (2026-11-08); Mirroring overview (2026-12-02). Phần chưa đối chiếu: dòng T-SQL của bảng công cụ, cây quyết định 6.1, các số liệu minh họa của Contoso. Mã mẫu chưa chạy thử.</p>
 </section>

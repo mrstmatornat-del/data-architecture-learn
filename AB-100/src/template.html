@@ -11,6 +11,7 @@
 <script>try{document.documentElement.dataset.mode=(JSON.parse(localStorage.getItem('ab100.v1'))||{}).mode||'beginner'}catch(e){document.documentElement.dataset.mode='beginner'}</script>
 </head>
 <body>
+<a class="skip" href="#main">Bỏ qua mục lục</a>
 <!-- FILE NÀY ĐƯỢC TẠO TỰ ĐỘNG bởi build.py. Đừng sửa trực tiếp; sửa trong content/ hoặc src/ rồi chạy build. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -23,17 +24,17 @@
 <nav aria-label="Mục lục">
   <p class="brand">Ôn tập AB-100</p>
   <p class="sub">Agentic AI Business Solutions Architect</p>
-  <div class="tools">
+  <div class="tools" role="search">
     <label class="sr" for="sq">Tìm trong bài</label>
     <input id="sq" type="search" placeholder="Tìm trong bài (phím /)" autocomplete="off">
-    <div id="sres" class="sres" role="list"></div>
+    <div id="sres" class="sres"></div>
     <div class="pg"><div class="pgbar" role="progressbar" aria-label="Tiến độ học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
       <span id="pgtxt">0%</span> <button type="button" id="pgreset" class="lnk">Xóa tiến độ</button></div>
-    <button type="button" id="mode" class="lnk" aria-pressed="true">Chế độ: Người mới</button>
+    <button type="button" id="mode" class="lnk" role="switch" aria-checked="true" aria-label="Chế độ Người mới">Chế độ Người mới: bật</button>
   </div>
   {{nav}}
 </nav>
-<main>
+<main id="main" tabindex="-1">
 {{views}}
 </main>
 </div>

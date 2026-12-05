@@ -1,78 +1,123 @@
 <section class="ch" id="ch2">
   <span class="tag">Domain 1 · Vòng đời (ALM)</span>
   <h2 class="t">2. Vòng đời giải pháp: Git, database project, deployment pipeline</h2>
-  <div class="map"><b>Bám đề cương (study guide DP-700, trang cập nhật 30/11/2026):</b>
+  <div class="map"><b>Bám đề cương (study guide DP-700):</b>
     <ul><li>Configure version control</li>
     <li>Implement database projects</li>
     <li>Create and configure deployment pipelines</li></ul></div>
 
-  <p><b>Lifecycle management (ALM)</b> trong Fabric là cách đưa thay đổi từ phát triển qua kiểm thử đến sản xuất có kiểm soát. Có ba công cụ, mỗi cái giải một việc khác nhau: <b>Git integration</b> (lưu và quản lý phiên bản định nghĩa item), <b>database project</b> (quản lý schema Warehouse như mã nguồn), <b>deployment pipeline</b> (đưa nội dung qua các stage Dev, Test, Prod). Chúng bổ sung cho nhau, không thay thế nhau.</p>
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail</strong>
+    <p>Contoso có ba workspace: <code>contoso-dev</code>, <code>contoso-test</code>, <code>contoso-prod</code>. Thứ Hai, một kỹ sư sửa trực tiếp notebook <code>clean_orders</code> ở Prod "cho nhanh", sửa nhầm điều kiện lọc, và báo cáo doanh thu sai suốt buổi sáng. Không ai biết ai đã đổi gì, cũng không có bản cũ để quay lại. Thứ Tư, đội muốn thêm cột <code>LoyaltyTier</code> vào bảng <code>dbo.Customer</code> của Warehouse mà không làm mất dữ liệu khách. Ban giám đốc yêu cầu: mọi thay đổi phải có lịch sử, được kiểm thử ở Test, và Prod chỉ nhận bản đã duyệt. Cần quyết định dùng công cụ nào cho phần nào.</p></div>
 
-  <h3>2.1 Git integration</h3>
-  <ul>
-    <li>Tích hợp ở <b>mức workspace</b>: bạn kết nối một workspace với một nhánh của repo; cấu trúc workspace, kể cả thư mục con, được giữ trong repo. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Provider hỗ trợ: <b>Azure DevOps</b> và <b>GitHub</b>, <b>GitHub Enterprise</b> (chỉ bản cloud). <span class="v">đã đối chiếu Learn</span></li>
-    <li>Git lưu <b>định nghĩa item</b> (mã, metadata), <b>không lưu dữ liệu</b>. Item chưa được hỗ trợ vẫn kết nối được, nhưng bị bỏ qua: không lưu, không đồng bộ, không bị xóa. <span class="v">đã đối chiếu Learn</span> (ý định nghĩa không phải dữ liệu: <span class="u">kiến thức nền</span>)</li>
-    <li>Item có hỗ trợ gồm notebook, lakehouse (định nghĩa), pipeline, Dataflow Gen2, warehouse, eventhouse, eventstream, report, semantic model, environment, Variable Library... một số ở trạng thái preview; danh sách đổi nhanh nên mở lại trang trước khi thi. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Quyền: thao tác được hay không phụ thuộc quyền ở cả workspace và repo. <span class="v">đã đối chiếu Learn</span> (chi tiết chưa đọc)</li>
-    <li>Quy trình làm việc điển hình: mỗi lập trình viên có workspace riêng gắn với nhánh riêng, commit rồi mở pull request vào nhánh chính, workspace chính cập nhật từ nhánh chính. <span class="u">kiến thức nền, chưa đối chiếu trang manage-branches</span></li>
-  </ul>
+  <p><b>Lifecycle management (ALM)</b> là cách đưa thay đổi từ phát triển qua kiểm thử đến sản xuất có kiểm soát. Fabric có ba công cụ, mỗi công cụ giải một việc: <b>Git integration</b> (lưu lịch sử phiên bản của định nghĩa item), <b>database project</b> (quản lý schema Warehouse như mã nguồn), <b>deployment pipeline</b> (đưa nội dung qua các stage Dev, Test, Prod). Chúng bổ sung cho nhau, không thay thế nhau.</p>
 
-  <h3>2.2 Database project (Warehouse)</h3>
-  <p>Database project xem schema của Warehouse như mã nguồn: các tệp <code>.sql</code> cho bảng, view, hàm, được <b>build thành tệp dacpac</b> rồi <b>publish</b> vào warehouse; việc publish so sánh project với warehouse thực tế và chạy script để hai bên khớp nhau. <span class="v">đã đối chiếu Learn</span> (trang cập nhật 01/10/2026; tính năng này đang <b>preview</b>)</p>
-  <ul>
-    <li>Chỉ hỗ trợ project kiểu <b>SDK-style</b>, nền tảng đích là "Synapse Data Warehouse in Microsoft Fabric". Công cụ: VS Code với hai extension (SQL Database Projects, SQL Server mssql) và .NET SDK. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Có thể tạo project mới hoặc <b>trích từ warehouse hiện có</b>. Dùng <b>publish profile</b> (<code>.publish.xml</code>) cho từng môi trường. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Lần đầu nên chọn <b>Generate Script</b> để rà T-SQL trước, vì bước này không thay đổi warehouse đích. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Tùy chọn triển khai cần thuộc: <code>BlockOnPossibleDataLoss</code> (nên đặt <code>True</code> ở production), <code>DropObjectsNotInSource</code> (chỉ dùng ở dev/test, ở production có thể xóa đối tượng quan trọng), script <b>pre-deployment</b> và <b>post-deployment</b> (nên idempotent). <span class="v">đã đối chiếu Learn</span></li>
-  </ul>
+  <h3>2.1 Git integration: trả lời "ai đổi gì, khi nào"</h3>
+  <p><b>Git</b> là hệ thống lưu lịch sử thay đổi của mã; <b>repo</b> là kho chứa; <b>branch</b> là nhánh làm việc song song; <b>pull request (PR)</b> là đề nghị gộp nhánh sau khi có người duyệt. Trong Fabric, tích hợp ở <b>mức workspace</b>: bạn nối một workspace với một nhánh của repo (Azure DevOps, GitHub, hoặc GitHub Enterprise bản cloud). Git lưu <b>định nghĩa item</b> (mã, metadata), <b>không lưu dữ liệu</b>. Item chưa được hỗ trợ vẫn kết nối được nhưng bị bỏ qua: không lưu, không đồng bộ, không bị xóa. Thao tác được hay không phụ thuộc quyền ở cả workspace và repo.</p>
+  <p>Ở Contoso, mỗi kỹ sư có một workspace riêng gắn với nhánh riêng của họ. Cách làm: sửa trong workspace riêng, <b>commit</b> (ghi một phiên bản kèm lời nhắn), mở PR vào <code>main</code>, người khác duyệt, rồi workspace <code>contoso-dev</code> (nối với <code>main</code>) bấm <b>Update</b> để kéo bản mới về. Thay đổi nhầm ở Thứ Hai khi đó chỉ là một commit có thể revert.</p>
 
-  <h3>2.3 Deployment pipeline</h3>
+  <figure><svg viewBox="0 0 640 250" role="img" aria-labelledby="ft-c2a"><title id="ft-c2a">Luồng Git với dữ liệu mẫu: sửa notebook clean_orders qua nhánh, pull request, rồi cập nhật workspace Dev</title><desc>Workspace riêng của An nối nhánh feature; commit v2 đi qua pull request vào main; workspace Dev nối main và bấm Update; dữ liệu bảng không đi theo.</desc>
+<rect class="bx" x="5" y="8" width="180" height="62" rx="8"/><text class="b" x="95" y="28" text-anchor="middle">Workspace của An</text><text class="s" x="95" y="46" text-anchor="middle">nối nhánh feature/an</text><text class="s" x="95" y="62" text-anchor="middle">sửa clean_orders v1 → v2</text>
+<rect class="ac" x="230" y="8" width="180" height="62" rx="8"/><text class="b" x="320" y="28" text-anchor="middle">Repo Git</text><text class="s" x="320" y="46" text-anchor="middle">feature/an: commit "lọc đơn hủy"</text><text class="s" x="320" y="62" text-anchor="middle">main: clean_orders v1</text>
+<rect class="gd" x="455" y="8" width="180" height="62" rx="8"/><text class="b" x="545" y="28" text-anchor="middle">Workspace contoso-dev</text><text class="s" x="545" y="46" text-anchor="middle">nối nhánh main</text><text class="s" x="545" y="62" text-anchor="middle">đang chạy v1</text>
+<path class="ln" d="M185 30H230" marker-end="url(#ah)"/><text class="s" x="207" y="24" text-anchor="middle">1 Commit</text>
+<path class="ln" d="M320 70V108" marker-end="url(#ah)"/><text class="s" x="330" y="92" text-anchor="start">2 Pull request, người duyệt Approve, Merge vào main</text>
+<rect class="ac" x="230" y="108" width="180" height="42" rx="8"/><text class="b" x="320" y="126" text-anchor="middle">main: clean_orders v2</text><text class="s" x="320" y="142" text-anchor="middle">lịch sử còn nguyên, revert được</text>
+<path class="ln" d="M410 129H545V70" marker-end="url(#ah)"/><text class="s" x="560" y="110" text-anchor="start">3 Update</text>
+<rect class="wn" x="5" y="176" width="630" height="66" rx="8"/><text class="b" x="320" y="198" text-anchor="middle">Chỉ định nghĩa item đi qua Git (mã notebook, cấu hình pipeline)</text><text class="s" x="320" y="218" text-anchor="middle">Bảng Orders 120.000 dòng (số minh họa) nằm trong lakehouse của từng workspace, không đi theo commit</text><text class="s" x="320" y="234" text-anchor="middle">Sau Update, Dev chạy v2 trên dữ liệu của chính Dev</text>
+</svg><figcaption>Chuỗi: commit, pull request, merge, update. Git mang theo mã, không mang theo dữ liệu bảng.</figcaption></figure>
+
+  <h3>2.2 Database project: thay đổi schema Warehouse có kiểm soát</h3>
+  <p>Database project xem schema Warehouse như mã nguồn: các tệp <code>.sql</code> cho bảng, view, hàm được <b>build thành tệp dacpac</b> (data-tier application package: một gói đóng hộp mô tả toàn bộ schema mong muốn) rồi <b>publish</b> vào warehouse. Khi publish, công cụ so sánh dacpac với warehouse thật, tự sinh script chạy để hai bên khớp nhau. Tính năng này đang <b>preview</b>.</p>
   <ul>
-    <li>Gồm <b>từ 2 đến 10 stage</b>; mặc định 3: Development, Test, Production. Khi deploy, Fabric <b>sao chép nội dung</b> từ stage nguồn sang stage đích. Cần chọn ít nhất một item. <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Pairing</b> (ghép cặp): item ở stage này được liên kết với item cùng loại ở stage kế tiếp. Item đã ghép cặp thì bị <b>ghi đè</b> khi deploy, kể cả khi đã đổi tên. Item <b>chưa ghép cặp</b>, dù giống tên, loại và thư mục, sẽ <b>không ghi đè</b> mà tạo bản sao mới rồi ghép cặp. Item thêm sau khi gán workspace vào pipeline không tự ghép cặp. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Item không có ở nguồn thì giữ nguyên ở đích. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Có thể tự động hóa bằng REST API của deployment pipelines. <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Deployment rules</b> (đổi data source, tham số theo stage) và <b>Variable Library</b> (giá trị theo môi trường) là cách tách cấu hình khỏi nội dung. Chi tiết loại rule và item nào hỗ trợ rule <span class="u">kiến thức nền, chưa đối chiếu Learn</span></li>
-    <li><b>Deployment plan</b> (preview) cho phép gắn thứ tự và hành động trước/sau khi deploy một item; mặc định deployment pipeline dùng lineage để suy ra thứ tự phụ thuộc. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Ghi chú về semantic model: từ 12/02/2026, deployment pipeline ngừng hỗ trợ semantic model chưa nâng lên Enhanced Metadata. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Chỉ hỗ trợ project kiểu <b>SDK-style</b> (định dạng project .NET gọn, build bằng lệnh <code>dotnet build</code>), nền tảng đích "Synapse Data Warehouse in Microsoft Fabric". Công cụ: VS Code với extension SQL Database Projects và mssql, cùng .NET SDK.</li>
+    <li>Có thể tạo project mới hoặc trích từ warehouse có sẵn. <b>Publish profile</b> (tệp <code>.publish.xml</code>) là tệp lưu sẵn tùy chọn publish cho từng môi trường, để Dev, Test, Prod mỗi nơi một bộ tùy chọn mà không phải gõ lại.</li>
+    <li>Lần đầu nên chọn <b>Generate Script</b> để đọc T-SQL trước vì bước này không đổi warehouse đích.</li>
   </ul>
+  <p>Ví dụ Contoso: thêm cột <code>LoyaltyTier</code> là thay đổi an toàn. Nhưng nếu ai đó đổi <code>Phone</code> từ <code>NVARCHAR(50)</code> xuống <code>NVARCHAR(10)</code> trong khi bảng có số điện thoại dài 12 ký tự, publish sẽ cắt mất dữ liệu. Đây là lúc tùy chọn <code>BlockOnPossibleDataLoss</code> (công tắc "dừng nếu thay đổi có thể làm mất dữ liệu") phát huy tác dụng.</p>
+<pre><code>-- Bảng hiện có ở Prod (dữ liệu mẫu)
+-- CustomerId | Phone
+-- 1          | 0901234567
+-- 2          | +84-901-234-567   (15 ký tự)
+
+-- Thay đổi trong project
+-- Phone NVARCHAR(50) -> NVARCHAR(10)</code></pre>
+<div class="out">Publish profile Dev  : BlockOnPossibleDataLoss = False -> chạy, dòng 2 bị cắt còn 10 ký tự
+Publish profile Prod : BlockOnPossibleDataLoss = True  -> dừng, báo có thể mất dữ liệu, không đổi gì
+(mô tả hành vi theo tài liệu; thông điệp thật có thể khác, chưa chạy thử)</div>
+  <p>Hai tùy chọn cần thuộc: <code>BlockOnPossibleDataLoss</code> (nên <code>True</code> ở Prod) và <code>DropObjectsNotInSource</code> (xóa đối tượng có ở warehouse mà không có trong project; chỉ dùng ở Dev/Test, ở Prod có thể xóa nhầm đối tượng quan trọng). Ngoài ra có script <b>pre-deployment</b> và <b>post-deployment</b> chạy trước/sau thay đổi schema, nên viết sao cho chạy lại nhiều lần vẫn an toàn (<b>idempotent</b>).</p>
+
+  <h3>2.3 Deployment pipeline: bản nào đang ở môi trường nào</h3>
+  <p>Deployment pipeline gồm <b>từ 2 đến 10 stage</b>, mặc định 3: Development, Test, Production. Mỗi stage gắn với một workspace. Khi deploy, Fabric <b>sao chép nội dung</b> từ stage nguồn sang stage đích; cần chọn ít nhất một item. Item không có ở nguồn thì giữ nguyên ở đích.</p>
+  <p><b>Pairing</b> (ghép cặp) là liên kết giữa item ở stage này và item cùng loại ở stage kế tiếp. Item đã ghép cặp bị <b>ghi đè</b> khi deploy, kể cả khi đã đổi tên. Item <b>chưa ghép cặp</b> dù trùng tên, loại, thư mục thì <b>không bị ghi đè</b>: Fabric tạo bản sao mới rồi ghép cặp. Item thêm vào workspace sau khi gán vào pipeline không tự ghép cặp.</p>
+  <p><b>Deployment rule</b> là quy tắc "khi deploy vào stage này, thay giá trị này". Rule định nghĩa ở stage <i>đích</i> (không tạo được ở Development), chỉ chủ của item mới tạo được, và chỉ có tác dụng từ lần deploy kế tiếp. Có ba loại: <b>data source rule</b> (đổi nguồn dữ liệu, chỉ đổi sang nguồn cùng loại), <b>parameter rule</b> (đổi giá trị tham số), <b>default lakehouse rule</b> (đổi lakehouse mặc định, chỉ cho notebook). Item hỗ trợ rule gồm dataflow gen1, semantic model, paginated report, mirrored database, notebook (không phải mọi item).</p>
+
+  <div class="box ex"><strong class="k">Kịch bản Dev, Test, Prod có rule đổi connection</strong>
+    <p>Semantic model <code>Sales</code> ở Dev trỏ tới <code>dev-sql.contoso.example</code> (50 dòng mẫu). Ở stage Test, bạn thêm data source rule: server = <code>test-sql.contoso.example</code>. Ở stage Prod: server = <code>prod-sql.contoso.example</code>. Notebook <code>clean_orders</code> có default lakehouse rule trỏ tới lakehouse của từng stage. Sau mỗi lần deploy, nội dung mới đến nhưng connection ở Test và Prod vẫn là của chính nó. Nếu sau đó ai đổi tên server nguồn ở Dev, rule không còn hợp lệ và lần deploy tiếp theo lỗi. (Tên server là giả định minh họa.)</p></div>
+
+  <figure><svg viewBox="0 0 640 262" role="img" aria-labelledby="ft-c2b"><title id="ft-c2b">Deployment pipeline với dữ liệu: ghép cặp, ghi đè, bản sao mới và rule đổi connection</title><desc>Deploy từ Dev sang Test: notebook đã ghép cặp bị ghi đè, report mới được tạo, semantic model giữ connection nhờ rule.</desc>
+<rect class="ac" x="5" y="8" width="190" height="156" rx="8"/><text class="b" x="100" y="28" text-anchor="middle">Dev</text>
+<text class="s" x="16" y="52">clean_orders (v2)</text><text class="s" x="16" y="74">Sales (semantic model)</text><text class="s" x="16" y="96">Report_New</text><text class="s" x="16" y="124">Sales → dev-sql</text><text class="s" x="16" y="146">lakehouse: lh_dev</text>
+<rect class="gd" x="445" y="8" width="190" height="156" rx="8"/><text class="b" x="540" y="28" text-anchor="middle">Test (trước deploy)</text>
+<text class="s" x="456" y="52">clean_orders (v1)</text><text class="s" x="456" y="74">Sales</text><text class="s" x="456" y="96">(chưa có Report_New)</text><text class="s" x="456" y="124">Sales → test-sql</text><text class="s" x="456" y="146">lakehouse: lh_test</text>
+<path class="ln" d="M195 52H445" marker-end="url(#ah)"/><text class="s" x="320" y="46" text-anchor="middle">đã ghép cặp: ghi đè v1 bằng v2</text>
+<path class="ln" d="M195 96H445" marker-end="url(#ah)"/><text class="s" x="320" y="90" text-anchor="middle">chưa có ở Test: tạo bản sao rồi ghép cặp</text>
+<path class="ln" d="M195 124H445" marker-end="url(#ah)"/><text class="s" x="320" y="118" text-anchor="middle">rule ở Test: giữ test-sql, không lấy dev-sql</text>
+<rect class="wn" x="5" y="178" width="630" height="78" rx="8"/><text class="b" x="320" y="198" text-anchor="middle">Sau deploy: Test có clean_orders v2, Report_New, Sales vẫn → test-sql</text><text class="s" x="320" y="218" text-anchor="middle">Bảng dữ liệu trong lh_test do pipeline nạp của Test tạo, không sao chép từ lh_dev</text><text class="s" x="320" y="236" text-anchor="middle">Notebook trùng tên nhưng chưa ghép cặp sẽ không bị ghi đè mà nhân đôi</text>
+</svg><figcaption>Ghép cặp quyết định ghi đè hay nhân đôi; rule quyết định giữ connection của môi trường đích.</figcaption></figure>
+
+  <figure><svg viewBox="0 0 640 220" role="img" aria-labelledby="ft-c2c"><title id="ft-c2c">Mô phỏng các bước bấm để deploy và đặt deployment rule</title><desc>Mở deployment pipeline, bấm Deploy ở stage Dev, chọn item, rồi ở stage Test mở Deployment rules để thêm data source rule.</desc>
+<rect class="bx" x="5" y="6" width="630" height="208" rx="10"/>
+<rect class="ac" x="16" y="18" width="190" height="130" rx="6"/><text class="b" x="111" y="38" text-anchor="middle">Stage: Development</text><text class="s" x="28" y="60">☑ clean_orders</text><text class="s" x="28" y="80">☑ Sales</text><text class="s" x="28" y="100">☑ Report_New</text>
+<rect class="wn" x="30" y="112" width="160" height="26" rx="4"/><text class="b" x="110" y="130" text-anchor="middle">1. Deploy to next stage</text>
+<path class="ln" d="M206 82H244" marker-end="url(#ah)"/>
+<rect class="gd" x="244" y="18" width="190" height="130" rx="6"/><text class="b" x="339" y="38" text-anchor="middle">Stage: Test</text><text class="s" x="256" y="60">Compare: 3 item khác biệt</text>
+<rect class="wn" x="256" y="76" width="166" height="26" rx="4"/><text class="b" x="339" y="94" text-anchor="middle">2. Deployment rules</text><text class="s" x="256" y="124">chọn item Sales, Add rule</text>
+<path class="ln" d="M434 82H462" marker-end="url(#ah)"/>
+<rect class="bx" x="462" y="18" width="164" height="130" rx="6"/><text class="b" x="544" y="38" text-anchor="middle">Data source rule</text><text class="s" x="472" y="60">Nguồn: dev-sql</text><text class="s" x="472" y="80">Thay bằng: test-sql</text><text class="s" x="472" y="104">3. Save, rồi Deploy lại</text>
+<text class="s" x="16" y="172">Thứ tự: chọn item, Deploy, mở Deployment rules ở stage ĐÍCH, thêm rule, deploy lại để rule có tác dụng.</text>
+<text class="s" x="16" y="194">Nút "Deployment rules" xám nếu bạn không phải chủ item hoặc item không có data source.</text>
+</svg><figcaption>Minh họa giao diện, không phải ảnh chụp màn hình; tên nút có thể khác (giao diện deployment pipeline mới đang preview).</figcaption></figure>
 
   <h3>2.4 Bảng quyết định: dùng công cụ ALM nào</h3>
+  <p>Đọc theo hàng: tìm tình huống giống của bạn, cột "Chọn" là công cụ chính. Ví dụ: "sửa nhầm notebook ở Prod rồi không biết quay lại" khớp hàng đầu, tức Git.</p>
   <div class="tw"><table>
-    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao</th><th>Không chọn khi</th></tr>
-    <tr><td>Muốn lịch sử thay đổi, quay lui, review mã, làm việc nhiều người trên notebook/pipeline</td><td><b>Git integration</b></td><td>Mỗi commit là một phiên bản định nghĩa item; có nhánh và pull request</td><td>Chỉ cần đẩy nội dung giữa các môi trường mà không cần lịch sử</td></tr>
-    <tr><td>Đưa nội dung Dev &rarr; Test &rarr; Prod, so sánh giữa stage, đổi cấu hình theo stage</td><td><b>Deployment pipeline</b></td><td>Có stage, ghép cặp, rule theo môi trường, giao diện so sánh</td><td>Cần review mã bằng pull request (đó là việc của Git)</td></tr>
-    <tr><td>Thay đổi schema Warehouse có kiểm soát, chạy CI/CD, cần script idempotent</td><td><b>Database project</b> + publish bằng dacpac</td><td>Schema là mã; build kiểm lỗi trước khi publish; có profile cho từng môi trường</td><td>Cần nhanh một thay đổi nhỏ ở môi trường thử, hoặc tính năng còn preview không đáp ứng chính sách sản xuất</td></tr>
-    <tr><td>Muốn CI/CD tự động từ repo</td><td>Git + pipeline CI (Azure DevOps/GitHub Actions) gọi API deploy</td><td>Nhánh chính trong Git là nguồn sự thật, API triển khai</td><td>Đội nhỏ, thủ công vẫn đủ</td></tr>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Không chọn khi</th></tr>
+    <tr><td>Cần lịch sử, quay lui, review mã, nhiều người cùng sửa notebook/pipeline</td><td><b>Git integration</b></td><td>Chỉ cần đẩy nội dung giữa môi trường, không cần lịch sử</td></tr>
+    <tr><td>Đưa nội dung Dev &rarr; Test &rarr; Prod, so sánh stage, đổi cấu hình theo stage</td><td><b>Deployment pipeline</b></td><td>Cần review mã bằng pull request (việc của Git)</td></tr>
+    <tr><td>Thay đổi schema Warehouse có kiểm soát, CI/CD, script idempotent</td><td><b>Database project</b> + dacpac</td><td>Cần sửa nhanh một thay đổi nhỏ ở môi trường thử, hoặc không chấp nhận tính năng preview</td></tr>
+    <tr><td>CI/CD tự động từ repo</td><td>Git + pipeline CI (Azure DevOps/GitHub Actions) gọi REST API deploy</td><td>Đội nhỏ, thủ công vẫn đủ</td></tr>
   </table></div>
-
-  <div class="box ex"><strong class="k">Ví dụ</strong>
-    <p>Đội có ba workspace Dev, Test, Prod và một Warehouse. Cách làm hợp lý: workspace Dev nối Git (nhánh <code>main</code>); thay đổi schema viết trong database project, build ra dacpac, publish vào Dev bằng profile Dev; nội dung (notebook, pipeline, report) đi từ Dev sang Test bằng deployment pipeline; trước khi lên Prod, chạy Generate Script để review. Rule hoặc Variable Library đổi connection từ nguồn thử sang nguồn thật theo stage.</p></div>
 
   <div class="box trap"><strong class="k">Bẫy thi</strong>
     <ul>
-      <li><b>Git không lưu dữ liệu</b> và deployment pipeline không là kho lịch sử phiên bản. Hai thứ này khác nhau; đáp án "dùng deployment pipeline để có lịch sử commit" là sai.</li>
-      <li><b>Ghép cặp theo tên là sai</b>: item trùng tên nhưng chưa ghép cặp sẽ bị nhân đôi chứ không ghi đè.</li>
-      <li>Database project cho Warehouse chỉ hỗ trợ <b>SDK-style</b>; đặt <code>DropObjectsNotInSource</code> ở production là rủi ro.</li>
-      <li>"Sửa trực tiếp ở Prod cho nhanh" gần như luôn là đáp án sai; thay đổi phải đi qua pipeline hoặc Git.</li>
-      <li>Triển khai thay đổi lên môi trường thật còn phải theo quy trình change của tổ chức (với SBI: IS 13 Change Management Policy).</li>
+      <li><b>Git không lưu dữ liệu</b> và deployment pipeline không là kho lịch sử. Đáp án "dùng deployment pipeline để có lịch sử commit" là sai.</li>
+      <li><b>Ghép cặp theo tên là sai</b>: trùng tên nhưng chưa ghép cặp thì bị nhân đôi chứ không ghi đè.</li>
+      <li>Database project cho Warehouse chỉ hỗ trợ <b>SDK-style</b>; <code>DropObjectsNotInSource</code> ở Prod là rủi ro; <code>BlockOnPossibleDataLoss</code> nên bật ở Prod.</li>
+      <li>"Sửa trực tiếp ở Prod cho nhanh" gần như luôn là đáp án sai.</li>
+      <li>Deployment rule tạo ở stage đích, không tạo ở Development, và cần là chủ item.</li>
     </ul></div>
 
-  <h3>2.5 Ví dụ code ngắn (chưa chạy thử)</h3>
-  <p>Script <b>post-deployment</b> idempotent: chỉ thêm dòng tham chiếu nếu chưa có. Cú pháp T-SQL chuẩn, giả định bảng <code>dbo.Region</code> đã có trong project; chưa chạy thử trên Warehouse.</p>
-<pre><code>-- post-deployment: nạp dữ liệu tham chiếu, chạy lại nhiều lần vẫn an toàn
+  <h3>2.5 Ví dụ code: post-deployment idempotent</h3>
+  <p>Giả định bảng <code>dbo.Region</code> đã có trong project. Chạy lần đầu thêm 1 dòng, chạy lần hai không thêm gì.</p>
+<pre><code>-- post-deployment: nạp dữ liệu tham chiếu, chạy lại vẫn an toàn
 IF NOT EXISTS (SELECT 1 FROM dbo.Region WHERE RegionCode = 'APAC')
     INSERT INTO dbo.Region (RegionCode, RegionName) VALUES ('APAC', 'Asia Pacific');</code></pre>
+<div class="out">Lần 1: (1 row affected)
+Lần 2: (không có dòng nào bị ảnh hưởng)</div>
 
-  <h3 class="deeph">Đi sâu: từ Git đến Prod, những chỗ dễ lỗi <span class="v">đã đối chiếu Learn</span> (phần quy trình đề xuất là <span class="u">kiến thức nền</span>)</h3>
+  <h3 class="deeph">Đi sâu: những chỗ dễ lỗi</h3>
   <ul>
-    <li><b>Hai trục khác nhau:</b> Git trả lời "ai đổi gì, khi nào" (nguồn sự thật cho mã); deployment pipeline trả lời "bản nào đang ở môi trường nào". Một thiết kế thường dùng cả hai: Git cho Dev, deployment pipeline cho các stage sau.</li>
-    <li><b>Dữ liệu không đi theo:</b> deploy hoặc commit chuyển <b>định nghĩa</b> item; bảng dữ liệu trong lakehouse ở stage đích do pipeline nạp dữ liệu của chính stage đó tạo ra. Vì vậy mỗi môi trường cần bước nạp dữ liệu riêng. <span class="u">kiến thức nền cho phần này; Learn có nêu lakehouse "what is tracked"</span></li>
-    <li><b>Warehouse có hai đường ALM:</b> deployment pipeline/Git integration (trang đề cập tới hỗ trợ cho Warehouse) và database project/dacpac. Dùng đường thứ hai khi cần kiểm soát schema chặt chẽ, xem script T-SQL trước khi áp dụng.</li>
-    <li><b>Publish profile</b> giữ tùy chọn khác nhau cho từng môi trường (dev, test, acceptance, production). Đặt chặn mất dữ liệu ở production và nới ở dev.</li>
-    <li><b>Network security và CI/CD:</b> Learn có nhắc workspace-level network security tích hợp với CI/CD; nếu đề hỏi bảo mật mạng cho Git integration thì đây là hướng cần đọc thêm (chưa đọc chi tiết).</li>
-    <li><b>Tính chất preview:</b> giao diện deployment pipeline mới, database project cho Warehouse, nhiều item (ví dụ ML experiment/model, một số semantic model) đang preview tại thời điểm đối chiếu. Đề có thể hỏi nhưng "most questions cover GA" theo study guide.</li>
+    <li><b>Dữ liệu không đi theo:</b> deploy và commit chuyển <b>định nghĩa</b> item; bảng trong lakehouse ở stage đích do pipeline nạp của chính stage đó tạo. Mỗi môi trường cần bước nạp dữ liệu riêng <span class="u">kinh nghiệm</span>.</li>
+    <li><b>Warehouse có hai đường ALM:</b> deployment pipeline/Git và database project/dacpac. Dùng đường sau khi cần xem script T-SQL trước khi áp dụng và kiểm soát schema chặt.</li>
+    <li><b>Variable Library</b> lưu giá trị theo môi trường để tách cấu hình khỏi nội dung; được hỗ trợ trong Git và deployment pipeline (chi tiết loại giá trị chưa đối chiếu).</li>
+    <li><b>Deployment plan</b> (preview) cho phép gắn thứ tự và hành động trước/sau deploy; mặc định pipeline dùng lineage để suy ra thứ tự phụ thuộc.</li>
+    <li>Từ 12/02/2026, deployment pipeline ngừng hỗ trợ semantic model chưa nâng lên Enhanced Metadata.</li>
+    <li>Nhiều item và tính năng còn preview (giao diện deployment pipeline mới, database project, một số item); study guide nói phần lớn câu hỏi nằm ở GA.</li>
   </ul>
-  <p><b>Tự kiểm tra:</b> một notebook sửa ở Dev, vì sao sau khi deploy sang Test nó không ghi đè notebook cùng tên đã có sẵn ở Test? (gợi ý: pairing)</p>
+  <p><b>Tự kiểm tra:</b> notebook sửa ở Dev không ghi đè notebook cùng tên đã có ở Test. Vì sao (gợi ý: pairing)? Và vì sao deploy Sales sang Prod không làm Prod trỏ về <code>dev-sql</code>?</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Đưa thay đổi lên môi trường thật còn phải theo quy trình change của SBI: IS 13 Change Management Policy; mã nguồn và CI/CD theo IS 19 Secure Development Policy. Danh sách policy: https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</p></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com): Create deployment rules (29/09/2026), trang Git integration, database projects Warehouse (01/10/2026), deployment pipelines (cập nhật tới 30/11/2026). Phần chưa đối chiếu: chi tiết quyền Git, trang manage-branches, tên nút chính xác. Số liệu và tên server là minh họa; mã mẫu chưa chạy thử.</p>
 </section>

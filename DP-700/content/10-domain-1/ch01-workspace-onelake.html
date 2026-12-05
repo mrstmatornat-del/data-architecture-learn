@@ -1,80 +1,158 @@
 <section class="ch" id="ch1">
   <span class="tag">Domain 1 · Workspace và OneLake</span>
   <h2 class="t">1. Workspace, OneLake: shortcut, mirroring hay copy</h2>
-  <div class="map"><b>Bám đề cương (study guide DP-700, trang cập nhật 30/11/2026):</b>
+  <div class="map"><b>Bám đề cương (study guide DP-700):</b>
     <ul><li>Configure Spark workspace settings</li>
     <li>Configure domain workspace settings</li>
     <li>Configure OneLake workspace settings</li>
     <li>Configure data workflow workspace settings</li>
     <li>(Nền cho Domain 2) Create and manage shortcuts; Implement mirroring</li></ul></div>
 
-  <p><b>Workspace</b> là vùng chứa các item của Fabric (lakehouse, warehouse, notebook, pipeline...). Mọi cài đặt cấp workspace, quyền theo vai trò và nơi gắn với <b>capacity</b> đều bắt đầu từ đây. <b>OneLake</b> là một data lake logic duy nhất cho cả tenant: mỗi item lưu dữ liệu dạng Delta/Parquet trong OneLake, nên mọi engine (Spark, T-SQL, KQL, Power BI) đọc cùng một bản dữ liệu. <span class="v">đã đối chiếu Learn</span></p>
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail</strong>
+    <p>Contoso Retail vừa chuyển phân tích sang Fabric. Đơn hàng nằm trong một Azure SQL Database đang phục vụ website, nên đội dữ liệu không được phép làm nó chậm đi. Công ty mới mua lại một đối tác còn giữ 3 TB log clickstream (số minh họa) trong một bucket S3 và chưa muốn trả tiền chép. Mỗi sáng một nhà cung cấp còn gửi file CSV giá. Cùng lúc, notebook Spark ở workspace "dev" mở session rất chậm. Bạn phải quyết định: chỗ nào dùng shortcut, mirroring hay copy, và chỉnh những cài đặt workspace nào. Cả chương đi qua từng quyết định đó.</p></div>
 
-  <div class="box"><strong class="k">Phân cấp cần nhớ</strong>
-    <p>Tenant, capacity, workspace, item, rồi thư mục <code>Tables/</code> và <code>Files/</code> trong lakehouse. Cài đặt nào nằm ở tầng nào là cách đề thi hỏi "ai được đổi?": tenant setting do Fabric admin, capacity setting do capacity admin, workspace setting do admin của workspace. <span class="v">đã đối chiếu Learn</span> (cấp admin cho Spark settings); phần phân tầng còn lại <span class="u">kiến thức nền</span></p></div>
+  <h3>1.1 Bức tranh lớn bằng ví dụ đời thường</h3>
+  <p>Hình dung Contoso là một tòa nhà văn phòng. Mỗi khái niệm dưới đây khớp với một thứ trong tòa nhà.</p>
+  <ul>
+    <li><b>Tenant</b> là cả tòa nhà thuộc về công ty: một tenant Microsoft Entra (dịch vụ quản lý danh tính của Microsoft) cho cả tổ chức. Cài đặt tenant do Fabric admin quản.</li>
+    <li><b>Capacity</b> là công suất điện của tòa nhà: lượng tính toán mua sẵn, chia cho mọi workspace gắn vào nó. Hết công suất thì mọi phòng cùng chậm. Cài đặt capacity do capacity admin quản.</li>
+    <li><b>Workspace</b> là một phòng làm việc, chứa các <b>item</b> (lakehouse, warehouse, notebook, pipeline...). Admin của workspace chỉnh cài đặt phòng đó.</li>
+    <li><b>OneLake</b> là một kho dữ liệu duy nhất cho cả tòa nhà: mọi item lưu dữ liệu dạng Delta/Parquet (định dạng bảng mở, nén theo cột) trong đó, nên Spark, T-SQL, KQL và Power BI cùng đọc một bản dữ liệu.</li>
+    <li><b>Spark pool</b> là nhóm máy tính cho thuê để chạy notebook. <b>Starter pool</b> như taxi đỗ sẵn đầu ngõ: có sẵn, lên xe là đi (session mở trong khoảng 5 đến 10 giây theo Learn). <b>Custom pool</b> như thuê xe riêng chọn cỡ và số chỗ: linh hoạt nhưng phải chờ xe tới (khoảng 3 phút theo Learn).</li>
+    <li><b>High concurrency</b> là đi chung xe: nhiều notebook dùng chung một session Spark thay vì mỗi notebook một xe.</li>
+    <li><b>Job admission</b> là bảo vệ ở cổng đếm chỗ trước khi cho job vào: mặc định (optimistic) chỉ giữ chỗ tối thiểu rồi cho chạy, nên nhiều job vào cùng lúc hơn. Bật "Reserve maximum cores for active Spark jobs" thì bảo vệ giữ chỗ tối đa, chắc chắn hơn nhưng chứa ít job hơn.</li>
+  </ul>
 
-  <h3>1.1 Bốn nhóm cài đặt workspace trong đề cương</h3>
+  <figure><svg viewBox="0 0 640 250" role="img" aria-labelledby="ft-c1a"><title id="ft-c1a">Phân cấp tenant, capacity, workspace, item, kèm ví dụ Contoso</title><desc>Tenant Contoso chứa capacity, capacity chứa hai workspace dev và prod; mỗi workspace chứa item; cổng job admission chặn trước Spark pool.</desc>
+<rect class="bx" x="5" y="6" width="630" height="238" rx="10"/><text class="b" x="18" y="26">Tenant: Contoso (cả tổ chức, Fabric admin)</text>
+<rect class="ac" x="20" y="38" width="600" height="196" rx="8"/><text class="b" x="32" y="58">Capacity F64 (số minh họa): công suất dùng chung, capacity admin</text>
+<rect class="gd" x="34" y="70" width="270" height="152" rx="8"/><text class="b" x="46" y="90">Workspace: contoso-dev</text>
+<rect class="bx" x="46" y="98" width="110" height="26" rx="5"/><text class="s" x="101" y="115" text-anchor="middle">Lakehouse</text>
+<rect class="bx" x="166" y="98" width="126" height="26" rx="5"/><text class="s" x="229" y="115" text-anchor="middle">Notebook, Pipeline</text>
+<rect class="wn" x="46" y="136" width="246" height="30" rx="6"/><text class="s" x="169" y="155" text-anchor="middle">cổng job admission: còn core không?</text>
+<rect class="bx" x="46" y="176" width="246" height="34" rx="6"/><text class="s" x="169" y="190" text-anchor="middle">Spark: starter pool (5-10 giây)</text><text class="s" x="169" y="204" text-anchor="middle">hoặc custom pool (~3 phút)</text>
+<path class="ln" d="M169 166V176" marker-end="url(#ah)"/>
+<rect class="gd" x="330" y="70" width="276" height="152" rx="8"/><text class="b" x="342" y="90">Workspace: contoso-prod</text>
+<rect class="bx" x="342" y="98" width="110" height="26" rx="5"/><text class="s" x="397" y="115" text-anchor="middle">Warehouse</text>
+<rect class="bx" x="462" y="98" width="132" height="26" rx="5"/><text class="s" x="528" y="115" text-anchor="middle">Semantic model</text>
+<text class="s" x="342" y="150">Mỗi workspace: vai trò, Git, cài đặt Spark</text>
+<text class="s" x="342" y="170">riêng. Mọi item cùng ghi vào</text>
+<rect class="ac" x="342" y="182" width="252" height="30" rx="6"/><text class="b" x="468" y="202" text-anchor="middle">OneLake: Delta/Parquet dùng chung</text>
+</svg><figcaption>Một tòa nhà (tenant), công suất điện chung (capacity), nhiều phòng (workspace). Job Spark phải qua cổng job admission rồi mới nhận máy trong pool.</figcaption></figure>
+
+  <h3>1.2 Bốn nhóm cài đặt workspace trong đề cương</h3>
+  <p>Đọc bảng này theo hàng: mỗi hàng là một nhóm cài đặt, cột "Gợi ý chọn" cho biết khi nào nên đổi. Áp dụng vào Contoso: notebook "dev" mở chậm vì workspace đang dùng custom pool; đặt lại default pool về starter pool, session quay về vài giây.</p>
   <div class="tw"><table>
     <tr><th>Nhóm</th><th>Cài gì</th><th>Ai đổi</th><th>Gợi ý chọn</th></tr>
-    <tr><td><b>Spark</b> (Data Engineering/Science &gt; Spark Compute)</td><td>Pool mặc định (starter pool hoặc custom pool), Environment mặc định và runtime, Jobs (job admission, session timeout, maximum job lifetime), High concurrency, logging ML</td><td>Admin của workspace; custom pool cần capacity admin bật "Customized workspace pools"</td><td>Starter pool khởi động nhanh (vài giây), phù hợp mặc định. Custom pool khi cần cỡ node, autoscale, executor riêng, đổi lại session bắt đầu chậm hơn (khoảng 3 phút theo trang Learn)</td></tr>
-    <tr><td><b>Domain</b></td><td>Gán workspace vào một domain (ví dụ Sales, Finance) để quản trị theo miền dữ liệu</td><td>Domain admin hoặc Fabric admin gán; workspace admin xem/đổi theo quyền</td><td>Dùng khi tổ chức theo data mesh: mỗi miền tự quản, có domain admin riêng. <span class="u">kiến thức nền, chưa đối chiếu Learn</span></td></tr>
-    <tr><td><b>OneLake</b></td><td>Tab OneLake trong workspace settings: bật cache cho shortcut, chọn thời gian giữ cache, Reset cache</td><td>Admin của workspace</td><td>Bật cache khi shortcut trỏ ra cloud khác (S3, GCS...) để giảm phí egress</td></tr>
-    <tr><td><b>Data workflow</b></td><td>Cài đặt cho Apache Airflow job (Data workflow) ở cấp workspace: pool/compute cho Airflow</td><td>Admin của workspace</td><td>Chỉ cần khi bạn điều phối bằng DAG Python. Với đa số bài toán, dùng pipeline. <span class="u">kiến thức nền, chưa đối chiếu Learn</span></td></tr>
+    <tr><td><b>Spark</b> (Data Engineering/Science &gt; Spark Compute)</td><td>Default pool, Environment mặc định (gói thư viện và runtime), Jobs (job admission, session timeout mặc định 20 phút, maximum job lifetime), High concurrency</td><td>Admin workspace; custom pool cần capacity admin bật "Customized workspace pools"</td><td>Starter pool làm mặc định; custom pool chỉ khi cần cỡ node riêng</td></tr>
+    <tr><td><b>Domain</b></td><td>Gán workspace vào một domain (ví dụ Sales, Finance) để quản trị theo miền dữ liệu</td><td>Domain admin hoặc Fabric admin</td><td>Khi tổ chức theo data mesh (mỗi miền tự quản dữ liệu của mình) <span class="u">kinh nghiệm, chưa đối chiếu</span></td></tr>
+    <tr><td><b>OneLake</b></td><td>Bật cache cho shortcut, thời gian giữ cache, Reset cache</td><td>Admin workspace</td><td>Bật khi shortcut trỏ sang cloud khác (S3, GCS) để giảm phí egress (phí lấy dữ liệu ra khỏi cloud nguồn)</td></tr>
+    <tr><td><b>Data workflow</b></td><td>Cài đặt cho Apache Airflow job ở cấp workspace</td><td>Admin workspace</td><td>Chỉ khi điều phối bằng DAG Python; còn lại dùng pipeline (ch04) <span class="u">kinh nghiệm</span></td></tr>
   </table></div>
 
-  <div class="box ex"><strong class="k">Ví dụ</strong>
-    <p>Đội dữ liệu có workspace "dev" chạy notebook nhỏ nhưng mỗi lần mở session phải chờ lâu. Kiểm tra: workspace đang dùng custom pool thay vì starter pool. Cách xử lý: đặt lại default pool về starter pool nếu không cần cỡ node riêng. Nếu cần tiết kiệm tài nguyên cho job chạy mãi không dừng, bật "Set maximum job lifetime" (job do người dùng gửi sẽ bị hủy khi quá hạn; job bảo trì hệ thống như optimize, vacuum thì không bị ảnh hưởng). <span class="v">đã đối chiếu Learn</span></p></div>
+  <figure><svg viewBox="0 0 640 232" role="img" aria-labelledby="ft-c1b"><title id="ft-c1b">Mô phỏng các bước bấm để mở Spark Compute trong workspace settings</title><desc>Bốn bước: Workspace settings, Data Engineering/Science, Spark Compute, chọn tab Pool, Jobs hoặc High concurrency.</desc>
+<rect class="bx" x="5" y="6" width="630" height="220" rx="10"/>
+<rect class="ac" x="16" y="16" width="170" height="30" rx="6"/><text class="b" x="101" y="36" text-anchor="middle">1. Workspace settings</text>
+<path class="ln" d="M186 31H214" marker-end="url(#ah)"/>
+<rect class="bx" x="16" y="62" width="170" height="150" rx="6"/>
+<text class="s" x="28" y="82">Menu trái:</text><text class="s" x="28" y="102">General</text><text class="s" x="28" y="122">OneLake</text>
+<rect class="ac" x="22" y="130" width="158" height="26" rx="4"/><text class="b" x="101" y="148" text-anchor="middle">2. Data Engineering/Science</text>
+<text class="s" x="28" y="176">Git integration</text><text class="s" x="28" y="196">Data workflow</text>
+<rect class="ac" x="214" y="62" width="404" height="150" rx="6"/><text class="b" x="226" y="82">3. Spark Compute</text>
+<rect class="wn" x="226" y="94" width="86" height="26" rx="4"/><text class="s" x="269" y="111" text-anchor="middle">Pool</text>
+<rect class="bx" x="318" y="94" width="86" height="26" rx="4"/><text class="s" x="361" y="111" text-anchor="middle">Environment</text>
+<rect class="bx" x="410" y="94" width="86" height="26" rx="4"/><text class="s" x="453" y="111" text-anchor="middle">Jobs</text>
+<rect class="bx" x="502" y="94" width="108" height="26" rx="4"/><text class="s" x="556" y="111" text-anchor="middle">High concurrency</text>
+<text class="s" x="226" y="142">4. Tab Pool: Default pool = Starter Pool (chọn lại nếu đang là Custom)</text>
+<text class="s" x="226" y="162">Tab Jobs: job admission, session timeout, maximum job lifetime</text>
+<text class="s" x="226" y="182">Tab High concurrency: bật chia sẻ session giữa các notebook</text>
+<text class="s" x="226" y="202">Bấm Save sau khi đổi.</text>
+</svg><figcaption>Minh họa giao diện, không phải ảnh chụp màn hình; tên nút có thể khác theo phiên bản Fabric. Chuỗi bấm: Workspace settings, Data Engineering/Science, Spark Compute, rồi chọn tab.</figcaption></figure>
 
-  <h3>1.2 Bảng quyết định: shortcut vs mirroring vs copy</h3>
+  <div class="box ex"><strong class="k">Ví dụ: job chạy mãi không dừng</strong>
+    <p>Một notebook của analyst bị treo và giữ core suốt đêm, làm pipeline 02:00 phải chờ. Bật <b>Set maximum job lifetime</b> (ví dụ 4 giờ) ở tab Jobs: job do người dùng gửi (notebook, Spark job definition, kể cả chạy từ pipeline) bị hủy khi quá hạn. Job bảo trì hệ thống như optimize, vacuum không bị ảnh hưởng.</p></div>
+
+  <h3>1.3 Câu chuyện Contoso: shortcut, mirroring hay copy</h3>
+  <p>Contoso có ba nguồn, mỗi nguồn một ràng buộc khác nhau. Cách nghĩ: <b>shortcut</b> là lối tắt (không chép, chỉ chỉ đường tới dữ liệu nơi khác); <b>mirroring</b> là bản sao tự cập nhật liên tục vào OneLake; <b>copy</b> là tự bạn chép theo lịch bằng pipeline, Copy job, Dataflow hay notebook.</p>
   <div class="tw"><table>
-    <tr><th>Tiêu chí</th><th>Shortcut</th><th>Mirroring</th><th>Copy (pipeline copy activity, Copy job, Dataflow, notebook)</th></tr>
-    <tr><td>Dữ liệu có được sao chép?</td><td>Không, chỉ là con trỏ tới dữ liệu ở nơi khác</td><td>Có, nhân bản liên tục vào OneLake dạng Delta (database mirroring, open mirroring); metadata mirroring thì chỉ đồng bộ metadata và dùng shortcut</td><td>Có, theo lịch hoặc theo lần chạy</td></tr>
-    <tr><td>Nguồn điển hình</td><td>Mục tiêu trong OneLake (lakehouse, warehouse, KQL DB...) hoặc ADLS Gen2, Blob, S3, GCS, Dataverse, OneDrive/SharePoint...</td><td>Azure SQL Database, SQL Server, Cosmos DB, PostgreSQL, Snowflake, Oracle, SAP, BigQuery... (danh sách đổi theo thời gian)</td><td>Hầu như mọi nguồn có connector</td></tr>
-    <tr><td>Độ trễ dữ liệu</td><td>Luôn đọc trực tiếp nguồn, không có độ trễ sao chép</td><td>Gần thời gian thực (thay đổi có thể được đẩy nhanh tới mỗi 15 giây, phụ thuộc nhiều yếu tố)</td><td>Theo lịch bạn đặt</td></tr>
-    <tr><td>Biến đổi trên đường đi</td><td>Không</td><td>Không (nhân bản nguyên trạng)</td><td>Có, tùy công cụ</td></tr>
-    <tr><td>Chi phí và vận hành</td><td>Không tốn lưu trữ nhân bản; có thể tốn egress cloud khác, giảm bằng cache</td><td>Lưu trữ replica miễn phí tới hạn mức theo capacity, compute nhân bản không tính vào capacity (theo trang Learn); truy vấn vẫn tính như thường</td><td>Tốn lưu trữ và compute của chính job copy; phải tự viết và bảo trì pipeline</td></tr>
-    <tr><td>Khi nào KHÔNG chọn</td><td>Cần cô lập tải khỏi nguồn, cần biến đổi, nguồn không cho truy cập ổn định, nguồn là CSDL giao dịch</td><td>Nguồn không nằm trong danh sách hỗ trợ, cần transform trước khi vào lake, cần lịch sử/không muốn nhân bản mọi bảng</td><td>Muốn dữ liệu luôn tươi mà không viết ETL</td></tr>
+    <tr><th>Nguồn của Contoso</th><th>Ràng buộc</th><th>Chọn</th><th>Số liệu minh họa</th></tr>
+    <tr><td>Azure SQL Database (đơn hàng)</td><td>Cần gần thời gian thực, không được tăng tải nguồn, không muốn viết ETL</td><td><b>Mirroring</b></td><td>Đơn mới hiện ở OneLake sau vài giây đến vài chục giây; analyst chạy 200 truy vấn/ngày không chạm DB gốc</td></tr>
+    <tr><td>S3 của đối tác (log 3 TB)</td><td>Chưa muốn chép, đọc thỉnh thoảng</td><td><b>Shortcut</b> + bật cache</td><td>Không tốn lưu trữ nhân bản; cache giảm phí egress cho file đọc lặp lại</td></tr>
+    <tr><td>File CSV giá từ nhà cung cấp</td><td>Cần làm sạch trước khi dùng, đến mỗi sáng</td><td><b>Copy</b> (pipeline + notebook)</td><td>~50 MB mỗi ngày; chép 02:00 rồi biến đổi</td></tr>
   </table></div>
-  <p class="note">Số liệu trong bảng lấy từ trang Learn về shortcut (cập nhật 08/11/2026) và Mirroring overview (02/12/2026). <span class="v">đã đối chiếu Learn</span></p>
+  <p>Đọc bảng chi tiết dưới đây để so sánh ba cách theo từng tiêu chí; ví dụ hàng "Biến đổi trên đường đi" cho thấy vì sao CSV giá phải dùng copy chứ không dùng hai cách kia.</p>
+
+  <figure><svg viewBox="0 0 640 230" role="img" aria-labelledby="ft-c1c"><title id="ft-c1c">Contoso: ba nguồn vào OneLake bằng mirroring, shortcut và copy</title><desc>Azure SQL đi qua mirroring, S3 qua shortcut, CSV qua pipeline copy; cả ba hiện trong lakehouse OneLake.</desc>
+<rect class="bx" x="5" y="10" width="150" height="50" rx="8"/><text class="b" x="80" y="32" text-anchor="middle">Azure SQL DB</text><text class="s" x="80" y="49" text-anchor="middle">Orders: 120.000 dòng</text>
+<rect class="bx" x="5" y="90" width="150" height="50" rx="8"/><text class="b" x="80" y="112" text-anchor="middle">S3 đối tác</text><text class="s" x="80" y="129" text-anchor="middle">clickstream 3 TB</text>
+<rect class="bx" x="5" y="170" width="150" height="50" rx="8"/><text class="b" x="80" y="192" text-anchor="middle">CSV nhà cung cấp</text><text class="s" x="80" y="209" text-anchor="middle">giá, 50 MB/ngày</text>
+<path class="ln" d="M155 35H255" marker-end="url(#ah)"/><text class="s" x="205" y="28" text-anchor="middle">mirroring</text>
+<path class="ln" d="M155 115H255" marker-end="url(#ah)"/><text class="s" x="205" y="108" text-anchor="middle">shortcut</text>
+<path class="ln" d="M155 195H255" marker-end="url(#ah)"/><text class="s" x="205" y="188" text-anchor="middle">copy 02:00</text>
+<rect class="ac" x="255" y="10" width="380" height="210" rx="10"/><text class="b" x="445" y="32" text-anchor="middle">OneLake (workspace contoso-dev)</text>
+<rect class="gd" x="270" y="44" width="350" height="46" rx="6"/><text class="b" x="445" y="64" text-anchor="middle">Mirrored DB: bản sao Delta</text><text class="s" x="445" y="80" text-anchor="middle">120.000 dòng, thêm đơn mới liên tục</text>
+<rect class="wn" x="270" y="98" width="350" height="46" rx="6"/><text class="b" x="445" y="118" text-anchor="middle">Lakehouse Files/clicks: con trỏ</text><text class="s" x="445" y="134" text-anchor="middle">0 byte sao chép; đọc thẳng S3, có cache</text>
+<rect class="bx" x="270" y="152" width="350" height="56" rx="6"/><text class="b" x="445" y="172" text-anchor="middle">Lakehouse Tables/prices: bảng Delta</text><text class="s" x="445" y="188" text-anchor="middle">đã làm sạch; có lưu trữ riêng, có lịch chạy</text>
+</svg><figcaption>Số liệu minh họa. Mirroring và copy tạo bản sao trong OneLake; shortcut chỉ tạo con trỏ.</figcaption></figure>
+
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Shortcut</th><th>Mirroring</th><th>Copy</th></tr>
+    <tr><td>Có sao chép dữ liệu?</td><td>Không, chỉ là con trỏ</td><td>Có, nhân bản liên tục dạng Delta (database mirroring, open mirroring); metadata mirroring chỉ đồng bộ metadata, dùng shortcut</td><td>Có, theo lịch hoặc theo lần chạy</td></tr>
+    <tr><td>Nguồn điển hình</td><td>OneLake (lakehouse, warehouse, KQL DB), ADLS Gen2 (kho file trên Azure), Blob, S3, GCS, Dataverse, OneDrive/SharePoint</td><td>Azure SQL Database, SQL Server, Cosmos DB, PostgreSQL, Snowflake, Oracle, SAP, BigQuery... (danh sách đổi theo thời gian)</td><td>Hầu như mọi nguồn có connector</td></tr>
+    <tr><td>Độ trễ</td><td>Đọc trực tiếp nguồn, không trễ sao chép</td><td>Gần thời gian thực (thay đổi có thể đẩy nhanh tới mỗi 15 giây, phụ thuộc nhiều yếu tố)</td><td>Theo lịch bạn đặt</td></tr>
+    <tr><td>Biến đổi trên đường đi</td><td>Không</td><td>Không, nhân bản nguyên trạng</td><td>Có, tùy công cụ</td></tr>
+    <tr><td>Chi phí</td><td>Không tốn lưu trữ nhân bản; có thể tốn egress, giảm bằng cache</td><td>Lưu trữ replica miễn phí tới hạn mức theo capacity, compute nhân bản không tính vào capacity; truy vấn vẫn tính</td><td>Tốn lưu trữ và compute của job copy; tự bảo trì pipeline</td></tr>
+    <tr><td>Khi nào KHÔNG chọn</td><td>Cần cô lập tải khỏi nguồn, cần biến đổi, nguồn là CSDL giao dịch</td><td>Nguồn ngoài danh sách hỗ trợ, cần transform trước khi vào lake</td><td>Muốn dữ liệu luôn tươi mà không viết ETL</td></tr>
+  </table></div>
 
   <div class="box trap"><strong class="k">Bẫy thi</strong>
     <ul>
-      <li><b>Xóa shortcut không xóa dữ liệu nguồn</b>, nhưng nếu bạn xóa file hoặc thư mục <i>bên trong</i> shortcut và có quyền ghi ở nguồn, dữ liệu ở nguồn bị xóa thật.</li>
-      <li>Trong <code>Tables/</code>, shortcut chỉ tạo được ở <b>mức trên cùng</b> (không tạo trong thư mục con); trong <code>Files/</code> tạo ở bất kỳ cấp nào. Tên chứa khoảng trắng thì không được nhận là bảng Delta.</li>
-      <li>"Cần dữ liệu từ Azure SQL Database gần thời gian thực, không muốn viết pipeline": đáp án thường là <b>mirroring</b>, không phải shortcut (shortcut không trỏ trực tiếp được vào CSDL quan hệ) và không phải copy theo lịch.</li>
-      <li>"Dữ liệu nằm ở S3, không muốn chép, muốn giảm phí egress": <b>shortcut + bật cache</b> ở workspace settings. Cache chỉ hỗ trợ một số loại shortcut (GCS, S3, S3-compatible, on-premises gateway) và file lớn hơn 1 GB không được cache.</li>
-      <li>Metadata mirroring (ví dụ Azure Databricks catalog) <b>không sao chép dữ liệu</b>, nó dựa trên shortcut.</li>
+      <li><b>Xóa shortcut không xóa dữ liệu nguồn</b>, nhưng xóa file hoặc thư mục <i>bên trong</i> shortcut khi có quyền ghi ở nguồn thì dữ liệu nguồn bị xóa thật.</li>
+      <li>Trong <code>Tables/</code>, shortcut chỉ tạo được ở <b>mức trên cùng</b>; trong <code>Files/</code> ở mọi cấp. Tên chứa khoảng trắng thì không được nhận là bảng Delta.</li>
+      <li>"Azure SQL Database, gần thời gian thực, không muốn viết pipeline": <b>mirroring</b>, không phải shortcut (không trỏ trực tiếp vào CSDL quan hệ) và không phải copy theo lịch.</li>
+      <li>"Dữ liệu ở S3, không muốn chép, giảm phí egress": <b>shortcut + cache</b>. Cache chỉ hỗ trợ một số loại shortcut (GCS, S3, S3-compatible, on-premises gateway) và file lớn hơn 1 GB không được cache.</li>
+      <li>Metadata mirroring (ví dụ Azure Databricks catalog) <b>không sao chép dữ liệu</b>.</li>
     </ul></div>
 
-  <h3>1.3 Bảng quyết định: Lakehouse vs Warehouse vs Eventhouse</h3>
+  <h3>1.4 Lakehouse, Warehouse hay Eventhouse</h3>
+  <p>Ba nơi lưu có ngôn ngữ và kiểu dữ liệu khác nhau (so sánh sâu hơn ở ch06). Ví dụ Contoso: đơn hàng mirrored cho báo cáo SQL thì vào Warehouse hoặc đọc qua SQL endpoint; log clickstream dùng Spark thì Lakehouse; telemetry từ máy POS cần truy vấn trong vài giây thì Eventhouse.</p>
   <div class="tw"><table>
     <tr><th>Tiêu chí</th><th>Lakehouse</th><th>Warehouse</th><th>Eventhouse (KQL database)</th></tr>
-    <tr><td>Dữ liệu</td><td>Có cấu trúc, bán cấu trúc, phi cấu trúc (Delta + Files)</td><td>Có cấu trúc, bảng quan hệ</td><td>Sự kiện, log, telemetry, chuỗi thời gian</td></tr>
-    <tr><td>Ngôn ngữ chính</td><td>PySpark, Spark SQL; T-SQL chỉ đọc qua SQL analytics endpoint</td><td>T-SQL đầy đủ (đọc và ghi, giao dịch nhiều bảng)</td><td>KQL</td></tr>
-    <tr><td>Chọn khi</td><td>Đội dùng Spark, dữ liệu đa dạng, medallion</td><td>Đội mạnh SQL, cần DML T-SQL, stored procedure, mô hình dimensional</td><td>Dữ liệu streaming khối lượng lớn, truy vấn gần thời gian thực</td></tr>
-    <tr><td>Không chọn khi</td><td>Cần ghi T-SQL và giao dịch nhiều bảng</td><td>Dữ liệu phi cấu trúc, xử lý Spark</td><td>Bài toán quan hệ giao dịch thông thường</td></tr>
+    <tr><td>Dữ liệu</td><td>Có cấu trúc, bán cấu trúc, phi cấu trúc (Delta + Files)</td><td>Bảng quan hệ</td><td>Sự kiện, log, chuỗi thời gian</td></tr>
+    <tr><td>Ngôn ngữ</td><td>PySpark, Spark SQL; T-SQL chỉ đọc qua SQL analytics endpoint</td><td>T-SQL đầy đủ, giao dịch nhiều bảng</td><td>KQL</td></tr>
+    <tr><td>Chọn khi</td><td>Đội dùng Spark, dữ liệu đa dạng, medallion</td><td>Đội mạnh SQL, cần DML, stored procedure, dimensional model</td><td>Streaming khối lượng lớn, truy vấn gần thời gian thực</td></tr>
+    <tr><td>Không chọn khi</td><td>Cần ghi T-SQL, giao dịch nhiều bảng</td><td>Dữ liệu phi cấu trúc, xử lý Spark</td><td>Bài toán quan hệ giao dịch thông thường</td></tr>
   </table></div>
-  <p class="u">Bảng này là tóm tắt kiến thức nền; ch06 sẽ đi sâu với tiêu chí chọn theo tình huống.</p>
 
-  <h3>1.4 Ví dụ code (chưa chạy thử trên workspace của bạn)</h3>
-  <p>Đọc một shortcut Delta ở <code>Tables/</code> trong notebook, theo ví dụ của trang Learn về shortcut: <span class="v">đã đối chiếu Learn</span></p>
-<pre><code># PySpark, notebook gắn với lakehouse có shortcut tên MyShortcut
-df = spark.read.format("delta").load("Tables/MyShortcut")
-display(df)
-# hoặc qua Spark SQL
-display(spark.sql("SELECT * FROM MyLakehouse.MyShortcut LIMIT 1000"))</code></pre>
+  <h3>1.5 Ví dụ code: đọc shortcut</h3>
+  <p>Giả sử lakehouse <code>MyLakehouse</code> có shortcut tên <code>clicks</code> ở <code>Tables/</code> và notebook đã được gắn (Add lakehouse) với lakehouse đó. Bảng mẫu có 3 dòng.</p>
+<pre><code># PySpark
+df = spark.read.format("delta").load("Tables/clicks")
+df.show()</code></pre>
+<div class="out">+--------+----------+------+
+| user_id|     page |  ts  |
++--------+----------+------+
+|   u001 | /home    | 09:01|
+|   u002 | /cart    | 09:02|
+|   u001 | /checkout| 09:05|
++--------+----------+------+</div>
 <pre><code>-- T-SQL qua SQL analytics endpoint của lakehouse
-SELECT TOP (100) * FROM [MyLakehouse].[dbo].[MyShortcut];</code></pre>
+SELECT TOP (2) * FROM [MyLakehouse].[dbo].[clicks];</code></pre>
+<div class="out">user_id  page   ts
+u001     /home  09:01
+u002     /cart  09:02</div>
 
-  <h3 class="deeph">Đi sâu: quyền khi đọc qua shortcut và giới hạn cần thuộc <span class="v">đã đối chiếu Learn</span></h3>
+  <h3 class="deeph">Đi sâu: quyền khi đọc qua shortcut, giới hạn, mirroring bên trong</h3>
   <ul>
-    <li><b>Danh tính truy cập:</b> với shortcut nội bộ OneLake, OneLake dùng danh tính của người gọi; người đó phải có quyền ở vị trí đích. Ngoại lệ quan trọng: khi truy cập shortcut qua semantic model <b>Direct Lake over SQL</b>, hoặc T-SQL ở <b>delegated identity mode</b>, danh tính người gọi không được chuyển xuống đích, mà dùng danh tính của chủ item (delegate). Cách khắc phục theo Learn: dùng Direct Lake over OneLake, hoặc T-SQL ở user identity mode.</li>
-    <li><b>Shortcut ngoài OneLake (ADLS, S3...)</b> ủy quyền qua <b>cloud connection</b>; chỉ người có quyền trên connection mới bind được.</li>
-    <li><b>Giới hạn (trang Learn 08/11/2026):</b> mỗi item tối đa 100.000 shortcut; tối đa 100 kết nối nguồn duy nhất; một đường dẫn OneLake tối đa 10 shortcut; tối đa 5 shortcut lồng nhau (shortcut trỏ tới shortcut); tên và đường dẫn không chứa "%" hoặc "+". Các số này có thể đổi, hãy mở lại trang trước khi dựa vào chúng.</li>
-    <li><b>Shortcut trong KQL database</b> được coi như external table, truy vấn bằng hàm <code>external_table('Ten')</code>.</li>
-    <li><b>Mirroring tạo ra gì:</b> một tiến trình nhân bản dữ liệu và metadata vào OneLake (đổi sang Parquet/Delta) cùng một SQL analytics endpoint. Dữ liệu mirrored dùng được cho Spark, notebook, Power BI (kể cả Direct Lake) và truy vấn chéo cơ sở dữ liệu bằng tên ba phần. Mirroring tự chạy vacuum; thời gian giữ mặc định là 1 ngày với mirrored database tạo từ portal sau giữa tháng 6/2025 (7 ngày với bản cũ), chỉnh được trong Settings.</li>
-    <li><b>Cần capacity đang chạy:</b> capacity bị tạm dừng hoặc xóa thì mirroring không nhân bản dữ liệu.</li>
-    <li><b>Ba loại mirroring:</b> database mirroring (nhân bản cả CSDL/bảng), metadata mirroring (chỉ metadata, dữ liệu ở lại nguồn, dùng shortcut), open mirroring (ứng dụng của bạn ghi change data vào landing zone theo đặc tả mở). Một số nguồn vẫn ở trạng thái preview (ví dụ MySQL, Dremio, SharePoint List theo trang tại thời điểm đối chiếu).</li>
+    <li><b>Danh tính truy cập:</b> với shortcut nội bộ OneLake, OneLake dùng danh tính người gọi; người đó phải có quyền ở đích. Ngoại lệ: semantic model <b>Direct Lake over SQL</b>, hoặc T-SQL ở <b>delegated identity mode</b>, dùng danh tính chủ item chứ không phải người gọi. Cách khắc phục theo Learn: Direct Lake over OneLake, hoặc T-SQL ở user identity mode (xem ch03).</li>
+    <li><b>Shortcut ngoài OneLake</b> ủy quyền qua <b>cloud connection</b>; chỉ người có quyền trên connection mới bind được.</li>
+    <li><b>Giới hạn:</b> mỗi item tối đa 100.000 shortcut; 100 kết nối nguồn duy nhất; một đường dẫn tối đa 10 shortcut; tối đa 5 shortcut lồng nhau; tên và đường dẫn không chứa "%" hoặc "+". Mở lại trang Learn trước khi dựa vào, số có thể đổi.</li>
+    <li><b>Shortcut trong KQL database</b> là external table, truy vấn bằng <code>external_table('Ten')</code>.</li>
+    <li><b>Mirroring tạo ra gì:</b> tiến trình nhân bản dữ liệu và metadata vào OneLake (đổi sang Parquet/Delta) cùng một SQL analytics endpoint; dùng được cho Spark, Power BI (kể cả Direct Lake) và truy vấn chéo CSDL bằng tên ba phần. Mirroring tự chạy vacuum; thời gian giữ mặc định 1 ngày với mirrored database tạo từ portal sau giữa tháng 6/2025 (7 ngày với bản cũ).</li>
+    <li><b>Cần capacity đang chạy:</b> capacity tạm dừng hoặc bị xóa thì mirroring không nhân bản.</li>
+    <li><b>Ba loại mirroring:</b> database mirroring, metadata mirroring, open mirroring (ứng dụng của bạn ghi change data vào landing zone theo đặc tả mở). Một số nguồn còn preview (ví dụ MySQL, Dremio, SharePoint List tại thời điểm đối chiếu).</li>
   </ul>
-  <p><b>Tự kiểm tra:</b> vì sao nên dùng mirroring thay vì pipeline copy theo lịch khi nguồn là Azure SQL Database và yêu cầu gần thời gian thực? Khi nào ngược lại?</p>
+  <p><b>Tự kiểm tra:</b> vì sao Contoso dùng mirroring chứ không dùng pipeline copy mỗi 15 phút cho Azure SQL? Khi nào ngược lại (gợi ý: cần làm sạch, nguồn không hỗ trợ)?</p>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com): Workspace administration settings (02/10/2026), OneLake shortcuts (08/11/2026), Mirroring overview (02/12/2026), Data security overview (29/09/2026). Phần chưa đối chiếu: domain settings, data workflow settings, phép ví von đời thường (chỉ để dễ nhớ). Số liệu Contoso là số minh họa; mã mẫu chưa chạy thử.</p>
 </section>

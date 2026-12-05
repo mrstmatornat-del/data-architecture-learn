@@ -3,148 +3,220 @@
   <h2 class="t">11. Tối ưu lakehouse và Spark</h2>
   <div class="map"><b>Bám đề cương:</b>
     <ul><li>Optimize a lakehouse table</li>
-    <li>Optimize a pipeline</li>
+    <li>Optimize a pipeline (xem mục E ở chương 12)</li>
     <li>Optimize Spark performance</li></ul></div>
 
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail, bảng sales chậm dần</strong><p>Bảng <code>dbo.sales</code> của Contoso nhận dữ liệu từ Eventstream vài giây một lần suốt một tuần. Truy vấn tổng hợp doanh thu mới đầu mất vài giây, giờ mất gần một phút, dù Spark pool không đổi. Đề xuất "tăng pool" được đưa ra. Bạn cần xác định gốc rễ (bố cục file), chọn đúng công cụ trong năm công cụ bên dưới, và không xóa nhầm dữ liệu cần cho time travel.</p></div>
+
+  <div class="box"><strong class="k">Chỉ cần nhớ 8 điều</strong><ol>
+    <li>Bảng Lakehouse = file Parquet + nhật ký Delta. Ghi nhỏ nhiều lần sinh nhiều file nhỏ; đó là gốc của đọc chậm.</li>
+    <li>OPTIMIZE gộp file nhỏ (nhanh đọc). VACUUM xóa file cũ (tiết kiệm chỗ, không nhanh hơn).</li>
+    <li>V-Order: Spark mặc định tắt, Warehouse mặc định bật; hợp bảng đọc nhiều (gold, Direct Lake).</li>
+    <li>Partition để cô lập ghi đồng thời; liquid clustering để tăng tốc đọc.</li>
+    <li>Ngăn file nhỏ từ lúc ghi: auto compaction, optimize write.</li>
+    <li>VACUUM giữ 7 ngày: bảng mới tạo gần như không xóa gì.</li>
+    <li>Vài task chậm hơn hẳn là skew; tránh <code>collect()</code>, <code>toPandas()</code>.</li>
+    <li>Tính năng phụ thuộc runtime: đọc kỹ đề có nêu runtime không.</li>
+  </ol></div>
+  <div class="box"><strong class="k">10 con số có thể thi (đã đối chiếu Learn; số khác để tra)</strong>
+    <div class="tw"><table>
+      <tr><th>Số</th><th>Ý nghĩa</th></tr>
+      <tr><td>7 ngày (168 giờ)</td><td>Retention mặc định của VACUUM</td></tr>
+      <tr><td>khoảng 15%</td><td>V-Order làm ghi chậm hơn trung bình</td></tr>
+      <tr><td>1 GB</td><td>minFileSize và maxFileSize mặc định của OPTIMIZE</td></tr>
+      <tr><td>128 MB tới 1 GB</td><td>Adaptive target file size: 128 MB cho bảng dưới 10 GB, tăng dần tới 1 GB</td></tr>
+      <tr><td>5%</td><td>OPTIMIZE dọn deletion vector của file khi hơn 5% bản ghi bị đánh dấu xóa</td></tr>
+      <tr><td>1 đến 4 cột</td><td>Số cột của <code>CLUSTER BY</code> (liquid clustering)</td></tr>
+      <tr><td>khoảng 1 GB</td><td>Dữ liệu tối thiểu mỗi partition nên có</td></tr>
+      <tr><td>1 đến 16 triệu dòng</td><td>Row group thường tốt nhất cho Direct Lake</td></tr>
+      <tr><td>5.000 file, F64</td><td>Guardrail file Parquet và row group mỗi bảng ở F64</td></tr>
+      <tr><td>1.000, F2 đến F32</td><td>Guardrail tương ứng ở F2 đến F32</td></tr>
+    </table></div></div>
+
   <h3>Vấn đề cốt lõi: bảng Delta bị "phân mảnh"</h3>
-  <p>Bảng Lakehouse là các file Parquet cộng một nhật ký Delta. Mỗi lần ghi nhỏ tạo thêm file; UPDATE, DELETE, MERGE thay file cũ bằng file mới và để lại file cũ. Sau một thời gian bảng có <b>nhiều file nhỏ</b> (small files) và <b>file mồ côi</b>. Đọc chậm vì phải mở quá nhiều file; lưu trữ tốn vì file cũ chưa dọn. Năm công cụ xử lý, mỗi cái trị một bệnh khác nhau:</p>
-  <div class="tw"><table>
-    <tr><th>Công cụ</th><th>Làm gì</th><th>Trị bệnh nào</th></tr>
-    <tr><td><b>OPTIMIZE</b></td><td>Gộp file nhỏ thành file lớn (compaction)</td><td>Quá nhiều file nhỏ, đọc chậm</td></tr>
-    <tr><td><b>V-Order</b></td><td>Sắp xếp, mã hóa, nén lại bên trong file Parquet khi ghi</td><td>Đọc nhiều lần (BI, Direct Lake) cần nhanh và nén tốt</td></tr>
-    <tr><td><b>VACUUM</b></td><td>Xóa vĩnh viễn file không còn được log tham chiếu và quá hạn retention</td><td>Tốn dung lượng; <b>không</b> làm truy vấn nhanh hơn</td></tr>
-    <tr><td><b>Partition, liquid clustering, Z-Order</b></td><td>Sắp xếp dữ liệu giữa các file để bỏ qua file không cần đọc (file skipping)</td><td>Truy vấn lọc chọn lọc vẫn quét quá nhiều</td></tr>
-    <tr><td><b>Auto compaction, optimize write</b></td><td>Ngăn file nhỏ xuất hiện ngay lúc ghi</td><td>Streaming, ghi nhỏ liên tục</td></tr>
-  </table></div>
-  <div class="box"><strong class="k">Trạng thái tính năng (đối chiếu 06/12/2026)</strong><p>Một số tính năng gắn với <b>Fabric Spark runtime 2.0</b> (adaptive target file size bật mặc định, OPTIMIZE FULL, VACUUM LITE, incremental liquid clustering). Với runtime 1.3, nhiều tính năng chỉ là tùy chọn và liquid clustering có nguy cơ ghi lại toàn bộ dữ liệu mỗi lần OPTIMIZE. Runtime 1.3 đang ở giai đoạn thông báo hết hỗ trợ. Hãy ghi rõ runtime khi trả lời tình huống.</p></div>
-
-  <h3>V-Order: nhanh khi đọc, đổi lại ghi chậm hơn</h3>
+  <p>Mỗi lần ghi nhỏ tạo thêm file Parquet; UPDATE, DELETE, MERGE thay file cũ bằng file mới nhưng để file cũ lại trên đĩa. Nhật ký Delta (<code>_delta_log</code>) ghi từng phiên bản: file nào được thêm, file nào bị bỏ. Hình dưới là bảng sales của Contoso trước và sau OPTIMIZE.</p>
+  <figure><svg viewBox="0 0 640 238" role="img" aria-labelledby="f11a-t f11a-d">
+<title id="f11a-t">File Parquet và Delta log trước và sau OPTIMIZE</title>
+<desc id="f11a-d">Trước: nhiều file nhỏ được log tham chiếu. Sau: một file lớn được tham chiếu, file nhỏ cũ vẫn còn trên đĩa cho tới khi VACUUM</desc>
+<text class="b" x="5" y="18">Trước OPTIMIZE (số minh họa)</text>
+<rect class="wn" x="5" y="26" width="26" height="26" rx="3"/><rect class="wn" x="37" y="26" width="26" height="26" rx="3"/><rect class="wn" x="69" y="26" width="26" height="26" rx="3"/><rect class="wn" x="101" y="26" width="26" height="26" rx="3"/><rect class="wn" x="133" y="26" width="26" height="26" rx="3"/><rect class="wn" x="165" y="26" width="26" height="26" rx="3"/><text class="s" x="206" y="44">... 4.800 file, mỗi file khoảng 2 MB</text>
+<rect class="bx" x="400" y="26" width="235" height="26" rx="4"/><text class="s" x="517" y="44" text-anchor="middle">_delta_log: v0 ... v4799, thêm file</text>
+<text class="b" x="5" y="92">Sau OPTIMIZE (số minh họa)</text>
+<rect class="gd" x="5" y="100" width="150" height="30" rx="4"/><text class="s" x="80" y="120" text-anchor="middle">12 file, khoảng 800 MB</text>
+<rect class="bx" x="170" y="100" width="150" height="30" rx="4" stroke-dasharray="4 3"/><text class="s" x="245" y="120" text-anchor="middle">4.800 file cũ vẫn ở đó</text>
+<rect class="ac" x="400" y="100" width="235" height="30" rx="4"/><text class="s" x="517" y="120" text-anchor="middle">v4800: thêm 12, bỏ 4.800 file</text>
+<path class="ln" d="M155 115H400" stroke-dasharray="3 3"/>
+<rect class="bx" x="5" y="148" width="630" height="84" rx="8"/>
+<text class="s" x="16" y="170">Đọc chỉ mở file mà log tham chiếu: từ 4.800 lần mở file xuống 12, nên nhanh hơn.</text>
+<text class="s" x="16" y="190">File nhỏ cũ chưa bị xóa: chúng giữ time travel (quay về phiên bản cũ) và chiếm dung lượng.</text>
+<text class="s" x="16" y="210">Chỉ VACUUM mới xóa vật lý chúng, và chỉ khi đã quá retention (mặc định 7 ngày).</text>
+</svg><figcaption>OPTIMIZE đổi bố cục file và ghi thêm một phiên bản log; không xóa file cũ. Số file, dung lượng là số minh họa.</figcaption></figure>
+  <p>Ví dụ đo trước và sau (số minh họa, chưa chạy thử):</p>
+  <pre><code>-- Spark SQL, trong notebook
+DESCRIBE DETAIL dbo.sales;   -- xem numFiles, sizeInBytes
+OPTIMIZE dbo.sales;          -- gộp file nhỏ
+DESCRIBE DETAIL dbo.sales;</code></pre>
+  <div class="out">                 numFiles   sizeInBytes   truy vấn doanh thu
+trước OPTIMIZE   4800       9.6 GB        khoảng 55 giây
+sau OPTIMIZE     12         9.2 GB        khoảng 6 giây
+(số minh họa, kích thước giảm nhẹ do nén tốt hơn)</div>
+  <p>Năm công cụ, mỗi cái trị một bệnh:</p>
   <ul>
-    <li>Là tối ưu <b>lúc ghi</b> file Parquet; file vẫn là Parquet chuẩn, đọc được bởi mọi engine. Đọc nhanh hơn đáng kể tùy khối lượng; ghi chậm hơn trung bình khoảng 15%; nén tốt hơn (Learn nêu tới 50% trên trang bảo trì). <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Spark: mặc định tắt</b> ở workspace mới (<code>spark.sql.parquet.vorder.default = false</code>), vì workspace mới dùng hồ sơ <code>writeHeavy</code> ưu tiên ghi. <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Warehouse: mặc định bật</b>; tắt được ở cấp warehouse nhưng <b>không bật lại được</b> (<code>ALTER DATABASE CURRENT SET VORDER = OFF;</code>). <span class="v">đã đối chiếu Learn</span></li>
-  </ul>
-  <div class="tw"><table>
-    <tr><th>Cấp điều khiển</th><th>Cách đặt</th><th>Ghi chú</th></tr>
-    <tr><td>Session</td><td><code>spark.conf.set('spark.sql.parquet.vorder.default','true')</code></td><td>Khi bật, mọi ghi Parquet trong session dùng V-Order, kể cả khi option ghi đặt false</td></tr>
-    <tr><td>Bảng</td><td><code>ALTER TABLE t SET TBLPROPERTIES("delta.parquet.vorder.enabled"="true")</code></td><td>Chỉ ảnh hưởng các lần ghi sau; file cũ giữ nguyên thứ tự</td></tr>
-    <tr><td>Lệnh ghi</td><td><code>.option("parquet.vorder.enabled","true")</code> (DataFrame writer)</td><td>Dùng khi cần kiểm soát từng thao tác</td></tr>
-    <tr><td>Áp lại lên file cũ</td><td><code>OPTIMIZE t VORDER</code></td><td>Ép V-Order cho các file được gộp, bất kể cấu hình</td></tr>
-    <tr><td>Hồ sơ tài nguyên</td><td><code>spark.fabric.resourceProfile</code> = <code>readHeavyForSpark</code>, <code>readHeavyForPBI</code>, <code>writeHeavy</code>, <code>custom</code></td><td>readHeavyForPBI bật V-Order và optimize write; writeHeavy tắt V-Order</td></tr>
-  </table></div>
-  <p>Trong runtime 1.3 trở lên, tùy chọn cũ <code>spark.sql.parquet.vorder.enable</code> đã bị loại bỏ; nếu migrate từ bản cũ hãy xóa khỏi code. <span class="v">đã đối chiếu Learn</span></p>
-  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề: "bảng gold phục vụ Power BI Direct Lake, đọc rất nhiều, ghi mỗi đêm một lần" thì chọn bật V-Order (hoặc <code>readHeavyForPBI</code>). Đề: "lớp bronze nạp liên tục khối lượng lớn, ít người đọc" thì giữ V-Order tắt (<code>writeHeavy</code>). Đừng bật V-Order chỉ vì tên nghe "tối ưu". Learn cũng khuyên không bật V-Order chỉ để tăng tốc SQL analytics endpoint hay Spark.</p></div>
-
-  <h3>OPTIMIZE: gộp file nhỏ</h3>
-  <pre><code>-- Spark SQL (chạy trong notebook; chưa chạy thử trên dữ liệu của bạn)
-OPTIMIZE dbo.sales;                          -- gộp file nhỏ
-OPTIMIZE dbo.sales VORDER;                   -- gộp và ép V-Order
-OPTIMIZE dbo.sales ZORDER BY (customer_id);  -- gộp và gom dữ liệu theo cột (bảng không dùng liquid clustering)</code></pre>
-  <ul>
-    <li>Kích thước mục tiêu mặc định của OPTIMIZE: <code>minFileSize</code> và <code>maxFileSize</code> đều 1 GB (cấu hình <code>spark.databricks.delta.optimize.minFileSize</code>, <code>...maxFileSize</code>). <span class="v">đã đối chiếu Learn</span></li>
-    <li>Kết quả OPTIMIZE ghi vào lịch sử Delta; xem bằng <code>DESCRIBE HISTORY</code> (các số <code>numFilesAdded</code>, <code>numFilesRemoved</code>...). Kiểm tra trước và sau bằng <code>DESCRIBE DETAIL</code> (số file, tổng dung lượng).</li>
-    <li><b>Z-Order</b> hợp khi truy vấn hay lọc cùng lúc nhiều cột chọn lọc; không kết hợp được với liquid clustering trên cùng bảng.</li>
-    <li><b>Fast optimize</b> (<code>spark.microsoft.delta.optimize.fast.enabled</code>) bỏ qua nhóm file nhỏ không đáng gộp, giảm ghi lặp (write amplification). <b>File-level compaction targets</b> (<code>spark.microsoft.delta.optimize.fileLevelTarget.enabled</code>) tránh gộp lại file đã đạt kích thước; bật mặc định từ runtime 2.0. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Chạy thủ công: menu <b>Maintenance</b> của bảng trong Lakehouse explorer (OPTIMIZE, tùy chọn V-Order, VACUUM). Chạy định kỳ: notebook, pipeline (activity <b>Lakehouse Maintenance</b>, preview), hoặc REST API. Chỉ áp dụng cho bảng Delta. <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>OPTIMIZE</b>: gộp file nhỏ (compaction). Trị đọc chậm do quá nhiều file.</li>
+    <li><b>V-Order</b>: sắp xếp và nén lại bên trong file Parquet khi ghi. Trị nhu cầu đọc nhiều (BI, Direct Lake).</li>
+    <li><b>VACUUM</b>: xóa vĩnh viễn file không còn được log tham chiếu và quá retention. Chỉ trị tốn dung lượng, <b>không</b> làm truy vấn nhanh hơn.</li>
+    <li><b>Partition, liquid clustering, Z-Order</b>: sắp dữ liệu giữa các file để bỏ qua file không cần đọc (file skipping).</li>
+    <li><b>Auto compaction, optimize write</b>: ngăn file nhỏ ngay lúc ghi.</li>
   </ul>
 
-  <h3>Ngăn file nhỏ ngay từ lúc ghi</h3>
+  <h3>Phụ thuộc runtime: mặc định theo phiên bản</h3>
+  <p><b>Runtime</b> là phiên bản môi trường Spark (Fabric Spark runtime) bạn chọn cho workspace hoặc environment; nhiều mặc định phụ thuộc vào nó. Đọc bảng theo hàng: tính năng, và nó bật sẵn hay phải tự bật ở từng runtime. Ví dụ: đề nói "runtime 1.3, muốn file mục tiêu tự thích ứng" thì phải bật tay.</p>
   <div class="tw"><table>
-    <tr><th>Cơ chế</th><th>Cách hoạt động</th><th>Khi dùng</th><th>Đánh đổi</th></tr>
-    <tr><td><b>Auto compaction</b></td><td>Sau mỗi lần ghi, kiểm tra partition; nếu quá nhiều file nhỏ thì chạy OPTIMIZE đồng bộ. Bật: <code>spark.databricks.delta.autoCompact.enabled</code> hoặc thuộc tính bảng <code>delta.autoOptimize.autoCompact</code></td><td>Streaming, ghi vi lô; Microsoft khuyến nghị là chiến lược mặc định cho phần lớn tải nạp</td><td>Chạy đồng bộ nên có thể làm lệnh ghi lâu thêm; khi yêu cầu độ trễ ghi chặt thì lên lịch OPTIMIZE riêng</td></tr>
-    <tr><td><b>Optimize write</b></td><td>Gom dữ liệu trong bộ nhớ thành bin đúng cỡ trước khi ghi (cần shuffle)</td><td>Bảng partition, ghi nhỏ thường xuyên, MERGE/UPDATE/DELETE chạm nhiều file</td><td>Shuffle thêm thời gian ở vài đường ghi; dùng có chọn lọc. Đặt theo bảng: <code>delta.autoOptimize.optimizeWrite</code></td></tr>
-    <tr><td><b>Adaptive target file size</b></td><td>Tự chọn cỡ file mục tiêu theo cỡ bảng (128 MB cho bảng dưới 10 GB, tăng dần tới 1 GB)</td><td>Bật mặc định từ runtime 2.0; runtime 1.3 nên bật thủ công (<code>spark.microsoft.delta.targetFileSize.adaptive.enabled</code>)</td><td><code>delta.targetFileSize</code> do người dùng đặt sẽ ghi đè</td></tr>
+    <tr><th>Tính năng</th><th>Runtime 1.3</th><th>Runtime 2.0</th></tr>
+    <tr><td>Adaptive target file size</td><td>Bật thủ công (<code>spark.microsoft.delta.targetFileSize.adaptive.enabled</code>)</td><td>Bật mặc định</td></tr>
+    <tr><td>Liquid clustering</td><td>Có nguy cơ ghi lại toàn bộ Z-Cube mỗi lần OPTIMIZE</td><td>Hướng khuyến nghị; clustering tăng dần (incremental)</td></tr>
+    <tr><td>Deletion vectors</td><td>Tùy chọn</td><td>Bật mặc định</td></tr>
+    <tr><td>OPTIMIZE FULL, VACUUM LITE</td><td>Không có trong tài liệu đã đối chiếu</td><td>Có (VACUUM LITE chỉ đọc log nên nhanh hơn)</td></tr>
+    <tr><td>File-level compaction targets</td><td>Tùy chọn</td><td>Bật mặc định</td></tr>
+    <tr><td>V-Order ghi bằng Spark</td><td colspan="2">Mặc định tắt ở workspace mới (<code>spark.sql.parquet.vorder.default = false</code>, hồ sơ <code>writeHeavy</code>). Warehouse thì mặc định bật.</td></tr>
   </table></div>
-  <p>Tất cả mục trên: <span class="v">đã đối chiếu Learn</span>. Hướng dẫn tổng hợp của Learn: bảng Spark ghi dùng auto compaction làm mặc định; bảng đã tích tụ file nhỏ thì chạy OPTIMIZE một lần rồi bật auto compaction.</p>
-  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Eventstream đổ sự kiện vào bảng Lakehouse mỗi vài giây; sau một tuần truy vấn chậm hẳn. <code>DESCRIBE DETAIL</code> cho thấy hàng chục nghìn file nhỏ. Cách xử lý: chạy OPTIMIZE một lần cho phần tồn đọng, bật auto compaction và optimize write cho bảng, lên lịch VACUUM riêng. Không "tăng Spark pool" vì gốc là bố cục file.</p></div>
-  <pre><code># PySpark: ước tính kích thước file trung bình (rút gọn từ ví dụ Learn; chưa chạy thử)
-d = spark.sql("DESCRIBE DETAIL dbo.sales").first()
-n = d["numFiles"]
-avg_mb = d["sizeInBytes"] / n / (1024**2) if n else 0
-print(f"files={n}, avg file size={avg_mb:.1f} MB")</code></pre>
-  <p>Trung bình có thể che lấp lệch giữa partition hoặc giữa file mới và file đã gộp; chỉ là chỉ báo ban đầu.</p>
+  <p>Runtime 1.3 đang ở giai đoạn thông báo hết hỗ trợ. <b>Nếu đề không nêu runtime</b>, đừng giả định: chọn đáp án đúng theo yêu cầu đã nêu và đúng ở mọi runtime (ví dụ OPTIMIZE rồi bật auto compaction, VACUUM sau OPTIMIZE); chỉ chọn tính năng riêng của 2.0 khi đề nêu 2.0 hoặc đáp án khác đều sai rõ ràng. (Đây là cách làm bài, không phải khẳng định của Learn.)</p>
 
-  <h3>VACUUM: dọn file cũ, không phải tăng tốc</h3>
+  <h3>Partition hay liquid clustering: chọn thế nào</h3>
+  <p><b>Quy tắc nhớ: partition để cô lập ghi đồng thời, liquid clustering để tăng tốc đọc.</b> Learn khuyên tránh partition làm mặc định.</p>
   <ul>
-    <li>Xóa file <b>không còn được log tham chiếu</b> và <b>cũ hơn retention</b>. Mặc định <b>7 ngày (168 giờ)</b>. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Sau khi VACUUM, <b>không time travel</b> về phiên bản cần các file đã xóa. Hạ retention dưới 7 ngày sẽ gặp kiểm tra an toàn (<code>spark.databricks.delta.retentionDurationCheck.enabled</code>); portal và API mặc định từ chối.</li>
-    <li>Thực hành tốt: chạy <b>sau OPTIMIZE</b>, dùng <code>DRY RUN</code> trước để xem file nào sắp xóa, lên lịch riêng. <code>VACUUM LITE</code> (runtime 2.0) nhanh hơn vì chỉ đọc log.</li>
-    <li>VACUUM là lệnh <b>Spark</b>; không chạy trong SQL analytics endpoint hay editor của warehouse. Không xóa file trong <code>_delta_log</code>.</li>
+    <li><b>Partition</b> (Hive-style: mỗi giá trị cột thành một thư mục): chọn khi nhiều writer cùng ghi vào vùng rời nhau (ví dụ mỗi pipeline một khu vực), cột có số giá trị thấp đến vừa (hàng chục đến hàng trăm), mỗi partition khoảng 1 GB trở lên. Tránh cột nhiều giá trị (như <code>user_id</code>), bảng nhỏ; không đổi cột partition được nếu không ghi lại bảng. Ví dụ: bảng 5 TB lọc theo ngày thì partition theo năm-tháng (cột phái sinh), không theo <code>order_id</code> hay timestamp đến giây vì sinh vô số partition nhỏ (khớp bài luyện tập chương 11).</li>
+    <li><b>Liquid clustering</b>: chọn khi mục tiêu là đọc nhanh với truy vấn lọc theo vài cột cố định, bảng mới, runtime 2.0. <code>CLUSTER BY</code> 1 đến 4 cột hay xuất hiện trong WHERE, đổi cột được bằng <code>ALTER TABLE ... CLUSTER BY</code>. Dữ liệu chỉ được cluster khi chạy OPTIMIZE. Bảng đã partition thì không dùng được liquid clustering.</li>
+    <li><b>Z-Order</b>: <code>OPTIMIZE ... ZORDER BY (cột)</code> gom dữ liệu theo cột lọc thường dùng để bỏ qua nhiều file hơn. Hợp bảng đã partition hoặc đã dùng sẵn, truy vấn lọc theo các cột đó; không dùng chung với liquid clustering trên cùng bảng. Vì vậy, với bảng đã compact, lọc bằng equality theo hai cột và đề chỉ đưa các lựa chọn cũ, ZORDER là đáp án (khớp bài luyện tập chương 11).</li>
   </ul>
-  <pre><code>VACUUM dbo.sales DRY RUN;               -- xem trước, chưa xóa gì
-VACUUM dbo.sales RETAIN 168 HOURS;      -- mặc định 7 ngày, ghi rõ cho dễ hiểu</code></pre>
-  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Truy vấn chậm vì nhiều file nhỏ, nên chạy VACUUM" là sai: VACUUM dọn dung lượng, còn gộp file là việc của OPTIMIZE. Ngược lại "cần giảm chi phí lưu trữ sau nhiều lần MERGE" thì VACUUM mới đúng.</p></div>
-
-  <h3>Partition, liquid clustering, Z-Order: sắp dữ liệu để bỏ qua file</h3>
-  <div class="tw"><table>
-    <tr><th>Cách</th><th>Hợp khi</th><th>Tránh khi</th></tr>
-    <tr><td><b>Partition</b> (Hive-style)</td><td>Cần cô lập nhiều writer đồng thời ghi vào vùng rời nhau (ví dụ mỗi pipeline một khu vực); cột có số giá trị thấp đến vừa (hàng chục đến hàng trăm); mỗi partition ít nhất khoảng 1 GB</td><td>Cột có nhiều giá trị (user_id); partition theo ngày cho bảng nhỏ; không đổi được cột partition nếu không ghi lại bảng. Đã partition thì không dùng được liquid clustering</td></tr>
-    <tr><td><b>Liquid clustering</b></td><td>Hướng được khuyến nghị cho đọc nhanh từ runtime 2.0: <code>CLUSTER BY</code> 1 đến 4 cột hay xuất hiện trong WHERE; đổi cột được bằng <code>ALTER TABLE ... CLUSTER BY</code></td><td>Runtime 1.3 (ghi lại toàn bộ Z-Cube mỗi lần OPTIMIZE). Dữ liệu chỉ được cluster khi chạy OPTIMIZE, không phải lúc ghi thường</td></tr>
-    <tr><td><b>Z-Order</b></td><td>Bảng đã partition sẵn, truy vấn lọc theo cùng các cột trong partition</td><td>Cần bảng mới: ưu tiên liquid clustering; Z-Order không tương thích với liquid clustering</td></tr>
-  </table></div>
-  <p>Tất cả: <span class="v">đã đối chiếu Learn</span> (partitioning, liquid clustering, table-compaction). Quy tắc nhớ: partition để cô lập ghi đồng thời, liquid clustering để tăng tốc đọc. Learn khuyên tránh partition làm mặc định.</p>
   <pre><code>-- Spark SQL, runtime 2.0 (chưa chạy thử)
 CREATE TABLE dbo.sales (order_id BIGINT, order_date DATE, region STRING, amount DECIMAL(10,2))
 CLUSTER BY (order_date, region);
 OPTIMIZE dbo.sales;   -- clustering được áp dụng khi OPTIMIZE</code></pre>
 
+  <h3>V-Order: nhanh khi đọc, đổi lại ghi chậm hơn</h3>
+  <figure><svg viewBox="0 0 640 190" role="img" aria-labelledby="f11b-t f11b-d">
+<title id="f11b-t">V-Order</title>
+<desc id="f11b-d">So sánh file Parquet thường và Parquet V-Order: V-Order sắp xếp và mã hóa nên nén tốt, đọc nhanh, nhưng ghi chậm hơn</desc>
+<rect class="bx" x="5" y="8" width="305" height="130" rx="8"/><text class="b" x="157" y="30" text-anchor="middle">Parquet thường</text>
+<text class="s" x="157" y="56" text-anchor="middle">giá trị cột xếp theo thứ tự ghi</text><text class="s" x="157" y="76" text-anchor="middle">VN, US, VN, FR, US, VN, FR...</text><text class="s" x="157" y="104" text-anchor="middle">ghi nhanh, nén vừa, đọc vừa</text>
+<rect class="ac" x="330" y="8" width="305" height="130" rx="8"/><text class="b" x="482" y="30" text-anchor="middle">Parquet có V-Order</text>
+<text class="s" x="482" y="56" text-anchor="middle">sắp xếp, nhóm, mã hóa lại khi ghi</text><text class="s" x="482" y="76" text-anchor="middle">FR, FR, US, US, VN, VN, VN...</text><text class="s" x="482" y="104" text-anchor="middle">nén tốt, đọc nhanh hơn, ghi chậm</text><text class="s" x="482" y="124" text-anchor="middle">hơn khoảng 15%</text>
+<rect class="bx" x="5" y="148" width="630" height="36" rx="8"/><text class="s" x="320" y="170" text-anchor="middle">Vẫn là Parquet chuẩn: Spark, SQL, Power BI đều đọc được. Spark mặc định tắt; Warehouse mặc định bật.</text>
+</svg><figcaption>V-Order là tối ưu lúc ghi, không phải một định dạng mới. Các giá trị trong hình chỉ để minh họa ý tưởng sắp xếp.</figcaption></figure>
+  <ul>
+    <li>Đọc nhanh hơn tùy khối lượng, nén tốt hơn (Learn nêu tới 50% trên trang bảo trì), ghi chậm hơn trung bình khoảng 15%.</li>
+    <li>Warehouse: tắt được ở cấp warehouse nhưng <b>không bật lại được</b> (<code>ALTER DATABASE CURRENT SET VORDER = OFF;</code>).</li>
+    <li>Ví dụ chọn: bảng gold phục vụ Direct Lake, đọc nhiều, ghi mỗi đêm một lần thì bật V-Order (hoặc <code>readHeavyForPBI</code>). Lớp bronze nạp liên tục, ít người đọc thì giữ tắt (<code>writeHeavy</code>).</li>
+  </ul>
+  <p>Các cấp điều khiển, từ rộng tới hẹp (bảng tra):</p>
+  <div class="tw"><table>
+    <tr><th>Cấp</th><th>Cách đặt</th></tr>
+    <tr><td>Session</td><td><code>spark.conf.set('spark.sql.parquet.vorder.default','true')</code>; mọi ghi Parquet trong session dùng V-Order</td></tr>
+    <tr><td>Bảng</td><td><code>ALTER TABLE t SET TBLPROPERTIES("delta.parquet.vorder.enabled"="true")</code>; chỉ ảnh hưởng lần ghi sau</td></tr>
+    <tr><td>Lệnh ghi</td><td><code>.option("parquet.vorder.enabled","true")</code></td></tr>
+    <tr><td>File cũ</td><td><code>OPTIMIZE t VORDER</code> ép V-Order cho các file được gộp</td></tr>
+    <tr><td>Hồ sơ</td><td><code>spark.fabric.resourceProfile</code> = <code>readHeavyForSpark</code>, <code>readHeavyForPBI</code>, <code>writeHeavy</code>, <code>custom</code></td></tr>
+  </table></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đừng bật V-Order chỉ vì tên nghe "tối ưu". Learn khuyên không bật chỉ để tăng tốc SQL analytics endpoint hay Spark. Tùy chọn cũ <code>spark.sql.parquet.vorder.enable</code> đã bị loại từ runtime 1.3.</p></div>
+
+  <h3>OPTIMIZE và ngăn file nhỏ từ lúc ghi</h3>
+  <pre><code>OPTIMIZE dbo.sales;                          -- gộp file nhỏ
+OPTIMIZE dbo.sales VORDER;                   -- gộp và ép V-Order
+OPTIMIZE dbo.sales ZORDER BY (customer_id);  -- gộp và gom theo cột</code></pre>
+  <ul>
+    <li>Kết quả ghi vào lịch sử Delta: <code>DESCRIBE HISTORY</code> cho số <code>numFilesAdded</code>, <code>numFilesRemoved</code>.</li>
+    <li><b>Fast optimize</b> (<code>spark.microsoft.delta.optimize.fast.enabled</code>) bỏ qua nhóm file nhỏ không đáng gộp, giảm ghi lặp.</li>
+    <li>Chạy tay: menu <b>Maintenance</b> của bảng trong Lakehouse explorer. Chạy định kỳ: notebook, pipeline (activity Lakehouse Maintenance, preview), hoặc REST API. Chỉ cho bảng Delta.</li>
+    <li><b>Auto compaction</b> (<code>spark.databricks.delta.autoCompact.enabled</code>): sau mỗi lần ghi, nếu partition có quá nhiều file nhỏ thì chạy OPTIMIZE đồng bộ. Hợp streaming và vi lô; đánh đổi là lệnh ghi có thể lâu thêm.</li>
+    <li><b>Optimize write</b> (<code>delta.autoOptimize.optimizeWrite</code>): gom dữ liệu thành bin đúng cỡ trước khi ghi (cần shuffle, tức xáo trộn dữ liệu giữa các executor). Hợp bảng partition và MERGE chạm nhiều file; đánh đổi là tốn thời gian shuffle.</li>
+  </ul>
+  <p>Hướng dẫn của Learn: bảng Spark ghi dùng auto compaction làm mặc định; bảng đã tích tụ file nhỏ thì OPTIMIZE một lần rồi bật auto compaction. Ví dụ Contoso: chạy OPTIMIZE cho phần tồn đọng, bật auto compaction và optimize write cho bảng, lên lịch VACUUM riêng. Không "tăng Spark pool" vì gốc là bố cục file.</p>
+  <pre><code># PySpark: ước tính kích thước file trung bình (rút gọn từ ví dụ Learn)
+d = spark.sql("DESCRIBE DETAIL dbo.sales").first()
+n = d["numFiles"]
+avg_mb = d["sizeInBytes"] / n / (1024**2) if n else 0
+print(f"files={n}, avg file size={avg_mb:.1f} MB")</code></pre>
+  <div class="out">files=4800, avg file size=2.0 MB   (số minh họa)</div>
+
+  <h3>VACUUM và time travel</h3>
+  <p><b>Time travel</b> là đọc bảng ở phiên bản cũ (<code>VERSION AS OF</code>); nó cần các file cũ còn trên đĩa. VACUUM xóa file không còn được log tham chiếu và cũ hơn retention, mặc định <b>7 ngày</b>.</p>
+  <figure><svg viewBox="0 0 640 176" role="img" aria-labelledby="f11c-t f11c-d">
+<title id="f11c-t">VACUUM và time travel theo dòng thời gian</title>
+<desc id="f11c-d">Các phiên bản v1 đến v4 theo ngày; file của phiên bản quá 7 ngày bị VACUUM xóa nên không time travel về được</desc>
+<path class="ln" d="M20 70H620" marker-end="url(#ah)"/>
+<circle class="ac" cx="60" cy="70" r="9"/><text class="s" x="60" y="52" text-anchor="middle">v1 (ngày 1)</text>
+<circle class="ac" cx="200" cy="70" r="9"/><text class="s" x="200" y="52" text-anchor="middle">v2 (ngày 4)</text>
+<circle class="ac" cx="360" cy="70" r="9"/><text class="s" x="360" y="52" text-anchor="middle">v3 (ngày 9)</text>
+<circle class="gd" cx="540" cy="70" r="9"/><text class="s" x="540" y="52" text-anchor="middle">v4 (hôm nay, ngày 12)</text>
+<rect class="wn" x="20" y="90" width="270" height="34" rx="6"/><text class="s" x="155" y="112" text-anchor="middle">quá 7 ngày: VACUUM xóa file riêng của v1, v2</text>
+<rect class="gd" x="300" y="90" width="320" height="34" rx="6"/><text class="s" x="460" y="112" text-anchor="middle">trong 7 ngày: file còn, time travel về v3 được</text>
+<rect class="bx" x="5" y="136" width="630" height="34" rx="8"/><text class="s" x="320" y="158" text-anchor="middle">file chỉ bị xóa khi vừa quá hạn VÀ không còn được phiên bản hiện tại tham chiếu</text>
+</svg><figcaption>Số ngày minh họa. Sau VACUUM, quay về v1 hoặc v2 sẽ lỗi vì file đã mất.</figcaption></figure>
+  <ul>
+    <li><b>Bảng mới tạo gần như không xóa gì</b>: mọi file đều chưa quá 7 ngày, nên VACUUM chạy xong báo ít hoặc không có file bị xóa. Đó là bình thường, không phải lỗi.</li>
+    <li>Hạ retention dưới 7 ngày sẽ gặp kiểm tra an toàn (<code>spark.databricks.delta.retentionDurationCheck.enabled</code>); portal và API mặc định từ chối.</li>
+    <li>Thực hành tốt: chạy <b>sau OPTIMIZE</b> (OPTIMIZE tạo file mới, file cũ mới thành rác), dùng <code>DRY RUN</code> trước, lên lịch riêng. <code>VACUUM LITE</code> (runtime 2.0) nhanh hơn vì chỉ đọc log.</li>
+    <li>VACUUM là lệnh <b>Spark</b>; không chạy trong SQL analytics endpoint hay editor của warehouse. Không xóa file trong <code>_delta_log</code>.</li>
+  </ul>
+  <pre><code>VACUUM dbo.sales DRY RUN;               -- xem trước, chưa xóa gì
+VACUUM dbo.sales RETAIN 168 HOURS;      -- mặc định 7 ngày</code></pre>
+  <div class="out">Found 4800 files and directories in a total of 1 directories that are safe to delete.
+(minh họa dạng thông điệp DRY RUN; chữ thật có thể khác)</div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Truy vấn chậm vì nhiều file nhỏ, nên chạy VACUUM" là sai: gộp file là việc của OPTIMIZE. "Giảm chi phí lưu trữ sau nhiều lần MERGE" thì VACUUM mới đúng.</p></div>
+
   <h3>Tối ưu Spark: ba nhóm</h3>
+  <p>Thuật ngữ dùng bên dưới (xem thêm chương 10): <b>driver</b> điều phối và giữ kết quả cuối, <b>executor</b> xử lý từng phần dữ liệu, <b>shuffle</b> xáo trộn dữ liệu giữa executor (tốn thời gian), <b>skew</b> là một khóa chiếm quá nhiều dòng, <b>row group</b> là khối dòng trong một file Parquet (đơn vị nén và đọc, thường hàng triệu dòng).</p>
   <h4>1. Đúng engine và đúng cấu hình</h4>
   <ul>
-    <li><b>Native execution engine</b>: động cơ vector hóa (Velox, Apache Gluten) chạy trên dữ liệu Parquet và Delta, không đổi code; <b>generally available</b>. Bật ở môi trường (tab Acceleration) hoặc trong notebook bằng <code>%%configure {"conf":{"spark.native.enabled":"true"}}</code>. Tự động fallback sang Spark JVM khi gặp tính năng chưa hỗ trợ. Không hỗ trợ Structured Streaming, XML, ANSI mode. <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Hồ sơ tài nguyên</b> (<code>spark.fabric.resourceProfile</code>), đặt ở environment hoặc lúc chạy; lúc chạy ghi đè environment. <span class="v">đã đối chiếu Learn</span></li>
-    <li><b>Starter pool</b>: khởi động nhanh nhờ tài nguyên làm ấm sẵn nhưng theo kiểu best-effort, không bảo đảm mỗi lần. Cần khởi động ổn định thì dùng custom live pool (khoảng 5 giây trong cửa sổ hoạt động bạn đặt). <span class="v">đã đối chiếu Learn</span></li>
+    <li><b>Native execution engine</b>: động cơ vector hóa (Velox, Apache Gluten) chạy trên Parquet và Delta, không đổi code; <b>generally available</b>. Bật ở environment (tab Acceleration) hoặc <code>%%configure {"conf":{"spark.native.enabled":"true"}}</code>. Tự fallback sang Spark JVM khi gặp tính năng chưa hỗ trợ; không hỗ trợ Structured Streaming, XML, ANSI mode.</li>
+    <li><b>Hồ sơ tài nguyên</b> (<code>spark.fabric.resourceProfile</code>) đặt ở environment hoặc lúc chạy; lúc chạy ghi đè environment.</li>
+    <li><b>Starter pool</b>: khởi động nhanh nhờ tài nguyên làm ấm sẵn nhưng best-effort. Cần ổn định thì dùng custom live pool.</li>
   </ul>
   <h4>2. Viết code Spark đúng cách</h4>
   <ul>
-    <li>Dùng DataFrame thay RDD; lọc cột và dòng trước join; bật <b>AQE</b> (adaptive query execution) để tự gộp partition sau shuffle và xử lý skew join.</li>
-    <li>Bảng nhỏ thì <b>broadcast join</b> để khỏi shuffle. Tránh Python UDF thường; ưu tiên hàm có sẵn, pandas UDF hoặc Scala/Java UDF.</li>
-    <li>Không suy luận schema trên JSON/XML lớn; khai báo schema tĩnh hoặc suy luận một lần từ mẫu rồi lưu lại.</li>
-    <li>Tránh <code>collect()</code>, <code>toPandas()</code> trên dữ liệu lớn. Cache có chọn lọc, đảm bảo vừa bộ nhớ.</li>
-    <li>Skew: repartition, salting khóa nóng, AQE skew join, broadcast. <span class="v">đã đối chiếu Learn</span> (Spark basics)</li>
+    <li>Dùng DataFrame thay RDD; lọc cột và dòng trước join; bật <b>AQE</b> (adaptive query execution: Spark tự gộp partition sau shuffle và xử lý skew join lúc chạy).</li>
+    <li>Bảng nhỏ thì <b>broadcast join</b> (gửi bảng nhỏ tới mọi executor để khỏi shuffle bảng lớn). Tránh Python UDF thường; ưu tiên hàm có sẵn hoặc pandas UDF.</li>
+    <li>Không suy luận schema trên JSON/XML lớn; khai báo schema tĩnh.</li>
+    <li>Tránh <code>collect()</code>, <code>toPandas()</code> trên dữ liệu lớn (dồn về driver). Cache có chọn lọc.</li>
+    <li>Skew: repartition, <b>salting</b> (thêm hậu tố ngẫu nhiên vào khóa nóng để chia nhỏ), AQE skew join, broadcast.</li>
   </ul>
-  <h4>3. Tối ưu pipeline (liên quan Spark)</h4>
-  <ul>
-    <li>Copy activity: <b>Intelligent throughput optimization</b> (Auto, Standard, Balanced, Maximum, hoặc giá trị 4 đến 256) và <b>Degree of copy parallelism</b>; ForEach chạy nhiều copy song song. Hiệu năng bị giới hạn bởi mức thấp nhất của nguồn, đích và băng thông. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Sau khi pipeline ghi vào lakehouse, lên lịch bảo trì (Lakehouse Maintenance activity) và có thể thêm activity <b>Refresh SQL analytics endpoint</b> trong cùng pipeline. Learn lưu ý Copy activity và Dataflow Gen2 không tự áp dụng mặc định của Spark runtime; cần theo dõi bố cục file và bảo trì riêng. <span class="v">đã đối chiếu Learn</span></li>
-  </ul>
+  <h4>3. Pipeline</h4>
+  <p>Tối ưu Copy activity, ForEach, lịch chạy: xem mục E ở chương 12 (một chỗ duy nhất). Riêng việc liên quan lakehouse: sau khi pipeline ghi vào lakehouse, lên lịch Lakehouse Maintenance và có thể thêm activity <b>Refresh SQL analytics endpoint</b>. Learn lưu ý Copy activity và Dataflow Gen2 không tự áp dụng mặc định của Spark runtime, nên cần theo dõi bố cục file và bảo trì riêng.</p>
 
   <h3>Khi nào chọn gì (tóm tắt)</h3>
   <div class="tw"><table>
     <tr><th>Tình huống</th><th>Chọn</th></tr>
-    <tr><td>Streaming hoặc vi lô ghi nhỏ liên tục vào Delta</td><td>Auto compaction + optimize write; VACUUM theo lịch</td></tr>
+    <tr><td>Streaming hoặc vi lô ghi nhỏ liên tục</td><td>Auto compaction + optimize write; VACUUM theo lịch</td></tr>
     <tr><td>Bảng đã có hàng nghìn file nhỏ</td><td>OPTIMIZE một lần, rồi bật auto compaction</td></tr>
-    <tr><td>Bảng gold cho Direct Lake</td><td>V-Order (hoặc readHeavyForPBI), file và row group không quá nhỏ</td></tr>
-    <tr><td>Truy vấn lọc theo vài cột cố định, bảng mới, runtime 2.0</td><td>Liquid clustering</td></tr>
-    <tr><td>Nhiều pipeline MERGE song song vào khu vực khác nhau</td><td>Partition theo khu vực, đưa cột partition vào điều kiện MERGE</td></tr>
-    <tr><td>Cần giảm chi phí lưu trữ</td><td>VACUUM (nhớ giữ retention đủ cho time travel)</td></tr>
-    <tr><td>Job Spark tốn CPU, Parquet/Delta</td><td>Native execution engine</td></tr>
+    <tr><td>Bảng gold cho Direct Lake</td><td>V-Order (hoặc readHeavyForPBI)</td></tr>
+    <tr><td>Lọc theo vài cột cố định, bảng mới, runtime 2.0</td><td>Liquid clustering</td></tr>
+    <tr><td>Nhiều pipeline MERGE song song vào khu vực khác nhau</td><td>Partition theo khu vực, cột partition trong điều kiện MERGE</td></tr>
+    <tr><td>Giảm chi phí lưu trữ</td><td>VACUUM (giữ retention đủ time travel)</td></tr>
     <tr><td>Vài task chạy lâu hơn hẳn</td><td>Xử lý skew (AQE, salting, broadcast)</td></tr>
   </table></div>
 
-  <h3 class="deeph">Đi sâu 11.1: Direct Lake cần bảng thế nào <span class="v">đã đối chiếu Learn</span></h3>
+  <h3 class="deeph">Đi sâu 11.1 (đọc ở lượt hai): Direct Lake cần bảng thế nào</h3>
   <ul>
-    <li>Direct Lake nạp cột từ Delta vào bộ nhớ (VertiPaq). Hiệu năng phụ thuộc bảng được tối ưu: tránh row group nhỏ và phân bố không đều; ưu tiên cách cập nhật kiểu <b>append</b> để giữ file Parquet cũ và hỗ trợ incremental framing.</li>
-    <li>Learn nêu Direct Lake thường tốt nhất với row group từ 1 đến 16 triệu dòng, và chỉ chỉnh khi đã phân tích; công cụ phân tích là Delta Analyzer.</li>
-    <li>Có <b>guardrail</b> theo SKU về số file Parquet, số row group, số dòng mỗi bảng (ví dụ F64: 5.000 file, 5.000 row group mỗi bảng; F2 đến F32: 1.000). Vượt guardrail: Direct Lake on OneLake bị lỗi refresh cho tới khi bảng được tối ưu; Direct Lake on SQL có thể fallback sang DirectQuery nếu bật fallback. Nên nén bảng thay vì chỉ nâng SKU.</li>
-    <li>Bảng gold nên là bảng dimensional đã sạch; tránh dùng Direct Lake trên bronze thô.</li>
+    <li>Direct Lake nạp cột từ Delta vào bộ nhớ (VertiPaq). Tránh row group nhỏ và phân bố không đều; ưu tiên cập nhật kiểu <b>append</b> để giữ file Parquet cũ và hỗ trợ incremental framing. Learn nêu row group từ 1 đến 16 triệu dòng thường tốt nhất, chỉ chỉnh khi đã phân tích (công cụ Delta Analyzer).</li>
+    <li>Có <b>guardrail</b> (giới hạn) theo SKU về số file Parquet, row group, dòng mỗi bảng (F64: 5.000 file và 5.000 row group; F2 đến F32: 1.000). Vượt: Direct Lake on OneLake lỗi refresh tới khi bảng được tối ưu; Direct Lake on SQL có thể fallback sang DirectQuery nếu bật. Nén bảng thay vì chỉ nâng SKU.</li>
+    <li>Bảng gold nên là bảng dimensional đã sạch; tránh Direct Lake trên bronze thô.</li>
   </ul>
 
-  <h3 class="deeph">Đi sâu 11.2: Deletion vectors và dọn dẹp <span class="v">đã đối chiếu Learn</span></h3>
+  <h3 class="deeph">Đi sâu 11.2 (đọc ở lượt hai): Deletion vectors</h3>
   <ul>
-    <li>Deletion vectors đánh dấu dòng bị xóa mà chưa ghi lại cả file. Từ runtime 2.0 mặc định bật; runtime 1.3 là tùy chọn.</li>
-    <li>OPTIMIZE tự dọn deletion vector của file khi hơn 5% bản ghi bị đánh dấu. Chỉ dùng <code>REORG TABLE ... APPLY (PURGE)</code> khi cần xóa vật lý bắt buộc (ví dụ yêu cầu tuân thủ).</li>
+    <li>Deletion vectors đánh dấu dòng bị xóa mà chưa ghi lại cả file. Runtime 2.0 mặc định bật; 1.3 tùy chọn.</li>
+    <li>OPTIMIZE tự dọn khi hơn 5% bản ghi của file bị đánh dấu. Chỉ dùng <code>REORG TABLE ... APPLY (PURGE)</code> khi cần xóa vật lý bắt buộc.</li>
     <li>File còn được log tham chiếu (kể cả qua deletion vector) thì VACUUM không xóa.</li>
   </ul>
 
-  <h3 class="deeph">Đi sâu 11.3: Bài đo trước và sau OPTIMIZE (lab L11, chưa chạy thử) <span class="u">kiến thức nền</span></h3>
+  <h3 class="deeph">Đi sâu 11.3 (đọc ở lượt hai): bài đo trước và sau (lab L11)</h3>
   <ol>
-    <li>Tạo bảng mẫu tự sinh (ví dụ 1 triệu dòng) bằng nhiều lần ghi nhỏ (vòng lặp append 200 lần) để tạo file nhỏ.</li>
-    <li>Ghi lại số file và dung lượng bằng <code>DESCRIBE DETAIL</code>; đo thời gian một truy vấn lọc và tổng hợp (chạy 3 lần, lấy lần sau).</li>
-    <li>Chạy <code>OPTIMIZE</code>; đo lại tương tự. Xem <code>DESCRIBE HISTORY</code> để thấy số file thêm và bớt.</li>
-    <li>Chạy <code>VACUUM ... DRY RUN</code>, đọc danh sách file; chỉ xóa thật khi chắc chắn không còn cần time travel.</li>
-    <li>Dọn: xóa bảng mẫu; dừng session Spark để không tốn capacity. Không chạy trên workspace production.</li>
+    <li>Tạo bảng mẫu 1 triệu dòng bằng vòng lặp append 200 lần để sinh file nhỏ.</li>
+    <li>Ghi số file và dung lượng bằng <code>DESCRIBE DETAIL</code>; đo một truy vấn lọc và tổng hợp (chạy 3 lần, lấy lần sau).</li>
+    <li>Chạy <code>OPTIMIZE</code>, đo lại, xem <code>DESCRIBE HISTORY</code>. Chạy <code>VACUUM ... DRY RUN</code> và đọc danh sách.</li>
+    <li>Dọn: xóa bảng mẫu, dừng session Spark. Không chạy trên workspace production.</li>
   </ol>
 
-  <p class="foot">Đối chiếu Learn ngày 06/12/2026: delta-optimization-and-v-order, table-compaction, tune-file-size, lakehouse-table-maintenance, delta-lake-vacuum, delta-lake-partitioning, liquid-clustering, table-maintenance-optimization, native-execution-engine-overview, configure-resource-profile-configurations, configure-starter-pools, spark-best-practices-basics, copy-activity-performance-and-scalability-guide, direct-lake-overview. Mã mẫu chưa chạy thử. Nhiều tính năng phụ thuộc runtime; kiểm tra phiên bản runtime của workspace. Bản nháp, người dùng tự rà soát.</p>
+  <p class="foot">Nguồn đối chiếu: Learn ngày 06/12/2026 (delta-optimization-and-v-order, table-compaction, tune-file-size, lakehouse-table-maintenance, delta-lake-vacuum, delta-lake-partitioning, liquid-clustering, native-execution-engine-overview, configure-resource-profile-configurations, configure-starter-pools, spark-best-practices-basics, direct-lake-overview); phần chưa đối chiếu: số liệu trong ví dụ và hình (minh họa), thông điệp DRY RUN mẫu, cột "không có" của runtime 1.3 với OPTIMIZE FULL, quy tắc làm bài khi đề không nêu runtime; mã mẫu chưa chạy thử. Kiểm tra runtime của workspace. Bản nháp, người dùng tự rà soát.</p>
 </section>

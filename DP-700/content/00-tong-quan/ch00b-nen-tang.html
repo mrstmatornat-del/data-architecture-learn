@@ -1,0 +1,306 @@
+<section class="ch" id="nen-tang">
+  <span class="tag">Nền tảng</span>
+  <h2 class="t">Nền tảng: PySpark, window function, KQL</h2>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail</strong>
+    <p>Contoso Retail vừa chuyển báo cáo bán hàng sang Fabric. Nhóm có ba nguồn việc: (1) dọn bảng khách hàng bị trùng, chỉ giữ bản mới nhất mỗi khách; (2) tính tổng doanh thu theo khách từ vài chục triệu dòng đơn hàng; (3) xem nhiệt độ tủ lạnh ở cửa hàng chảy về mỗi phút để báo động khi quá nóng. Bạn chỉ biết SQL và Python cơ bản. Ba việc trên cần ba công cụ khác nhau, và đề DP-700 mặc định bạn đọc được mã của cả ba. Chương này dạy phần tối thiểu để đọc và viết được chúng, bằng bảng nhỏ vài dòng để bạn tự nhẩm kết quả.</p></div>
+
+  <h3>1. Vì sao Fabric có ba ngôn ngữ</h3>
+  <p>Mỗi ngôn ngữ gắn với một loại engine (bộ máy chạy truy vấn) tối ưu cho một kiểu dữ liệu. Không có ngôn ngữ nào "tốt nhất"; câu hỏi của đề thường là chọn đúng engine cho bài toán.</p>
+  <div class="tw"><table>
+    <tr><th>Ngôn ngữ</th><th>Chạy ở đâu</th><th>Hợp với</th><th>Gặp trong đề ở</th></tr>
+    <tr><td>T-SQL</td><td>Warehouse, SQL analytics endpoint của Lakehouse</td><td>Bảng quan hệ, báo cáo, stored procedure, quyền RLS/CLS</td><td>ch03 (bảo mật), ch05-06 (nạp, MERGE), ch12 (tối ưu truy vấn)</td></tr>
+    <tr><td>PySpark (Python + Spark)</td><td>Notebook, Spark job trên Lakehouse</td><td>Dữ liệu lớn, biến đổi phức tạp, file thô (CSV, JSON, Parquet)</td><td>ch05-07, ch08 (Structured Streaming), ch11</td></tr>
+    <tr><td>KQL (Kusto Query Language)</td><td>Eventhouse (KQL database), KQL queryset</td><td>Log, telemetry, dữ liệu sự kiện theo thời gian</td><td>ch07-08 (streaming, windowing), ch09, ch12</td></tr>
+  </table></div>
+  <p>Đọc bảng này thế nào: đi từ cột "Hợp với" của bạn ra ngôn ngữ. Ví dụ Contoso: bảng khách hàng nhỏ, quan hệ, đã nằm trong Warehouse thì dùng T-SQL; đơn hàng hàng chục triệu dòng dạng file thì PySpark; nhiệt độ tủ lạnh theo từng phút thì KQL. Mẫu ở ch05 (giữ bản mới nhất mỗi khóa) dùng window function; ch07 dùng cả ba, nên đọc kỹ chương này trước.</p>
+
+  <h3>2. PySpark tối thiểu</h3>
+  <p><b>Spark</b> là engine xử lý dữ liệu phân tán: thay vì một máy đọc cả bảng lớn, nó chia việc cho nhiều máy chạy song song. Một <b>cluster</b> (cụm máy) gồm một <b>driver</b> (máy điều phối, chạy mã của bạn, lập kế hoạch) và nhiều <b>executor</b> (máy làm việc, mỗi máy xử lý một phần dữ liệu). <b>PySpark</b> là cách viết Spark bằng Python. Trong notebook Fabric biến <code>spark</code> (SparkSession) có sẵn, bạn không cần tạo.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 170" role="img" aria-labelledby="f1t f1d">
+      <title id="f1t">Spark: driver chia việc cho executor, đọc và ghi Delta</title>
+      <desc id="f1d">Notebook gửi mã tới driver, driver chia thành task cho ba executor, các executor đọc và ghi bảng Delta trong OneLake.</desc>
+      <rect class="bx" x="10" y="55" width="100" height="56" rx="8"/>
+      <text class="b" x="60" y="80" text-anchor="middle">Notebook</text><text class="s" x="60" y="98" text-anchor="middle">mã PySpark</text>
+      <rect class="ac" x="150" y="55" width="110" height="56" rx="8"/>
+      <text class="b" x="205" y="80" text-anchor="middle">Driver</text><text class="s" x="205" y="98" text-anchor="middle">lập kế hoạch</text>
+      <rect class="gd" x="320" y="10" width="110" height="40" rx="8"/><text class="b" x="375" y="35" text-anchor="middle">Executor 1</text>
+      <rect class="gd" x="320" y="65" width="110" height="40" rx="8"/><text class="b" x="375" y="90" text-anchor="middle">Executor 2</text>
+      <rect class="gd" x="320" y="120" width="110" height="40" rx="8"/><text class="b" x="375" y="145" text-anchor="middle">Executor 3</text>
+      <rect class="bx" x="490" y="55" width="140" height="56" rx="8"/>
+      <text class="b" x="560" y="80" text-anchor="middle">Bảng Delta</text><text class="s" x="560" y="98" text-anchor="middle">OneLake (Parquet)</text>
+      <path class="ln" d="M110 83H148" marker-end="url(#ah)"/>
+      <path class="ln" d="M260 75L318 32" marker-end="url(#ah)"/><path class="ln" d="M260 83H318" marker-end="url(#ah)"/><path class="ln" d="M260 92L318 138" marker-end="url(#ah)"/>
+      <path class="ln" d="M430 30L488 70" marker-end="url(#ah)"/><path class="ln" d="M430 85H488" marker-end="url(#ah)"/><path class="ln" d="M430 140L488 100" marker-end="url(#ah)"/>
+    </svg>
+    <figcaption>Hình 1. Một dòng chảy của Spark: bạn viết mã ở notebook, driver chia thành các task nhỏ, executor chạy song song trên từng phần dữ liệu. Số executor trong hình chỉ để minh họa.</figcaption>
+  </figure>
+
+  <p><b>DataFrame</b> là bảng (hàng và cột có tên) nằm phân tán trên các executor. Bạn thao tác bằng các hàm nối chuỗi, mỗi hàm trả về một DataFrame mới. Dữ liệu mẫu cho cả phần này, bảng <code>orders</code> (8 dòng) và <code>customers</code>:</p>
+  <div class="out">orders                                       customers
+order_id  customer_id  order_date  amount        customer_id  name   city
+o1        C1           2025-01-05  100           C1           An     HCM
+o2        C1           2025-01-09  250           C2           Binh   HN
+o3        C1           2025-01-12  250           C3           Chi    DN
+o4        C2           2025-01-03   80
+o5        C2           2025-01-07  300
+o6        C3           2025-01-02  120
+o7        C3           2025-01-04  120
+o8        C3           2025-01-10   60</div>
+
+  <p><b>read</b>: nạp dữ liệu thành DataFrame. <b>filter</b> (hay <code>where</code>) giữ dòng thỏa điều kiện. <b>select</b> chọn cột. <b>withColumn</b> thêm hoặc thay một cột.</p>
+<pre><code>from pyspark.sql import functions as F
+
+orders = spark.read.table("orders")              # bảng Delta trong lakehouse gắn với notebook
+# hoặc file thô: spark.read.option("header", True).option("inferSchema", True).csv("Files/orders.csv")
+
+big = (orders
+       .filter(F.col("amount") &gt;= 100)           # giữ đơn từ 100 trở lên
+       .select("order_id", "customer_id", "amount")
+       .withColumn("amount_k", F.col("amount") / 1000))
+big.show()</code></pre>
+  <div class="out">+--------+-----------+------+--------+
+|order_id|customer_id|amount|amount_k|
++--------+-----------+------+--------+
+|      o1|         C1|   100|     0.1|
+|      o2|         C1|   250|    0.25|
+|      o3|         C1|   250|    0.25|
+|      o5|         C2|   300|     0.3|
+|      o6|         C3|   120|    0.12|
+|      o7|         C3|   120|    0.12|
++--------+-----------+------+--------+</div>
+  <p>Đầu vào 8 dòng, <code>filter</code> loại o4 (80) và o8 (60) còn 6 dòng; <code>select</code> bỏ cột ngày; <code>withColumn</code> thêm cột thứ tư. (Thứ tự dòng khi <code>show</code> không được bảo đảm nếu bạn không <code>orderBy</code>.)</p>
+
+  <p><b>groupBy + agg</b> gom dòng theo khóa rồi tính hàm tổng hợp; <b>join</b> ghép hai DataFrame theo cột chung; <b>orderBy</b> sắp xếp.</p>
+<pre><code>customers = spark.read.table("customers")
+
+report = (orders
+    .groupBy("customer_id")
+    .agg(F.count("*").alias("n_orders"),
+         F.sum("amount").alias("revenue"))
+    .join(customers, on="customer_id", how="inner")   # how: inner, left, right, full...
+    .select("name", "city", "n_orders", "revenue")
+    .orderBy(F.col("revenue").desc()))
+report.show()</code></pre>
+  <div class="out">+----+----+--------+-------+
+|name|city|n_orders|revenue|
++----+----+--------+-------+
+|  An| HCM|       3|    600|
+|Binh|  HN|       2|    380|
+| Chi|  DN|       3|    300|
++----+----+--------+-------+</div>
+  <p>Cách nhẩm: C1 có o1+o2+o3 = 100+250+250 = 600; C2 = 80+300 = 380; C3 = 120+120+60 = 300. Sau <code>groupBy</code> còn 3 dòng, <code>join</code> thêm tên và thành phố.</p>
+
+  <p><b>Ghi bảng Delta</b>: <code>saveAsTable</code> ghi DataFrame thành bảng quản lý (managed table) trong lakehouse; mặc định định dạng là Delta. <code>mode</code> quyết định xử lý khi bảng đã có: <code>overwrite</code> thay toàn bộ, <code>append</code> nối thêm.</p>
+<pre><code>report.write.mode("overwrite").saveAsTable("gold_revenue_by_customer")
+spark.sql("SELECT COUNT(*) AS n FROM gold_revenue_by_customer").show()</code></pre>
+  <div class="out">+---+
+|  n|
++---+
+|  3|
++---+</div>
+
+  <h3>Lazy evaluation: transformation và action</h3>
+  <p>Spark không chạy ngay khi bạn gọi <code>filter</code> hay <code>join</code>. Các lệnh đó là <b>transformation</b>: chỉ ghi vào "kế hoạch". Chỉ khi gặp một <b>action</b> (<code>show</code>, <code>count</code>, <code>collect</code>, <code>write</code>...) Spark mới tối ưu cả kế hoạch rồi chạy một lần. Đó là <b>lazy evaluation</b> (tính trễ). Hệ quả: lỗi tên cột có thể chỉ hiện ở dòng action, không phải dòng bạn gõ sai; và đo thời gian một dòng transformation thì luôn gần 0 giây.</p>
+  <div class="tw"><table>
+    <tr><th>Loại</th><th>Ví dụ</th><th>Chạy ngay?</th><th>Trả về</th></tr>
+    <tr><td>Transformation</td><td>select, filter, withColumn, groupBy.agg, join, orderBy</td><td>Không</td><td>DataFrame mới (kế hoạch)</td></tr>
+    <tr><td>Action</td><td>show, count, write/saveAsTable, collect, toPandas</td><td>Có</td><td>Kết quả, hoặc ghi dữ liệu ra ngoài</td></tr>
+  </table></div>
+  <div class="box trap"><strong class="k">Bẫy: collect() và toPandas()</strong>
+    <p><code>collect()</code> và <code>toPandas()</code> kéo toàn bộ dữ liệu từ các executor về bộ nhớ của <b>một</b> máy là driver. Với bảng nhỏ (tổng hợp 3 dòng ở trên) thì ổn; với 50 triệu dòng đơn hàng, driver hết bộ nhớ và job chết. Nguyên tắc: rút gọn bằng filter/groupBy trước, rồi mới <code>toPandas()</code>; hoặc dùng <code>limit(n)</code>; hoặc ghi thẳng ra bảng bằng <code>saveAsTable</code> và để Spark làm hết.</p></div>
+
+  <h3>3. SQL window function</h3>
+  <p>Bạn đã biết <code>GROUP BY</code>: gom nhiều dòng thành một dòng. <b>Window function</b> (hàm cửa sổ) tính trên một nhóm dòng nhưng <b>giữ nguyên từng dòng</b>, chỉ thêm một cột kết quả. Cú pháp: <code>hàm() OVER (PARTITION BY cột_chia_nhóm ORDER BY cột_sắp_xếp)</code>. <code>PARTITION BY</code> chia dòng thành các nhóm độc lập (như <code>GROUP BY</code> nhưng không gộp); <code>ORDER BY</code> sắp thứ tự bên trong từng nhóm.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 230" role="img" aria-labelledby="f2t f2d">
+      <title id="f2t">PARTITION BY customer_id chia 8 dòng thành 3 nhóm</title>
+      <desc id="f2d">Tám đơn hàng được chia thành ba nhóm C1, C2, C3, trong mỗi nhóm sắp theo amount giảm dần và đánh số ROW_NUMBER từ 1.</desc>
+      <text class="b" x="10" y="18">PARTITION BY customer_id ORDER BY amount DESC</text>
+      <rect class="ac" x="10" y="30" width="200" height="130" rx="8"/>
+      <text class="b" x="20" y="50">Nhóm C1</text>
+      <text class="s" x="20" y="74">rn=1  o2  250</text><text class="s" x="20" y="96">rn=2  o3  250</text><text class="s" x="20" y="118">rn=3  o1  100</text>
+      <rect class="gd" x="225" y="30" width="190" height="130" rx="8"/>
+      <text class="b" x="235" y="50">Nhóm C2</text>
+      <text class="s" x="235" y="74">rn=1  o5  300</text><text class="s" x="235" y="96">rn=2  o4   80</text>
+      <rect class="wn" x="430" y="30" width="200" height="130" rx="8"/>
+      <text class="b" x="440" y="50">Nhóm C3</text>
+      <text class="s" x="440" y="74">rn=1  o6  120</text><text class="s" x="440" y="96">rn=2  o7  120</text><text class="s" x="440" y="118">rn=3  o8   60</text>
+      <text class="s" x="10" y="186">Mỗi nhóm đếm lại từ 1. Hai dòng 250 của C1 (và hai dòng 120 của C3) bằng nhau: RANK cho cả hai hạng 1.</text>
+      <text class="s" x="10" y="206">Muốn kết quả ổn định khi hòa, thêm cột phân định vào ORDER BY (ví dụ order_id).</text>
+    </svg>
+    <figcaption>Hình 2. PARTITION BY chia nhóm, ORDER BY xếp trong nhóm. Hàm cửa sổ chạy riêng trong từng hộp.</figcaption>
+  </figure>
+
+  <p>Bốn hàm quan trọng nhất: <code>ROW_NUMBER()</code> đánh số 1,2,3... không trùng; <code>RANK()</code> giống nhau thì cùng hạng và nhảy số sau đó (1,1,3); <code>SUM() OVER (... ORDER BY ...)</code> là tổng cộng dồn; <code>LAG(cột)</code> lấy giá trị dòng ngay trước trong nhóm (dòng đầu là NULL).</p>
+<pre><code>SELECT order_id, customer_id, order_date, amount,
+       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY amount DESC, order_id) AS rn,
+       RANK()       OVER (PARTITION BY customer_id ORDER BY amount DESC)           AS rnk,
+       SUM(amount)  OVER (PARTITION BY customer_id ORDER BY order_date)            AS running,
+       LAG(amount)  OVER (PARTITION BY customer_id ORDER BY order_date)            AS prev_amount
+FROM orders
+ORDER BY customer_id, order_date;</code></pre>
+  <div class="out">order_id customer_id order_date  amount rn rnk running prev_amount
+o1       C1          2025-01-05  100    3  3   100     NULL
+o2       C1          2025-01-09  250    1  1   350     100
+o3       C1          2025-01-12  250    2  1   600     250
+o4       C2          2025-01-03   80    2  2   80      NULL
+o5       C2          2025-01-07  300    1  1   380     80
+o6       C3          2025-01-02  120    1  1   120     NULL
+o7       C3          2025-01-04  120    2  1   240     120
+o8       C3          2025-01-10   60    3  3   300     120</div>
+  <p>Đọc từng cột: <b>rn</b> theo amount giảm dần trong từng khách (o2 và o3 cùng 250, <code>order_id</code> phân định nên o2 là 1); <b>rnk</b> cho o2, o3 cùng hạng 1, còn o1 là hạng 3 (không có hạng 2); <b>running</b> cộng dồn theo ngày: C1 là 100, 100+250, 350+250; <b>prev_amount</b> là amount của đơn trước đó của cùng khách, đơn đầu tiên của mỗi khách là NULL. Khi hàm tổng có <code>ORDER BY</code> trong <code>OVER</code>, mặc định nó cộng dồn từ dòng đầu đến dòng hiện tại (kiến thức nền; nếu có dòng trùng ngày, các dòng đó cộng cùng lúc).</p>
+
+  <h3>Mẫu "giữ bản mới nhất mỗi khóa"</h3>
+  <p>Bảng khách hàng nạp nhiều lần nên một khách có nhiều dòng. Cần giữ đúng dòng có <code>updated_at</code> lớn nhất mỗi <code>cust_id</code>. Dữ liệu <code>customers_raw</code>:</p>
+  <div class="out">cust_id name       updated_at
+1       An         2025-01-01
+1       An Nguyen  2025-03-01
+2       Binh       2025-02-01
+3       Chi        2025-01-15
+3       Chi Le     2025-02-20</div>
+  <p>Kết quả mong muốn: 3 dòng (An Nguyen, Binh, Chi Le). Ba cách:</p>
+<pre><code>-- Cách 1: ROW_NUMBER trong CTE (chạy ở T-SQL và Spark SQL, cách phổ biến nhất)
+WITH ranked AS (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY cust_id ORDER BY updated_at DESC) AS rn
+  FROM customers_raw)
+SELECT cust_id, name, updated_at FROM ranked WHERE rn = 1;
+
+-- Cách 2: JOIN với MAX theo nhóm (không cần window; hỏng nếu hai dòng cùng updated_at)
+SELECT r.cust_id, r.name, r.updated_at
+FROM customers_raw r
+JOIN (SELECT cust_id, MAX(updated_at) AS mx FROM customers_raw GROUP BY cust_id) m
+  ON r.cust_id = m.cust_id AND r.updated_at = m.mx;
+
+-- Cách 3: QUALIFY (lọc thẳng trên kết quả window, không cần CTE)
+SELECT cust_id, name, updated_at
+FROM customers_raw
+QUALIFY ROW_NUMBER() OVER (PARTITION BY cust_id ORDER BY updated_at DESC) = 1;</code></pre>
+  <div class="out">cust_id name       updated_at
+1       An Nguyen  2025-03-01
+2       Binh       2025-02-01
+3       Chi Le     2025-02-20</div>
+  <p><b>QUALIFY</b> lọc sau khi window được tính, giống <code>HAVING</code> lọc sau <code>GROUP BY</code>. Lưu ý: QUALIFY có ở một số hệ (Snowflake, BigQuery, Databricks SQL) nhưng tôi không chắc cho T-SQL của Fabric Warehouse và Spark SQL trên Fabric (chưa đối chiếu Learn); khi gặp trong đề hoặc khi cần chắc chắn, dùng cách 1. Cách 1 cũng là mẫu đề thi hay dùng vì <code>ORDER BY ... DESC</code> cho phép chọn "mới nhất" tường minh và xử lý hòa bằng cột phụ. Trong PySpark cùng ý đó là:</p>
+<pre><code>from pyspark.sql.window import Window
+w = Window.partitionBy("cust_id").orderBy(F.col("updated_at").desc())
+latest = (spark.read.table("customers_raw")
+          .withColumn("rn", F.row_number().over(w))
+          .filter("rn = 1").drop("rn"))</code></pre>
+
+  <h3>4. KQL: ngôn ngữ cho dữ liệu sự kiện</h3>
+  <p><b>KQL</b> (Kusto Query Language) truy vấn <b>Eventhouse</b>, nơi Fabric lưu dữ liệu sự kiện và telemetry theo thời gian. Khác SQL ở chỗ viết từ trên xuống dưới: bắt đầu bằng tên bảng, rồi mỗi bước là một toán tử nối bằng ký tự <b>pipe</b> <code>|</code>, đầu ra bước trước là đầu vào bước sau.</p>
+
+  <figure>
+    <svg viewBox="0 0 640 150" role="img" aria-labelledby="f3t f3d">
+      <title id="f3t">KQL pipe: dữ liệu giảm dần qua từng toán tử</title>
+      <desc id="f3d">Bảng Telemetry 6 dòng qua where còn 5 dòng, qua summarize còn 4 dòng, qua sort giữ 4 dòng đã sắp xếp.</desc>
+      <rect class="bx" x="10" y="40" width="120" height="60" rx="8"/>
+      <text class="b" x="70" y="66" text-anchor="middle">Telemetry</text><text class="s" x="70" y="84" text-anchor="middle">6 dòng</text>
+      <rect class="ac" x="170" y="40" width="130" height="60" rx="8"/>
+      <text class="b" x="235" y="66" text-anchor="middle">| where</text><text class="s" x="235" y="84" text-anchor="middle">Temp &gt; 20: 5 dòng</text>
+      <rect class="gd" x="340" y="40" width="130" height="60" rx="8"/>
+      <text class="b" x="405" y="66" text-anchor="middle">| summarize</text><text class="s" x="405" y="84" text-anchor="middle">by Device, bin: 4</text>
+      <rect class="wn" x="510" y="40" width="120" height="60" rx="8"/>
+      <text class="b" x="570" y="66" text-anchor="middle">| sort by</text><text class="s" x="570" y="84" text-anchor="middle">4 dòng, đã xếp</text>
+      <path class="ln" d="M130 70H168" marker-end="url(#ah)"/><path class="ln" d="M300 70H338" marker-end="url(#ah)"/><path class="ln" d="M470 70H508" marker-end="url(#ah)"/>
+      <text class="s" x="10" y="130">Số dòng chỉ là số minh họa trên bảng mẫu bên dưới. Đọc từ trái sang phải như đường ống.</text>
+    </svg>
+    <figcaption>Hình 3. Mỗi dấu | đưa kết quả bước trước vào bước sau. Dữ liệu thu hẹp dần, nên đặt where càng sớm càng tốt.</figcaption>
+  </figure>
+
+  <p>Bảng mẫu <code>Telemetry</code> (nhiệt độ tủ lạnh, số minh họa):</p>
+  <div class="out">Ts                    Device  Temp
+2025-06-01 10:01:00   d1      20
+2025-06-01 10:04:00   d1      24
+2025-06-01 10:07:00   d2      30
+2025-06-01 10:12:00   d1      22
+2025-06-01 10:14:00   d2      34
+2025-06-01 10:16:00   d2      32</div>
+<pre><code>Telemetry
+| where Ts &gt; ago(1h)                        // ago(1h): thời điểm cách bây giờ 1 giờ
+| summarize avg_temp = avg(Temp) by Device, bin(Ts, 10m)   // bin: làm tròn xuống mốc 10 phút
+| sort by Device asc, Ts asc</code></pre>
+  <div class="out">Device  Ts                    avg_temp
+d1      2025-06-01 10:00:00   22
+d1      2025-06-01 10:10:00   22
+d2      2025-06-01 10:00:00   30
+d2      2025-06-01 10:10:00   33</div>
+  <p>(Với dữ liệu mẫu ngày 2025-06-01, điều kiện <code>ago(1h)</code> chỉ giữ dòng nếu bạn chạy trong vòng một giờ sau đó; để thử, đổi thành điều kiện <code>Ts &gt; datetime(2025-06-01)</code>.) <b>bin(Ts, 10m)</b> làm tròn thời gian xuống bội của 10 phút: 10:01, 10:04, 10:07 về 10:00; 10:12, 10:14, 10:16 về 10:10. Rồi <code>summarize</code> tính trung bình mỗi (Device, mốc): d1 lúc 10:00 là (20+24)/2 = 22; d2 lúc 10:10 là (34+32)/2 = 33. Chính <code>bin</code> là nền của tumbling window ở ch08.</p>
+  <p><b>arg_max</b> trả về dòng có giá trị lớn nhất của một cột; là bản KQL của "giữ bản mới nhất mỗi khóa":</p>
+<pre><code>Telemetry
+| summarize arg_max(Ts, Temp) by Device</code></pre>
+  <div class="out">Device  Ts                    Temp
+d1      2025-06-01 10:12:00   22
+d2      2025-06-01 10:16:00   32</div>
+
+  <p>12 toán tử KQL nên thuộc lòng, đặt cạnh phần tương đương của SQL. Cột bên phải chỉ là phép gần đúng để bạn dễ nhớ; hai ngôn ngữ không khớp từng chi tiết.</p>
+  <div class="tw"><table>
+    <tr><th>KQL</th><th>Làm gì</th><th>SQL tương đương gần nhất</th></tr>
+    <tr><td><code>take 10</code></td><td>Lấy 10 dòng bất kỳ</td><td><code>SELECT TOP 10 *</code></td></tr>
+    <tr><td><code>count</code></td><td>Đếm số dòng</td><td><code>SELECT COUNT(*)</code></td></tr>
+    <tr><td><code>where Temp &gt; 25</code></td><td>Lọc dòng</td><td><code>WHERE Temp &gt; 25</code></td></tr>
+    <tr><td><code>project Device, Temp</code></td><td>Chọn cột</td><td><code>SELECT Device, Temp</code></td></tr>
+    <tr><td><code>extend F = Temp*9/5+32</code></td><td>Thêm cột tính</td><td><code>SELECT *, Temp*9/5+32 AS F</code></td></tr>
+    <tr><td><code>distinct Device</code></td><td>Giá trị khác nhau</td><td><code>SELECT DISTINCT Device</code></td></tr>
+    <tr><td><code>sort by Temp desc</code></td><td>Sắp xếp</td><td><code>ORDER BY Temp DESC</code></td></tr>
+    <tr><td><code>top 3 by Temp</code></td><td>N dòng đầu theo cột</td><td><code>ORDER BY ... DESC</code> + <code>TOP 3</code></td></tr>
+    <tr><td><code>summarize avg(Temp) by Device</code></td><td>Gom nhóm và tổng hợp</td><td><code>SELECT AVG(Temp) ... GROUP BY Device</code></td></tr>
+    <tr><td><code>join kind=inner T2 on Device</code></td><td>Ghép bảng</td><td><code>INNER JOIN T2 ON ...</code></td></tr>
+    <tr><td><code>union T1, T2</code></td><td>Nối hai bảng</td><td><code>UNION ALL</code></td></tr>
+    <tr><td><code>render timechart</code></td><td>Vẽ biểu đồ ngay trong truy vấn</td><td>Không có (SQL thuần chỉ trả bảng)</td></tr>
+  </table></div>
+  <p>Ví dụ áp dụng: "Thiết bị nào có nhiệt độ trung bình trên 25, mỗi thiết bị một dòng?" Trong SQL: <code>SELECT Device, AVG(Temp) FROM Telemetry GROUP BY Device HAVING AVG(Temp) &gt; 25</code>. Trong KQL: <code>Telemetry | summarize a = avg(Temp) by Device | where a &gt; 25</code> (lọc sau summarize là cách KQL làm HAVING). Với dữ liệu mẫu cho d2 (30, 34, 32) trung bình 32, d1 chỉ khoảng 22; kết quả là một dòng d2.</p>
+
+  <h3>5. Delta table: nền chung của Lakehouse</h3>
+  <p><b>Parquet</b> là định dạng file cột nén, đọc nhanh nhưng chỉ là file, không biết "giao dịch". <b>Delta table</b> là một thư mục chứa các file Parquet cộng với thư mục <code>_delta_log</code>, nơi mỗi lần ghi thêm một file JSON (một commit) ghi lại "file nào được thêm, file nào bị bỏ". Bảng hiện tại là kết quả đọc log từ đầu đến commit mới nhất.</p>
+  <figure>
+    <svg viewBox="0 0 640 210" role="img" aria-labelledby="f4t f4d">
+      <title id="f4t">Delta table: Parquet cộng _delta_log</title>
+      <desc id="f4d">Thư mục bảng chứa ba file Parquet và thư mục _delta_log với ba commit. Version 0 thêm file a, version 1 thêm file b, version 2 xóa file a và thêm file c.</desc>
+      <rect class="bx" x="10" y="10" width="300" height="190" rx="8"/>
+      <text class="b" x="22" y="32">orders/ (Delta table)</text>
+      <rect class="ac" x="24" y="46" width="130" height="30" rx="6"/><text class="s" x="34" y="66">part-a.parquet</text>
+      <rect class="ac" x="24" y="86" width="130" height="30" rx="6"/><text class="s" x="34" y="106">part-b.parquet</text>
+      <rect class="ac" x="24" y="126" width="130" height="30" rx="6"/><text class="s" x="34" y="146">part-c.parquet</text>
+      <rect class="gd" x="170" y="46" width="128" height="140" rx="6"/>
+      <text class="b" x="180" y="66">_delta_log/</text>
+      <text class="s" x="180" y="92">v0.json  +a</text><text class="s" x="180" y="114">v1.json  +b</text><text class="s" x="180" y="136">v2.json  -a, +c</text>
+      <rect class="wn" x="350" y="40" width="280" height="130" rx="8"/>
+      <text class="b" x="364" y="64">Đọc bảng ở version:</text>
+      <text class="s" x="364" y="90">0: chỉ có a</text>
+      <text class="s" x="364" y="112">1: a + b</text>
+      <text class="s" x="364" y="134">2 (mới nhất): b + c</text>
+      <text class="s" x="364" y="156">VERSION AS OF 1 quay về a + b</text>
+      <path class="ln" d="M298 110H348" marker-end="url(#ah)"/>
+    </svg>
+    <figcaption>Hình 4. File Parquet không bị sửa tại chỗ; mỗi thay đổi là một commit trong _delta_log. File a bị "bỏ" ở v2 nhưng vẫn nằm trên đĩa cho đến khi VACUUM dọn.</figcaption>
+  </figure>
+  <p><b>ACID</b> là bốn bảo đảm của giao dịch: Atomicity (hoặc ghi hết hoặc không ghi gì), Consistency (dữ liệu luôn hợp lệ), Isolation (người đọc không thấy dữ liệu ghi dở), Durability (đã commit thì không mất). Delta có được nhờ commit là một file JSON nguyên tử: job ghi chết giữa chừng thì chưa có commit nên người đọc không thấy gì. <b>Time travel</b> là đọc lại bảng ở version hoặc thời điểm cũ nhờ log:</p>
+<pre><code>spark.sql("DESCRIBE HISTORY orders").select("version", "operation").show()
+spark.sql("SELECT COUNT(*) FROM orders VERSION AS OF 1").show()   # chưa chạy thử</code></pre>
+  <div class="out">+-------+---------+
+|version|operation|
++-------+---------+
+|      2|    MERGE|
+|      1|    WRITE|
+|      0|    WRITE|
++-------+---------+</div>
+  <p>Kết quả trên là minh họa theo Hình 4 (tên operation tùy lệnh bạn đã chạy). Time travel chỉ dùng được khi file cũ còn; <code>VACUUM</code> xóa file đã bỏ quá thời hạn lưu (mặc định của Delta là 7 ngày, kiến thức nền) nên sau đó không quay lại được. Chi tiết tối ưu bảng ở ch11.</p>
+
+  <h3>6. Tự kiểm tra (10 câu, đáp án ngay dưới câu)</h3>
+  <details class="q"><summary>Câu 1</summary><p class="qq">Dòng <code>df2 = df.filter(...).join(...)</code> chạy xong trong 0,01 giây dù bảng 100 triệu dòng. Vì sao?</p><div class="ans"><b>Đáp án:</b> filter và join là transformation, lazy; chưa có action nên Spark chưa đọc dữ liệu.</div></details>
+  <details class="q"><summary>Câu 2</summary><p class="qq">Vì sao <code>df.toPandas()</code> trên bảng 50 triệu dòng nguy hiểm?</p><div class="ans"><b>Đáp án:</b> kéo toàn bộ dữ liệu về bộ nhớ một máy driver, có thể hết bộ nhớ. Rút gọn trước hoặc ghi ra bảng.</div></details>
+  <details class="q"><summary>Câu 3</summary><p class="qq">Driver và executor khác nhau thế nào?</p><div class="ans"><b>Đáp án:</b> driver chạy mã chương trình và lập kế hoạch; executor xử lý song song từng phần dữ liệu.</div></details>
+  <details class="q"><summary>Câu 4</summary><p class="qq">Điểm khác chính giữa <code>GROUP BY</code> và window function?</p><div class="ans"><b>Đáp án:</b> GROUP BY gộp nhóm thành một dòng; window function giữ nguyên số dòng và thêm cột tính trên nhóm.</div></details>
+  <details class="q"><summary>Câu 5</summary><p class="qq">Dữ liệu có hai dòng cùng hạng nhất. <code>ROW_NUMBER</code> và <code>RANK</code> trả gì cho hai dòng và dòng kế tiếp?</p><div class="ans"><b>Đáp án:</b> ROW_NUMBER: 1, 2, 3 (không trùng). RANK: 1, 1, 3.</div></details>
+  <details class="q"><summary>Câu 6</summary><p class="qq">Viết SQL giữ bản mới nhất mỗi <code>cust_id</code> theo <code>updated_at</code>.</p><div class="ans"><b>Đáp án:</b> <code>ROW_NUMBER() OVER (PARTITION BY cust_id ORDER BY updated_at DESC)</code> trong CTE rồi <code>WHERE rn = 1</code>.</div></details>
+  <details class="q"><summary>Câu 7</summary><p class="qq">KQL: tính nhiệt độ trung bình mỗi thiết bị theo cửa sổ 5 phút.</p><div class="ans"><b>Đáp án:</b> <code>T | summarize avg(Temp) by Device, bin(Ts, 5m)</code></div></details>
+  <details class="q"><summary>Câu 8</summary><p class="qq">KQL: lấy bản ghi mới nhất của mỗi thiết bị.</p><div class="ans"><b>Đáp án:</b> <code>T | summarize arg_max(Ts, *) by Device</code> (hoặc liệt kê cột cần lấy thay cho *).</div></details>
+  <details class="q"><summary>Câu 9</summary><p class="qq">Delta table gồm những thành phần nào, và một job ghi bị chết giữa chừng thì người đọc thấy gì?</p><div class="ans"><b>Đáp án:</b> các file Parquet và thư mục _delta_log. Chưa có commit JSON nên người đọc vẫn thấy phiên bản trước, không thấy dữ liệu ghi dở (Atomicity).</div></details>
+  <details class="q"><summary>Câu 10</summary><p class="qq">Vì sao có thể không time travel được về version cách đây 30 ngày?</p><div class="ans"><b>Đáp án:</b> VACUUM đã xóa các file Parquet cũ quá thời hạn lưu, nên log còn nhưng file dữ liệu không còn.</div></details>
+
+  <p class="foot">Nguồn đối chiếu: chưa mở được trang learn.microsoft.com trong lượt soạn này, nên toàn bộ chương là kiến thức nền chưa đối chiếu Learn; đặc biệt cần kiểm QUALIFY trong Fabric Warehouse và Spark SQL, thời hạn VACUUM mặc định; mã mẫu và kết quả mẫu tính tay từ bảng mẫu, chưa chạy thử.</p>
+</section>

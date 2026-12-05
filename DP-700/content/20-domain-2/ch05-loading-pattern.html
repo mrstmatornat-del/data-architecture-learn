@@ -4,84 +4,152 @@
   <div class="map"><b>Bám đề cương (study guide DP-700, mục "Design and implement loading patterns"):</b>
     <ul><li>Design and implement full and incremental data loads</li>
     <li>Prepare data for loading into a dimensional model</li>
-    <li>Design and implement a loading pattern for streaming data</li></ul>
-    <p>Nhãn: <span class="v">đã đối chiếu Learn</span> = đã mở trang learn.microsoft.com; <span class="u">kiến thức nền</span> = chưa đối chiếu. Code trong chương chưa chạy thử.</p></div>
+    <li>Design and implement a loading pattern for streaming data</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail nạp đơn hàng mỗi đêm</strong>
+    <p>Contoso Retail có bảng <code>orders</code> trong hệ thống bán hàng, khoảng 20 triệu dòng (số minh họa). Mỗi ngày chỉ khoảng 30.000 dòng mới hoặc bị sửa. Cửa sổ nạp ban đêm chỉ có hai giờ, và hệ thống nguồn không được bị quét toàn bảng mỗi đêm. Ngoài ra bảng khách hàng phải giữ lịch sử: khi khách chuyển nhà từ Huế vào Đà Nẵng, doanh thu của tháng trước vẫn phải tính cho Huế. Hai câu hỏi cần quyết định: <b>nạp bao nhiêu mỗi lần</b> và <b>ghi vào đích thế nào</b> để chạy lại không làm sai dữ liệu.</p></div>
 
   <h3>Hai câu hỏi trước mọi lần nạp</h3>
-  <p>Một loading pattern trả lời hai câu: <b>nạp bao nhiêu</b> (toàn bộ hay chỉ phần mới) và <b>ghi thế nào</b> (ghi đè, nối thêm hay upsert). Đề thi hay cho một bảng nguồn lớn, mỗi ngày chỉ đổi ít dòng, rồi hỏi cách nạp rẻ nhất mà vẫn đúng.</p>
+  <p>Một loading pattern trả lời hai câu: <b>nạp bao nhiêu</b> (toàn bộ hay chỉ phần mới) và <b>ghi thế nào</b> (ghi đè, nối thêm hay upsert, tức là cập nhật nếu đã có khóa, chèn nếu chưa). Đề thi hay cho một bảng nguồn lớn, mỗi ngày chỉ đổi ít dòng, rồi hỏi cách nạp rẻ nhất mà vẫn đúng. Đọc bảng dưới đây theo từng hàng: tìm hàng khớp với đặc điểm nguồn trong đề. Với Contoso (bảng lớn, có cột <code>modified_at</code>), hàng đúng là incremental bằng watermark.</p>
 
   <div class="tw"><table>
     <tr><th>Pattern</th><th>Cách làm</th><th>Chọn khi</th><th>KHÔNG chọn khi</th></tr>
-    <tr><td>Full load</td><td>Đọc toàn bộ nguồn, ghi đè đích (overwrite)</td><td>Bảng nhỏ (dimension nhỏ, danh mục), nguồn không có cột theo dõi thay đổi, lần nạp đầu (initial load)</td><td>Bảng lớn, nguồn bị tải nặng, cửa sổ nạp ngắn</td></tr>
-    <tr><td>Incremental load (watermark)</td><td>Chỉ lấy dòng có cột tăng dần (ngày sửa, ID) lớn hơn watermark lần trước</td><td>Bảng lớn, có cột <code>modified_at</code> đáng tin</td><td>Nguồn có xóa cứng (hard delete) mà không có cách ghi lại; cột ngày sửa không được cập nhật khi sửa dòng</td></tr>
-    <tr><td>Incremental bằng CDC / change feed</td><td>Đọc log thay đổi (insert, update, delete) từ nguồn</td><td>Cần bắt cả delete, cần độ trễ thấp, nguồn hỗ trợ CDC</td><td>Nguồn không bật được CDC</td></tr>
+    <tr><td>Full load</td><td>Đọc toàn bộ nguồn, ghi đè đích (overwrite)</td><td>Bảng nhỏ, nguồn không có cột theo dõi thay đổi, lần nạp đầu (initial load)</td><td>Bảng lớn, nguồn bị tải nặng, cửa sổ nạp ngắn</td></tr>
+    <tr><td>Incremental (watermark)</td><td>Chỉ lấy dòng có cột tăng dần (ngày sửa, ID) lớn hơn mốc lần trước</td><td>Bảng lớn, có cột <code>modified_at</code> đáng tin</td><td>Nguồn có xóa cứng (hard delete) mà không ghi lại; cột ngày sửa không cập nhật khi sửa dòng</td></tr>
+    <tr><td>Incremental bằng CDC / change feed</td><td>Đọc log thay đổi (insert, update, delete) từ nguồn; CDC là change data capture</td><td>Cần bắt cả delete, cần độ trễ thấp, nguồn hỗ trợ CDC</td><td>Nguồn không bật được CDC</td></tr>
     <tr><td>Streaming load</td><td>Sự kiện chảy liên tục vào đích (Eventstream, Spark Structured Streaming)</td><td>Cần độ trễ giây đến phút</td><td>Báo cáo ngày, không cần realtime (batch rẻ và dễ hơn)</td></tr>
   </table></div>
 
-  <h3>Incremental bằng watermark: khuôn chuẩn</h3>
-  <p>Ba thành phần: (1) một <b>cột watermark</b> ở nguồn, giá trị chỉ tăng; (2) một <b>bảng điều khiển</b> lưu watermark lần nạp thành công gần nhất; (3) luồng nạp lấy dòng trong khoảng (watermark cũ, watermark mới]. <span class="v">đã đối chiếu Learn</span> Hướng dẫn chính thức của Fabric dựng đúng khuôn này bằng pipeline: hai Lookup activity (watermark cũ và <code>MAX(cột)</code> mới), một Copy activity lọc <code>&gt; cũ AND &lt;= mới</code>, và một Stored procedure activity ghi watermark mới sau khi copy thành công.</p>
-  <div class="box ex"><strong class="k">Ví dụ T-SQL (khuôn của hướng dẫn Learn, dữ liệu mẫu tự sinh)</strong>
-<pre><code>-- Bảng điều khiển trong Warehouse
-CREATE TABLE dbo.watermarktable (TableName varchar(255), WatermarkValue datetime2(6));
-INSERT INTO dbo.watermarktable VALUES ('orders', '2010-01-01');
+  <h3>Incremental bằng watermark: chạy hai lượt với số dòng thật</h3>
+  <div class="box"><strong class="k">Watermark ở chương này khác watermark ở chương 8</strong>
+    <p>Ở đây <b>watermark là mốc "đã nạp tới đâu"</b>: một giá trị (ví dụ thời điểm sửa lớn nhất đã nạp) mà bạn tự lưu trong một bảng, như dấu trang trong sách. Ở chương 8 (streaming), <b>watermark là ngưỡng trễ</b> mà engine tự tính để biết khi nào được đóng một cửa sổ thời gian và bỏ sự kiện đến quá muộn. Cùng tên, hai việc khác nhau: cái thứ nhất bạn quản lý, cái thứ hai engine quản lý.</p></div>
+  <p>Ba thành phần: (1) một <b>cột watermark</b> ở nguồn, giá trị chỉ tăng (ở đây <code>modified_at</code>); (2) một <b>bảng điều khiển</b> lưu mốc của lần nạp thành công gần nhất, tên <code>etl_watermark(table_name, last_value)</code>; (3) luồng nạp lấy dòng có <code>modified_at</code> lớn hơn mốc cũ. Tên bảng và cột dùng thống nhất với bài lab L5 ở mục Ôn tập: <code>src_orders</code> (nguồn), <code>silver_orders</code> (đích), khóa <code>id</code>.</p>
 
--- Truy vấn nguồn của Copy activity (cú pháp @{...} là dynamic content của pipeline)
-SELECT * FROM dbo.orders
-WHERE LastModifytime &gt;  '@{activity('LookupOld').output.firstRow.WatermarkValue}'
-  AND LastModifytime &lt;= '@{activity('LookupNew').output.firstRow.NewWatermarkvalue}';</code></pre>
-  <p>Điểm hay: chặn trên <code>&lt;= watermark mới</code> được chốt từ trước khi copy, nên dòng đến giữa chừng không bị bỏ sót lẫn lặp ở lần sau.</p></div>
+  <figure><svg viewBox="0 0 640 300" role="img" aria-labelledby="f5a-t f5a-d">
+    <title id="f5a-t">Incremental load hai lượt: lượt 1 nạp 5 dòng, lượt 2 nạp 3 dòng</title>
+    <desc id="f5a-d">Lượt 1: nguồn 5 dòng, mốc rỗng, nạp 5 dòng, mốc thành 08:40. Giữa hai lượt: sửa dòng 2, thêm dòng 6 và 7. Lượt 2: lọc modified_at lớn hơn 08:40 ra 3 dòng, silver từ 5 lên 7 dòng, mốc thành 09:20.</desc>
+    <text class="b" x="10" y="20">Lượt 1 (lần đầu)</text>
+    <rect class="bx" x="10" y="30" width="170" height="70" rx="8"/><text class="b" x="95" y="50" text-anchor="middle">src_orders</text><text class="s" x="95" y="68" text-anchor="middle">5 dòng (id 1 đến 5)</text><text class="s" x="95" y="84" text-anchor="middle">sửa lúc 08:00 đến 08:40</text>
+    <rect class="ac" x="235" y="30" width="170" height="70" rx="8"/><text class="b" x="320" y="50" text-anchor="middle">Lọc &gt; mốc cũ</text><text class="s" x="320" y="68" text-anchor="middle">mốc cũ = 1900-01-01</text><text class="s" x="320" y="84" text-anchor="middle">lấy 5 dòng, MERGE</text>
+    <rect class="gd" x="460" y="30" width="170" height="70" rx="8"/><text class="b" x="545" y="50" text-anchor="middle">silver_orders: 5 dòng</text><text class="s" x="545" y="68" text-anchor="middle">etl_watermark</text><text class="s" x="545" y="84" text-anchor="middle">orders = 08:40</text>
+    <path class="ln" d="M180 65H235" marker-end="url(#ah)"/><path class="ln" d="M405 65H460" marker-end="url(#ah)"/>
+    <rect class="wn" x="10" y="118" width="620" height="44" rx="6"/><text class="b" x="320" y="138" text-anchor="middle">Giữa hai lượt, ở nguồn</text><text class="s" x="320" y="154" text-anchor="middle">id 2 đổi amount (sửa lúc 09:05); thêm id 6 (09:10) và id 7 (09:20)</text>
+    <text class="b" x="10" y="190">Lượt 2</text>
+    <rect class="bx" x="10" y="200" width="170" height="70" rx="8"/><text class="b" x="95" y="220" text-anchor="middle">src_orders</text><text class="s" x="95" y="238" text-anchor="middle">7 dòng</text><text class="s" x="95" y="254" text-anchor="middle">(5 cũ, 1 sửa, 2 mới)</text>
+    <rect class="ac" x="235" y="200" width="170" height="70" rx="8"/><text class="b" x="320" y="220" text-anchor="middle">Lọc &gt; 08:40</text><text class="s" x="320" y="238" text-anchor="middle">chỉ còn id 2, 6, 7</text><text class="s" x="320" y="254" text-anchor="middle">1 update, 2 insert</text>
+    <rect class="gd" x="460" y="200" width="170" height="70" rx="8"/><text class="b" x="545" y="220" text-anchor="middle">silver_orders: 7 dòng</text><text class="s" x="545" y="238" text-anchor="middle">etl_watermark</text><text class="s" x="545" y="254" text-anchor="middle">orders = 09:20</text>
+    <path class="ln" d="M180 235H235" marker-end="url(#ah)"/><path class="ln" d="M405 235H460" marker-end="url(#ah)"/>
+    <text class="s" x="320" y="292" text-anchor="middle">Số dòng và giờ là số minh họa</text>
+  </svg><figcaption>Hai lượt nạp incremental: lượt 2 chỉ xử lý 3 trong 7 dòng nguồn.</figcaption></figure>
 
-  <h3>Incremental trong notebook: đọc watermark, MERGE, cập nhật watermark</h3>
-  <div class="box ex"><strong class="k">Ví dụ PySpark (Spark 3.x trên Fabric; chưa chạy thử)</strong>
+  <p>Dữ liệu mẫu trước lượt 2 (đích đã có kết quả lượt 1, mốc đang là 08:40). Cột cuối cho biết dòng có bị lượt 2 chọn không:</p>
+  <div class="tw"><table>
+    <tr><th>id</th><th>amount (nguồn)</th><th>modified_at</th><th>silver_orders trước lượt 2</th><th>Lượt 2 chọn?</th></tr>
+    <tr><td>1</td><td>10</td><td>08:00</td><td>10</td><td>Không (08:00 &lt;= 08:40)</td></tr>
+    <tr><td>2</td><td>25 (trước đó 20)</td><td>09:05</td><td>20</td><td>Có, UPDATE thành 25</td></tr>
+    <tr><td>3, 4, 5</td><td>30, 40, 50</td><td>08:20 đến 08:40</td><td>giống nguồn</td><td>Không</td></tr>
+    <tr><td>6</td><td>60</td><td>09:10</td><td>chưa có</td><td>Có, INSERT</td></tr>
+    <tr><td>7</td><td>70</td><td>09:20</td><td>chưa có</td><td>Có, INSERT</td></tr>
+  </table></div>
+  <p>Kết quả: lượt 2 xử lý 3 dòng, <code>silver_orders</code> từ 5 lên 7 dòng, mốc từ 08:40 lên 09:20. Chạy lượt 3 ngay sau đó thì 0 dòng được chọn vì không còn dòng nào có <code>modified_at</code> lớn hơn 09:20.</p>
+
+  <div class="box ex"><strong class="k">Ví dụ PySpark: một lượt incremental trong notebook (Spark 3.x; chưa chạy thử)</strong>
 <pre><code>from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 from delta.tables import DeltaTable
 
-SRC, TGT = "bronze_orders", "silver_orders"   # bảng mẫu tự sinh
-
+# 1. Đọc mốc cũ (chưa có dòng nào thì dùng 1900-01-01)
 last = spark.sql(
-    f"SELECT COALESCE(MAX(watermark_value), TIMESTAMP'1900-01-01') "
-    f"FROM etl_watermark WHERE table_name = '{TGT}'").first()[0]
+    "SELECT COALESCE(MAX(last_value), TIMESTAMP'1900-01-01 00:00:00') "
+    "FROM etl_watermark WHERE table_name = 'orders'").first()[0]
 
-new_rows = spark.table(SRC).filter(F.col("modified_at") &gt; F.lit(last))
-new_wm = new_rows.agg(F.max("modified_at")).first()[0]
-if new_wm is None:
-    print("Không có dữ liệu mới");
+# 2. Chỉ lấy dòng mới hoặc vừa sửa
+new_rows = spark.table("src_orders").filter(F.col("modified_at") &gt; F.lit(last))
+n_new = new_rows.count()
+
+if n_new == 0:
+    print("rows processed: 0")
 else:
-    # mỗi key chỉ giữ bản mới nhất, nếu không MERGE có thể báo lỗi nhiều nguồn khớp một đích
-    w = Window.partitionBy("order_id").orderBy(F.col("modified_at").desc())
-    latest = (new_rows.withColumn("rn", F.row_number().over(w))
-                      .filter("rn = 1").drop("rn"))
+    new_wm = new_rows.agg(F.max("modified_at")).first()[0]   # mốc lấy từ lô, không dùng giờ hiện tại
 
-    (DeltaTable.forName(spark, TGT).alias("t")
-        .merge(latest.alias("s"), "t.order_id = s.order_id")
+    # 3. Mỗi id chỉ giữ bản mới nhất, nếu không MERGE có thể lỗi "nhiều dòng nguồn khớp một dòng đích"
+    w = Window.partitionBy("id").orderBy(F.col("modified_at").desc())
+    latest = new_rows.withColumn("rn", F.row_number().over(w)).filter("rn = 1").drop("rn")
+
+    # 4. Upsert vào silver
+    (DeltaTable.forName(spark, "silver_orders").alias("t")
+        .merge(latest.alias("s"), "t.id = s.id")
         .whenMatchedUpdateAll(condition="s.modified_at &gt; t.modified_at")
         .whenNotMatchedInsertAll()
         .execute())
 
-    # Ghi watermark SAU khi MERGE thành công
-    (DeltaTable.forName(spark, "etl_watermark").alias("w")
-        .merge(spark.createDataFrame([(TGT, new_wm)], "table_name string, watermark_value timestamp").alias("n"),
-               "w.table_name = n.table_name")
-        .whenMatchedUpdateAll().whenNotMatchedInsertAll().execute())</code></pre>
-  <p>Chạy lại cùng khoảng dữ liệu cho kết quả như cũ: đó là <b>idempotent</b>. Nhờ điều kiện <code>s.modified_at &gt; t.modified_at</code> và việc ghi watermark ở cuối, lần chạy hỏng giữa chừng chỉ cần chạy lại.</p></div>
+    # 5. Ghi mốc mới SAU KHI MERGE thành công
+    spark.sql(f"INSERT INTO etl_watermark VALUES ('orders', TIMESTAMP'{new_wm}')")
+    print("rows processed:", n_new)</code></pre>
+<div class="out">Lượt 1: rows processed: 5
+Lượt 2: rows processed: 3
+Lượt 3: rows processed: 0</div>
+  <p>Mỗi lần ghi thêm một dòng vào <code>etl_watermark</code>; lần sau lấy <code>MAX(last_value)</code> nên luôn ra mốc mới nhất. Chạy lại cùng khoảng dữ liệu cho kết quả như cũ: đó là <b>idempotent</b>. Nhờ điều kiện <code>s.modified_at &gt; t.modified_at</code> và việc ghi mốc ở cuối, lần chạy hỏng giữa chừng chỉ cần chạy lại.</p></div>
+
+  <div class="box ex"><strong class="k">Ví dụ T-SQL cho pipeline (khuôn của hướng dẫn Learn, đổi tên cho khớp lab; chưa chạy thử)</strong>
+<pre><code>-- Bảng điều khiển trong Warehouse (cùng tên, cùng cột với bản notebook)
+CREATE TABLE dbo.etl_watermark (table_name varchar(255), last_value datetime2(6));
+INSERT INTO dbo.etl_watermark VALUES ('orders', '1900-01-01');
+
+-- Lookup mới: SELECT MAX(modified_at) AS new_value FROM dbo.orders;
+-- Truy vấn nguồn của Copy activity (@{...} là dynamic content của pipeline)
+SELECT * FROM dbo.orders
+WHERE modified_at &gt;  '@{activity('LookupOld').output.firstRow.last_value}'
+  AND modified_at &lt;= '@{activity('LookupNew').output.firstRow.new_value}';</code></pre>
+  <p>Hướng dẫn chính thức của Fabric dựng đúng khuôn này: hai Lookup activity (mốc cũ và <code>MAX(cột)</code> mới), một Copy activity lọc theo khoảng, và một Stored procedure activity ghi mốc mới sau khi copy thành công. Bản Learn dùng tên <code>watermarktable</code>, <code>WatermarkValue</code>, <code>LastModifytime</code>; ở đây đổi tên cho thống nhất. Chặn trên <code>&lt;= mốc mới</code> được chốt trước khi copy, nên dòng đến giữa chừng không bị bỏ sót lẫn lặp ở lần sau.</p></div>
 
   <div class="box trap"><strong class="k">Bẫy thi</strong>
     <ul><li>Watermark chỉ bắt được <b>insert và update</b>, không bắt <b>delete cứng</b>. Cần delete thì dùng CDC, cờ xóa mềm (soft delete) hoặc so sánh khóa định kỳ.</li>
-    <li>Ghi watermark <b>trước</b> khi nạp xong là lỗi thiết kế: lần chạy hỏng sẽ làm mất dữ liệu vĩnh viễn.</li>
-    <li>Dùng <code>GETDATE()</code> (giờ chạy job) làm watermark thay vì <code>MAX(cột)</code> của dữ liệu đã nạp: dòng ghi muộn sẽ bị bỏ sót.</li>
+    <li>Ghi mốc <b>trước</b> khi nạp xong là lỗi thiết kế: lần chạy hỏng sẽ làm mất dữ liệu vĩnh viễn.</li>
+    <li>Dùng <code>GETDATE()</code> (giờ chạy job) làm mốc thay vì <code>MAX(cột)</code> của dữ liệu đã nạp: dòng ghi muộn sẽ bị bỏ sót.</li>
     <li>Nạp incremental bằng append thuần mà không khử trùng: chạy lại là nhân đôi dòng. Cần upsert (MERGE) hoặc khóa duy nhất.</li></ul></div>
 
   <h3>Chuẩn bị dữ liệu cho dimensional model</h3>
-  <p>Dimensional model (star schema) gồm <b>fact</b> (sự kiện đo được: bán hàng, số lượng) và <b>dimension</b> (ngữ cảnh: khách, sản phẩm, ngày). Trước khi nạp vào đó, dữ liệu cần:</p>
+  <p>Dimensional model (star schema, lược đồ hình sao) có bảng <b>fact</b> ở giữa (sự kiện đo được: bán hàng, số lượng) và các bảng <b>dimension</b> xung quanh (ngữ cảnh: khách, sản phẩm, ngày). Trước khi nạp, dữ liệu cần:</p>
   <ul>
-    <li><b>Khóa:</b> dùng <b>surrogate key</b> (số nguyên sinh trong kho) thay vì khóa nghiệp vụ của nguồn, để nhiều nguồn và lịch sử thay đổi không đụng nhau. <span class="u">kiến thức nền</span></li>
+    <li><b>Khóa:</b> dùng <b>surrogate key</b> (số nguyên sinh trong kho) thay vì khóa nghiệp vụ của nguồn, để nhiều nguồn và lịch sử thay đổi không đụng nhau.</li>
     <li><b>Thứ tự nạp:</b> dimension trước, fact sau; fact tra surrogate key của dimension. Dòng fact không tìm thấy dimension thì gán thành viên "Unknown" thay vì bỏ dòng.</li>
     <li><b>Grain:</b> chốt "một dòng fact là gì" (một dòng hóa đơn, một ngày-sản phẩm) trước khi làm gì khác.</li>
-    <li><b>Slowly changing dimension (SCD):</b> Type 1 ghi đè (mất lịch sử); Type 2 thêm dòng mới kèm <code>valid_from</code>, <code>valid_to</code>, <code>is_current</code> (giữ lịch sử). <span class="u">kiến thức nền</span></li>
+    <li><b>Slowly changing dimension (SCD):</b> cách xử lý thuộc tính dimension đổi theo thời gian. Type 1 ghi đè (mất lịch sử); Type 2 thêm dòng mới (giữ lịch sử), xem ví dụ dưới.</li>
     <li><b>Dimension ngày:</b> tự sinh một lần, đừng tính từ fact.</li>
   </ul>
-  <p><span class="v">đã đối chiếu Learn</span> Trang decision guide data store mô tả Warehouse phù hợp với "star schema database design" và có hỗ trợ <code>IDENTITY</code> columns; trang T-SQL surface area ghi khóa chính, unique, foreign key chỉ thêm được với <code>NOT ENFORCED</code> (tức là chỉ để mô tả, engine không kiểm tra).</p>
+  <p>Trang decision guide data store của Learn mô tả Warehouse phù hợp với "star schema database design" và có hỗ trợ cột <code>IDENTITY</code>; trang T-SQL surface area ghi khóa chính, unique, foreign key chỉ thêm được với <code>NOT ENFORCED</code> (chỉ để mô tả, engine không kiểm tra).</p>
+
+  <h3>SCD Type 2: khách đổi địa chỉ, bảng thay đổi ra sao</h3>
+  <p>Tình huống Contoso: khách C001 ở Huế từ 2024, ngày 2026-06-01 đổi sang Đà Nẵng; có thêm khách mới C003. Ba cột theo dõi lịch sử: <code>valid_from</code> (dòng này có hiệu lực từ ngày nào), <code>valid_to</code> (đến ngày nào, NULL nghĩa là chưa kết thúc), <code>is_current</code> (1 là dòng đang dùng). Số <code>sk</code> (surrogate key) là số minh họa.</p>
+  <p><b>Trước</b> khi nạp:</p>
+  <div class="tw"><table>
+    <tr><th>sk</th><th>customer_id</th><th>city</th><th>valid_from</th><th>valid_to</th><th>is_current</th></tr>
+    <tr><td>1</td><td>C001</td><td>Huế</td><td>2024-01-01</td><td>NULL</td><td>1</td></tr>
+    <tr><td>2</td><td>C002</td><td>Hà Nội</td><td>2025-03-10</td><td>NULL</td><td>1</td></tr>
+  </table></div>
+  <p><b>Sau</b> khi nạp (staging có C001 ở Đà Nẵng, C002 giữ nguyên, C003 ở Cần Thơ). Dòng đổi so với trước được đánh dấu bằng chữ in đậm:</p>
+  <div class="tw"><table>
+    <tr><th>sk</th><th>customer_id</th><th>city</th><th>valid_from</th><th>valid_to</th><th>is_current</th></tr>
+    <tr><td>1</td><td>C001</td><td>Huế</td><td>2024-01-01</td><td><b>2026-06-01</b></td><td><b>0</b></td></tr>
+    <tr><td>2</td><td>C002</td><td>Hà Nội</td><td>2025-03-10</td><td>NULL</td><td>1</td></tr>
+    <tr><td><b>3</b></td><td><b>C001</b></td><td><b>Đà Nẵng</b></td><td><b>2026-06-01</b></td><td><b>NULL</b></td><td><b>1</b></td></tr>
+    <tr><td><b>4</b></td><td><b>C003</b></td><td><b>Cần Thơ</b></td><td><b>2026-06-01</b></td><td><b>NULL</b></td><td><b>1</b></td></tr>
+  </table></div>
+  <p>Dòng cũ của C001 không bị xóa mà bị "đóng" (<code>valid_to</code> điền, <code>is_current</code> về 0); một dòng mới được thêm. Nhờ vậy đơn hàng ngày 2026-03-15 vẫn gắn <code>sk = 1</code> (Huế), đơn ngày 2026-07-01 gắn <code>sk = 3</code> (Đà Nẵng). Với SCD Type 1, bảng chỉ còn một dòng C001 ở Đà Nẵng và doanh thu cũ bị tính nhầm cho Đà Nẵng.</p>
+
+  <figure><svg viewBox="0 0 640 190" role="img" aria-labelledby="f5b-t f5b-d">
+    <title id="f5b-t">Dòng thời gian SCD Type 2 của khách C001</title>
+    <desc id="f5b-d">Từ 2024-01-01 đến 2026-06-01 khách ở Huế (sk 1, đã đóng). Từ 2026-06-01 ở Đà Nẵng (sk 3, đang dùng). Đơn 2026-03-15 gắn sk 1, đơn 2026-07-01 gắn sk 3.</desc>
+    <line class="ln" x1="30" y1="95" x2="620" y2="95"/>
+    <rect class="bx" x="30" y="55" width="330" height="40" rx="6"/><text class="b" x="195" y="73" text-anchor="middle">sk 1: Huế, is_current = 0</text><text class="s" x="195" y="88" text-anchor="middle">valid_from 2024-01-01, valid_to 2026-06-01</text>
+    <rect class="gd" x="360" y="55" width="260" height="40" rx="6"/><text class="b" x="490" y="73" text-anchor="middle">sk 3: Đà Nẵng, is_current = 1</text><text class="s" x="490" y="88" text-anchor="middle">valid_from 2026-06-01, valid_to NULL</text>
+    <circle cx="250" cy="95" r="6" class="ac"/><text class="s" x="250" y="125" text-anchor="middle">đơn 2026-03-15</text><text class="b" x="250" y="141" text-anchor="middle">tra ra sk 1 (Huế)</text>
+    <circle cx="520" cy="95" r="6" class="ac"/><text class="s" x="520" y="125" text-anchor="middle">đơn 2026-07-01</text><text class="b" x="520" y="141" text-anchor="middle">tra ra sk 3 (Đà Nẵng)</text>
+    <text class="s" x="360" y="40" text-anchor="middle">ngày đổi địa chỉ: 2026-06-01</text>
+    <path class="ln" d="M360 44V55"/>
+    <text class="s" x="30" y="178">Số minh họa</text>
+  </svg><figcaption>Fact luôn trỏ tới dòng dimension đúng thời điểm của sự kiện.</figcaption></figure>
 
   <div class="box ex"><strong class="k">Ví dụ T-SQL: SCD Type 2 theo hai bước (Warehouse; chưa chạy thử)</strong>
 <pre><code>-- Bước 1: đóng dòng hiện hành nếu thuộc tính đổi
@@ -90,16 +158,16 @@ FROM dbo.dim_customer d
 JOIN stg.customer s ON s.customer_id = d.customer_id
 WHERE d.is_current = 1 AND (d.city &lt;&gt; s.city OR d.segment &lt;&gt; s.segment);
 
--- Bước 2: thêm dòng hiện hành mới (khách mới hoặc vừa bị đóng ở bước 1)
+-- Bước 2: thêm dòng hiện hành mới (khách mới, hoặc vừa bị đóng ở bước 1)
 INSERT INTO dbo.dim_customer (customer_id, city, segment, valid_from, valid_to, is_current)
 SELECT s.customer_id, s.city, s.segment, SYSUTCDATETIME(), NULL, 1
 FROM stg.customer s
 LEFT JOIN dbo.dim_customer d ON d.customer_id = s.customer_id AND d.is_current = 1
 WHERE d.customer_id IS NULL;</code></pre>
-  <p>Gói hai bước trong một transaction. Surrogate key ở đây do cột IDENTITY sinh (nếu bảng khai báo).</p></div>
+  <p>Gói hai bước trong một transaction. Bước 2 chạy sau bước 1 nên C001 không còn dòng <code>is_current = 1</code>, khớp điều kiện <code>d.customer_id IS NULL</code> và được thêm dòng mới; C003 chưa có dòng nào nên cũng được thêm; C002 không đổi nên không bị chạm. Surrogate key do cột IDENTITY sinh (nếu bảng khai báo).</p></div>
 
   <h3>Loading pattern cho streaming</h3>
-  <p>Với streaming, "incremental" đã có sẵn: mỗi sự kiện là một phần mới. Câu hỏi chuyển thành: <b>đích là đâu</b> và <b>xử lý trùng, đến muộn thế nào</b>. <span class="v">đã đối chiếu Learn</span> Eventstream giao sự kiện <b>at least once</b> (ít nhất một lần), nghĩa là có thể trùng, nên đích cần khử trùng theo khóa sự kiện. Chi tiết engine ở chương 8.</p>
+  <p>Với streaming, "incremental" đã có sẵn: mỗi sự kiện là một phần mới. Câu hỏi chuyển thành: <b>đích là đâu</b> và <b>xử lý trùng, đến muộn thế nào</b>. Eventstream giao sự kiện <b>at least once</b> (ít nhất một lần), nghĩa là có thể trùng, nên đích cần khử trùng theo khóa sự kiện. Chi tiết engine ở chương 8.</p>
   <div class="tw"><table>
     <tr><th>Nhu cầu</th><th>Hướng nạp</th></tr>
     <tr><td>Phân tích gần realtime, truy vấn thăm dò</td><td>Eventstream sang Eventhouse (KQL database)</td></tr>
@@ -114,24 +182,26 @@ WHERE d.customer_id IS NULL;</code></pre>
     <li>Cần giây đến phút: streaming, và nhớ khử trùng.</li>
     <li>Luôn hỏi: chạy lại có an toàn không (idempotent)?</li></ol></div>
 
-  <h3 class="deeph">Đi sâu 5.1: Pipeline hay notebook cho incremental? <span class="v">đã đối chiếu Learn</span></h3>
+  <h3 class="deeph">Đi sâu 5.1: Pipeline hay notebook cho incremental?</h3>
   <p>Trang decision guide của Fabric nêu: Copy activity và Copy job hợp "ingestion, incremental copy, replication, migration" với biến đổi nhẹ, ít code; Spark hợp biến đổi phức tạp, viết code. Copy job còn có kịch bản mẫu: chọn nhiều bảng có CDC, tự chuyển từ full load đầu sang incremental, đặt lịch, không cần dựng pipeline tay.</p>
   <ul>
-    <li><b>Copy activity + Lookup + Stored procedure:</b> dùng khi nguồn là DB quan hệ, chỉ cần di chuyển dữ liệu (bronze), muốn ít code.</li>
-    <li><b>Copy job:</b> dùng khi muốn wizard, nhiều bảng, đã có CDC.</li>
-    <li><b>Notebook MERGE:</b> dùng khi cần logic upsert, khử trùng, SCD, ghi vào Delta (silver).</li>
-    <li>Thực tế thường kết hợp: pipeline điều phối, Copy đổ bronze, notebook MERGE sang silver, truyền watermark qua tham số (chương 4).</li>
+    <li><b>Copy activity + Lookup + Stored procedure:</b> nguồn là DB quan hệ, chỉ cần di chuyển dữ liệu (bronze), muốn ít code.</li>
+    <li><b>Copy job:</b> muốn wizard, nhiều bảng, đã có CDC.</li>
+    <li><b>Notebook MERGE:</b> cần logic upsert, khử trùng, SCD, ghi vào Delta (silver).</li>
+    <li>Thực tế thường kết hợp: pipeline điều phối, Copy đổ bronze, notebook MERGE sang silver, truyền mốc qua tham số (chương 4).</li>
   </ul>
   <p><b>Đánh đổi:</b> pipeline dễ giám sát, ít code nhưng logic phức tạp khó diễn đạt; notebook linh hoạt nhưng đòi kỹ năng Spark và tự lo xử lý lỗi.</p>
 
-  <h3 class="deeph">Đi sâu 5.2: Delta MERGE, ràng buộc và lỗi hay gặp <span class="u">kiến thức nền</span></h3>
+  <h3 class="deeph">Đi sâu 5.2: Delta MERGE, ràng buộc và lỗi hay gặp</h3>
   <ul>
-    <li>MERGE khớp theo khóa; nếu <b>nhiều dòng nguồn cùng khớp một dòng đích</b> thì Delta báo lỗi. Cách tránh: khử trùng nguồn theo khóa trước (như ví dụ ở trên).</li>
-    <li><span class="v">đã đối chiếu Learn</span> <code>MERGE</code> trong Fabric Warehouse là GA (trang T-SQL surface area), nên cùng khuôn upsert dùng được ở cả hai nơi: Delta MERGE trong Lakehouse (Spark) và <code>MERGE</code> T-SQL trong Warehouse.</li>
-    <li><span class="v">đã đối chiếu Learn</span> SQL analytics endpoint của Lakehouse chỉ đọc cho bảng; insert, update, delete chỉ có trong Warehouse. Muốn ghi vào bảng Lakehouse thì dùng Spark.</li>
-    <li>Điều kiện cập nhật có so sánh <code>modified_at</code> giúp bản cũ đến muộn không ghi đè bản mới (liên quan chương 7, dữ liệu đến muộn).</li>
+    <li>MERGE khớp theo khóa; nếu <b>nhiều dòng nguồn cùng khớp một dòng đích</b> thì Delta báo lỗi. Cách tránh: khử trùng nguồn theo khóa trước (như bước 3 ở ví dụ trên).</li>
+    <li><code>MERGE</code> trong Fabric Warehouse là GA (trang T-SQL surface area), nên cùng khuôn upsert dùng được ở cả hai nơi: Delta MERGE trong Lakehouse (Spark) và <code>MERGE</code> T-SQL trong Warehouse.</li>
+    <li>SQL analytics endpoint của Lakehouse chỉ đọc cho bảng; insert, update, delete chỉ có trong Warehouse. Muốn ghi vào bảng Lakehouse thì dùng Spark.</li>
+    <li>Điều kiện cập nhật có so sánh <code>modified_at</code> giúp bản cũ đến muộn không ghi đè bản mới (liên quan chương 7).</li>
   </ul>
 
-  <h3 class="deeph">Đi sâu 5.3: Cửa sổ thời gian và watermark trễ <span class="u">kiến thức nền</span></h3>
-  <p>Cột watermark theo "giờ sửa ở nguồn" có thể bị trễ: giao dịch bắt đầu lúc 09:59 nhưng commit lúc 10:03 mang <code>modified_at = 09:59</code>, trong khi lần nạp lúc 10:00 đã chốt watermark 10:00. Hai cách giảm rủi ro: (1) lấy lùi một khoảng an toàn (ví dụ 5 phút) và dựa vào MERGE để chịu được dòng đọc lại; (2) dùng cột tăng đơn điệu do hệ thống sinh (rowversion, log sequence) thay vì thời gian. Cách (1) chỉ an toàn khi đích là upsert, không phải append.</p>
+  <h3 class="deeph">Đi sâu 5.3: Mốc bị trễ, nên lấy lùi một khoảng an toàn</h3>
+  <p>Cột watermark theo "giờ sửa ở nguồn" có thể bị trễ: giao dịch bắt đầu lúc 09:59 nhưng commit lúc 10:03 mang <code>modified_at = 09:59</code>, trong khi lần nạp lúc 10:00 đã chốt mốc 10:00. Hai cách giảm rủi ro: (1) lấy lùi một khoảng an toàn (ví dụ 5 phút) và dựa vào MERGE để chịu được dòng đọc lại; (2) dùng cột tăng đơn điệu do hệ thống sinh (rowversion, log sequence) thay vì thời gian. Cách (1) chỉ an toàn khi đích là upsert, không phải append. Đây là kinh nghiệm thiết kế, không phải tính năng của Fabric.</p>
+
+  <p class="foot">Nguồn đối chiếu: study guide DP-700 (2026-11-30); hướng dẫn incremental load bằng pipeline của Fabric; decision guide data store (2026-09-16) và decision guide copy activity, dataflow, Eventstream, Spark (2026-09-02); T-SQL surface area của Warehouse (2026-10-14); Eventstreams overview (2026-11-17). Phần chưa đối chiếu: SCD Type 2 và surrogate key (kiến thức nền, mẫu thiết kế chung), mục 5.3. Mã mẫu chưa chạy thử; số dòng và kết quả trong bảng, hình là số minh họa tính tay.</p>
 </section>

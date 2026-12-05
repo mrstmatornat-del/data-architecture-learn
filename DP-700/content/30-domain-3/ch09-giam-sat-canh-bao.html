@@ -7,94 +7,186 @@
     <li>Monitor semantic model refresh</li>
     <li>Configure alerts</li></ul></div>
 
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail, 8 giờ sáng</strong><p>Contoso Retail có một pipeline chạy lúc 2 giờ sáng: nạp đơn hàng từ SQL Server vào lakehouse, làm sạch bằng notebook, rồi semantic model <code>sm_revenue</code> refresh lúc 6 giờ. Sáng nay giám đốc mở báo cáo doanh thu và vẫn thấy số của hôm kia. Không ai nhận được thông báo nào. Bạn là data engineer trực, cần (1) tìm ra khâu nào hỏng trong vài phút, và (2) cấu hình để lần sau người trực được báo trước giám đốc. Chương này đi từ "nhìn ở đâu" đến "báo bằng cách nào".</p></div>
+
   <h3>Bức tranh chung: bốn lớp giám sát</h3>
-  <p><b>Giám sát</b> trong Fabric không phải một công cụ mà là bốn lớp, từ "xem nhanh" đến "lưu lại để truy vấn". Đề thi thường hỏi: cần biết điều gì, ở đâu, nhanh hay lâu dài.</p>
+  <p><b>Giám sát</b> (monitoring) trong Fabric không phải một công cụ mà là bốn lớp, từ "xem nhanh" đến "lưu lại để truy vấn". Đọc bảng này theo hàng: mỗi hàng trả lời một câu hỏi khác nhau. Ví dụ, câu "sáng nay cái gì lỗi?" ở hàng 1, còn "tuần này lỗi này lặp bao nhiêu lần?" cần hàng 3.</p>
   <div class="tw"><table>
-    <tr><th>Lớp</th><th>Dùng để</th><th>Giữ lịch sử</th><th>Ghi chú</th></tr>
-    <tr><td>Monitor hub (trang Job runs)</td><td>Một danh sách mọi lần chạy (pipeline, notebook, dataflow, semantic model...) mà bạn có quyền xem</td><td>Xem theo khoảng thời gian chọn; hiện 5 lần chạy gần nhất mỗi item</td><td>Chỉ xem, không phân tích sâu. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Trang chi tiết của từng item</td><td>Lỗi cụ thể: activity của pipeline, log của Spark, bảng và activity của dataflow</td><td>Tùy loại item</td><td>Nơi đọc thông báo lỗi. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Workspace monitoring</td><td>Lưu log và metric vào một Eventhouse để truy vấn KQL, dựng dashboard, tạo alert</td><td>Mặc định 30 ngày</td><td>Tắt sẵn khi tạo; không backfill phần trước khi bật. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Capacity Metrics app</td><td>Ai đang tiêu bao nhiêu capacity, khi nào đỉnh tải</td><td>Theo app</td><td>Trả lời câu hỏi "vì sao chậm hoặc bị throttle". <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><th>Lớp</th><th>Dùng để</th><th>Giữ lịch sử</th></tr>
+    <tr><td>Monitoring hub (trang Job runs)</td><td>Một danh sách mọi lần chạy (pipeline, notebook, dataflow, semantic model...) bạn có quyền xem. Chỉ xem, không phân tích sâu</td><td>Theo khoảng thời gian chọn; hiện 5 lần chạy gần nhất mỗi item</td></tr>
+    <tr><td>Trang chi tiết của item</td><td>Đọc lỗi cụ thể: activity của pipeline, log Spark, bảng và activity của dataflow</td><td>Tùy loại item</td></tr>
+    <tr><td>Workspace monitoring</td><td>Lưu log và metric vào một Eventhouse (kho dữ liệu sự kiện, truy vấn bằng KQL) để dựng dashboard và alert</td><td>Mặc định 30 ngày; tắt sẵn khi tạo, không backfill phần trước khi bật</td></tr>
+    <tr><td>Capacity Metrics app</td><td>Ai đang tiêu bao nhiêu capacity, khi nào đỉnh tải; trả lời "vì sao chậm hoặc bị throttle" (giới hạn bớt tốc độ khi quá tải)</td><td>Theo app</td></tr>
   </table></div>
-  <div class="box"><strong class="k">Trạng thái tính năng (đối chiếu 06/12/2026)</strong><p>Trang Job runs và phần cảnh báo job trong Monitor hub mới đang ghi <b>preview</b> trên Learn. Bản "classic" của Monitoring hub vẫn còn trong một số tài liệu. Đề thi có thể dùng tên cũ "Monitoring hub"; hãy hiểu hai tên là cùng một chỗ.</p></div>
+  <div class="box"><strong class="k">Trạng thái tính năng (đối chiếu 06/12/2026)</strong><p>Trang Job runs và phần cảnh báo job trong Monitoring hub mới đang ghi <b>preview</b> trên Learn. Tên dùng trong chương này là "Monitoring hub"; mục trên thanh bên và một số tài liệu viết "Monitor" hoặc "Monitor hub". Đó là cùng một chỗ.</p></div>
+  <div class="box"><strong class="k">Chỉ cần nhớ 8 điều</strong><ol>
+    <li>Monitoring hub = bảng điều khiển mọi lần chạy; workspace monitoring = kho log truy vấn bằng KQL.</li>
+    <li>Lỗi: đọc Error của activity đầu tiên Failed, không đọc dòng "Failed" của cả job.</li>
+    <li>Lỗi bắt đầu từ một mốc thì hỏi "cái gì vừa đổi"; lúc lỗi lúc qua mới là lỗi tạm thời.</li>
+    <li>Queued lâu: nghĩ tới capacity, chưa phải code.</li>
+    <li>Semantic model có refresh history riêng; pipeline xanh không bảo đảm báo cáo mới.</li>
+    <li>Direct Lake chỉ "framing": đổi tham chiếu sang bản Delta mới, vài giây.</li>
+    <li>Email miễn phí khi job theo lịch lỗi: Schedule failure emails. Báo cả Started hoặc tự động hành động: Activator.</li>
+    <li>Workspace monitoring tắt sẵn, không backfill, log có thể chứa dữ liệu nhạy cảm.</li>
+  </ol></div>
 
-  <h3>Monitor hub: đọc gì, làm gì</h3>
+  <h3>Monitoring hub: giao diện và cách đọc</h3>
+  <figure><svg viewBox="0 0 640 262" role="img" aria-labelledby="f9a-t f9a-d">
+<title id="f9a-t">Mô phỏng trang Monitor, Job runs</title>
+<desc id="f9a-d">Hàng bộ lọc phía trên, bảng ba dòng item với cột trạng thái, và ngăn chi tiết khi bấm một dòng</desc>
+<rect class="bx" x="5" y="4" width="630" height="254" rx="8"/>
+<text class="b" x="16" y="26">Monitor  ›  Job runs</text>
+<rect class="bx" x="5" y="38" width="110" height="26" rx="5"/><text class="s" x="14" y="55">Item type: All</text>
+<rect class="wn" x="121" y="38" width="110" height="26" rx="5"/><text class="s" x="130" y="55">Status: Failed</text>
+<rect class="bx" x="237" y="38" width="120" height="26" rx="5"/><text class="s" x="246" y="55">Workspace: Prod</text>
+<rect class="bx" x="363" y="38" width="90" height="26" rx="5"/><text class="s" x="372" y="55">Time: 24 h</text>
+<rect class="bx" x="459" y="38" width="90" height="26" rx="5"/><text class="s" x="468" y="55">Save view</text>
+<rect class="ac" x="555" y="38" width="80" height="26" rx="5"/><text class="s" x="564" y="55">Reload</text>
+<rect class="ac" x="5" y="76" width="630" height="24"/>
+<text class="b" x="14" y="93">Item</text><text class="b" x="190" y="93">Type</text><text class="b" x="310" y="93">Last run status</text><text class="b" x="430" y="93">Start</text><text class="b" x="515" y="93">Avg duration</text>
+<rect class="bx" x="5" y="100" width="630" height="26"/>
+<text x="14" y="118">pl_nightly_sales</text><text x="190" y="118">Pipeline</text><text class="b" x="310" y="118">Failed</text><text x="430" y="118">02:00</text><text x="515" y="118">23 min</text>
+<rect class="bx" x="5" y="126" width="630" height="26"/>
+<text x="14" y="144">nb_clean_orders</text><text x="190" y="144">Notebook</text><text x="310" y="144">Succeeded</text><text x="430" y="144">02:30</text><text x="515" y="144">6 min</text>
+<rect class="bx" x="5" y="152" width="630" height="26"/>
+<text x="14" y="170">sm_revenue</text><text x="190" y="170">Semantic model</text><text class="b" x="310" y="170">Failed</text><text x="430" y="170">06:00</text><text x="515" y="170">2 min</text>
+<path class="ln" d="M320 178V196" marker-end="url(#ah)"/>
+<rect class="gd" x="20" y="198" width="600" height="52" rx="6"/>
+<text class="b" x="32" y="218">Bấm một dòng: ngăn chi tiết</text>
+<text class="s" x="32" y="238">Run history · thông báo lỗi · activity dạng bảng hoặc Gantt (activity nào chậm) · nút Investigate (preview)</text>
+</svg><figcaption>Minh họa giao diện, không phải ảnh chụp màn hình; tên nút có thể khác. Dữ liệu trong bảng là số minh họa của Contoso.</figcaption></figure>
   <ul>
-    <li>Mở <b>Monitor</b> ở thanh bên, chọn <b>Job runs</b>. Mỗi dòng là một item, cột <b>Last run status</b> có các trạng thái: Queued hoặc not started, In progress, Succeeded, Failed, Canceled.</li>
-    <li>Lọc theo <b>Item type</b>, <b>Status</b>, <b>Workspace</b>, khoảng thời gian; lưu bộ lọc bằng <b>Save view</b>. Trang không tự cập nhật, phải bấm Reload.</li>
-    <li>Bấm một dòng để mở ngăn chi tiết: <b>Run history</b>, thông báo lỗi, xem activity dạng bảng hoặc <b>Gantt chart</b> (giúp thấy activity nào chậm).</li>
-    <li>Trạng thái "Queued" quá lâu: kiểm tra capacity còn chỗ không, chưa phải lỗi code.</li>
-    <li>Một dòng lỗi của pipeline có nút <b>Investigate</b> chạy Operations agent (preview) để gợi ý nguyên nhân; chỉ đọc, không sửa pipeline.</li>
-    <li>Các loại item xuất hiện: Copy job, Dataflow Gen2, Notebook, Pipeline, Semantic model, Spark job definition, Lakehouse (bảo trì bảng), Datamart... Dataflow Gen1 <b>không</b> hiện. <span class="v">đã đối chiếu Learn</span></li>
+    <li>Mở <b>Monitor</b> ở thanh bên, chọn <b>Job runs</b>. Cột trạng thái có: Queued hoặc not started, In progress, Succeeded, Failed, Canceled. Trang không tự cập nhật, phải bấm Reload.</li>
+    <li>Lọc theo <b>Item type</b>, <b>Status</b>, <b>Workspace</b>, khoảng thời gian; lưu bộ lọc bằng <b>Save view</b> để đầu ngày mở lại một lần bấm.</li>
+    <li>"Queued" quá lâu: kiểm tra capacity còn chỗ không, chưa phải lỗi code.</li>
+    <li>Dòng lỗi của pipeline có nút <b>Investigate</b> chạy Operations agent (preview) gợi ý nguyên nhân; chỉ đọc, không sửa pipeline.</li>
+    <li>Loại item hiển thị: Copy job, Dataflow Gen2, Notebook, Pipeline, Semantic model, Spark job definition, Lakehouse (bảo trì bảng), Datamart... Dataflow Gen1 <b>không</b> hiện.</li>
   </ul>
-  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Muốn xem mọi lần chạy pipeline và notebook của nhiều workspace trong một màn hình" thì chọn Monitor hub. "Muốn lưu log nhiều ngày để truy vấn KQL và dựng báo cáo" thì chọn workspace monitoring. Đừng lẫn hai thứ: Monitor hub là bảng điều khiển, workspace monitoring là kho log.</p></div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Xem mọi lần chạy pipeline và notebook của nhiều workspace trong một màn hình" thì chọn Monitoring hub. "Lưu log nhiều ngày để truy vấn KQL và dựng báo cáo" thì chọn workspace monitoring. Monitoring hub là bảng điều khiển, workspace monitoring là kho log.</p></div>
 
-  <h3>Monitor ingestion và transformation: mỗi công cụ nhìn ở đâu</h3>
+  <h3>Kịch bản: đi từng bước tìm ra lỗi đêm qua</h3>
+  <p>Quay lại Contoso lúc 8 giờ. Bảng trên cho thấy hai dòng Failed. Đi từng bước, lần lượt thu hẹp vùng nghi ngờ:</p>
+  <figure><svg viewBox="0 0 640 176" role="img" aria-labelledby="f9b-t f9b-d">
+<title id="f9b-t">Năm bước điều tra lỗi đêm qua</title>
+<desc id="f9b-d">Lọc Failed ở hub, mở run, đọc lỗi activity, đối chiếu run history, sửa gốc rồi chạy lại</desc>
+<rect class="ac" x="5" y="8" width="118" height="116" rx="8"/><text class="b" x="64" y="30" text-anchor="middle">1. Lọc Failed</text><text class="s" x="64" y="54" text-anchor="middle">Monitoring hub</text><text class="s" x="64" y="72" text-anchor="middle">24 giờ gần nhất</text><text class="s" x="64" y="96" text-anchor="middle">thấy 2 dòng lỗi</text>
+<rect class="ac" x="133" y="8" width="118" height="116" rx="8"/><text class="b" x="192" y="30" text-anchor="middle">2. Mở run</text><text class="s" x="192" y="54" text-anchor="middle">xem Gantt</text><text class="s" x="192" y="72" text-anchor="middle">Copy_orders đỏ,</text><text class="s" x="192" y="90" text-anchor="middle">bước sau Skipped</text>
+<rect class="ac" x="261" y="8" width="118" height="116" rx="8"/><text class="b" x="320" y="30" text-anchor="middle">3. Đọc lỗi</text><text class="s" x="320" y="54" text-anchor="middle">Error của activity</text><text class="s" x="320" y="72" text-anchor="middle">đầu tiên Failed:</text><text class="s" x="320" y="90" text-anchor="middle">lỗi đăng nhập nguồn</text>
+<rect class="ac" x="389" y="8" width="118" height="116" rx="8"/><text class="b" x="448" y="30" text-anchor="middle">4. So lịch sử</text><text class="s" x="448" y="54" text-anchor="middle">Run history</text><text class="s" x="448" y="72" text-anchor="middle">5 lần trước OK,</text><text class="s" x="448" y="90" text-anchor="middle">lần này đầu tiên lỗi</text>
+<rect class="gd" x="517" y="8" width="118" height="116" rx="8"/><text class="b" x="576" y="30" text-anchor="middle">5. Sửa gốc</text><text class="s" x="576" y="54" text-anchor="middle">cập nhật connection</text><text class="s" x="576" y="72" text-anchor="middle">chạy lại, rồi đếm</text><text class="s" x="576" y="90" text-anchor="middle">dòng để xác nhận</text>
+<path class="ln" d="M123 66H133" marker-end="url(#ah)"/><path class="ln" d="M251 66H261" marker-end="url(#ah)"/><path class="ln" d="M379 66H389" marker-end="url(#ah)"/><path class="ln" d="M507 66H517" marker-end="url(#ah)"/>
+<rect class="bx" x="5" y="136" width="630" height="34" rx="8"/><text class="s" x="320" y="158" text-anchor="middle">lỗi mới bắt đầu hôm qua nên phải có một thay đổi: hỏi "cái gì vừa đổi?" trước khi rerun</text>
+</svg><figcaption>Quy trình điều tra: thu hẹp từ danh sách xuống một activity, rồi từ một activity xuống một thay đổi.</figcaption></figure>
+  <ol>
+    <li><b>Lọc.</b> Status = Failed, 24 giờ. Hai dòng: <code>pl_nightly_sales</code> (02:00) và <code>sm_revenue</code> (06:00). <code>nb_clean_orders</code> Succeeded vì notebook chạy độc lập theo lịch riêng, lấy nhầm dữ liệu cũ nên vẫn "xanh".</li>
+    <li><b>Mở run của pipeline</b>, chuyển sang Gantt. Activity <code>Copy_orders</code> dừng sau 3 phút ở trạng thái Failed; các activity sau nó là Skipped (chỉ là hậu quả).</li>
+    <li><b>Đọc lỗi của activity đầu tiên Failed</b>, không đọc dòng "Failed" của cả pipeline. Thông báo mẫu (ví dụ minh họa, chữ thật khác theo nguồn và phiên bản):
+      <pre><code>ErrorCode: UserErrorFailedToConnectOnPremSqlServer (ví dụ minh họa)
+Message:   Login failed for user 'svc_fabric_load'.</code></pre>
+      <div class="out">Cách đọc: "Login failed" = lỗi xác thực ở phía nguồn,
+không phải lỗi dữ liệu hay lỗi Spark.</div></li>
+    <li><b>So Run history.</b> Năm lần trước Succeeded, lần này là lần đầu lỗi. Lỗi bền vững bắt đầu từ một mốc, nên có một thay đổi: IT vừa đổi mật khẩu tài khoản dịch vụ hôm qua.</li>
+    <li><b>Sửa gốc</b>: cập nhật mật khẩu trong connection, chạy lại pipeline, kiểm tra bằng truy vấn đếm dòng của bảng đích. Retry sẽ vô ích ở đây vì lỗi bền vững.</li>
+    <li><b>Dòng thứ hai</b>, <code>sm_revenue</code>: refresh history ghi Failed lúc 6 giờ vì dữ liệu nguồn chưa về. Sau khi bước 5 xong, refresh lại thủ công. Nguyên nhân dây chuyền: pipeline hỏng trước, semantic model lỗi sau.</li>
+  </ol>
+  <p>Bài học: giám sát cả chuỗi (nạp, biến đổi, semantic model), và đi từ hậu quả về nguyên nhân gốc. Chương 10 có thêm các kịch bản điều tra khác.</p>
+
+  <h3>Mỗi công cụ nhìn ở đâu</h3>
+  <p>Đọc bảng này khi bạn biết loại item lỗi nhưng chưa biết mở tab nào. Ví dụ: notebook chạy chậm thì vào trang Spark application, tab Jobs.</p>
   <div class="tw"><table>
     <tr><th>Công cụ</th><th>Nhìn ở đâu</th><th>Tín hiệu chính</th></tr>
-    <tr><td>Pipeline (copy, activity)</td><td>Run details: input, output, error của từng activity; Gantt</td><td>Activity nào Failed, thời lượng, số dòng đọc/ghi (copy). Copy activity có thiết lập Intelligent throughput optimization và Degree of copy parallelism để chỉnh tốc độ. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Dataflow Gen2</td><td>Recent runs (refresh history) rồi chọn một lần chạy</td><td>Start time, Status, Duration, Type; mục Tables và Activities; thống kê bytes/rows read, written. Trang lịch sử hiện tối đa 50 lần hoặc 6 tháng; OneLake giữ tới 250 lần hoặc 6 tháng. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Notebook, Spark job</td><td>Trang Spark application: tab Jobs, Resources, Logs, Data, Item snapshots; panel Diagnostics</td><td>Task chậm, executor dùng ra sao, log Livy/Prelaunch/Driver, gợi ý của Spark Advisor. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Eventstream</td><td>Tab Data insights và Runtime logs dưới canvas</td><td>Backlogged input events, Runtime errors, Data conversion errors, Deserialization errors, Watermark delay. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Eventhouse</td><td>Eventhouse monitoring (qua workspace monitoring)</td><td>Bảng log: metrics, command, data operation, ingestion results, query, capacity throttling. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Warehouse, SQL analytics endpoint</td><td>Data Warehouse Monitor, <code>queryinsights</code>, DMV</td><td>Truy vấn đang chạy, chậm, lỗi (xem ch12). <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Bảo trì bảng Lakehouse</td><td>Monitor hub, tìm hoạt động có tên chứa <code>TableMaintenance</code></td><td>Chạy từ menu Maintenance của bảng; chạy qua pipeline thì xem lượt chạy pipeline. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td>Pipeline</td><td>Run details: input, output, error từng activity; Gantt</td><td>Activity Failed, thời lượng, số dòng đọc/ghi (copy). Copy có Intelligent throughput optimization và Degree of copy parallelism để chỉnh tốc độ</td></tr>
+    <tr><td>Dataflow Gen2</td><td>Recent runs (refresh history), chọn một lần chạy</td><td>Start time, Status, Duration; mục Tables và Activities; bytes/rows read và written. Lịch sử hiện tối đa 50 lần hoặc 6 tháng</td></tr>
+    <tr><td>Notebook, Spark job</td><td>Trang Spark application: tab Jobs, Resources, Logs, Data, Item snapshots; panel Diagnostics</td><td>Task chậm, executor dùng ra sao, log Livy/Prelaunch/Driver, gợi ý Spark Advisor</td></tr>
+    <tr><td>Eventstream</td><td>Tab Data insights và Runtime logs dưới canvas</td><td>Backlogged input events, Runtime errors, Data conversion errors, Deserialization errors, Watermark delay</td></tr>
+    <tr><td>Eventhouse</td><td>Eventhouse monitoring (qua workspace monitoring)</td><td>Bảng log: metrics, command, data operation, ingestion results, query, capacity throttling</td></tr>
+    <tr><td>Warehouse, SQL endpoint</td><td>Data Warehouse Monitor, <code>queryinsights</code>, DMV</td><td>Truy vấn đang chạy, chậm, lỗi (ch12)</td></tr>
+    <tr><td>Bảo trì bảng Lakehouse</td><td>Monitoring hub, tìm hoạt động có tên chứa <code>TableMaintenance</code></td><td>Chạy từ menu Maintenance của bảng; chạy qua pipeline thì xem lượt chạy pipeline</td></tr>
   </table></div>
 
   <h3>Monitor semantic model refresh</h3>
   <ul>
-    <li><b>Refresh history</b> nằm trong cài đặt semantic model, mỗi lần refresh có trạng thái và thông báo lỗi. Power BI tự thử lại nhiều lần khi lỗi, nên một refresh "chậm" có thể thật ra là đã thử lại; lịch sử cho thấy từng lần thử.</li>
-    <li>Semantic model có lỗi hiện biểu tượng cảnh báo trong danh sách item của workspace.</li>
-    <li>Thời gian tối đa một lần refresh: dưới 2 giờ trên shared capacity; trên Premium tối đa 5 giờ (refresh qua XMLA endpoint có thể vượt mốc 5 giờ). <span class="v">đã đối chiếu Learn</span> (trang refresh-data)</li>
-    <li><b>Direct Lake</b>: "refresh" chỉ là <b>framing</b>, cập nhật tham chiếu đến phiên bản Delta mới nhất, thường vài giây. Tab Direct Lake trong refresh history liệt kê lỗi liên quan; lần framing thành công thường không được liệt kê trừ khi trạng thái đổi. <span class="v">đã đối chiếu Learn</span></li>
-    <li>Nếu dữ liệu Direct Lake không đổi sau khi pipeline chạy xong: kiểm tra bảng Delta có thật sự được ghi chưa, rồi kiểm tra framing (refresh) và chế độ tự cập nhật.</li>
+    <li><b>Refresh history</b> nằm trong cài đặt semantic model, mỗi lần refresh có trạng thái và thông báo lỗi. Power BI tự thử lại khi lỗi, nên refresh "chậm" có thể thật ra đã thử lại; lịch sử hiện từng lần thử.</li>
+    <li>Thời gian tối đa một lần refresh: dưới 2 giờ trên shared capacity; trên Premium tối đa 5 giờ (refresh qua XMLA endpoint có thể vượt).</li>
+    <li><b>Direct Lake</b>: "refresh" chỉ là <b>framing</b>, tức cập nhật tham chiếu tới phiên bản Delta mới nhất, thường vài giây. Tab Direct Lake trong refresh history liệt kê lỗi liên quan.</li>
+    <li>Dữ liệu Direct Lake không đổi sau khi pipeline xong: kiểm tra bảng Delta có thật sự được ghi chưa, rồi framing và chế độ tự cập nhật.</li>
   </ul>
-  <div class="box ex"><strong class="k">Ví dụ doanh nghiệp</strong><p>Báo cáo doanh thu lúc 8 giờ vẫn là số hôm qua. Monitor hub: pipeline nạp dữ liệu Succeeded lúc 5 giờ. Refresh history của semantic model Import: lần 6 giờ Failed vì thông tin xác thực nguồn hết hạn. Nguyên nhân nằm ở lớp semantic model, không ở pipeline. Bài học: giám sát cả chuỗi, không chỉ khâu đầu.</p></div>
 
-  <h3>Cấu hình alert: chọn loại nào</h3>
+  <h3>Cảnh báo: Activator hay activity thông báo</h3>
+  <p>Có hai kiểu báo khác nhau về bản chất. <b>Activity thông báo</b> là một bước bạn tự đặt trong pipeline (Outlook hoặc Teams), chạy khi bước trước lỗi. <b>Activator</b> là dịch vụ ngoài pipeline, đọc log sự kiện job và kích hoạt hành động khi điều kiện đúng.</p>
+  <figure><svg viewBox="0 0 640 214" role="img" aria-labelledby="f9c-t f9c-d">
+<title id="f9c-t">Hai đường cảnh báo</title>
+<desc id="f9c-d">Đường trên: activity Outlook hoặc Teams ngay trong pipeline. Đường dưới: job event vào workspace monitoring, Activator rule, rồi Teams hoặc Power Automate</desc>
+<text class="b" x="5" y="18">Đường 1: activity thông báo nằm trong pipeline</text>
+<rect class="bx" x="5" y="28" width="141" height="52" rx="8"/><text class="b" x="75" y="51" text-anchor="middle">Pipeline</text><text class="s" x="75" y="68" text-anchor="middle">Copy_orders</text>
+<rect class="wn" x="168" y="28" width="141" height="52" rx="8"/><text class="b" x="238" y="51" text-anchor="middle">Bị lỗi</text><text class="s" x="238" y="68" text-anchor="middle">nhánh On fail</text>
+<rect class="ac" x="331" y="28" width="141" height="52" rx="8"/><text class="b" x="401" y="51" text-anchor="middle">Activity Teams</text><text class="s" x="401" y="68" text-anchor="middle">hoặc Outlook</text>
+<rect class="gd" x="494" y="28" width="141" height="52" rx="8"/><text class="b" x="564" y="51" text-anchor="middle">Tin nhắn</text><text class="s" x="564" y="68" text-anchor="middle">báo tại bước đó</text>
+<path class="ln" d="M146 54H168" marker-end="url(#ah)"/><path class="ln" d="M309 54H331" marker-end="url(#ah)"/><path class="ln" d="M472 54H494" marker-end="url(#ah)"/>
+<text class="b" x="5" y="112">Đường 2: Activator đọc log sự kiện job</text>
+<rect class="bx" x="5" y="122" width="141" height="52" rx="8"/><text class="b" x="75" y="145" text-anchor="middle">Job event</text><text class="s" x="75" y="162" text-anchor="middle">Started, Failed...</text>
+<rect class="bx" x="168" y="122" width="141" height="52" rx="8"/><text class="b" x="238" y="145" text-anchor="middle">Monitoring log</text><text class="s" x="238" y="162" text-anchor="middle">workspace monitoring</text>
+<rect class="ac" x="331" y="122" width="141" height="52" rx="8"/><text class="b" x="401" y="145" text-anchor="middle">Activator rule</text><text class="s" x="401" y="162" text-anchor="middle">điều kiện, tần suất</text>
+<rect class="gd" x="494" y="122" width="141" height="52" rx="8"/><text class="b" x="564" y="145" text-anchor="middle">Hành động</text><text class="s" x="564" y="162" text-anchor="middle">Teams, Power Automate</text>
+<path class="ln" d="M146 148H168" marker-end="url(#ah)"/><path class="ln" d="M309 148H331" marker-end="url(#ah)"/><path class="ln" d="M472 148H494" marker-end="url(#ah)"/>
+<rect class="bx" x="5" y="186" width="630" height="24" rx="6"/><text class="s" x="320" y="203" text-anchor="middle">đường 1 đơn giản, theo từng bước; đường 2 gom được mọi pipeline, nhưng tốn capacity và cần bật monitoring</text>
+</svg><figcaption>Hai đường cảnh báo. Cả hai đều có thể báo "pipeline lỗi"; khác nhau ở phạm vi (một bước so với cả workspace) và chi phí.</figcaption></figure>
+  <p>Ngoài ra còn hai lựa chọn cấp độ job và workspace, gom trong bảng so sánh sau. Ví dụ áp dụng: Contoso chỉ cần email khi job theo lịch lỗi, không muốn tốn thêm capacity, nên chọn Schedule failure emails; khi muốn tự mở ticket thì mới chuyển sang Activator.</p>
   <div class="tw"><table>
     <tr><th>Loại</th><th>Chọn khi</th><th>Chi phí và điều kiện</th></tr>
-    <tr><td><b>Schedule failure emails</b> (thông báo job theo lịch lỗi)</td><td>Chỉ cần email khi lượt chạy <b>theo lịch</b> thất bại</td><td>Miễn phí. Cần vai trò Contributor trở lên. Người nhận là user hoặc group trong Entra (gồm khách B2B), không gửi trực tiếp tới email ngoài. Không báo lượt chạy thủ công. Semantic model chưa được hỗ trợ ở trang này. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td><b>Activator-based alert rules</b></td><td>Cần báo cả sự kiện Started, Succeeded; thông báo giàu nội dung; tự động hành động (Teams, Power Automate...)</td><td>Tính vào capacity (Activator). Phải bật workspace monitoring; cần Owner hoặc Contributor; hỗ trợ job pipeline, Spark job, notebook, warehouse, lakehouse, mirrored database... <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Activity-level trong pipeline</td><td>Muốn báo ngay tại một bước</td><td>Thêm activity Outlook hoặc Teams sau activity cần theo dõi. <span class="v">đã đối chiếu Learn</span></td></tr>
-    <tr><td>Alert cấp workspace bằng KQL</td><td>Một luật chung cho mọi pipeline trong workspace</td><td>Workspace monitoring + KQL Queryset + Activator; Activator phải poll thường xuyên hơn cửa sổ thời gian của truy vấn. <span class="v">đã đối chiếu Learn</span></td></tr>
+    <tr><td><b>Schedule failure emails</b></td><td>Chỉ cần email khi lượt chạy <b>theo lịch</b> thất bại</td><td>Miễn phí. Cần vai trò Contributor trở lên. Người nhận phải là tài khoản có trong thư mục người dùng của tổ chức (Microsoft Entra ID), không gửi thẳng tới địa chỉ email ngoài. Không báo lượt chạy thủ công; semantic model chưa hỗ trợ ở trang này</td></tr>
+    <tr><td><b>Activator-based alert rules</b></td><td>Báo cả Started, Succeeded; nội dung giàu; tự động hành động (Teams, Power Automate...)</td><td>Tính vào capacity. Phải bật workspace monitoring; cần Owner hoặc Contributor; hỗ trợ job pipeline, Spark job, notebook, warehouse, lakehouse, mirrored database...</td></tr>
+    <tr><td>Activity trong pipeline</td><td>Báo ngay tại một bước</td><td>Thêm activity Outlook hoặc Teams sau activity cần theo dõi</td></tr>
+    <tr><td>Alert cấp workspace bằng KQL</td><td>Một luật chung cho mọi pipeline trong workspace</td><td>Workspace monitoring + KQL Queryset + Activator; Activator phải kiểm tra (poll) dày hơn cửa sổ thời gian của truy vấn</td></tr>
   </table></div>
-  <p>Ví dụ truy vấn lấy các pipeline lỗi gần đây từ bảng <code>ItemJobEventLogs</code> (rút gọn từ ví dụ trên Learn; chưa chạy thử trên workspace của bạn):</p>
+  <p>Về câu cuối: nếu truy vấn KQL nhìn "1 giờ gần nhất" mà Activator chỉ kiểm tra mỗi 2 giờ thì lỗi xảy ra giữa hai lần kiểm tra sẽ bị bỏ sót; đặt tần suất kiểm tra ngắn hơn cửa sổ (ví dụ cửa sổ 1 giờ, kiểm tra mỗi 15 phút, số minh họa).</p>
+  <p>Chọn theo tình huống:</p>
+  <div class="tw"><table>
+    <tr><th>Tình huống</th><th>Chọn</th></tr>
+    <tr><td>Email khi job chạy theo lịch lỗi, miễn phí</td><td>Schedule failure emails</td></tr>
+    <tr><td>Báo ngay tại một bước, không bật monitoring</td><td>Activity Teams hoặc Outlook trong pipeline</td></tr>
+    <tr><td>Báo cả Started, tự mở ticket, gọi Power Automate</td><td>Activator alert rule</td></tr>
+    <tr><td>Một luật chung kiểu "pipeline nào lỗi quá 3 lần trong 1 giờ"</td><td>KQL trên workspace monitoring + Activator</td></tr>
+  </table></div>
+  <p>Truy vấn lấy pipeline lỗi gần đây từ bảng <code>ItemJobEventLogs</code> (rút gọn từ ví dụ trên Learn):</p>
   <pre><code>// KQL, chạy trên monitoring KQL database (cần bật workspace monitoring)
 ItemJobEventLogs
 | where JobType == 'Pipeline' and JobStatus == 'Failed'
 | where Timestamp &gt; ago(1h)
 | project Timestamp, ItemName, WorkspaceName, JobStartTime, JobEndTime, JobStatus
 | order by Timestamp desc</code></pre>
-  <div class="box trap"><strong class="k">Bẫy thi</strong><p>Đề cho: "gửi email miễn phí khi pipeline chạy theo lịch bị lỗi" thì chọn <b>Schedule failure emails</b>, không cần Activator. Nếu đề thêm "cũng cần báo khi job bắt đầu" hoặc "tự động mở ticket" thì phải là Activator. Nếu đề nói lượt chạy thủ công cũng cần báo, schedule failure emails không đủ.</p></div>
+  <div class="out">Timestamp            ItemName           WorkspaceName  JobStatus
+2026-12-06 02:03    pl_nightly_sales   Contoso-Prod   Failed
+(dòng minh họa; kết quả thật tùy workspace)</div>
+  <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Gửi email miễn phí khi pipeline chạy theo lịch bị lỗi" thì chọn <b>Schedule failure emails</b>, không cần Activator. Nếu đề thêm "cũng báo khi job bắt đầu" hoặc "tự động mở ticket" thì phải là Activator. Nếu lượt chạy thủ công cũng cần báo, schedule failure emails không đủ.</p></div>
 
   <h3>Khi nào chọn gì (tóm tắt)</h3>
   <div class="tw"><table>
     <tr><th>Câu hỏi</th><th>Chọn</th></tr>
-    <tr><td>Lần chạy nào của tôi vừa lỗi?</td><td>Monitor hub, lọc Status = Failed</td></tr>
+    <tr><td>Lần chạy nào của tôi vừa lỗi?</td><td>Monitoring hub, lọc Status = Failed</td></tr>
     <tr><td>Vì sao activity này lỗi?</td><td>Trang chi tiết run của item</td></tr>
-    <tr><td>Muốn lịch sử dài, truy vấn tự do, dashboard</td><td>Workspace monitoring (Eventhouse + KQL)</td></tr>
+    <tr><td>Lịch sử dài, truy vấn tự do, dashboard</td><td>Workspace monitoring (Eventhouse + KQL)</td></tr>
     <tr><td>Email khi job theo lịch lỗi, không tốn thêm</td><td>Schedule failure emails</td></tr>
-    <tr><td>Báo theo điều kiện phức tạp hoặc kích hoạt hành động</td><td>Activator (alert rule hoặc KQL trigger)</td></tr>
-    <tr><td>Vì sao capacity bị chậm hoặc throttle?</td><td>Capacity Metrics app</td></tr>
+    <tr><td>Điều kiện phức tạp hoặc kích hoạt hành động</td><td>Activator</td></tr>
+    <tr><td>Vì sao capacity chậm hoặc throttle?</td><td>Capacity Metrics app</td></tr>
   </table></div>
 
-  <h3 class="deeph">Đi sâu 9.1: Workspace monitoring và dữ liệu nhạy cảm <span class="v">đã đối chiếu Learn</span></h3>
+  <h3 class="deeph">Đi sâu 9.1: Workspace monitoring và dữ liệu nhạy cảm</h3>
   <ul>
     <li>Quản lý qua một <b>monitoring item</b> chứa Eventhouse; một workspace chỉ có một monitoring item thu telemetry tại một thời điểm. Có thể gửi về Eventhouse của monitoring item khác để gom nhiều workspace (cùng region; chọn xong không đổi được).</li>
-    <li>Mọi người có vai trò Contributor trở lên truy vấn được cơ sở dữ liệu giám sát; cơ sở này chỉ đọc.</li>
-    <li>Log có thể chứa dữ liệu do khách hàng cung cấp (tham số, đầu vào, đầu ra, có thể gồm PII). Trước khi bật, rà dữ liệu sinh ra, đừng để thông tin xác thực hay bí mật lọt vào tham số, và giới hạn người được xem.</li>
-    <li>Chính sách retention và caching của Eventhouse giám sát chỉnh được tại Manage, Data policies (xem ch12).</li>
-    <li>Workspace monitoring dùng capacity; ở vùng chưa hỗ trợ workspace monitoring thì không tạo được alert dựa trên Activator trong Monitor hub.</li>
+    <li>Người có vai trò Contributor trở lên truy vấn được cơ sở dữ liệu giám sát; cơ sở này chỉ đọc.</li>
+    <li>Log có thể chứa dữ liệu khách hàng đưa vào (tham số, đầu vào, đầu ra, có thể gồm PII, tức thông tin định danh cá nhân). Trước khi bật, rà dữ liệu sinh ra, đừng để thông tin xác thực hay bí mật lọt vào tham số, và giới hạn người được xem.</li>
+    <li>Retention và caching của Eventhouse giám sát chỉnh tại Manage, Data policies (ch12).</li>
+    <li>Workspace monitoring dùng capacity; ở vùng chưa hỗ trợ thì không tạo được alert dựa trên Activator trong Monitoring hub.</li>
   </ul>
 
-  <h3 class="deeph">Đi sâu 9.2: Sổ tay vận hành một ngày <span class="u">kiến thức nền</span></h3>
+  <h3 class="deeph">Đi sâu 9.2: Sổ tay vận hành một ngày</h3>
   <ol>
-    <li>Đầu ngày: Monitor hub, lọc Failed trong 24 giờ; mở bản view đã lưu.</li>
-    <li>Với mỗi lỗi: xác định lớp (nguồn, pipeline, Spark, dataflow, semantic model, capacity), rồi sang ch10 để tìm nguyên nhân.</li>
-    <li>Ghi nhận lỗi tái diễn bằng truy vấn KQL trên monitoring database; nếu cùng một lỗi lặp lại, sửa gốc thay vì rerun.</li>
-    <li>Hằng tuần: xem thời lượng trung bình (cột Average duration) để phát hiện job chậm dần trước khi nó vượt khung giờ.</li>
+    <li>Đầu ngày: Monitoring hub, lọc Failed 24 giờ, mở view đã lưu.</li>
+    <li>Mỗi lỗi: xác định lớp (nguồn, pipeline, Spark, dataflow, semantic model, capacity), rồi sang ch10.</li>
+    <li>Lỗi tái diễn: ghi nhận bằng KQL trên monitoring database; cùng lỗi lặp lại thì sửa gốc thay vì rerun.</li>
+    <li>Hằng tuần: xem cột Average duration để phát hiện job chậm dần trước khi vượt khung giờ.</li>
   </ol>
 
-  <p class="foot">Đối chiếu Learn ngày 06/12/2026: Monitor hub, Job runs, job alerts, pipeline alerts, Dataflow Gen2 monitor, Spark application monitoring, Eventstream monitor, Eventhouse monitoring, workspace monitoring, refresh-data, Direct Lake overview. Chưa chạy thử mã mẫu. Tính năng Monitor hub mới đang preview, có thể đổi. Nội dung là bản nháp, người dùng tự rà soát.</p>
+  <p class="foot">Nguồn đối chiếu: Learn ngày 06/12/2026 (Monitoring hub, Job runs, job alerts, pipeline alerts, Dataflow Gen2 monitor, Spark application monitoring, Eventstream monitor, Eventhouse monitoring, workspace monitoring, refresh-data, Direct Lake overview); phần chưa đối chiếu: tên cột và nút trong hình mô phỏng, thông báo lỗi mẫu, kịch bản Contoso (tự soạn); mã mẫu chưa chạy thử. Tính năng Monitoring hub mới đang preview. Bản nháp, người dùng tự rà soát.</p>
 </section>
