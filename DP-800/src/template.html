@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ôn tập DP-800</title>
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.mode=(JSON.parse(localStorage.getItem('dp800.v1'))||{}).mode||'beginner'}catch(e){document.documentElement.dataset.mode='beginner'}</script>
+</head>
+<body>
+<a class="skip" href="#main">Bỏ qua mục lục</a>
+<!-- FILE NÀY ĐƯỢC TẠO TỰ ĐỘNG bởi build.py. Đừng sửa trực tiếp; sửa trong content/ hoặc src/ rồi chạy build. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" style="fill:var(--muted)"/>
+    </marker>
+  </defs>
+</svg>
+<div class="shell">
+<nav aria-label="Mục lục">
+  <p class="brand">Ôn tập DP-800</p>
+  <p class="sub">Developing AI-Enabled Database Solutions</p>
+  <div class="tools" role="search">
+    <label class="sr" for="sq">Tìm trong bài</label>
+    <input id="sq" type="search" placeholder="Tìm trong bài (phím /)" autocomplete="off">
+    <div id="sres" class="sres"></div>
+    <div class="pg"><div class="pgbar" role="progressbar" aria-label="Tiến độ học" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <span id="pgtxt">0%</span> <button type="button" id="pgreset" class="lnk">Xóa tiến độ</button></div>
+    <button type="button" id="mode" class="lnk" role="switch" aria-checked="true" aria-label="Chế độ Người mới">Chế độ Người mới: bật</button>
+  </div>
+  {{nav}}
+</nav>
+<main id="main" tabindex="-1">
+{{views}}
+</main>
+</div>
+{{gloss}}
+<script src="assets/app.js"></script>
+</body>
+</html>
