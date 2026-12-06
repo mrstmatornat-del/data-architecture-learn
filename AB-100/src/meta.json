@@ -55,6 +55,12 @@
 ],
 "a": 1,
 "w": "RAG là tìm rồi đưa vào prompt (retrieval rồi generation). Model không bị huấn luyện lại."
+},
+{
+"q": "Tình huống (số liệu và bối cảnh là minh họa tự soạn). Tập đoàn bán lẻ có rất nhiều tài liệu chính sách trên SharePoint, bản cũ lẫn bản mới. Yêu cầu: trả lời theo chính sách còn hiệu lực, mỗi người chỉ thấy tài liệu mình có quyền, có trích dẫn nguồn, và không phải huấn luyện lại model mỗi khi chính sách đổi. Thiết kế nào hợp nhất?",
+"o": ["Fine-tune model trên toàn bộ tài liệu chính sách, rồi huấn luyện lại định kỳ để model thuộc nội dung mới", "RAG: chỉ đưa bản còn hiệu lực vào index, security trimming theo quyền người hỏi, trích dẫn nguồn, làm mới index theo tốc độ đổi của chính sách", "RAG với một index chung chạy bằng quyền cao để ai cũng tìm được mọi tài liệu, kèm trích dẫn nguồn đầy đủ", "Đưa cả bản cũ và bản mới vào agent làm nguồn grounding, để model tự chọn bản đúng khi trả lời"],
+"a": 1,
+"w": ["Sai: dữ liệu đổi thì fine-tune không theo kịp, và vẫn phải huấn luyện lại. Grounding đưa dữ liệu hiện hành vào lúc trả lời.", "Đúng: RAG xử lý độ mới bằng việc làm mới index, quyền bằng security trimming, nguồn bằng trích dẫn.", "Sai: bỏ security trimming nghĩa là người hỏi có thể thấy nội dung mình không có quyền, tức oversharing.", "Sai: thêm nhiều tài liệu cũ làm giảm chất lượng grounding; nguồn phải chuẩn và cập nhật."]
 }
 ]
 },
@@ -105,6 +111,7 @@
 ]
 },
 "ch3": {
+"fig": ["ch3-deploy"],
 "minutes": 25,
 "one": "Chi phí không chỉ là license: còn là cách mua công suất model và chọn model cho từng việc.",
 "prereq": [
@@ -245,6 +252,12 @@
 ],
 "a": 1,
 "w": "Mô tả mơ hồ khiến AI chọn sai công cụ."
+},
+{
+"q": "Tình huống (số liệu và bối cảnh là minh họa tự soạn). Công ty bảo hiểm muốn một agent tiếp nhận yêu cầu bồi thường: tra hợp đồng, rồi tạo yêu cầu trên hệ thống CRM. Khách hay nói nhiều ý trong một câu, và tạo yêu cầu là hành động rủi ro cao. Cách thiết kế nào hợp nhất?",
+"o": ["Generative orchestration để hiểu câu hỏi tự do và tra hợp đồng; bước tạo yêu cầu đặt sau bước xác nhận hoặc phê duyệt (lai)", "Classic orchestration cho mọi thứ, viết sẵn topic và luồng cố định cho từng cách khách hàng có thể diễn đạt", "Generative orchestration, cho agent tự tạo yêu cầu trên CRM mà không cần xác nhận vì mô tả tool đã rất rõ ràng", "Generative orchestration, viết mô tả các tool thật ngắn và giống nhau để cấu hình gọn và dễ bảo trì"],
+"a": 0,
+"w": ["Đúng: câu hỏi tự do hợp generative; hành động rủi ro cao cần giới hạn quyền, phê duyệt và nhật ký; có thể lai với bước kiểm soát tường minh.", "Sai: người dùng hỏi tự do, nhiều cách nói thì viết topic cho từng cách nói khó bao phủ hết.", "Sai: càng tự chủ càng cần phê duyệt cho hành động rủi ro cao; mô tả tool rõ không thay cho phê duyệt.", "Sai: generative chọn công cụ dựa vào mô tả, nên mô tả mơ hồ hoặc giống nhau thì chọn sai."]
 }
 ]
 },
@@ -324,6 +337,12 @@
 "Sai: A2A không điều khiển giao diện, và connector cũng cần API.",
 "Sai: custom model chỉ khi prompt và grounding không đủ, không giải quyết việc thiếu API."
 ]
+},
+{
+"q": "Tình huống (số liệu và bối cảnh là minh họa tự soạn). Doanh nghiệp logistics có ERP, CRM và hệ thống vận tải, đều có API. Ban điều hành muốn các agent theo nghiệp vụ dùng lại công cụ chung, phối hợp với agent do đội khác xây, và không được vượt quyền của người dùng. Cách nào hợp nhất?",
+"o": ["Computer Use cho cả ba hệ thống, để agent thao tác giao diện như người dùng và khỏi phải làm tích hợp", "MCP server cho từng hệ thống để nhiều agent dùng lại, A2A để phối hợp với agent của đội khác; dùng quyền người dùng cuối và bật xác nhận trước khi tool ghi dữ liệu", "MCP server chạy bằng quyền của maker để người dùng không phải đăng nhập lại và vận hành đơn giản hơn", "Chỉ dùng A2A để các agent đọc dữ liệu thẳng từ các hệ thống nghiệp vụ, không cần dựng MCP server"],
+"a": 1,
+"w": ["Sai: có API thì ưu tiên connector hoặc MCP; Computer Use chậm, dễ hỏng khi giao diện đổi, dành cho ứng dụng không có API.", "Đúng: MCP cho công cụ và dữ liệu (dùng lại được), A2A cho agent với agent; quyền người dùng cuối và xác nhận giảm rủi ro khi ghi dữ liệu.", "Sai: dùng quyền maker thay vì quyền người dùng cuối có thể cho người dùng vượt quyền của mình.", "Sai: A2A là giao thức giữa agent với agent, không phải cách để agent truy cập công cụ và dữ liệu; đó là việc của MCP hoặc connector."]
 }
 ]
 },
@@ -585,6 +604,12 @@
 "Sai: các trường chính là danh tính, thời điểm, nơi dùng, agent và tài nguyên, không phải chi phí.",
 "Sai: bản ghi chỉ tham chiếu tới tệp và site (tên, địa chỉ), không chứa nội dung của chúng."
 ]
+},
+{
+"q": "Tình huống (số liệu và bối cảnh là minh họa tự soạn). Doanh nghiệp triển khai agent cho nhân sự. Nhân viên HR không được thấy dữ liệu tài chính, dữ liệu không được rò qua connector, phải truy vết được hoạt động, và agent đọc tài liệu do nhiều phòng ban tải lên (có thể chứa chỉ dẫn ẩn). Phương án nào hợp nhất?",
+"o": ["Chỉ bật Prompt Shields cho userPrompt và documents vì nó đã chặn được mọi rủi ro bảo mật của agent", "Nhiều lớp với vai trò riêng: quyền tối thiểu và quyền của nguồn dữ liệu, DLP cho nhóm connector, Prompt Shields cho userPrompt và documents, Purview Audit để truy vết", "Chỉ cấu hình DLP cho các connector vì đã chặn dữ liệu chảy sang nhóm khác nên không cần phân quyền dữ liệu", "Dùng model lớn hơn và mạnh hơn để chống prompt injection, còn các lớp kiểm soát khác để làm sau"],
+"a": 1,
+"w": ["Sai: content filter và Prompt Shields chỉ là một lớp; không thay phân quyền, DLP hay audit.", "Đúng: mỗi lớp một việc. Lưu ý Purview Audit ghi siêu dữ liệu (ai, khi nào, tài nguyên nào), không chứa văn bản prompt hay phản hồi.", "Sai: DLP chia connector thành Business, Non-business, Blocked; nó không thay quyền truy cập dữ liệu ở nguồn.", "Sai: dùng model lớn hơn không phải biện pháp chống prompt injection."]
 }
 ],
 "read_first": [
