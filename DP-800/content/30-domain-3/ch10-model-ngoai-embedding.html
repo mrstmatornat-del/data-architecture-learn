@@ -1,0 +1,162 @@
+<section class="ch" id="ch10">
+  <span class="tag">Domain 3 · AI capabilities</span>
+  <h2 class="t">10. Model ngoài và embedding</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Models and embeddings"):</b>
+    <ul><li>Đánh giá model ngoài: đa phương thức (multimodal), đa ngôn ngữ, kích thước, structured output</li>
+    <li>Tạo và quản lý external model (<code>CREATE EXTERNAL MODEL</code>)</li>
+    <li>Chọn cột để embed; thiết kế chunk</li>
+    <li>Sinh embedding bằng <code>AI_GENERATE_EMBEDDINGS</code></li>
+    <li>Chọn cách duy trì embedding: table trigger, Change Tracking, Azure Functions SQL trigger, Logic Apps, CDC, CES, Microsoft Foundry (cơ chế phát hiện thay đổi đã học ở <a href="#ch9">ch9</a>)</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail chuẩn bị dữ liệu cho tìm kiếm theo nghĩa</strong>
+    <p>Contoso Retail muốn khách gõ "something to stay dry in the rain" và nhận ra áo mưa, ô, giày chống nước. Phần tìm kiếm là việc của <a href="#ch11">ch11</a>; trước đó phải có cột vector cho 40.000 sản phẩm (số minh họa). Đội dữ liệu cần trả lời năm câu: dùng model nào, khai báo nó trong cơ sở dữ liệu thế nào mà không để lộ key, embed cột nào (bảng còn có mã hàng và ghi chú nội bộ), tài liệu dài thì cắt ra sao, và khi mô tả sản phẩm đổi thì làm sao embedding không bị cũ mà cũng không phải tính lại cả bảng mỗi đêm.</p></div>
+
+  <h3>Chọn model embedding</h3>
+  <p>Một <b>embedding</b> là dãy số do model sinh ra từ văn bản (<a href="#ch11">ch11</a> giải thích và vẽ hình). Model nằm ngoài cơ sở dữ liệu, ví dụ một endpoint Azure OpenAI; SQL chỉ gọi nó. Khi đánh giá model, đề cương nêu bốn tiêu chí.</p>
+  <div class="tw"><table>
+    <tr><th>Tiêu chí</th><th>Câu hỏi cần trả lời</th><th>Điều cần biết</th></tr>
+    <tr><td>Đa ngôn ngữ</td><td>Dữ liệu và câu hỏi dùng ngôn ngữ nào, có trộn không?</td><td>Dữ liệu trộn Việt và Anh thì chọn model được công bố là đa ngôn ngữ (kiến thức nền).</td></tr>
+    <tr><td>Số chiều</td><td>Model trả bao nhiêu số mỗi đoạn?</td><td>Cột <code>vector</code> mặc định tối đa 1.998 chiều (float32), 3.996 với float16 <span class="dt">Learn 10/2026</span>. Một số model cho đặt số chiều qua <code>PARAMETERS</code>, ví dụ <code>{"dimensions":725}</code> trong mẫu của Learn <span class="dt">Learn 10/2026</span>; có hỗ trợ hay không tùy endpoint.</td></tr>
+    <tr><td>Kích thước model</td><td>Cần chính xác hơn hay rẻ và nhanh hơn?</td><td>Model lớn thường chính xác hơn nhưng chậm và đắt, nhiều chiều thì tốn chỗ lưu và chậm tìm (kiến thức nền).</td></tr>
+    <tr><td>Đa phương thức</td><td>Cần embed ảnh hay chỉ văn bản?</td><td><code>AI_GENERATE_EMBEDDINGS</code> nhận đầu vào kiểu ký tự <span class="dt">Learn 10/2026</span>, nên với hàm này ta embed văn bản; embedding ảnh xem Learn.</td></tr>
+    <tr><td>Structured output</td><td>Cần model trả JSON theo khuôn?</td><td>Đó là việc của model sinh văn bản, không phải model embedding. <code>CREATE EXTERNAL MODEL</code> chỉ nhận <code>MODEL_TYPE = EMBEDDINGS</code> <span class="dt">Learn 10/2026</span>; gọi model sinh văn bản qua <code>sp_invoke_external_rest_endpoint</code> (ch13).</td></tr>
+  </table></div>
+  <p>Hai điều không đổi được về sau: số chiều của cột phải bằng số chiều model, và đã đổi model thì mọi embedding cũ phải sinh lại (vector của hai model không so được với nhau, kiến thức nền). Vì vậy chọn model trước khi nạp hàng chục nghìn dòng.</p>
+
+  <h3>CREATE EXTERNAL MODEL: khai báo model, xác thực không key</h3>
+  <p><b>External model</b> là một đối tượng trong database ghi ba điều: model nằm ở đâu (<code>LOCATION</code>), nói chuyện theo định dạng nào (<code>API_FORMAT</code>: Azure OpenAI, OpenAI, Ollama hoặc ONNX Runtime) và xác thực bằng gì. Chỉ endpoint HTTPS được hỗ trợ <span class="dt">Learn 10/2026</span>. Xác thực dùng một <code>DATABASE SCOPED CREDENTIAL</code> (đối tượng cất thông tin đăng nhập trong database) có <b>tên chính là URL</b> của endpoint, nằm trong danh sách domain cho phép, khớp giao thức và tên miền với URL được gọi <span class="dt">Learn 10/2026</span>.</p>
+  <p><b>Managed Identity</b> là danh tính do Azure cấp cho một dịch vụ, nên dịch vụ đăng nhập mà không giữ mật khẩu hay key nào. Với model Azure OpenAI, lab dùng cách này: credential khai <code>IDENTITY = 'Managed Identity'</code>, và <code>SECRET</code> chỉ chứa tên tài nguyên cần truy cập (<code>resourceid</code>), <b>không chứa key</b>. Learn có ví dụ khác lưu key trong <code>SECRET</code> (kiểu <code>HTTPEndpointHeaders</code>); lab không làm theo.</p>
+<pre><code>CREATE DATABASE SCOPED CREDENTIAL [https://&lt;endpoint&gt;/]
+    WITH IDENTITY = 'Managed Identity',
+         SECRET = '{"resourceid":"https://cognitiveservices.azure.com"}';
+
+CREATE EXTERNAL MODEL ProductEmbedder
+WITH (
+    LOCATION   = 'https://&lt;endpoint&gt;/openai/deployments/&lt;deployment&gt;/embeddings?api-version=&lt;api-version&gt;',
+    API_FORMAT = 'Azure OpenAI',
+    MODEL_TYPE = EMBEDDINGS,
+    MODEL      = '&lt;tên model&gt;',
+    CREDENTIAL = [https://&lt;endpoint&gt;/]
+);
+GRANT EXECUTE ON EXTERNAL MODEL::ProductEmbedder TO [&lt;principal&gt;];</code></pre>
+  <ol class="cn"><li>Tên credential là URL endpoint (có dấu <code>/</code> cuối, theo ví dụ Learn). <code>&lt;endpoint&gt;</code> là placeholder, thay bằng tài nguyên của bạn.</li><li><code>MODEL_TYPE</code> chỉ có giá trị <code>EMBEDDINGS</code>.</li><li>Tạo model cần quyền <code>CREATE EXTERNAL MODEL</code> (hoặc <code>ALTER ANY EXTERNAL MODEL</code>); dùng model cần <code>EXECUTE ON EXTERNAL MODEL</code> <span class="dt">Learn 10/2026</span>.</li></ol>
+  <p>Ba điều kiện nền. Gọi endpoint từ database cần bật tùy chọn <code>external rest endpoint enabled</code> (bật sẵn ở Azure SQL Database và Fabric). Trên SQL Server 2025, Managed Identity cần máy chủ nối Azure Arc hoặc chạy trên Azure VM. Danh tính được dùng phải được gán quyền gọi Azure OpenAI (Learn nêu role Cognitive Services OpenAI Contributor cho trường hợp SQL Server 2025 qua Arc) <span class="dt">Learn 10/2026</span>. Lab nên làm trên Azure SQL Database hoặc Fabric. Tên model nên giữ trung tính theo mục đích (như <code>ProductEmbedder</code>) để đổi model sau này chỉ sửa một chỗ.</p>
+
+  <h3>AI_GENERATE_EMBEDDINGS: sinh vector trong T-SQL</h3>
+  <p>Hàm nhận một biểu thức chữ và tên model: <code>AI_GENERATE_EMBEDDINGS(văn bản USE MODEL tên_model)</code>. Nó trả mảng vector dạng JSON, và có thể gán thẳng vào cột kiểu <code>vector</code> <span class="dt">Learn 10/2026</span>. Mệnh đề <code>PARAMETERS</code> thêm tham số vào thân yêu cầu lúc chạy và ghi đè tham số khai ở model, như <code>dimensions</code>; <code>retry_count</code> (0 đến 10) cho phép thử lại khi endpoint báo lỗi tạm thời <span class="dt">Learn 10/2026</span>.</p>
+<pre><code>ALTER TABLE dbo.Products ADD Embedding vector(1536) NULL;
+
+UPDATE p
+SET Embedding = AI_GENERATE_EMBEDDINGS(
+        CONCAT(p.Name, N'. ', p.Description) USE MODEL ProductEmbedder)
+FROM dbo.Products AS p
+WHERE p.Embedding IS NULL;
+
+SELECT ProductId, VECTORPROPERTY(Embedding, 'Dimensions') AS dims
+FROM dbo.Products;</code></pre>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>dims</th></tr>
+    <tr><td>1</td><td>1536</td></tr>
+    <tr><td>2</td><td>1536</td></tr>
+    <tr><td>3</td><td>1536</td></tr>
+    <tr><td>4</td><td>1536</td></tr>
+    <tr><td>5</td><td>1536</td></tr>
+  </table><p class="s">Số minh họa tự soạn, mã chưa chạy thử. <code>1536</code> là số chiều của model mẫu trong ví dụ Learn (ada-002); model của bạn có thể khác, và cột phải khớp. <code>WHERE Embedding IS NULL</code> cho phép chạy lại từng đợt mà không tính lại dòng đã xong.</p></div>
+
+  <h3>Chọn cột để embed</h3>
+  <p>Embedding đại diện cho <b>ý nghĩa của đoạn chữ</b>, nên chỉ embed văn bản mà người dùng sẽ tìm theo nghĩa. Mỗi cột đưa vào còn là chữ gửi ra endpoint ngoài cơ sở dữ liệu, và mỗi lần cột đổi thì phải sinh lại. Với bảng <code>Products</code> của Contoso (cột <code>Sku</code>, <code>Name</code>, <code>Description</code>, <code>Price</code>, <code>Category</code>, <code>InternalNote</code>):</p>
+  <div class="tw"><table>
+    <tr><th>Cột</th><th>Embed?</th><th>Lý do</th></tr>
+    <tr><td>Name, Description</td><td>Có, ghép thành một chuỗi</td><td>Ngắn, mang nghĩa, đúng thứ khách mô tả. Ghép bằng <code>CONCAT(Name, N'. ', Description)</code>.</td></tr>
+    <tr><td>Category</td><td>Tùy</td><td>Thêm vào chuỗi nếu giúp phân biệt; hoặc giữ làm cột lọc <code>WHERE</code>.</td></tr>
+    <tr><td>Sku (vd RJ-2041)</td><td>Không</td><td>Mã chính xác: để full-text hoặc so bằng (ch11), vector làm mờ ký hiệu.</td></tr>
+    <tr><td>Price</td><td>Không</td><td>Số, lọc bằng <code>WHERE</code> cạnh tìm vector; đổi giá không nên kéo theo sinh lại embedding.</td></tr>
+    <tr><td>InternalNote</td><td>Không</td><td>Ghi chú nội bộ có thể chứa chuyện nhạy cảm; embed là gửi nội dung ra ngoài, và khách không tìm theo nó.</td></tr>
+  </table></div>
+  <p>Nguyên tắc rút ra: embed ít cột, ổn định, mang nghĩa; cột để lọc hay so khớp chính xác đặt cạnh vector chứ không nhét vào chuỗi.</p>
+
+  <h3>Chunk: cắt văn bản dài</h3>
+  <p>Model chỉ nhận đầu vào đến một độ dài nhất định, và một vector cho cả tài liệu dài thì pha loãng ý. <b>Chunking</b> là cắt văn bản thành các <b>chunk</b> (đoạn) rồi embed từng đoạn; Learn nêu mục đích là để dữ liệu vừa khung ngữ cảnh của model và tăng độ chính xác khi truy hồi <span class="dt">Learn 10/2026</span>. Hàm <code>AI_GENERATE_CHUNKS</code> cần compatibility level tối thiểu 170 và chỉ nhận <code>CHUNK_TYPE = FIXED</code> (cắt theo số ký tự, không theo token) <span class="dt">Learn 10/2026</span>. <code>OVERLAP</code> là phần trăm (0 đến 50, mặc định 0) của đoạn trước được lặp lại ở đầu đoạn sau, để một ý không bị cắt đôi mất nghĩa. Bảng <code>ProductDocs</code> có một dòng <code>Body</code> dài 127 ký tự: "Returns are accepted within 30 days. Items must be unused and in original packaging. Refunds go to the original payment method."</p>
+<pre><code>SELECT d.DocId, c.chunk_order, c.chunk_offset, c.chunk_length, c.chunk
+FROM dbo.ProductDocs AS d
+CROSS APPLY AI_GENERATE_CHUNKS(
+        SOURCE = d.Body, CHUNK_TYPE = FIXED, CHUNK_SIZE = 50) AS c;</code></pre>
+<div class="out tbl"><table>
+    <tr><th>chunk_order</th><th>chunk_offset</th><th>chunk_length</th><th>chunk</th></tr>
+    <tr><td>1</td><td>1</td><td>50</td><td>Returns are accepted within 30 days. Items must be</td></tr>
+    <tr><td>2</td><td>51</td><td>50</td><td>␣unused and in original packaging. Refunds go to t</td></tr>
+    <tr><td>3</td><td>101</td><td>27</td><td>he original payment method.</td></tr>
+  </table><p class="s">Tính tay theo quy tắc ví dụ của Learn (offset và order bắt đầu từ 1), mã chưa chạy thử. Ký hiệu ␣ là dấu cách đầu chunk. Chú ý chunk 2 và 3 cắt giữa từ "to the": cắt theo ký tự không biết ranh giới câu.</p></div>
+  <p>Chọn <code>CHUNK_SIZE</code> theo giới hạn đầu vào của model và độ dài một ý; không có con số đúng cho mọi dữ liệu (xem tài liệu model). Khi dùng, mỗi chunk thành một dòng embedding, cùng khóa tài liệu và thứ tự để ghép lại:</p>
+<pre><code>INSERT dbo.DocChunks (DocId, ChunkOrder, ChunkText, Embedding)
+SELECT d.DocId, c.chunk_order, c.chunk,
+       AI_GENERATE_EMBEDDINGS(c.chunk USE MODEL ProductEmbedder)
+FROM dbo.ProductDocs AS d
+CROSS APPLY AI_GENERATE_CHUNKS(
+        SOURCE = d.Body, CHUNK_TYPE = FIXED,
+        CHUNK_SIZE = 500, OVERLAP = 10) AS c;</code></pre>
+  <p>Mẫu này theo ví dụ ghép hai hàm của Learn; <code>500</code> và <code>10</code> là số tự chọn, mã chưa chạy thử. Mô tả sản phẩm ngắn thì không cần chunk: một dòng một vector.</p>
+
+  <h3>Duy trì embedding khi dữ liệu đổi</h3>
+  <p>Embedding chỉ đúng khi văn bản nguồn không đổi từ lúc sinh. Mô tả sản phẩm sửa mà vector giữ nguyên thì tìm kiếm trả kết quả theo nội dung cũ. Cách ngây thơ nhất là tính lại cả bảng mỗi đêm: 40.000 lần gọi model dù đa số không đổi (hình thứ hai ở đầu chương so sánh). Cách đúng là dùng cơ chế phát hiện thay đổi của <a href="#ch9">ch9</a> để chỉ xử lý dòng đã đổi. Mẫu dưới dùng Change Tracking và một bảng nhỏ <code>EmbedSync(LastVersion)</code> cất mốc đã xử lý, chạy theo lịch:</p>
+<pre><code>DECLARE @from bigint = (SELECT LastVersion FROM dbo.EmbedSync);
+DECLARE @to   bigint = CHANGE_TRACKING_CURRENT_VERSION();
+
+UPDATE p
+SET Embedding = AI_GENERATE_EMBEDDINGS(
+        CONCAT(p.Name, N'. ', p.Description) USE MODEL ProductEmbedder)
+FROM dbo.Products AS p
+JOIN CHANGETABLE(CHANGES dbo.Products, @from) AS c
+     ON c.ProductId = p.ProductId
+WHERE c.SYS_CHANGE_OPERATION IN ('I', 'U');
+
+UPDATE dbo.EmbedSync SET LastVersion = @to;</code></pre>
+<div class="out">(3 rows affected)   -- sản phẩm 2, 3, 6</div>
+  <p class="note">Với bốn thay đổi mẫu ở ch9, job sinh lại ba dòng. Sản phẩm 4 đã bị xóa nên không còn trong bảng nguồn (nếu embedding nằm ở bảng riêng, phải xóa theo các dòng có <code>SYS_CHANGE_OPERATION = 'D'</code>). Sản phẩm 3 chỉ đổi <code>Price</code> mà vẫn bị tính lại: lãng phí nhỏ, tránh bằng theo dõi cột (Đi sâu của ch9). Số dòng là minh họa tự soạn, mã chưa chạy thử.</p>
+  <p>Lấy <code>@to</code> trước khi đọc thay đổi là có chủ ý: thay đổi xảy ra giữa chừng sẽ được xử lý lại ở lần sau chứ không bị mất. Có nhiều cách gắn vào cơ chế phát hiện thay đổi:</p>
+  <table class="dm"><caption>Bảng quyết định: cách duy trì embedding</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao các cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Đã có job theo lịch, chấp nhận trễ vài phút</td><td data-l="Chọn">Change Tracking + job</td><td data-l="Vì sao hợp">Nhẹ, chỉ xử lý dòng đổi, dễ thử lại vì có mốc</td><td data-l="Vì sao không">Trigger bảng kéo dài giao dịch; CDC nặng hơn nhu cầu</td></tr>
+    <tr><td data-l="Tình huống">Muốn serverless, xử lý lô, tự thử lại</td><td data-l="Chọn">Azure Functions SQL trigger</td><td data-l="Vì sao hợp">Dựa trên Change Tracking, có sẵn polling và lô; function gọi model</td><td data-l="Vì sao không">Job tự viết phải lo polling; Logic Apps ít linh hoạt cho code</td></tr>
+    <tr><td data-l="Tình huống">Quy trình ít code, chỉ cần dòng mới hoặc sửa</td><td data-l="Chọn">Logic Apps</td><td data-l="Vì sao hợp">Trigger sẵn, nối dịch vụ khác</td><td data-l="Vì sao không">Không bắt DELETE; cần IDENTITY hoặc ROWVERSION (ch9)</td></tr>
+    <tr><td data-l="Tình huống">Thay đổi còn phải phân phối cho nhiều hệ thống, vd chỉ mục ngoài</td><td data-l="Chọn">CES (hoặc CDC nếu cần lịch sử)</td><td data-l="Vì sao hợp">Đẩy sự kiện ra ngoài cho nhiều bên</td><td data-l="Vì sao không">CES còn preview; CDC bất đồng bộ và nặng hơn</td></tr>
+    <tr><td data-l="Tình huống">Bảng nhỏ, cần đánh dấu ngay khi đổi</td><td data-l="Chọn">Table trigger đánh dấu "cần tính lại"</td><td data-l="Vì sao hợp">Trigger chỉ đặt cờ, job tính sau</td><td data-l="Vì sao không">Gọi model ngay trong trigger: lỗi mạng làm hỏng lệnh sửa, giao dịch kéo dài</td></tr>
+  </table>
+  <p>Lưu ý nền (chưa đối chiếu Learn): gọi model trong trigger đồng bộ làm giao dịch phụ thuộc mạng và model, nên chỉ cho trigger đánh dấu rồi để việc gọi model chạy ngoài giao dịch. Microsoft Foundry cũng có trong danh sách cách duy trì của đề cương; chưa đối chiếu trang Learn, xem Learn.</p>
+
+  <h3 class="deeph">Đi sâu: điều kiện chạy, nạp đợt đầu, và giới hạn</h3>
+  <ul>
+    <li><b>Database master key:</b> ví dụ của Learn tạo master key (<code>CREATE MASTER KEY</code>, nếu chưa có) trước khi tạo credential. Lab dùng mật khẩu do quản trị cấp, không ghi vào mã <span class="dt">Learn 10/2026</span>.</li>
+    <li><b>Nạp đợt đầu theo lô:</b> với hàng chục nghìn dòng, chạy <code>UPDATE TOP (n)</code> lặp đến khi hết <code>Embedding IS NULL</code> (kiến thức nền) để mỗi lần ngắn, thử lại được khi endpoint lỗi, và dễ theo dõi hạn mức gọi (rate limit, chưa đối chiếu Learn); cân nhắc <code>retry_count</code>.</li>
+    <li><b>Hai trường hợp phụ:</b> Learn có <code>API_FORMAT</code> Ollama (chạy cục bộ, dùng khi phát triển) và ONNX Runtime (cục bộ, chỉ Windows, cần bật <code>PREVIEW_FEATURES</code>) <span class="dt">Learn 10/2026</span>; lab không dùng.</li>
+    <li><b>Phụ thuộc:</b> view tạo với <code>SCHEMABINDING</code> mà tham chiếu external model thì không <code>DROP</code> được model cho tới khi sửa hoặc xóa view <span class="dt">Learn 10/2026</span>; xem model đã khai ở <code>sys.external_models</code>.</li>
+    <li><b>Nền hỗ trợ:</b> <code>CREATE EXTERNAL MODEL</code>, <code>AI_GENERATE_EMBEDDINGS</code> và <code>AI_GENERATE_CHUNKS</code> áp dụng cho SQL Server 2025, Azure SQL Database, Managed Instance và SQL database in Fabric; ở Managed Instance cần update policy "Always-up-to-date" (riêng chunk: "SQL Server 2025" hoặc "Always-up-to-date") <span class="dt">Learn 10/2026</span>. Các trang không ghi GA hay preview cho gọi endpoint từ xa.</li>
+    <li><b>Bước tiếp theo:</b> có cột vector rồi, đi tới <a href="#ch11">ch11</a> để tạo vector index và tìm.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> tài liệu dài 200 ký tự, <code>CHUNK_SIZE = 100</code>, không <code>OVERLAP</code>. Có mấy chunk, mỗi chunk dài bao nhiêu?</p>
+  <details><summary>Xem đáp án</summary><p>Hai chunk, mỗi chunk 100 ký tự, vì <code>CHUNK_SIZE</code> đếm ký tự và không có phần chồng (<code>OVERLAP</code> mặc định 0) <span class="dt">Learn 10/2026</span>. Nếu có <code>OVERLAP = 10</code>, đoạn sau lặp lại một phần đoạn trước nên số chunk có thể nhiều hơn (cách tính chính xác xem Learn).</p></details>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Đặt key trong <code>SECRET</code> hoặc trong LOCATION:</b> hướng của đề cương là Managed Identity; <code>SECRET</code> chỉ mang <code>resourceid</code>, không phải key.</li>
+      <li><b>Tạo external model cho model sinh văn bản:</b> <code>MODEL_TYPE</code> chỉ nhận <code>EMBEDDINGS</code>.</li>
+      <li><b>Embed mọi cột:</b> mã hàng, giá và ghi chú nội bộ không phải thứ để embed.</li>
+      <li><b>Nghĩ <code>CHUNK_SIZE</code> tính theo token:</b> là số ký tự; chỉ có kiểu <code>FIXED</code>.</li>
+      <li><b>Tính lại cả bảng, hoặc gọi model trong trigger đồng bộ:</b> dùng cơ chế thay đổi (ch9) để chỉ sinh lại dòng đã đổi.</li>
+      <li><b>Cột <code>vector</code> sai số chiều:</b> phải bằng số chiều model (tối đa 1.998 với float32).</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài → nên nghĩ đến</strong>
+    <div class="tw"><table>
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td>"without storing keys or secrets", "authenticate to Azure OpenAI"</td><td>Credential Managed Identity cho external model</td><td>Lưu API key trong SECRET</td></tr>
+      <tr><td>"reference an embedding model from T-SQL"</td><td><code>CREATE EXTERNAL MODEL</code> + <code>AI_GENERATE_EMBEDDINGS</code></td><td>Tự viết REST call cho từng hàng</td></tr>
+      <tr><td>"long documents exceed model input limit"</td><td><code>AI_GENERATE_CHUNKS</code> (<code>FIXED</code>, có thể <code>OVERLAP</code>)</td><td>Cắt tay bằng <code>SUBSTRING</code> hoặc embed cả tài liệu</td></tr>
+      <tr><td>"keep embeddings up to date as rows change", "only changed rows"</td><td>Change Tracking, Functions SQL trigger, hoặc CDC/CES theo yêu cầu</td><td>Tính lại cả bảng mỗi đêm</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu: learn.microsoft.com, CREATE EXTERNAL MODEL (19/10/2026), AI_GENERATE_EMBEDDINGS (19/10/2026), AI_GENERATE_CHUNKS (19/10/2026), CHANGETABLE (19/10/2026), vector data type (19/10/2026). Chưa đối chiếu: tiêu chí chọn model (đa ngôn ngữ, kích thước, đa phương thức, structured output; kiến thức nền), Microsoft Foundry, hạn mức gọi endpoint, hành vi chính xác của <code>OVERLAP</code>, role Azure để gán cho Managed Identity trên Azure SQL Database; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Mã T-SQL và pipeline theo IS 19 Secure Development Policy. Gọi endpoint embedding nghĩa là gửi nội dung văn bản ra dịch vụ ngoài: nếu dùng dịch vụ Azure hoặc AI mới, hãy nộp form New Third-Party (IS 14 Third Party Supplier Security Policy, IS 26 Cloud Service Policy): https://app.notion.com/p/330b1344ecea80449a5fea69949a3251. Không đặt key trong mã; chỉ dùng dữ liệu mẫu, không dùng dữ liệu khách hàng, và xác nhận hợp đồng cho phép dùng AI nếu làm trên dữ liệu khách. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>

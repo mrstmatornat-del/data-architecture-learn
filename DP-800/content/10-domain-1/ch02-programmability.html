@@ -1,0 +1,180 @@
+<section class="ch" id="ch2">
+  <span class="tag">Domain 1 · Design and develop</span>
+  <h2 class="t">2. Programmability: view, function, procedure, trigger</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Implement programmability objects"):</b>
+    <ul><li>Views</li>
+    <li>Scalar functions và table-valued functions</li>
+    <li>Stored procedures</li>
+    <li>Triggers</li>
+    <li>Xử lý lỗi (TRY/CATCH, THROW) trong procedure và trigger; cú pháp cơ bản đã dạy ở chương 3</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail gom logic về database</strong>
+    <p>Ứng dụng bán hàng của Contoso Retail ghi đơn bằng câu INSERT viết rải rác ở ba dịch vụ, và mỗi nơi xử lý lỗi một kiểu: có nơi bỏ dở transaction. Nhóm BI muốn đọc "tổng chi tiêu từng khách" nhưng không được cấp quyền thẳng vào bảng đơn hàng. Một hàm tính hạng khách do một lập trình viên viết làm báo cáo chậm hẳn khi chạy trên bảng lớn. Kiểm toán muốn biết ai đã sửa số tiền của đơn nào. Câu hỏi cho chương này: logic nào nên nằm ở view, function, stored procedure hay trigger, và mỗi loại có cái giá gì?</p></div>
+
+  <p><b>Dữ liệu dùng trong chương.</b> Bảng <code>Customers</code> (5 khách) và <code>Orders</code> (7 đơn) giống chương 3. Khách 4 và 5 chưa có đơn. Mọi số là số minh họa tự soạn.</p>
+  <div class="tw"><table>
+    <caption>Orders</caption>
+    <tr><th>OrderId</th><th>CustomerId</th><th>OrderDate</th><th>Amount</th></tr>
+    <tr><td>101</td><td>1</td><td>2026-01-05</td><td>120</td></tr>
+    <tr><td>102</td><td>1</td><td>2026-01-20</td><td>80</td></tr>
+    <tr><td>103</td><td>2</td><td>2026-01-07</td><td>200</td></tr>
+    <tr><td>104</td><td>2</td><td>2026-02-02</td><td>50</td></tr>
+    <tr><td>105</td><td>2</td><td>2026-02-15</td><td>150</td></tr>
+    <tr><td>106</td><td>3</td><td>2026-02-10</td><td>80</td></tr>
+    <tr><td>107</td><td>1</td><td>2026-02-18</td><td>60</td></tr>
+  </table></div>
+
+  <h3>View: đặt tên cho một câu truy vấn</h3>
+  <p><b>View</b> là bảng ảo: một câu <code>SELECT</code> được đặt tên và lưu trong database. View không chứa dữ liệu riêng (trừ indexed view bên dưới); mỗi lần đọc, dữ liệu được lấy từ bảng gốc <span class="dt">Learn 9/2026</span>. Hai việc view làm tốt nhất: giấu các phép JOIN phức tạp sau một cái tên dễ dùng, và làm lớp bảo mật, tức cho người dùng đọc qua view mà không cấp quyền trên bảng gốc <span class="dt">Learn 9/2026</span>. Đây là lời giải cho nhóm BI của Contoso.</p>
+<pre><code>CREATE VIEW dbo.vw_CustomerSpend AS
+SELECT c.CustomerId, c.Name,
+       COUNT(o.OrderId) AS n_orders,
+       COALESCE(SUM(o.Amount), 0) AS total
+FROM dbo.Customers AS c
+LEFT JOIN dbo.Orders AS o ON o.CustomerId = c.CustomerId
+GROUP BY c.CustomerId, c.Name;
+GO
+SELECT * FROM dbo.vw_CustomerSpend WHERE total &gt;= 200;</code></pre>
+<div class="out tbl"><table><tr><th>CustomerId</th><th>Name</th><th>n_orders</th><th>total</th></tr><tr><td>1</td><td>An Nguyen</td><td>3</td><td>260</td></tr><tr><td>2</td><td>Binh Tran</td><td>3</td><td>400</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <ol class="cn"><li><code>GO</code> không phải T-SQL mà là dấu tách lô của công cụ như SSMS; <code>CREATE VIEW</code> phải là câu đầu của lô (kiến thức nền).</li><li><code>COUNT(o.OrderId)</code>, không phải <code>COUNT(*)</code>, để khách chưa mua cho 0 (xem chương 3).</li><li>View không nhận tham số. Cần tham số thì dùng inline table-valued function ở mục sau.</li></ol>
+  <p>Hai loại view đặc biệt: <b>indexed view</b> (view được tạo unique clustered index, nên kết quả được lưu vật lý như bảng) rất hợp truy vấn tổng hợp nhiều dòng, nhưng không hợp khi dữ liệu nền sửa liên tục; <b>partitioned view</b> ghép các bảng thành phần theo chiều ngang cho giống một bảng <span class="dt">Learn 9/2026</span>. Điều kiện tạo indexed view: xem Learn, mục "Create indexed views".</p>
+
+  <h3>Function: scalar và table-valued</h3>
+  <p><b>Function</b> trả về giá trị và được dùng bên trong câu truy vấn. <b>Scalar function</b> trả một giá trị cho mỗi lần gọi; <b>table-valued function (TVF)</b> trả về một bảng, có hai dạng: <b>inline TVF</b> (thân chỉ là một câu <code>SELECT</code>) và <b>multi-statement TVF</b> (khai báo biến bảng, nhiều câu lệnh, rồi <code>RETURN</code>).</p>
+<pre><code>CREATE FUNCTION dbo.fn_Tier (@total decimal(10,2))
+RETURNS varchar(10)
+AS
+BEGIN
+  RETURN CASE WHEN @total &gt;= 300 THEN 'GOLD'
+              WHEN @total &gt;= 100 THEN 'SILVER'
+              ELSE 'BASIC' END;
+END;
+GO
+CREATE FUNCTION dbo.fn_OrdersOf (@CustomerId int)
+RETURNS TABLE AS RETURN (
+  SELECT OrderId, OrderDate, Amount
+  FROM dbo.Orders WHERE CustomerId = @CustomerId);</code></pre>
+<pre><code>SELECT Name, total, dbo.fn_Tier(total) AS tier
+FROM dbo.vw_CustomerSpend ORDER BY CustomerId;
+
+SELECT * FROM dbo.fn_OrdersOf(2) ORDER BY OrderDate;</code></pre>
+<div class="out tbl"><table><tr><th>Name</th><th>total</th><th>tier</th></tr><tr><td>An Nguyen</td><td>260</td><td>SILVER</td></tr><tr><td>Binh Tran</td><td>400</td><td>GOLD</td></tr><tr><td>Chi Le</td><td>80</td><td>BASIC</td></tr><tr><td>Dung Pham</td><td>0</td><td>BASIC</td></tr><tr><td>Bihn Tran</td><td>0</td><td>BASIC</td></tr></table>
+<table><tr><th>OrderId</th><th>OrderDate</th><th>Amount</th></tr><tr><td>103</td><td>2026-01-07</td><td>200</td></tr><tr><td>104</td><td>2026-02-02</td><td>50</td></tr><tr><td>105</td><td>2026-02-15</td><td>150</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <p><b>Vì sao scalar function hay chậm.</b> Learn nêu bốn lý do: engine gọi hàm lần lượt cho từng dòng; optimizer không tính chi phí phần bên trong hàm nên ước lượng sai; các câu lệnh trong hàm chạy từng câu riêng lẻ, không tối ưu chung; và truy vấn có gọi hàm không chạy song song được <span class="dt">Learn 12/2026</span>. Giải pháp từ SQL Server 2019 là <b>scalar UDF inlining</b>: engine tự biến hàm đủ điều kiện thành biểu thức nằm thẳng trong câu truy vấn gọi, nên kế hoạch không còn toán tử hàm. Tính năng bật khi database ở compatibility level 150 trở lên, có trên SQL Server 2019 trở lên, Azure SQL Database, Managed Instance và Fabric <span class="dt">Learn 12/2026</span>. Hàm <code>fn_Tier</code> ở trên (một câu RETURN, không gọi hàm phụ thuộc thời gian) thuộc nhóm có thể inline; cột <code>is_inlineable</code> của <code>sys.sql_modules</code> cho biết hàm có đủ điều kiện, còn việc inline thật xảy ra khi biên dịch từng truy vấn.</p>
+  <p><b>Inline TVF là lựa chọn mặc định khi cần "view có tham số":</b> optimizer đưa thân hàm vào câu gọi như một view, nên dùng index và kế hoạch tốt bình thường. Multi-statement TVF thì khác: Learn ghi optimizer đoán cố định 100 dòng (từ SQL Server 2014); từ SQL Server 2017 có interleaved execution dùng số dòng thật, nhưng vẫn khuyên join bảng gốc hoặc dùng inline TVF khi được <span class="dt">Learn 10/2026</span>. Mọi function bị giới hạn: không sửa dữ liệu database, không dùng <code>TRY...CATCH</code>, không dùng dynamic SQL hay bảng tạm (biến bảng thì được), không gọi stored procedure, không chứa <code>SET NOCOUNT</code> <span class="dt">Learn 10/2026</span>.</p>
+
+  <h3>Stored procedure: ghi dữ liệu một lần cho đúng</h3>
+  <p><b>Stored procedure</b> là một khối T-SQL có tên, nhận tham số, có thể chứa transaction và nhiều câu lệnh, gọi bằng <code>EXEC</code>. Lợi ích theo Learn: chỉ lời gọi đi qua mạng; người dùng chỉ cần quyền <code>EXECUTE</code> trên procedure mà không cần quyền trên bảng nó chạm tới; tham số được coi là giá trị chứ không phải mã nên khó bị SQL injection; một nơi sửa logic cho mọi ứng dụng; plan được biên dịch lần đầu và dùng lại (nếu dữ liệu đổi nhiều, plan cũ có thể kém đi) <span class="dt">Learn 10/2026</span>. Đây là chỗ gom logic ghi đơn của Contoso: thay ba câu INSERT rải rác bằng một procedure có xử lý lỗi thống nhất.</p>
+<pre><code>CREATE OR ALTER PROCEDURE dbo.usp_AddOrder
+  @OrderId int, @CustomerId int, @Amount decimal(10,2)
+AS
+SET NOCOUNT ON; SET XACT_ABORT ON;
+BEGIN TRY
+  BEGIN TRAN;
+    INSERT dbo.Orders (OrderId, CustomerId, OrderDate, Amount)
+    VALUES (@OrderId, @CustomerId,
+            CAST(SYSDATETIME() AS date), @Amount);
+  COMMIT;
+END TRY
+BEGIN CATCH
+  IF @@TRANCOUNT &gt; 0 ROLLBACK;
+  THROW;
+END CATCH;</code></pre>
+<div class="out tbl"><table><tr><th>Lệnh gọi</th><th>Kết quả</th></tr><tr><td>EXEC dbo.usp_AddOrder 201, 1, 70</td><td>Thành công; Orders có 8 dòng</td></tr><tr><td>EXEC dbo.usp_AddOrder 202, 99, 40</td><td>Lỗi vi phạm FOREIGN KEY (khách 99 không có), không dòng nào được thêm</td></tr></table><p class="s">Giả định Orders có khóa ngoại tới Customers như ở chương 1; chưa chạy thử.</p></div>
+  <ol class="cn"><li><code>SET XACT_ABORT ON</code>: lỗi lúc chạy làm hủy transaction thay vì để dở dang. <code>SET NOCOUNT ON</code> bớt thông báo "n rows affected" gửi về client (kiến thức nền).</li><li>Lỗi bị CATCH bắt sẽ không tới ứng dụng gọi <span class="dt">Learn 10/2026</span>; vì vậy sau khi hoàn tác phải <code>THROW;</code> để ứng dụng thấy lỗi gốc, nếu không nó tưởng đã thành công.</li><li>Kiểm <code>@@TRANCOUNT</code> trước <code>ROLLBACK</code> vì lỗi có thể xảy ra trước khi transaction mở.</li><li>Procedure dùng được câu lệnh sửa dữ liệu, trả nhiều tập kết quả và tham số <code>OUTPUT</code>, điều function không làm được.</li></ol>
+
+  <h3>Trigger: tự chạy khi dữ liệu bị sửa</h3>
+  <p><b>Trigger</b> là một loại procedure đặc biệt tự chạy khi có sự kiện, không ai gọi. <b>DML trigger</b> chạy khi có <code>INSERT</code>, <code>UPDATE</code> hoặc <code>DELETE</code> trên bảng hay view; <b>DDL trigger</b> chạy khi có <code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>; <b>logon trigger</b> chạy khi mở phiên kết nối <span class="dt">Learn 11/2026</span>. Hai kiểu DML: <code>AFTER</code> chạy sau khi câu lệnh gốc và mọi kiểm tra ràng buộc đều thành công; <code>INSTEAD OF</code> chạy thay cho câu lệnh gốc và là loại duy nhất dùng được trên view <span class="dt">Learn 11/2026</span>. Trong thân trigger có hai bảng logic: <b>deleted</b> chứa các dòng ở giá trị cũ, <b>inserted</b> chứa các dòng ở giá trị mới. Hình "Trigger thấy gì khi UPDATE ba dòng" ở đầu chương vẽ ví dụ dưới đây.</p>
+<pre><code>CREATE TABLE dbo.OrderAudit (
+  OrderId int, OldAmount decimal(10,2), NewAmount decimal(10,2),
+  ChangedAt datetime2 DEFAULT SYSDATETIME());
+GO
+CREATE TRIGGER dbo.trg_Orders_Audit ON dbo.Orders AFTER UPDATE
+AS
+BEGIN
+  IF ROWCOUNT_BIG() = 0 RETURN;
+  SET NOCOUNT ON;
+  INSERT dbo.OrderAudit (OrderId, OldAmount, NewAmount)
+  SELECT d.OrderId, d.Amount, i.Amount
+  FROM deleted AS d JOIN inserted AS i ON i.OrderId = d.OrderId
+  WHERE i.Amount &lt;&gt; d.Amount;
+END;</code></pre>
+<pre><code>UPDATE dbo.Orders SET Amount = Amount + 10
+WHERE CustomerId = 1;      -- đúng 3 dòng: 101, 102, 107
+SELECT OrderId, OldAmount, NewAmount FROM dbo.OrderAudit;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>OldAmount</th><th>NewAmount</th></tr><tr><td>101</td><td>120</td><td>130</td></tr><tr><td>102</td><td>80</td><td>90</td></tr><tr><td>107</td><td>60</td><td>70</td></tr></table><p class="s">Số tính tay; chưa chạy thử; bỏ cột ChangedAt cho gọn.</p></div>
+  <p>Điểm hay bị sai: <b>một lệnh sửa nhiều dòng chỉ kích hoạt trigger một lần</b>, và <code>inserted</code>, <code>deleted</code> chứa mọi dòng bị sửa, nên phải xử lý theo tập hợp. Gán vào biến chỉ giữ một dòng (cặp ví dụ dưới).</p>
+  <div class="vs">
+<figure class="bad"><pre><code>DECLARE @id int, @new decimal(10,2);
+SELECT @id = OrderId, @new = Amount
+FROM inserted;
+INSERT dbo.OrderAudit (OrderId, NewAmount)
+VALUES (@id, @new);</code></pre><figcaption>Sai: UPDATE 3 dòng chỉ ghi 1 dòng audit</figcaption></figure>
+<figure class="good"><pre><code>INSERT dbo.OrderAudit
+  (OrderId, NewAmount)
+SELECT OrderId, Amount
+FROM inserted;</code></pre><figcaption>Đúng: một câu INSERT theo tập hợp, đủ 3 dòng</figcaption></figure>
+  </div>
+  <p><b>Khi nào dùng trigger, vì sao cẩn thận.</b> Trigger chạy dù dữ liệu vào từ ứng dụng, script hay công cụ nào, nên hợp cho audit và luật liên bảng mà <code>CHECK</code> không biểu diễn được (CHECK chỉ nhìn cột của chính bảng). Nhưng nếu ràng buộc khai báo (PK, FK, CHECK) làm được thì dùng ràng buộc. Trigger chạy bên trong transaction của câu lệnh gốc nên giữ khóa suốt thời gian chạy: viết ngắn, và mở đầu bằng <code>IF ROWCOUNT_BIG() = 0 RETURN</code> vì trigger vẫn chạy khi câu lệnh không sửa dòng nào. <code>TRUNCATE TABLE</code> không kích hoạt trigger DELETE. Các trigger cùng loại trên một bảng chạy thứ tự không xác định (trừ trigger đầu và cuối đặt bằng <code>sp_settriggerorder</code>), lồng nhau tối đa 32 tầng <span class="dt">Learn 11/2026</span>. Trigger còn là nơi mã độc có thể chạy với quyền cao, nên rà soát kỹ (Learn có cảnh báo riêng). Chương 9 so sánh trigger với CDC và Change Tracking; chương 10 dùng trigger để giữ embedding đồng bộ.</p>
+
+  <h3>View, function, procedure hay trigger: chọn gì?</h3>
+  <p>Hình "Chọn đối tượng lập trình" ở đầu chương là bản đồ; bảng dưới là phiên bản tra nhanh. Đọc theo hàng: tìm cụm giống đề bài ở cột đầu. Ví dụ: đề nói "nhóm BI chỉ được đọc tổng theo khách, không được đọc bảng Orders" thì hàng đầu, view; không phải procedure (BI tool thường đọc đối tượng như bảng) và không phải trigger.</p>
+  <div class="tw"><table class="dm">
+    <caption>Chọn đối tượng theo nhu cầu</caption>
+    <tr><th>Nhu cầu</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao cách khác không hợp</th></tr>
+    <tr><td data-l="Nhu cầu">Giấu JOIN, cho người dùng đọc qua tên dễ dùng, không cần tham số</td><td data-l="Chọn">View</td><td data-l="Vì sao hợp">Dùng trong FROM như bảng; cấp quyền trên view thay vì bảng gốc</td><td data-l="Vì sao không">Function và procedure phải gọi kiểu khác, công cụ đọc bảng không dùng trực tiếp được</td></tr>
+    <tr><td data-l="Nhu cầu">Như view nhưng có tham số, dùng trong FROM, JOIN, APPLY</td><td data-l="Chọn">Inline TVF</td><td data-l="Vì sao hợp">Optimizer đưa thân hàm vào câu gọi như view có tham số</td><td data-l="Vì sao không">View không có tham số; procedure không đặt trong FROM; multi-statement TVF bị đoán 100 dòng</td></tr>
+    <tr><td data-l="Nhu cầu">Tính một giá trị từ vài cột, tái sử dụng quy tắc</td><td data-l="Chọn">Scalar function (loại inline được)</td><td data-l="Vì sao hợp">Một nơi chứa quy tắc, gọi trong SELECT và WHERE</td><td data-l="Vì sao không">Hàm nhiều câu lệnh hay truy vấn bảng bên trong khó inline, chậm trên bảng lớn</td></tr>
+    <tr><td data-l="Nhu cầu">Ghi dữ liệu nhiều bước trong một transaction, trả nhiều kết quả, chỉ cấp EXECUTE</td><td data-l="Chọn">Stored procedure</td><td data-l="Vì sao hợp">Cho sửa dữ liệu, TRY/CATCH, tham số OUTPUT, kiểm soát quyền</td><td data-l="Vì sao không">Function không sửa dữ liệu hay TRY/CATCH được; trigger không gọi theo ý muốn</td></tr>
+    <tr><td data-l="Nhu cầu">Phản ứng với mọi INSERT, UPDATE, DELETE, kể cả từ script, để audit hoặc luật liên bảng</td><td data-l="Chọn">Trigger</td><td data-l="Vì sao hợp">Tự chạy bất kể dữ liệu vào từ đâu</td><td data-l="Vì sao không">Procedure chỉ chạy khi có người gọi; CHECK không nhìn sang bảng khác</td></tr>
+  </table></div>
+
+  <h3 class="deeph">Đi sâu: điều kiện inline hóa scalar function, indexed view và UDF trên Fabric</h3>
+  <ul>
+    <li><b>Con số của Learn.</b> Với bộ dữ liệu TPC-H 10 GB trên một máy cấu hình cao, câu truy vấn có gọi một scalar UDF đơn giản chạy 29 phút 11 giây khi chưa inline và 1,6 giây khi inline (tương đương câu viết thẳng biểu thức). Đây là số của Learn trên SQL Server, không phải số của Contoso <span class="dt">Learn 12/2026</span>.</li>
+    <li><b>Một vài điều kiện làm hàm không inline được</b> (danh sách đầy đủ có trong Learn): gọi hàm phụ thuộc thời gian như <code>GETDATE()</code> hoặc hàm có tác dụng phụ; dùng <code>EXECUTE AS</code> khác mặc định CALLER; tham chiếu biến bảng; chứa nhiều câu <code>RETURN</code>; dùng <code>STRING_AGG</code>; hàm được dùng trong cột tính toán hay ràng buộc <code>CHECK</code>. Phía gọi cũng có điều kiện, ví dụ hàm nằm trong <code>ORDER BY</code> hay <code>GROUP BY</code> thì không inline <span class="dt">Learn 12/2026</span>.</li>
+    <li><b>Tắt hoặc ép.</b> <code>WITH INLINE = OFF</code> ở mức hàm, gợi ý truy vấn <code>DISABLE_TSQL_SCALAR_UDF_INLINING</code> ở mức câu lệnh, hay cấu hình database scoped. Một tác dụng phụ đáng nhớ: không tạo index cho view nếu view tham chiếu scalar UDF inline được; nếu cần index thì tắt inline cho hàm đó <span class="dt">Learn 12/2026</span>.</li>
+    <li><b>Fabric Warehouse.</b> Learn ghi ở Warehouse và SQL analytics endpoint, scalar UDF phải inline được mới dùng trong truy vấn trên bảng người dùng <span class="dt">Learn 12/2026</span>.</li>
+    <li><b>Ràng buộc khác của function.</b> Các hàm không tất định như <code>NEWID</code>, <code>RAND</code> bị chặn trong function (lỗi "side-effecting operator"); function lồng nhau tối đa 32 tầng; nên dùng <code>SCHEMABINDING</code> để đối tượng nền không bị đổi làm hỏng hàm <span class="dt">Learn 10/2026</span>.</li>
+  </ul>
+
+  <h3 class="deeph">Đi sâu: TRY/CATCH không bắt được gì, XACT_STATE, DDL và logon trigger</h3>
+  <ul>
+    <li><b>Không bị bắt:</b> thông báo mức severity 10 trở xuống; lỗi severity 20 trở lên làm đứt kết nối; ngắt kết nối từ client; <code>KILL</code> phiên. Lỗi biên dịch và lỗi phân giải tên đối tượng ở <i>cùng mức</i> với khối TRY cũng không bị bắt, nhưng nếu xảy ra ở mức thấp hơn (trong procedure hoặc <code>sp_executesql</code> do khối TRY gọi) thì bị bắt <span class="dt">Learn 10/2026</span>.</li>
+    <li><b>Transaction không thể commit.</b> Một số lỗi trong khối TRY đánh dấu transaction là uncommittable: chỉ còn đọc hoặc <code>ROLLBACK</code>. <code>XACT_STATE()</code> trả -1 trong trường hợp đó, 1 nếu commit được, 0 nếu không có transaction <span class="dt">Learn 10/2026</span>. Các hàm <code>ERROR_*</code> chỉ có nghĩa trong khối CATCH, ngoài đó trả NULL.</li>
+    <li><b>Logon trigger</b> chạy sau khi xác thực xong nhưng trước khi tạo phiên; viết sai có thể chặn mọi kết nối, kể cả sysadmin (khi đó dùng kết nối quản trị chuyên dụng hoặc khởi động ở chế độ cấu hình tối thiểu). <b>DDL trigger</b> dùng <code>EVENTDATA()</code> để lấy chi tiết sự kiện. Cả hai nằm ngoài trọng tâm chương này <span class="dt">Learn 11/2026</span>.</li>
+  </ul>
+<pre><code>BEGIN TRY
+  SELECT * FROM dbo.TableKhongCo;   -- lỗi phân giải tên
+END TRY
+BEGIN CATCH
+  SELECT 'đã bắt' AS ketqua;
+END CATCH;</code></pre>
+<div class="out err">Invalid object name 'dbo.TableKhongCo'.
+(lỗi trả thẳng ra ngoài, CATCH không chạy: cùng mức với khối TRY; chưa chạy thử. Đặt câu SELECT đó trong một procedure rồi EXEC trong khối TRY thì CATCH bắt được.)</div>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Scalar function trong SELECT trên bảng lớn</b> chậm nếu không inline được. Cần "view có tham số" thì chọn inline TVF; tránh multi-statement TVF (đoán 100 dòng).</li>
+      <li><b>Function không sửa dữ liệu</b> và không dùng TRY/CATCH hay <code>SET NOCOUNT</code>; việc đó thuộc về procedure.</li>
+      <li><b>Trigger viết cho một dòng:</b> lệnh sửa nhiều dòng chỉ gọi trigger một lần; xử lý <code>inserted</code> và <code>deleted</code> theo tập hợp.</li>
+      <li><b>TRUNCATE không kích hoạt trigger DELETE</b>, nên audit bằng trigger bị thủng. AFTER trigger lại vẫn chạy khi UPDATE không khớp dòng nào.</li>
+      <li><b>CATCH nuốt lỗi:</b> không <code>THROW</code> thì ứng dụng tưởng thành công; quên <code>ROLLBACK</code> thì transaction mở giữ khóa.</li>
+      <li><b>Indexed view</b> hợp truy vấn tổng hợp trên dữ liệu ít đổi, không hợp bảng cập nhật dồn dập.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài, nên nghĩ đến</strong>
+    <div class="tw"><table class="dm">
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td data-l="Cụm trong đề">cấp quyền đọc mà không cấp quyền bảng gốc, giấu JOIN</td><td data-l="Nên nghĩ đến">View (hoặc procedure cấp EXECUTE)</td><td data-l="Lỗi hay chọn sai">Cấp SELECT trực tiếp trên bảng</td></tr>
+      <tr><td data-l="Cụm trong đề">truy vấn có tham số dùng trong FROM hoặc JOIN, hiệu năng tốt</td><td data-l="Nên nghĩ đến">Inline table-valued function</td><td data-l="Lỗi hay chọn sai">Multi-statement TVF; scalar function</td></tr>
+      <tr><td data-l="Cụm trong đề">scalar function làm truy vấn chậm trên bảng lớn</td><td data-l="Nên nghĩ đến">Scalar UDF inlining (compat level 150), hoặc viết lại thành inline TVF</td><td data-l="Lỗi hay chọn sai">Thêm NOLOCK; bọc TRY/CATCH</td></tr>
+      <tr><td data-l="Cụm trong đề">ghi nhiều bước, hoàn tác nếu lỗi, báo lỗi gốc cho ứng dụng</td><td data-l="Nên nghĩ đến">Procedure với TRY/CATCH, ROLLBACK rồi THROW</td><td data-l="Lỗi hay chọn sai">CATCH chỉ PRINT; RAISERROR không rollback</td></tr>
+      <tr><td data-l="Cụm trong đề">tự động ghi lại mọi sửa đổi, bất kể nguồn</td><td data-l="Nên nghĩ đến">AFTER trigger dùng inserted và deleted (hoặc temporal/CDC nếu chỉ cần lịch sử)</td><td data-l="Lỗi hay chọn sai">Trigger xử lý từng dòng bằng biến; quên TRUNCATE</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com, đọc 06/12/2026): Views (21/9/2026); Create user-defined functions (19/10/2026); Scalar UDF inlining (3/12/2026); Stored procedures (19/10/2026); CREATE TRIGGER (2/11/2026); TRY...CATCH (19/10/2026). Chưa đối chiếu: điều kiện tạo indexed view, SET NOCOUNT và SET XACT_ABORT (kiến thức nền), cấp quyền EXECUTE và chuỗi sở hữu (chỉ nêu theo trang stored procedure), sp_settriggerorder và DDL/logon trigger (chỉ nêu mục đích). Dữ liệu và kết quả là số minh họa tự soạn; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Khi viết view, function, procedure, trigger cho dự án, theo IS 19 Secure Development Policy (mã, repository, CI/CD); trigger và procedure chạy với quyền riêng nên cần rà soát kỹ trước khi triển khai. Chỉ dùng dữ liệu mẫu như trong chương; không đưa dữ liệu khách hàng vào bài tập hay vào công cụ AI khi chưa xác nhận hợp đồng khách cho phép. Nếu lab cần dịch vụ Azure mới, nộp form New Third-Party theo IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy; ISMS xác nhận. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>
