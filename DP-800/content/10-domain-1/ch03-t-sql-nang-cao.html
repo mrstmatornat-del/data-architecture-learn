@@ -32,7 +32,6 @@
     <tr><td>106</td><td>3</td><td>2026-02-10</td><td>80</td></tr>
     <tr><td>107</td><td>1</td><td>2026-02-18</td><td>60</td></tr>
   </table></div>
-  <p><b>Mức đối chiếu của chương:</b> CTE, window function, correlated query và TRY/CATCH là kiến thức nền T-SQL của người soạn, chưa đối chiếu Learn theo từng unit. Hàm JSON (JSON_OBJECT, JSON_ARRAY, JSON_ARRAYAGG, JSON_CONTAINS), REGEXP_LIKE, EDIT_DISTANCE và JARO_WINKLER_DISTANCE đã đối chiếu trang Learn (chi tiết ở dòng nguồn cuối chương). Các hàm REGEXP_* còn lại, EDIT_DISTANCE_SIMILARITY và MATCH cho graph chưa đối chiếu: chương chỉ nêu mục đích, cú pháp xem Learn.</p>
 
   <h3>CTE: đặt tên cho một bước trung gian</h3>
   <p><b>CTE (common table expression)</b> là một truy vấn con được đặt tên, viết ngay trước câu <code>SELECT</code> chính bằng từ khóa <code>WITH</code>. Hình dung bạn làm bài toán nhiều bước trên giấy nháp: bước 1 ra một bảng nhỏ, bước 2 dùng bảng đó. CTE cho phép viết các bước theo thứ tự đọc từ trên xuống, thay vì lồng truy vấn con trong truy vấn con. Câu hỏi: khách nào có tổng chi tiêu từ 200 trở lên?</p>
@@ -76,6 +75,21 @@ ORDER BY CustomerId, OrderDate;</code></pre>
 <tr><td>104</td><td>2</td><td>50</td><td>2</td><td>250</td><td>200</td></tr>
 <tr><td>105</td><td>2</td><td>150</td><td>3</td><td>400</td><td>50</td></tr>
 <tr><td>106</td><td>3</td><td>80</td><td>1</td><td>80</td><td>NULL</td></tr></table><p class="s">Số tính tay từ bảng mẫu; chưa chạy thử.</p></div>
+  <p>Khi có hòa, <code>ROW_NUMBER</code> vẫn đánh số duy nhất (nên thêm cột phụ vào <code>ORDER BY</code>), còn <code>RANK</code> cho hai dòng hòa cùng hạng rồi nhảy số (1, 2, 3, 4, 4, 6, 7). So sánh đầy đủ ba hàm nằm trong khối Đi sâu ngay dưới.</p>
+  <p><b>Mẫu hay gặp nhất: đơn lớn nhất của mỗi khách.</b> Window function không được viết trong <code>WHERE</code> (<code>WHERE</code> chạy trước khi cột cửa sổ được tính), nên ta tính <code>rn</code> trong một CTE rồi lọc ở câu <code>SELECT</code> ngoài. Đây là chỗ CTE và window function đi cùng nhau. Dùng <code>ROW_NUMBER</code> (không phải <code>RANK</code>) khi đề cần đúng một dòng mỗi nhóm, vì <code>RANK</code> trả nhiều dòng nếu hòa.</p>
+<pre><code>WITH Xep AS (
+  SELECT OrderId, CustomerId, Amount,
+    ROW_NUMBER() OVER (PARTITION BY CustomerId
+                       ORDER BY Amount DESC, OrderId) AS rn
+  FROM Orders
+)
+SELECT OrderId, CustomerId, Amount
+FROM Xep
+WHERE rn = 1
+ORDER BY CustomerId;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>CustomerId</th><th>Amount</th></tr><tr><td>101</td><td>1</td><td>120</td></tr><tr><td>103</td><td>2</td><td>200</td></tr><tr><td>106</td><td>3</td><td>80</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+
+  <h3 class="deeph">Đi sâu: ROW_NUMBER, RANK, DENSE_RANK khi có hòa; khung ROWS và RANGE; CTE đệ quy</h3>
   <p><b>Ba hàm xếp hạng khác nhau ở chỗ xử lý hòa.</b> Đơn 102 và 106 cùng Amount 80. <code>ROW_NUMBER</code> luôn cho số duy nhất (hòa thì thứ tự tùy ý, nên thêm cột phụ vào <code>ORDER BY</code> để kết quả ổn định). <code>RANK</code> cho hai dòng hòa cùng hạng rồi nhảy cách (1, 2, 3, 4, 4, 6, 7). <code>DENSE_RANK</code> cùng hạng nhưng không nhảy cách (1, 2, 3, 4, 4, 5, 6).</p>
 <pre><code>SELECT OrderId, Amount,
   ROW_NUMBER() OVER (ORDER BY Amount DESC, OrderId) AS rn,
@@ -91,20 +105,6 @@ ORDER BY Amount DESC, OrderId;</code></pre>
 <tr><td>106</td><td>80</td><td>5</td><td>4</td><td>4</td></tr>
 <tr><td>107</td><td>60</td><td>6</td><td>6</td><td>5</td></tr>
 <tr><td>104</td><td>50</td><td>7</td><td>7</td><td>6</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
-  <p><b>Mẫu hay gặp nhất: đơn lớn nhất của mỗi khách.</b> Window function không được viết trong <code>WHERE</code> (<code>WHERE</code> chạy trước khi cột cửa sổ được tính), nên ta tính <code>rn</code> trong một CTE rồi lọc ở câu <code>SELECT</code> ngoài. Đây là chỗ CTE và window function đi cùng nhau. Dùng <code>ROW_NUMBER</code> (không phải <code>RANK</code>) khi đề cần đúng một dòng mỗi nhóm, vì <code>RANK</code> trả nhiều dòng nếu hòa.</p>
-<pre><code>WITH Xep AS (
-  SELECT OrderId, CustomerId, Amount,
-    ROW_NUMBER() OVER (PARTITION BY CustomerId
-                       ORDER BY Amount DESC, OrderId) AS rn
-  FROM Orders
-)
-SELECT OrderId, CustomerId, Amount
-FROM Xep
-WHERE rn = 1
-ORDER BY CustomerId;</code></pre>
-<div class="out tbl"><table><tr><th>OrderId</th><th>CustomerId</th><th>Amount</th></tr><tr><td>101</td><td>1</td><td>120</td></tr><tr><td>103</td><td>2</td><td>200</td></tr><tr><td>106</td><td>3</td><td>80</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
-
-  <h3 class="deeph">Đi sâu: khung ROWS và RANGE, CTE đệ quy</h3>
   <ul>
     <li><b>Khung mặc định.</b> Khi có <code>ORDER BY</code> mà không viết khung, khung mặc định là <code>RANGE</code> từ dòng đầu đến dòng hiện tại (kiến thức nền, chưa đối chiếu Learn). Với <code>RANGE</code>, các dòng cùng giá trị sắp xếp (hòa) được coi là cùng "vị trí" nên cùng nhận một tổng cộng dồn; <code>ROWS</code> đếm theo từng dòng vật lý. Viết <code>ROWS</code> rõ ràng cho tổng cộng dồn để kết quả dễ đoán.</li>
     <li><b>Hàm khác trong họ.</b> <code>LEAD</code> (dòng sau), <code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTILE</code> (chia thành n nhóm đều), và các hàm tổng hợp quen thuộc (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>) đều chạy được với <code>OVER</code>.</li>
@@ -147,9 +147,6 @@ GROUP BY c.CustomerId;</code></pre><figcaption>Đúng: đếm cột của bảng
   <ul>
     <li><b><code>JSON_VALUE(json, path)</code></b>: lấy một giá trị đơn (chuỗi, số, true/false). Kết quả là chuỗi, nên so sánh số phải <code>CAST</code>.</li>
     <li><b><code>OPENJSON</code></b>: biến một mảng JSON thành bảng (mỗi phần tử một dòng), dùng mệnh đề <code>WITH</code> để đặt tên và kiểu cột.</li>
-    <li><b><code>JSON_OBJECT</code>, <code>JSON_ARRAY</code></b>: dựng JSON từ giá trị cột. Hai hàm này nhận tùy chọn <code>NULL ON NULL</code> (ghi giá trị null vào JSON) hoặc <code>ABSENT ON NULL</code> (bỏ phần tử đó), và <code>RETURNING json</code> để trả kiểu <code>json</code> thay vì chuỗi. Mặc định của từng hàm: xem Learn <span class="dt">Learn 10–11/2026</span>.</li>
-    <li><b><code>JSON_ARRAYAGG</code></b>: gom nhiều dòng thành một mảng JSON, dùng cùng <code>GROUP BY</code>. Theo Learn, hàm này áp dụng từ SQL Server 2025; các nền khác xem Learn <span class="dt">Learn 10–11/2026</span>.</li>
-    <li><b><code>JSON_CONTAINS(target, search_value [, path] [, search_mode])</code></b>: kiểm tra JSON có chứa một giá trị (tại path nếu có). Không hỗ trợ ở Fabric Data Warehouse <span class="dt">Learn 10–11/2026</span>. Ý nghĩa của <code>search_mode</code> và giá trị trả về chính xác: xem Learn.</li>
   </ul>
 <pre><code>-- Đọc một giá trị từ cột JSON
 SELECT CustomerId, JSON_VALUE(Profile, '$.tier') AS tier
@@ -162,6 +159,13 @@ SELECT sku, qty
 FROM OPENJSON(@j)
      WITH (sku nvarchar(10) '$.sku', qty int '$.qty');</code></pre>
 <div class="out tbl"><table><tr><th>CustomerId</th><th>tier</th></tr><tr><td>1</td><td>gold</td></tr><tr><td>2</td><td>silver</td></tr><tr><td>3</td><td>gold</td></tr><tr><td>4</td><td>NULL</td></tr><tr><td>5</td><td>NULL</td></tr></table><table><tr><th>sku</th><th>qty</th></tr><tr><td>A1</td><td>2</td></tr><tr><td>B2</td><td>1</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <p><b>Chọn JSON hay bảng quan hệ?</b> Dữ liệu có cấu trúc cố định, cần ràng buộc và join nhiều thì để bảng quan hệ. JSON hợp với thuộc tính thay đổi theo bản ghi (như <code>Profile</code>) hoặc khi cần trao đổi với API; <code>OPENJSON</code> là cầu nối khi cần xem JSON như bảng. Cách lập index cho cột JSON nằm ở ch01.</p>
+  <h3 class="deeph">Đi sâu: dựng JSON, JSON_ARRAYAGG và JSON_CONTAINS</h3>
+  <ul>
+    <li><b><code>JSON_OBJECT</code>, <code>JSON_ARRAY</code></b>: dựng JSON từ giá trị cột. Hai hàm này nhận tùy chọn <code>NULL ON NULL</code> (ghi giá trị null vào JSON) hoặc <code>ABSENT ON NULL</code> (bỏ phần tử đó), và <code>RETURNING json</code> để trả kiểu <code>json</code> thay vì chuỗi. Mặc định của từng hàm: xem Learn <span class="dt">Learn 10–11/2026</span>.</li>
+    <li><b><code>JSON_ARRAYAGG</code></b>: gom nhiều dòng thành một mảng JSON, dùng cùng <code>GROUP BY</code>. Theo Learn, hàm này áp dụng từ SQL Server 2025; các nền khác xem Learn <span class="dt">Learn 10–11/2026</span>.</li>
+    <li><b><code>JSON_CONTAINS(target, search_value [, path] [, search_mode])</code></b>: kiểm tra JSON có chứa một giá trị (tại path nếu có). Không hỗ trợ ở Fabric Data Warehouse <span class="dt">Learn 10–11/2026</span>. Ý nghĩa của <code>search_mode</code> và giá trị trả về chính xác: xem Learn.</li>
+  </ul>
   <p>Chiều ngược lại: trả dữ liệu cho ứng dụng dưới dạng JSON. Câu đầu dựng một đối tượng cho mỗi khách; với khách 4 (không có <code>tier</code>) hai tùy chọn cho kết quả khác nhau. Câu thứ hai gom mã đơn của mỗi khách thành mảng.</p>
 <pre><code>SELECT JSON_OBJECT('id': CustomerId,
          'tier': JSON_VALUE(Profile, '$.tier') NULL ON NULL)
@@ -183,7 +187,6 @@ CustomerId  order_ids
 
 JSON_CONTAINS(Profile, ...) lọc theo tier = gold: dự kiến khách 1 và 3
 (chưa chạy thử; kiểm tra cách viết path và giá trị trả về ở Learn)</div>
-  <p><b>Chọn JSON hay bảng quan hệ?</b> Dữ liệu có cấu trúc cố định, cần ràng buộc và join nhiều thì để bảng quan hệ. JSON hợp với thuộc tính thay đổi theo bản ghi (như <code>Profile</code>) hoặc khi cần trao đổi với API; <code>OPENJSON</code> là cầu nối khi cần xem JSON như bảng. Cách lập index cho cột JSON nằm ở ch01.</p>
 
   <h3>Regular expression: so khớp theo khuôn</h3>
   <p><b>Regular expression (regex, biểu thức chính quy)</b> là ngôn ngữ nhỏ để mô tả "khuôn" của chuỗi: <code>[0-9]</code> là một chữ số, <code>{9}</code> là lặp đúng 9 lần, <code>^</code> là đầu chuỗi, <code>$</code> là cuối chuỗi. <code>REGEXP_LIKE(string, pattern [, flags])</code> trả đúng/sai cho việc chuỗi có khớp khuôn không. Theo Learn, hàm cần database ở <b>compatibility level 170</b> (số phiên bản hành vi của database) và không có từ SQL Server 2022 trở xuống; nó GA ở SQL Server 2025, Azure SQL Database, SQL Managed Instance và SQL database in Fabric, còn ở Fabric Data Warehouse là preview <span class="dt">Learn 10–11/2026</span>.</p>

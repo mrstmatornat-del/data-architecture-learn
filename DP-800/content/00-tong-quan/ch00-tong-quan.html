@@ -28,7 +28,7 @@
   <p>Nếu chưa chắc mình ở mức nào, làm bài xếp trình độ 10 câu ở cuối chương này (mục "Tự kiểm tra") trước khi lập kế hoạch. Đề thi viết bằng tiếng Anh nên tên hàm, thuật ngữ và tên dịch vụ giữ nguyên tiếng Anh trong toàn bộ tài liệu.</p>
 
   <h3>Cách học: thứ tự đề xuất và nhịp mỗi tuần</h3>
-  <p>Hình đầu chương cho thấy lộ trình 7 tuần, mỗi tuần 6 đến 8 giờ. Con số này gồm đọc, lab, tự kiểm tra và đọc lại chỗ vướng. Theo ước tính của người soạn (chưa đo bằng người học thật), riêng một lượt đọc khoảng 11 đến 12 giờ và lab khoảng 8 đến 10 giờ; phần giờ còn lại là đọc lại, ôn cuối tuần và đệm cho tuần bận. Một tuần nên chia gần như: ba giờ đọc, hai đến ba giờ lab, một giờ tự kiểm tra và ôn.</p>
+  <p>Hình đầu chương cho thấy lộ trình 7 tuần, mỗi tuần 6 đến 8 giờ. Con số này gồm đọc, lab, tự kiểm tra và đọc lại chỗ vướng. Theo ước tính của người soạn (chưa đo bằng người học thật), riêng một lượt đọc khoảng 11 đến 12 giờ và lab khoảng 8 đến 10 giờ; phần giờ còn lại là đọc lại, ôn cuối tuần và đệm cho tuần bận. Một tuần nên chia gần như: ba đến bốn giờ đọc (tuần có ch03 hoặc ch11 nặng hơn), hai đến ba giờ lab, một giờ tự kiểm tra và ôn. Thời lượng ghi ở đầu mỗi chương là ước tính chưa đo.</p>
   <p>Thứ tự học không trùng thứ tự chương: ch00, ch01, ch02, ch03, ch05, ch06, ch09, ch10, ch11, ch12, ch13, ch07, ch08, ch04, rồi ôn tập. Ba lý do chính:</p>
   <ul>
     <li><b>ch09 trước ch10.</b> Chương 9 dạy cách phát hiện dòng nào vừa đổi (CES, CDC, Change Tracking...). Chương 10 cần đúng điều đó khi bàn cách giữ cột embedding luôn khớp với dữ liệu gốc; học ngược lại, "duy trì embedding" sẽ giống phép thuật.</li>
@@ -37,13 +37,13 @@
   </ul>
   <div class="tw"><table>
     <tr><th>Tuần</th><th>Chương</th><th>Lab dự kiến</th><th>Ghi chú</th></tr>
-    <tr><td>1</td><td>ch00 (xếp trình độ), ch01</td><td>L1: schema, bảng temporal, cột JSON</td><td>Ghi lại nhóm câu sai trong bài xếp trình độ</td></tr>
+    <tr><td>1</td><td>ch00 (xếp trình độ), ch01</td><td>L1: schema, bảng temporal, cột JSON</td><td>Ghi lại nhóm câu sai trong bài xếp trình độ. Việc chuẩn bị môi trường lab (SQL Server hay Azure SQL, GA hay preview, chi phí) làm ngay tuần này; dịch vụ Azure hoặc AI mới cần nộp form New Third-Party (IS 14, IS 26) và chờ duyệt, nên nộp sớm</td></tr>
     <tr><td>2</td><td>ch02, ch03</td><td>L1: window function, REGEXP</td><td>ch03 hay làm người học kẹt: dành thêm thời gian</td></tr>
     <tr><td>3</td><td>ch05, ch06</td><td>L2: RLS và DDM so hai vai trò; L3: truy vấn chậm và deadlock, tìm bằng Query Store</td><td>Tuần nặng nhất về lab</td></tr>
     <tr><td>4</td><td>ch09, ch10</td><td>L4: giữ embedding đồng bộ bằng trigger hoặc Change Tracking</td><td>Đọc ch09 trước</td></tr>
     <tr><td>5</td><td>ch11, ch12</td><td>L5: tìm kiếm vector và hybrid (RRF)</td><td>ch11 cũng hay làm người học kẹt</td></tr>
     <tr><td>6</td><td>ch13, ch07</td><td>L6: RAG nhỏ; L7: project và pipeline GitHub Actions</td><td>ch13 dùng lại ch10 và ch11, đọc lại hai chương đó nếu quên</td></tr>
-    <tr><td>7</td><td>ch08, ch04, ôn tập</td><td>L8: Data API builder hai entity và một stored procedure; L9: bài tích hợp cuối khóa</td><td>Làm lại câu sai; làm Practice Assessment nếu truy cập được (liên kết nằm trên trang study guide)</td></tr>
+    <tr><td>7</td><td>ch08, ch04, ôn tập</td><td>L8: Data API builder hai entity và một stored procedure; L9 (tùy chọn): bài tích hợp cuối khóa</td><td>Tuần này dễ quá tải: nếu thiếu thời gian, kéo dài thêm một tuần cho ôn tập và L9. Làm lại câu sai; làm Practice Assessment nếu truy cập được (liên kết nằm trên trang study guide)</td></tr>
   </table></div>
   <p>Cuối mỗi tuần, làm lại các câu tự kiểm tra của tuần trước thay vì chỉ làm câu mới. Nếu bài xếp trình độ cho thấy nhóm SQL đã vững, nén tuần 1 và 2 thành một tuần để có bản 6 tuần. Các lab là kế hoạch: <span class="u">kiến thức nền</span> hướng dẫn lab chưa có trên site, và môi trường cần (nền nào hỗ trợ tính năng nào, GA hay preview, chi phí Azure) chưa được kiểm chứng.</p>
 
@@ -78,7 +78,7 @@
   <p>Tóm lại: tài liệu này là bản nháp để học khái niệm và cách chọn giải pháp, không thay Microsoft Learn. Chuyển sang Chế độ Ôn thi (cột bên trái) để thấy rõ các chỗ cần tra lại.</p>
 
   <h3>Bài xếp trình độ 10 câu</h3>
-  <p>Bài nằm ở cuối chương này (mục "Tự kiểm tra"), tự chấm, không lưu thành điểm và không dùng để đánh giá ai. Mục đích duy nhất là chọn nơi bắt đầu. Cách đọc kết quả: nếu sai từ hai câu trở lên trong cùng một nhóm, hãy ôn chương ở cột cuối trước khi vào tuần tương ứng; sai một câu lẻ thì chỉ ghi chú và đọc kỹ chương đó khi tới lượt.</p>
+  <p>Bài nằm ở cuối chương này (mục "Tự kiểm tra"), tự chấm, không lưu thành điểm và không dùng để đánh giá ai. Mục đích duy nhất là chọn nơi bắt đầu. Cách đọc kết quả: nếu sai từ hai câu trở lên trong cùng một nhóm, hãy ôn chương ở cột cuối trước khi vào tuần tương ứng; sai một câu lẻ thì chỉ ghi chú và đọc kỹ chương đó khi tới lượt. Riêng nhóm chỉ có một câu (AI, Kế hoạch), sai câu đó là đủ để đọc phần ở cột cuối.</p>
   <div class="tw"><table>
     <tr><th>Nhóm</th><th>Câu</th><th>Chủ đề</th><th>Nếu sai nhiều thì ôn</th></tr>
     <tr><td>SQL nền</td><td>1, 2</td><td>JOIN, GROUP BY và HAVING</td><td>Ôn T-SQL cơ bản ngoài khóa này trước tuần 1 (khóa giả định đã biết); rồi đọc ch03</td></tr>

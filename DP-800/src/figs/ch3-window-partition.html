@@ -1,5 +1,6 @@
-<figure><svg viewBox="0 0 640 318" role="img" aria-labelledby="ft-ch3-win">
+<figure><svg viewBox="0 0 640 318" role="img" aria-labelledby="ft-ch3-win fd-ch3-win">
 <title id="ft-ch3-win">Window function chia 7 đơn hàng thành 3 partition theo khách và đánh số, cộng dồn, lấy dòng trước</title>
+<desc id="fd-ch3-win">Bảng bảy đơn hàng chia thành ba nhóm theo khách. Mỗi dòng có các cột OrderId, ngày, Amount, rn (số thứ tự trong nhóm), running (tổng cộng dồn) và prev_amt (Amount của dòng ngay trước, NULL ở dòng đầu mỗi nhóm).</desc>
 <text class="s" x="24" y="18">OrderId</text><text class="s" x="84" y="18">Ngày</text><text class="s" x="154" y="18">Amount</text><text class="s" x="224" y="18">rn</text><text class="s" x="270" y="18">running</text><text class="s" x="350" y="18">prev_amt (LAG)</text>
 <rect class="ac" x="10" y="26" width="450" height="96" rx="8"/><text class="b" x="22" y="44">Partition: CustomerId = 1</text>
 <text x="24" y="66">101</text><text x="84" y="66">01-05</text><text x="154" y="66">120</text><text x="224" y="66">1</text><text x="270" y="66">120</text><text x="350" y="66">NULL</text>

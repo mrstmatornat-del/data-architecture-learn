@@ -91,7 +91,7 @@ def _one(m):
             out.append('<span class="%s">%s</span>' % (g, s))
         pos = t.end()
     out.append(_plain(code[pos:], kw))
-    return '<pre data-lang="%s" tabindex="0"><code>%s</code></pre>' % (lang, "".join(out))
+    return '<pre data-lang="%s" tabindex="0" role="region" aria-label="Code %s"><code>%s</code></pre>' % (lang, lang, "".join(out))
 
 
 def highlight_code(text):
