@@ -1,0 +1,32 @@
+<figure><svg viewBox="0 0 640 290" role="img" aria-labelledby="ft-ch11b">
+<title id="ft-ch11b">ENN quét mọi hàng bằng VECTOR_DISTANCE, ANN đi qua vector index và chỉ chạm một phần hàng</title>
+<desc>Bên trái: câu truy vấn đi qua tám hàng, cả tám đều được tính khoảng cách, rồi sắp xếp lấy TOP N chính xác. Bên phải: câu truy vấn đi vào vector index, chỉ ba hàng được chạm, kết quả nhanh nhưng có thể sót.</desc>
+<rect class="bx" x="5" y="6" width="305" height="278" rx="10"/>
+<text class="b" x="18" y="28">ENN: VECTOR_DISTANCE</text>
+<text class="s" x="18" y="46">quét toàn bộ, kết quả chính xác</text>
+<rect class="wn" x="18" y="58" width="90" height="26" rx="5"/><text class="s" x="63" y="75" text-anchor="middle">câu truy vấn</text>
+<path class="ln" d="M108 71H132" marker-end="url(#ah)"/>
+<rect class="ac" x="136" y="58" width="22" height="22" rx="4"/><rect class="ac" x="162" y="58" width="22" height="22" rx="4"/><rect class="ac" x="188" y="58" width="22" height="22" rx="4"/><rect class="ac" x="214" y="58" width="22" height="22" rx="4"/>
+<rect class="ac" x="136" y="86" width="22" height="22" rx="4"/><rect class="ac" x="162" y="86" width="22" height="22" rx="4"/><rect class="ac" x="188" y="86" width="22" height="22" rx="4"/><rect class="ac" x="214" y="86" width="22" height="22" rx="4"/>
+<text class="s" x="244" y="76">8/8 hàng</text><text class="s" x="244" y="102">đều tính</text>
+<path class="ln" d="M175 112V132" marker-end="url(#ah)"/>
+<rect class="bx" x="18" y="136" width="280" height="30" rx="6"/><text class="s" x="158" y="155" text-anchor="middle">tính khoảng cách từng hàng, ORDER BY, lấy TOP N</text>
+<path class="ln" d="M158 166V186" marker-end="url(#ah)"/>
+<rect class="gd" x="18" y="190" width="280" height="34" rx="6"/><text class="b" x="158" y="211" text-anchor="middle">Đúng 100%: không sót hàng nào</text>
+<text class="s" x="18" y="246">Chi phí tăng theo số hàng cần so sánh.</text>
+<text class="s" x="18" y="264">Hợp khi tập sau lọc nhỏ (xem Learn).</text>
+<rect class="bx" x="330" y="6" width="305" height="278" rx="10"/>
+<text class="b" x="343" y="28">ANN: VECTOR_SEARCH + index</text>
+<text class="s" x="343" y="46">đi theo chỉ mục, kết quả gần đúng</text>
+<rect class="wn" x="343" y="58" width="90" height="26" rx="5"/><text class="s" x="388" y="75" text-anchor="middle">câu truy vấn</text>
+<path class="ln" d="M433 71H457" marker-end="url(#ah)"/>
+<rect class="bx" x="461" y="58" width="22" height="22" rx="4"/><rect class="gd" x="487" y="58" width="22" height="22" rx="4"/><rect class="bx" x="513" y="58" width="22" height="22" rx="4"/><rect class="bx" x="539" y="58" width="22" height="22" rx="4"/>
+<rect class="bx" x="461" y="86" width="22" height="22" rx="4"/><rect class="gd" x="487" y="86" width="22" height="22" rx="4"/><rect class="bx" x="513" y="86" width="22" height="22" rx="4"/><rect class="gd" x="539" y="86" width="22" height="22" rx="4"/>
+<text class="s" x="568" y="76">3 trên 8</text><text class="s" x="568" y="102">được chạm</text>
+<path class="ln" d="M500 112V132" marker-end="url(#ah)"/>
+<rect class="bx" x="343" y="136" width="280" height="30" rx="6"/><text class="s" x="483" y="155" text-anchor="middle">vector index (DiskANN): đi qua láng giềng gần</text>
+<path class="ln" d="M483 166V186" marker-end="url(#ah)"/>
+<rect class="wn" x="343" y="190" width="280" height="34" rx="6"/><text class="b" x="483" y="211" text-anchor="middle">Nhanh, có thể sót (recall dưới 100%)</text>
+<text class="s" x="343" y="246">Đánh đổi độ đầy đủ lấy tốc độ.</text>
+<text class="s" x="343" y="264">Cần vector index; preview ở SS25 và MI.</text>
+</svg><figcaption>Trái: ENN (exact nearest neighbor) tính khoảng cách với mọi hàng nên luôn đúng nhưng chậm dần khi bảng lớn. Phải: ANN (approximate nearest neighbor) dùng vector index, chỉ chạm một phần hàng nên nhanh hơn nhưng có thể bỏ sót một vài hàng gần nhất. Hình minh họa khái niệm, không phải đo đạc.</figcaption></figure>

@@ -1,1 +1,202 @@
-{}
+{
+"embedding": {
+"t": "Embedding",
+"d": "Dãy số do model AI sinh ra từ một đoạn văn bản, sao cho hai đoạn gần nghĩa có dãy số gần nhau. Giống gán mỗi đoạn một tọa độ trên bản đồ ý nghĩa.",
+"m": [
+"embedding",
+"embeddings"
+]
+},
+"khoang-cach-vector": {
+"t": "Khoảng cách vector (cosine, euclidean, dot)",
+"d": "Cách đo hai vector gần nhau cỡ nào: euclidean đo độ dài đoạn thẳng, cosine đo góc giữa hai mũi tên (bỏ qua độ dài), dot nhân từng cặp rồi cộng. Chọn theo model embedding.",
+"m": [
+"cosine",
+"euclidean",
+"khoảng cách vector"
+]
+},
+"full-text-index": {
+"t": "Full-text index",
+"d": "Chỉ mục các từ trong cột chữ, đã bỏ từ phổ biến, để tìm theo từ nhanh và xếp hạng. Mỗi bảng có một full-text index. Khác với tìm theo nghĩa của vector.",
+"m": [
+"full-text",
+"full-text index",
+"full-text search"
+]
+},
+"ann": {
+"t": "ANN (approximate nearest neighbor)",
+"d": "Tìm các vector gần nhất theo kiểu xấp xỉ bằng một chỉ mục: nhanh vì chỉ ghé một phần dữ liệu, nhưng có thể sót vài kết quả. Trong SQL là VECTOR_SEARCH cùng vector index.",
+"m": [
+"ANN"
+]
+},
+"enn": {
+"t": "ENN (exact nearest neighbor)",
+"d": "Tìm các vector gần nhất chính xác bằng cách tính khoảng cách với mọi hàng. Luôn đúng nhưng chậm dần khi bảng lớn. Trong SQL là ORDER BY VECTOR_DISTANCE.",
+"m": [
+"ENN"
+]
+},
+"recall": {
+"t": "Recall",
+"d": "Tỉ lệ kết quả đúng thật sự (theo tìm chính xác) mà một phép tìm gần đúng tìm được. Recall 90% nghĩa là tìm đúng 9 trên 10 kết quả đáng lẽ thuộc top.",
+"m": [
+"recall"
+]
+},
+"aggregate": {
+"t": "Hàm tổng hợp (aggregate)",
+"d": "Hàm gộp nhiều dòng thành một giá trị, như SUM (cộng), COUNT (đếm), MAX (lớn nhất). Thường đi cùng GROUP BY, giống đếm phiếu theo từng tổ.",
+"m": [
+"hàm tổng hợp",
+"aggregate"
+]
+},
+"cte": {
+"t": "CTE (common table expression)",
+"d": "Một truy vấn con được đặt tên bằng WITH, viết trước câu SELECT chính. Giống một bước nháp có tên: bước sau gọi tên bước trước, chỉ sống trong một câu lệnh.",
+"m": [
+"CTE",
+"common table expression"
+]
+},
+"window-function": {
+"t": "Window function (hàm cửa sổ)",
+"d": "Hàm tính trên một nhóm dòng liên quan (cửa sổ) nhưng vẫn giữ nguyên từng dòng, khác GROUP BY gộp dòng. Dùng OVER với PARTITION BY và ORDER BY, ví dụ để xếp hạng hay cộng dồn.",
+"m": [
+"window function",
+"hàm cửa sổ"
+]
+},
+"correlated-subquery": {
+"t": "Correlated subquery",
+"d": "Truy vấn con dùng cột của truy vấn ngoài, nên về ý nghĩa được tính lại cho từng dòng ngoài, như mỗi học sinh tự kiểm tra bài của mình. EXISTS và NOT EXISTS là dạng hay gặp.",
+"m": [
+"correlated subquery",
+"correlated query"
+]
+},
+"sargable": {
+"t": "SARGable",
+"d": "Điều kiện lọc viết sao cho SQL Server dùng được index để nhảy thẳng tới dòng cần (seek) thay vì đọc cả bảng. Bọc hàm quanh cột (như YEAR(cột)) thường làm mất tính này.",
+"m": [
+"SARGable",
+"seek"
+]
+},
+"compat-level": {
+"t": "Compatibility level",
+"d": "Con số gắn với database quyết định tập tính năng và hành vi T-SQL được bật, giống số phiên bản luật chơi. Một số hàm mới, như REGEXP_LIKE, cần mức 170.",
+"m": [
+"compatibility level",
+"compat level"
+]
+},
+"regex": {
+"t": "Regular expression (regex)",
+"d": "Ngôn ngữ nhỏ mô tả khuôn của chuỗi: [0-9] là một chữ số, {9} là lặp chín lần, ^ và $ là đầu và cuối chuỗi. Giống mẫu in sẵn để kiểm tra chuỗi có đúng hình dạng không.",
+"m": [
+"regular expression",
+"regex",
+"biểu thức chính quy"
+]
+},
+"edit-distance": {
+"t": "Edit distance",
+"d": "Số thao tác sửa tối thiểu (thêm, bớt, đổi ký tự, hoặc đổi chỗ hai ký tự kề nhau trong EDIT_DISTANCE) để biến chuỗi này thành chuỗi kia. 0 là giống hệt, càng nhỏ càng giống.",
+"m": [
+"edit distance",
+"fuzzy matching"
+]
+},
+"json-path": {
+"t": "JSON path",
+"d": "Cách chỉ vào một phần trong JSON, viết như $.tier hoặc $.tags[0]. Dấu $ là gốc, giống địa chỉ thư mục trong một cây tệp.",
+"m": [
+"JSON path",
+"path JSON"
+]
+},
+"try-catch": {
+"t": "TRY/CATCH",
+"d": "Cấu trúc bắt lỗi của T-SQL: mã trong TRY chạy, nếu lỗi thì nhảy sang CATCH để dọn dẹp và ghi log. Kết hợp THROW để báo lại lỗi gốc cho nơi gọi.",
+"m": [
+"TRY/CATCH",
+"TRY...CATCH"
+]
+},
+"index-seek": {
+"t": "Index seek",
+"d": "Cách đọc index: nhảy thẳng tới đúng vị trí cần tìm, thay vì đọc hết bảng (scan). Điều kiện viết sao cho dùng được seek là lý do hàm bọc quanh cột làm truy vấn chậm.",
+"m": [
+"seek"
+]
+},
+"execution-plan": {
+"t": "Execution plan",
+"d": "Bản kế hoạch SQL Server vạch ra để chạy một truy vấn: đọc bảng nào, theo cách nào (seek hay scan), nối ra sao. Cách đọc nó được dạy ở ch06.",
+"m": [
+"execution plan"
+]
+},
+"query-optimizer": {
+"t": "Query optimizer (bộ tối ưu)",
+"d": "Thành phần của SQL Server chọn execution plan cho mỗi truy vấn. Bạn mô tả cần kết quả gì, bộ tối ưu chọn cách làm.",
+"m": [
+"optimizer",
+"bộ tối ưu"
+]
+},
+"dml": {
+"t": "DML",
+"d": "Data Manipulation Language: các lệnh làm thay đổi dữ liệu như INSERT, UPDATE, DELETE, MERGE.",
+"m": [
+"DML"
+]
+},
+"cross-apply": {
+"t": "CROSS APPLY",
+"d": "Toán tử nối mỗi dòng của bảng ngoài với một bảng con hoặc hàm tính theo chính dòng đó, giống vòng lặp theo dòng. Chương chỉ nhắc ở mức khái niệm.",
+"m": [
+"CROSS APPLY"
+]
+},
+"diskann": {
+"t": "DiskANN",
+"d": "Loại vector index duy nhất mà CREATE VECTOR INDEX hỗ trợ theo Learn (TYPE = 'DiskANN'). Cơ chế bên trong chưa được đối chiếu Learn.",
+"m": [
+"DiskANN"
+]
+},
+"rrf": {
+"t": "RRF (reciprocal rank fusion)",
+"d": "Cách trộn hai danh sách xếp hạng: mỗi kết quả được điểm 1/(k + thứ hạng) trong từng danh sách rồi cộng lại; mẫu của Learn dùng k = 60. Chi tiết ở ch12.",
+"m": [
+"RRF"
+]
+},
+"ces": {
+"t": "CES (change event streaming)",
+"d": "Đẩy từng thay đổi DML sang Azure Event Hubs hoặc Fabric Eventstream gần thời gian thực. Ở trạng thái preview theo Learn; học ở ch09.",
+"m": [
+"CES"
+]
+},
+"cdc": {
+"t": "CDC (change data capture)",
+"d": "Đọc transaction log và ghi thay đổi, có giá trị trước và sau, vào bảng riêng. Học ở ch09.",
+"m": [
+"CDC"
+]
+},
+"dacpac": {
+"t": "DacPac",
+"d": "Tệp đóng gói lược đồ cơ sở dữ liệu do SQL Database Project build ra, triển khai bằng SqlPackage. Học ở ch07.",
+"m": [
+"DacPac",
+"dacpac"
+]
+}
+}

@@ -1,0 +1,19 @@
+<figure><svg viewBox="0 0 640 312" role="img" aria-labelledby="ft-ch3-match">
+<title id="ft-ch3-match">Chọn cách so khớp chuỗi: LIKE, REGEXP_LIKE, EDIT_DISTANCE, JARO_WINKLER_DISTANCE hay vector</title>
+<text class="b" x="10" y="18">Bạn cần tìm gì?</text><text class="b" x="316" y="18">Dùng</text><text class="b" x="480" y="18">Lưu ý</text>
+<rect class="bx" x="10" y="28" width="270" height="46" rx="8"/><text class="b" x="22" y="48">Bắt đầu bằng đoạn cố định</text><text class="s" x="22" y="64">tên bắt đầu bằng "An"</text>
+<path class="ln" d="M280 51H306" marker-end="url(#ah)"/><rect class="ac" x="308" y="28" width="150" height="46" rx="8"/><text class="b" x="383" y="56" text-anchor="middle">LIKE 'An%'</text>
+<text class="s" x="472" y="46">seek được nếu mẫu</text><text class="s" x="472" y="62">không mở đầu bằng %</text>
+<rect class="bx" x="10" y="84" width="270" height="46" rx="8"/><text class="b" x="22" y="104">Đúng một hình dạng</text><text class="s" x="22" y="120">10 chữ số bắt đầu bằng 0</text>
+<path class="ln" d="M280 107H306" marker-end="url(#ah)"/><rect class="ac" x="308" y="84" width="150" height="46" rx="8"/><text class="b" x="383" y="112" text-anchor="middle">REGEXP_LIKE</text>
+<text class="s" x="472" y="102">cần compat level 170</text><text class="s" x="472" y="118">neo ^ để có thể seek</text>
+<rect class="bx" x="10" y="140" width="270" height="46" rx="8"/><text class="b" x="22" y="160">Gần giống, sai vài ký tự</text><text class="s" x="22" y="176">Binh Tran và Bihn Tran</text>
+<path class="ln" d="M280 163H306" marker-end="url(#ah)"/><rect class="gd" x="308" y="140" width="150" height="46" rx="8"/><text class="b" x="383" y="168" text-anchor="middle">EDIT_DISTANCE</text>
+<text class="s" x="472" y="158">trả số lần sửa (int)</text><text class="s" x="472" y="174">0 là giống hệt</text>
+<rect class="bx" x="10" y="196" width="270" height="46" rx="8"/><text class="b" x="22" y="216">Gần giống, ưu tiên đầu chuỗi</text><text class="s" x="22" y="232">tên người, họ giống nhau</text>
+<path class="ln" d="M280 219H306" marker-end="url(#ah)"/><rect class="gd" x="308" y="196" width="150" height="46" rx="8"/><text class="b" x="383" y="215" text-anchor="middle">JARO_WINKLER</text><text class="b" x="383" y="232" text-anchor="middle">_DISTANCE</text>
+<text class="s" x="472" y="214">trả float; thang và</text><text class="s" x="472" y="230">chiều so sánh: xem Learn</text>
+<rect class="bx" x="10" y="252" width="270" height="46" rx="8"/><text class="b" x="22" y="272">Giống về nghĩa, khác về chữ</text><text class="s" x="22" y="288">"hoàn tiền" và "refund"</text>
+<path class="ln" d="M280 275H306" marker-end="url(#ah)"/><rect class="wn" x="308" y="252" width="150" height="46" rx="8"/><text class="b" x="383" y="280" text-anchor="middle">Vector (ch11)</text>
+<text class="s" x="472" y="270">cần embedding;</text><text class="s" x="472" y="286">không phải hàm chuỗi</text>
+</svg><figcaption>Cây chọn theo loại câu hỏi. Bốn hàm đầu so sánh ký tự, nên không hiểu nghĩa; muốn hiểu nghĩa phải dùng embedding và vector (chương 11). Minh họa do người soạn tổng hợp.</figcaption></figure>

@@ -1,0 +1,18 @@
+<figure><svg viewBox="0 0 640 318" role="img" aria-labelledby="ft-ch3-win">
+<title id="ft-ch3-win">Window function chia 7 đơn hàng thành 3 partition theo khách và đánh số, cộng dồn, lấy dòng trước</title>
+<text class="s" x="24" y="18">OrderId</text><text class="s" x="84" y="18">Ngày</text><text class="s" x="154" y="18">Amount</text><text class="s" x="224" y="18">rn</text><text class="s" x="270" y="18">running</text><text class="s" x="350" y="18">prev_amt (LAG)</text>
+<rect class="ac" x="10" y="26" width="450" height="96" rx="8"/><text class="b" x="22" y="44">Partition: CustomerId = 1</text>
+<text x="24" y="66">101</text><text x="84" y="66">01-05</text><text x="154" y="66">120</text><text x="224" y="66">1</text><text x="270" y="66">120</text><text x="350" y="66">NULL</text>
+<text x="24" y="88">102</text><text x="84" y="88">01-20</text><text x="154" y="88">80</text><text x="224" y="88">2</text><text x="270" y="88">200</text><text x="350" y="88">120</text>
+<text x="24" y="110">107</text><text x="84" y="110">02-18</text><text x="154" y="110">60</text><text x="224" y="110">3</text><text x="270" y="110">260</text><text x="350" y="110">80</text>
+<rect class="gd" x="10" y="132" width="450" height="96" rx="8"/><text class="b" x="22" y="150">Partition: CustomerId = 2</text>
+<text x="24" y="172">103</text><text x="84" y="172">01-07</text><text x="154" y="172">200</text><text x="224" y="172">1</text><text x="270" y="172">200</text><text x="350" y="172">NULL</text>
+<text x="24" y="194">104</text><text x="84" y="194">02-02</text><text x="154" y="194">50</text><text x="224" y="194">2</text><text x="270" y="194">250</text><text x="350" y="194">200</text>
+<text x="24" y="216">105</text><text x="84" y="216">02-15</text><text x="154" y="216">150</text><text x="224" y="216">3</text><text x="270" y="216">400</text><text x="350" y="216">50</text>
+<rect class="wn" x="10" y="238" width="450" height="52" rx="8"/><text class="b" x="22" y="256">Partition: CustomerId = 3</text>
+<text x="24" y="278">106</text><text x="84" y="278">02-10</text><text x="154" y="278">80</text><text x="224" y="278">1</text><text x="270" y="278">80</text><text x="350" y="278">NULL</text>
+<text class="b" x="474" y="48">PARTITION BY</text><text class="s" x="474" y="66">chia bảng thành nhóm;</text><text class="s" x="474" y="82">số đếm làm lại từ đầu</text>
+<text class="b" x="474" y="132">ORDER BY</text><text class="s" x="474" y="150">xếp dòng trong nhóm</text><text class="s" x="474" y="166">theo ngày đặt</text>
+<text class="b" x="474" y="206">Khác GROUP BY</text><text class="s" x="474" y="224">vẫn giữ cả 7 dòng,</text><text class="s" x="474" y="240">chỉ thêm cột tính</text>
+<text class="s" x="474" y="280">Số minh họa tự soạn.</text>
+</svg><figcaption>Bảy đơn hàng của Contoso (số minh họa tự soạn) được chia theo khách. Trong mỗi nhóm, các dòng xếp theo ngày; ROW_NUMBER đếm từ 1, SUM ... OVER cộng dồn, LAG lấy Amount của dòng ngay trước (NULL ở dòng đầu). Khác GROUP BY: không dòng nào bị gộp mất.</figcaption></figure>

@@ -1,6 +1,6 @@
 <header class="hero">
   <h1>Ôn tập DP-800 theo chương</h1>
-  <p class="lead">Bộ tài liệu tiếng Việt cho đội ôn thi Microsoft DP-800 (Developing AI-Enabled Database Solutions, chứng chỉ SQL AI Developer Associate). Khung khóa học đang dựng; chương nội dung sẽ được thêm theo kế hoạch trong CURRICULUM.md.</p>
+  <p class="lead">Bộ tài liệu tiếng Việt cho đội ôn thi Microsoft DP-800 (Developing AI-Enabled Database Solutions, chứng chỉ SQL AI Developer Associate). Các chương được viết theo từng đợt: hiện có tổng quan này, chương 3 và chương 11; những chương còn lại được đánh dấu "sắp có" trong bảng bản đồ bên dưới.</p>
 </header>
 <section class="ch" id="tong-quan">
   <span class="tag">Mở đầu</span>
@@ -15,4 +15,81 @@
     <tr><td>Implement AI capabilities in database solutions</td><td>25–30%</td></tr>
   </table></div>
   <p>Điểm đạt là 700 trở lên. Phần lớn câu hỏi về tính năng GA; đề có thể có tính năng preview nếu hay được dùng. Các gạch đầu dòng trong study guide chỉ minh họa cách đánh giá, đề có thể hỏi chủ đề liên quan.</p>
+
+  <h3>Khóa này dành cho ai</h3>
+  <p>Dành cho đồng nghiệp ở SBI nghiêng về BI: đã viết truy vấn hằng ngày nhưng chưa làm nhiều với lập trình trong cơ sở dữ liệu, bảo mật, tối ưu, hay tìm kiếm vector. Khóa không dạy SQL nhập môn.</p>
+  <div class="tw"><table>
+    <tr><th>Giả định bạn đã biết (không dạy lại)</th><th>Sẽ được dạy từ đầu, ngay trong chương cần đến</th></tr>
+    <tr>
+      <td>SELECT, JOIN, GROUP BY; INSERT và UPDATE; khóa chính và khóa ngoại; dùng được SSMS hoặc VS Code; Git cơ bản (commit, branch)</td>
+      <td>Window function, CTE; JSON trong SQL; index và execution plan; transaction và isolation; embedding và khoảng cách vector; HTTP, REST, GraphQL; Managed Identity; pull request và pipeline</td>
+    </tr>
+  </table></div>
+  <p>Nếu chưa chắc mình ở mức nào, làm bài xếp trình độ 10 câu ở cuối chương này (mục "Tự kiểm tra") trước khi lập kế hoạch. Đề thi viết bằng tiếng Anh nên tên hàm, thuật ngữ và tên dịch vụ giữ nguyên tiếng Anh trong toàn bộ tài liệu.</p>
+
+  <h3>Cách học: thứ tự đề xuất và nhịp mỗi tuần</h3>
+  <p>Hình đầu chương cho thấy lộ trình 7 tuần, mỗi tuần 6 đến 8 giờ. Con số này gồm đọc, lab, tự kiểm tra và đọc lại chỗ vướng. Theo ước tính của người soạn (chưa đo bằng người học thật), riêng một lượt đọc khoảng 11 đến 12 giờ và lab khoảng 8 đến 10 giờ; phần giờ còn lại là đọc lại, ôn cuối tuần và đệm cho tuần bận. Một tuần nên chia gần như: ba giờ đọc, hai đến ba giờ lab, một giờ tự kiểm tra và ôn.</p>
+  <p>Thứ tự học không trùng thứ tự chương: ch00, ch01, ch02, ch03, ch05, ch06, ch09, ch10, ch11, ch12, ch13, ch07, ch08, ch04, rồi ôn tập. Ba lý do chính:</p>
+  <ul>
+    <li><b>ch09 trước ch10.</b> Chương 9 dạy cách phát hiện dòng nào vừa đổi (CES, CDC, Change Tracking...). Chương 10 cần đúng điều đó khi bàn cách giữ cột embedding luôn khớp với dữ liệu gốc; học ngược lại, "duy trì embedding" sẽ giống phép thuật.</li>
+    <li><b>Phần AI (Domain 3) đứng trước CI/CD và Data API builder.</b> Để giữ động lực ở giữa khóa, và vì lab AI dùng lại hiểu biết về T-SQL, JSON và hiệu năng vừa học.</li>
+    <li><b>ch04 để gần cuối.</b> Rủi ro khi dùng công cụ AI và MCP dễ hiểu hơn khi đã có ý thức bảo mật từ ch05 và ch07.</li>
+  </ul>
+  <div class="tw"><table>
+    <tr><th>Tuần</th><th>Chương</th><th>Lab dự kiến</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>ch00 (xếp trình độ), ch01</td><td>L1: schema, bảng temporal, cột JSON</td><td>Ghi lại nhóm câu sai trong bài xếp trình độ</td></tr>
+    <tr><td>2</td><td>ch02, ch03</td><td>L1: window function, REGEXP</td><td>ch03 hay làm người học kẹt: dành thêm thời gian</td></tr>
+    <tr><td>3</td><td>ch05, ch06</td><td>L2: RLS và DDM so hai vai trò; L3: truy vấn chậm và deadlock, tìm bằng Query Store</td><td>Tuần nặng nhất về lab</td></tr>
+    <tr><td>4</td><td>ch09, ch10</td><td>L4: giữ embedding đồng bộ bằng trigger hoặc Change Tracking</td><td>Đọc ch09 trước</td></tr>
+    <tr><td>5</td><td>ch11, ch12</td><td>L5: tìm kiếm vector và hybrid (RRF)</td><td>ch11 cũng hay làm người học kẹt</td></tr>
+    <tr><td>6</td><td>ch13, ch07</td><td>L6: RAG nhỏ; L7: project và pipeline GitHub Actions</td><td>ch13 dùng lại ch10 và ch11, đọc lại hai chương đó nếu quên</td></tr>
+    <tr><td>7</td><td>ch08, ch04, ôn tập</td><td>L8: Data API builder hai entity và một stored procedure; L9: bài tích hợp cuối khóa</td><td>Làm lại câu sai; làm Practice Assessment nếu truy cập được (liên kết nằm trên trang study guide)</td></tr>
+  </table></div>
+  <p>Cuối mỗi tuần, làm lại các câu tự kiểm tra của tuần trước thay vì chỉ làm câu mới. Nếu bài xếp trình độ cho thấy nhóm SQL đã vững, nén tuần 1 và 2 thành một tuần để có bản 6 tuần. Các lab là kế hoạch: <span class="u">kiến thức nền</span> hướng dẫn lab chưa có trên site, và môi trường cần (nền nào hỗ trợ tính năng nào, GA hay preview, chi phí Azure) chưa được kiểm chứng.</p>
+
+  <h3>Bản đồ ba domain và 13 chương</h3>
+  <p>Cột "Ước tính" là tỷ lệ do người soạn ước theo từng chương, không phải số của Learn (study guide chỉ cho phần trăm theo domain). Cột "Trạng thái" cập nhật khi có thêm chương.</p>
+  <div class="tw"><table>
+    <tr><th>Chương</th><th>Nội dung</th><th>Domain</th><th>Ước tính</th><th>Trạng thái</th></tr>
+    <tr><td>ch01</td><td>Thiết kế bảng và đối tượng đặc biệt (index, columnstore, temporal, ledger, graph, cột JSON, ràng buộc, partition)</td><td>1</td><td>~10%</td><td>Sắp có</td></tr>
+    <tr><td>ch02</td><td>Programmability: view, hàm, stored procedure, trigger, xử lý lỗi</td><td>1</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch03</td><td>T-SQL nâng cao: CTE, window, hàm JSON, REGEXP, fuzzy matching</td><td>1</td><td>~13%</td><td><b>Đã có</b></td></tr>
+    <tr><td>ch04</td><td>Công cụ AI hỗ trợ và MCP: rủi ro bảo mật, Copilot, file instruction</td><td>1</td><td>~6%</td><td>Sắp có</td></tr>
+    <tr><td>ch05</td><td>Bảo mật dữ liệu: Always Encrypted, DDM, RLS, quyền, audit</td><td>2</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch06</td><td>Hiệu năng: isolation, execution plan, Query Store, blocking, deadlock</td><td>2</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch07</td><td>SQL Database Projects và CI/CD</td><td>2</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch08</td><td>Data API builder: REST, GraphQL, triển khai, giám sát</td><td>2</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch09</td><td>Phát hiện thay đổi: CES, CDC, Change Tracking, Azure Functions SQL trigger, Logic Apps</td><td>2</td><td>~5%</td><td>Sắp có</td></tr>
+    <tr><td>ch10</td><td>Model ngoài và embedding: chọn model, chunk, sinh và duy trì embedding</td><td>3</td><td>~7%</td><td>Sắp có</td></tr>
+    <tr><td>ch11</td><td>Tìm kiếm: full-text và vector, ANN so với ENN</td><td>3</td><td>~9%</td><td><b>Đã có</b></td></tr>
+    <tr><td>ch12</td><td>Hybrid search, RRF, đánh giá hiệu năng tìm kiếm</td><td>3</td><td>~5%</td><td>Sắp có</td></tr>
+    <tr><td>ch13</td><td>RAG với sp_invoke_external_rest_endpoint</td><td>3</td><td>~5%</td><td>Sắp có</td></tr>
+  </table></div>
+  <p>Cộng theo domain, các ước tính xấp xỉ 37%, 37% và 26%, khớp với khoảng trong study guide. Domain 1 và 2 cộng lại chiếm khoảng ba phần tư đề, vì vậy phần AI hấp dẫn nhưng không thay thế được nền T-SQL, bảo mật và hiệu năng.</p>
+
+  <h3>Nhãn độ tin cậy và vì sao không đối chiếu từng unit Learn</h3>
+  <p>Với nhiều chứng chỉ, mỗi chương bám một learning path và đối chiếu được từng unit. DP-800 thì không: trang study guide không liệt kê learning path hay module riêng cho kỳ thi này <span class="v">đã đối chiếu Learn</span>, và theo ghi nhận của người soạn, liên kết "Get trained" trên trang trỏ nhầm sang chứng chỉ khác (DP-750); hãy mở lại để kiểm tra. <span class="u">kiến thức nền</span> Vì vậy khóa này tự đối chiếu theo từng trang tài liệu cụ thể:</p>
+  <ul>
+    <li><span class="v">đã đối chiếu Learn</span> chỉ dùng khi người soạn đã mở đúng trang tài liệu Microsoft Learn; URL và ngày trang nằm ở dòng "Nguồn đối chiếu" cuối chương.</li>
+    <li><span class="u">kiến thức nền</span> nghĩa là điều đó đúng theo hiểu biết chung nhưng chưa mở trang Learn để kiểm chứng; hãy kiểm tra trước khi thi, nhất là giới hạn, số liệu và trạng thái GA hay preview.</li>
+    <li>Chip ngày (như <span class="dt">Learn 11/2026</span>) đặt cạnh chỗ dễ đổi nhất (preview, giới hạn, nền hỗ trợ) để bạn biết nên mở lại trang nào.</li>
+    <li>Mã T-SQL mẫu đều ghi "chưa chạy thử"; số trong kết quả mẫu là số minh họa tự soạn. Không chương nào dùng đề thi thật hay dump.</li>
+  </ul>
+  <p>Tóm lại: tài liệu này là bản nháp để học khái niệm và cách chọn giải pháp, không thay Microsoft Learn. Chuyển sang Chế độ Ôn thi (cột bên trái) để thấy rõ các chỗ cần tra lại.</p>
+
+  <h3>Bài xếp trình độ 10 câu</h3>
+  <p>Bài nằm ở cuối chương này (mục "Tự kiểm tra"), tự chấm, không lưu thành điểm và không dùng để đánh giá ai. Mục đích duy nhất là chọn nơi bắt đầu. Cách đọc kết quả: nếu sai từ hai câu trở lên trong cùng một nhóm, hãy ôn chương ở cột cuối trước khi vào tuần tương ứng; sai một câu lẻ thì chỉ ghi chú và đọc kỹ chương đó khi tới lượt.</p>
+  <div class="tw"><table>
+    <tr><th>Nhóm</th><th>Câu</th><th>Chủ đề</th><th>Nếu sai nhiều thì ôn</th></tr>
+    <tr><td>SQL nền</td><td>1, 2</td><td>JOIN, GROUP BY và HAVING</td><td>Ôn T-SQL cơ bản ngoài khóa này trước tuần 1 (khóa giả định đã biết); rồi đọc ch03</td></tr>
+    <tr><td>T-SQL nâng cao</td><td>3, 4</td><td>Window function, JSON trong SQL</td><td>ch03; riêng JSON thêm ch01 (cột JSON)</td></tr>
+    <tr><td>Index, plan, transaction</td><td>5, 6</td><td>Index và execution plan; transaction</td><td>ch01 (index), ch02 (xử lý lỗi), ch06 (plan, isolation)</td></tr>
+    <tr><td>Công cụ và API</td><td>7, 9</td><td>Git và pull request; REST và JSON</td><td>ch07 (Git, pipeline), ch08 và ch13 (REST)</td></tr>
+    <tr><td>AI</td><td>8</td><td>Khái niệm embedding</td><td>ch10, rồi ch11</td></tr>
+    <tr><td>Kế hoạch</td><td>10</td><td>Ai nên học trước phần nào</td><td>Mục "Cách học" ở trên</td></tr>
+  </table></div>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Ví dụ trong khóa là dữ liệu tự soạn; đừng thay bằng dữ liệu khách hàng khi thực hành, và nếu làm việc với dữ liệu hay môi trường của khách, hãy xác nhận khách cho phép dùng AI. Code và pipeline: IS 19 Secure Development Policy. Nếu lab cần dịch vụ Azure hoặc AI mới: IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy, nộp form <a href="https://app.notion.com/p/330b1344ecea80449a5fea69949a3251">New Third-Party</a>; ISMS xác nhận. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">trang chính sách SBI</a>. Tài liệu là bản nháp, không phải tư vấn pháp lý, tuân thủ hay bảo mật; người học tự rà trước khi dựa vào.</p></div>
+  <p class="foot">Nguồn đối chiếu: study guide DP-800 (metadata 30/11/2026); chưa đối chiếu: số câu và thời lượng thi (trang không nêu), môi trường và chi phí lab, tỷ lệ theo chương (ước tính của người soạn); chương này không có mã mẫu.</p>
 </section>

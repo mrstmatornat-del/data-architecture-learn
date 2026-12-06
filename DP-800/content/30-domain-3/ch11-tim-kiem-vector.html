@@ -1,0 +1,227 @@
+<section class="ch" id="ch11">
+  <span class="tag">Domain 3 · AI capabilities</span>
+  <h2 class="t">11. Tìm kiếm: full-text và vector</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800):</b>
+    <ul><li>Đánh giá và chọn full-text search, semantic vector search hay hybrid search (hybrid chỉ giới thiệu ở đây, chi tiết ở ch12)</li>
+    <li>Implement full-text search</li>
+    <li>Thiết kế dữ liệu vector: kiểu dữ liệu vector, vector index, số chiều</li>
+    <li>Dùng <code>VECTOR_NORMALIZE</code>, <code>VECTOR_DISTANCE</code>, <code>VECTORPROPERTY</code>, <code>VECTOR_SEARCH</code></li>
+    <li>Chọn ANN hay ENN; đánh giá loại vector index và metric</li>
+    <li>Implement vector search</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail</strong>
+    <p>Cửa hàng trực tuyến Contoso Retail có 40.000 sản phẩm (số minh họa) trong một bảng <code>Products</code>. Khách gõ "something to stay dry in the rain" nhưng mô tả sản phẩm viết "waterproof jacket with hood" hoặc "leather boots, water resistant, for wet trails". Tìm đúng từ khóa thì bỏ sót nhiều sản phẩm hợp ý. Đội dữ liệu cần quyết định: giữ full-text search cho mã hàng và cụm từ chính xác, thêm tìm theo nghĩa (vector) cho câu tự nhiên, rồi chọn cách tìm vector đủ nhanh mà vẫn đủ đúng. Chương này giả định cột vector của <code>Products</code> đã có dữ liệu; cách sinh embedding nằm ở ch10.</p></div>
+
+  <h3>Embedding là gì, và "gần nhau về nghĩa" nghĩa là gì</h3>
+  <p>Một <b>embedding</b> là một dãy số (một vector) do model AI sinh ra từ một đoạn văn bản, sao cho hai đoạn có nghĩa gần nhau thì hai dãy số nằm gần nhau. Model thật cho hàng trăm đến hàng nghìn số mỗi đoạn; để nhìn được, ta thu về hai số và coi mỗi đoạn là một điểm trên mặt phẳng. Khi đó câu hỏi "gần nghĩa" trở thành câu hỏi "hai điểm gần nhau cỡ nào", và có ba cách đo khác nhau.</p>
+  <ul>
+    <li><b>Euclidean</b>: độ dài đoạn thẳng nối hai điểm, như đo bằng thước.</li>
+    <li><b>Cosine</b>: góc giữa hai mũi tên kẻ từ gốc tọa độ. <b>Cosine distance</b> bằng 1 trừ cosine của góc đó, nên hai mũi tên cùng hướng cho 0, vuông góc cho 1. Độ dài mũi tên không ảnh hưởng.</li>
+    <li><b>Dot</b> (tích vô hướng): nhân từng cặp số rồi cộng. Phụ thuộc cả góc lẫn độ dài.</li>
+  </ul>
+  <p>Ví dụ số với câu truy vấn Q = (4, 3) (độ dài 5) và bốn đoạn văn D1 đến D4. Hình ở đầu chương vẽ cùng các điểm này. Đọc bảng theo hàng: mỗi hàng là một đoạn, ba cột cuối là ba thước đo.</p>
+  <div class="out tbl"><table>
+    <tr><th>Đoạn</th><th>Vector</th><th>Cosine distance</th><th>Euclidean</th><th>Dot</th></tr>
+    <tr><td>D1 (cùng hướng, dài gấp đôi)</td><td>(8, 6)</td><td>0,000</td><td>5,000</td><td>50</td></tr>
+    <tr><td>D2 (rất gần điểm Q)</td><td>(3, 4)</td><td>0,040</td><td>1,414</td><td>24</td></tr>
+    <tr><td>D3</td><td>(0, 5)</td><td>0,400</td><td>4,472</td><td>15</td></tr>
+    <tr><td>D4 (vuông góc với Q)</td><td>(-3, 4)</td><td>1,000</td><td>7,071</td><td>0</td></tr>
+  </table><p class="s">Số minh họa tự soạn, tính tay. Cosine và dot xếp D1 đầu; euclidean xếp D2 đầu. Cột dot ở trên là tích vô hướng thường (số lớn là gần). Learn mô tả metric dot của <code>VECTOR_DISTANCE</code> là tích vô hướng âm <span class="dt">Learn 10/2026</span>: hàm trả -50, -24, -15, 0 cho D1 đến D4 (số tự tính tay). Nhờ đảo dấu, <code>ORDER BY</code> tăng dần vẫn đưa vector gần nhất lên đầu, giống hai metric còn lại.</p></div>
+  <p>Hai thước đo cho hai đáp án khác nhau, nên phải chọn thước đo theo cách model được huấn luyện (tài liệu của model thường nói rõ). Nếu mọi vector đã được <b>chuẩn hóa</b> (kéo về độ dài 1 theo <code>norm2</code>, hàm <code>VECTOR_NORMALIZE</code> làm việc này), ba thước đo xếp hạng giống nhau và chỉ còn khác về thang số.</p>
+
+  <h3>Chọn full-text, vector hay hybrid</h3>
+  <p><b>Full-text search</b> tìm theo từ: SQL Server lập một chỉ mục các từ (bỏ từ phổ biến như "the", "a") rồi tìm trên đó; việc khớp theo dạng biến hình (stay, stays, staying) xảy ra lúc truy vấn (kiến thức nền). <b>Vector search</b> tìm theo nghĩa: so sánh embedding của câu hỏi với embedding của dữ liệu. <b>Hybrid search</b> chạy cả hai rồi gộp thứ hạng (gộp bằng RRF, xem ch12).</p>
+  <ol class="dt3">
+    <li><b>1. Người dùng gõ chính xác mã, tên riêng, cụm từ phải có mặt?</b>
+      <span><b>Có</b> → full-text (<code>CONTAINS</code>). Vector hay làm trượt mã như "RJ-2041".</span>
+      <span><b>Không</b>, họ mô tả bằng ý → sang câu 2.</span></li>
+    <li><b>2. Câu hỏi và dữ liệu có thể dùng từ khác nhau cho cùng ý?</b>
+      <span><b>Có</b> → vector (embedding). Đã có sẵn cột vector (ch10) chưa? Chưa thì quay lại ch10.</span>
+      <span><b>Không</b>, từ vựng ổn định → full-text là đủ và rẻ hơn.</span></li>
+    <li><b>3. Cần bắt cả mã chính xác lẫn ý?</b>
+      <span><b>Có</b> → hybrid (ch12).</span></li>
+  </ol>
+  <table class="dm"><caption>Bảng quyết định: full-text, vector hay hybrid</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao các cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Tìm đúng mã SKU, tên riêng, cụm từ phải có</td><td data-l="Chọn">Full-text</td><td data-l="Vì sao hợp">Khớp từ và dạng biến hình, có xếp hạng bằng <code>CONTAINSTABLE</code></td><td data-l="Vì sao không">Vector làm mờ ký hiệu chính xác; không cần model embedding</td></tr>
+    <tr><td data-l="Tình huống">Khách mô tả ý bằng lời tự nhiên, dữ liệu viết khác từ</td><td data-l="Chọn">Vector</td><td data-l="Vì sao hợp">So theo nghĩa, "stay dry" khớp "waterproof"</td><td data-l="Vì sao không">Full-text chỉ khớp từ (và biến thể), bỏ sót từ đồng nghĩa</td></tr>
+    <tr><td data-l="Tình huống">Cần cả mã chính xác lẫn ý</td><td data-l="Chọn">Hybrid</td><td data-l="Vì sao hợp">Mỗi cách bù chỗ yếu của cách kia</td><td data-l="Vì sao không">Một mình cách nào cũng bỏ sót một nửa nhu cầu</td></tr>
+  </table>
+
+  <h3>Implement full-text search</h3>
+  <p>Full-text cần hai thứ: một <b>full-text catalog</b> (chỗ chứa) và một <b>full-text index</b> trên cột chữ, mỗi bảng chỉ một full-text index <span class="dt">Learn 10/2026</span>. <code>KEY INDEX</code> là chỗ full-text index bám vào: nó phải là một unique index của bảng, chỉ một cột và không chứa NULL (thường chính là khóa chính) (kiến thức nền). Bảng mẫu <code>Products</code> có 5 dòng, khóa chính <code>PK_Products</code>.</p>
+  <div class="tw"><table>
+    <tr><th>ProductId</th><th>Name</th><th>Description</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>Waterproof jacket with hood for heavy rain</td></tr>
+    <tr><td>2</td><td>Folding Umbrella</td><td>Compact umbrella that keeps you dry in a storm</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>Leather boots, water resistant, for wet trails</td></tr>
+    <tr><td>4</td><td>Thermos Bottle</td><td>Keeps drinks hot for 12 hours</td></tr>
+    <tr><td>5</td><td>Windbreaker</td><td>Light jacket that blocks wind</td></tr>
+  </table></div>
+<pre><code>CREATE FULLTEXT CATALOG ftCatalog AS DEFAULT;
+
+CREATE FULLTEXT INDEX ON dbo.Products (Description LANGUAGE 1033)
+    KEY INDEX PK_Products
+    WITH CHANGE_TRACKING AUTO;</code></pre>
+  <p><code>LANGUAGE 1033</code> chọn tiếng Anh để tách từ và đưa về gốc từ; chọn đúng ngôn ngữ cột là việc phải làm (ngôn ngữ nào được hỗ trợ: xem Learn). <code>CHANGE_TRACKING AUTO</code> để index tự cập nhật khi dữ liệu đổi. Truy vấn có hai nhóm hàm: <code>CONTAINS</code>/<code>FREETEXT</code> dùng trong <code>WHERE</code> (chỉ lọc), <code>CONTAINSTABLE</code>/<code>FREETEXTTABLE</code> trả về một bảng có cột <code>KEY</code> và <code>RANK</code> (điểm khớp) để xếp hạng.</p>
+<pre><code>-- khớp từ bắt đầu bằng "water" (tiền tố)
+SELECT ProductId, Name FROM dbo.Products
+WHERE CONTAINS(Description, '"water*"');
+
+-- khớp lỏng theo ý của cả câu, có đưa về gốc từ
+SELECT ProductId, Name FROM dbo.Products
+WHERE FREETEXT(Description, 'stay dry in the rain');</code></pre>
+<div class="out tbl"><table>
+    <tr><th>Truy vấn</th><th>ProductId</th><th>Name</th></tr>
+    <tr><td>CONTAINS "water*"</td><td>1</td><td>Rain Jacket</td></tr>
+    <tr><td>CONTAINS "water*"</td><td>3</td><td>Hiking Boots</td></tr>
+    <tr><td>FREETEXT</td><td>1</td><td>Rain Jacket</td></tr>
+    <tr><td>FREETEXT</td><td>2</td><td>Folding Umbrella</td></tr>
+  </table><p class="s">Kết quả suy ra từ dữ liệu mẫu, mã chưa chạy thử. Chú ý: FREETEXT bỏ sót Hiking Boots ("wet trails" không chứa từ nào của câu hỏi). Đó là giới hạn của so khớp từ.</p></div>
+<pre><code>SELECT p.ProductId, p.Name, k.[RANK]
+FROM CONTAINSTABLE(dbo.Products, Description,
+                   '"rain" OR "water*"') AS k
+JOIN dbo.Products AS p ON p.ProductId = k.[KEY]
+ORDER BY k.[RANK] DESC;</code></pre>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>Name</th><th>RANK</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>112</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>64</td></tr>
+  </table><p class="s">Số RANK minh họa tự soạn, mã chưa chạy thử. Hàng 1 khớp cả "rain" lẫn "water*" nên điểm cao hơn.</p></div>
+  <p>Về nền hỗ trợ: full-text GA ở SQL Server, Azure SQL Database và Managed Instance; riêng SQL database in Fabric thì <b>chưa xác nhận</b> (sổ đối chiếu không có thông tin) <span class="dt">Learn 10/2026</span>. Nếu đề hỏi full-text trên Fabric, hãy mở lại Learn thay vì đoán.</p>
+
+  <h3>Thiết kế dữ liệu vector: kiểu, kích thước, chuẩn hóa</h3>
+  <p>Kiểu <code>VECTOR(dim [, base_type])</code> lưu một embedding trong một cột. Mặc định mỗi số là float32 và tối đa 1.998 chiều; chọn float16 thì tối đa 3.996 chiều <span class="dt">Learn 10/2026</span>. Float16 GA ở Azure SQL Database, Managed Instance và Fabric nhưng còn preview ở SQL Server 2025. Số chiều phải bằng số chiều model embedding sinh ra (xem tài liệu model; ví dụ một model 3.072 chiều không vừa float32 mà vừa float16, kiến thức nền). Cột vector có nhiều điều không được: không DEFAULT, CHECK, khóa chính hay khóa ngoại trên chính cột đó, không B-tree index hay columnstore, không memory-optimized, không Always Encrypted <span class="dt">Learn 10/2026</span>.</p>
+<pre><code>CREATE TABLE dbo.ProductVec (
+    ProductId int PRIMARY KEY,
+    Name      nvarchar(100),
+    Embedding vector(3)   -- thật: số chiều của model, vd 1536
+);
+INSERT dbo.ProductVec VALUES
+ (1, N'Rain Jacket',      CAST('[0.9,0.1,0.1]' AS VECTOR(3))),
+ (2, N'Folding Umbrella', CAST('[0.7,0.2,0.3]' AS VECTOR(3))),
+ (3, N'Hiking Boots',     CAST('[0.6,0.1,0.6]' AS VECTOR(3))),
+ (4, N'Thermos Bottle',   CAST('[0.1,0.9,0.2]' AS VECTOR(3))),
+ (5, N'Windbreaker',      CAST('[0.2,0.1,0.9]' AS VECTOR(3)));</code></pre>
+  <p>Ba chiều là số minh họa tự soạn cho vừa trang; vector thật do model sinh (ch10). Hai hàm tiện ích GA ở cả bốn nền (SQL Server 2025, Azure SQL Database, Managed Instance, Fabric) <span class="dt">Learn 10/2026</span>: <code>VECTORPROPERTY</code> hỏi thuộc tính (<code>Dimensions</code>, <code>BaseType</code>) và <code>VECTOR_NORMALIZE</code> chuẩn hóa theo <code>norm1</code>, <code>norm2</code> hoặc <code>norminf</code>.</p>
+<pre><code>SELECT VECTORPROPERTY(Embedding, 'Dimensions') AS dims,
+       VECTORPROPERTY(Embedding, 'BaseType')   AS base_type
+FROM dbo.ProductVec WHERE ProductId = 1;
+
+SELECT VECTOR_NORMALIZE(CAST('[3,4]' AS VECTOR(2)), 'norm2');</code></pre>
+<div class="out">dims  base_type
+3     float32
+
+[0.6,0.8]        -- (3,4) có độ dài 5, chia cho 5</div>
+  <p class="note">Dạng hiển thị của <code>BaseType</code> và vector chuẩn hóa có thể khác; số tự soạn, mã chưa chạy thử.</p>
+
+  <h3>ENN: tìm chính xác bằng VECTOR_DISTANCE</h3>
+  <p><b>ENN</b> (exact nearest neighbor, tìm láng giềng gần nhất chính xác) tính khoảng cách giữa câu hỏi với từng hàng rồi sắp xếp. <code>VECTOR_DISTANCE(metric, v1, v2)</code> nhận metric <code>cosine</code>, <code>euclidean</code> hoặc <code>dot</code>; nó luôn tính chính xác và <b>không bao giờ dùng vector index</b> <span class="dt">Learn 10/2026</span>. Câu hỏi dưới đây dùng vector của "something to stay dry in the rain" là (0.8, 0.1, 0.2) (số tự soạn, thực tế do cùng model embedding sinh ra).</p>
+<pre><code>DECLARE @q vector(3) = CAST('[0.8,0.1,0.2]' AS VECTOR(3));
+
+SELECT TOP (3) ProductId, Name,
+       VECTOR_DISTANCE('cosine', Embedding, @q) AS dist
+FROM dbo.ProductVec
+ORDER BY dist;</code></pre>
+<ol class="cn"><li><code>@q</code> phải có cùng số chiều và kiểu với cột.</li><li>Metric <code>'cosine'</code> ở đây phải là metric hợp với model.</li><li><code>ORDER BY dist</code> tăng dần: nhỏ hơn là gần hơn, và đó là lý do phải quét hết hàng.</li></ol>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>Name</th><th>dist</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>0,009</td></tr>
+    <tr><td>2</td><td>Folding Umbrella</td><td>0,022</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>0,141</td></tr>
+  </table><p class="s">Số tự tính từ vector mẫu, mã chưa chạy thử. Khác FREETEXT: Hiking Boots nay có mặt vì embedding của nó gần câu hỏi.</p></div>
+  <p>Vì sao chương này còn cần ANN? Với 40.000 hàng, quét hết còn chấp nhận được; với 40 triệu thì mỗi truy vấn phải tính 40 triệu khoảng cách, ngày càng chậm. Cần một chỉ mục để bỏ qua phần lớn hàng.</p>
+
+  <h3>ANN: vector index và VECTOR_SEARCH</h3>
+  <p><b>ANN</b> (approximate nearest neighbor, láng giềng gần nhất xấp xỉ) dùng một <b>vector index</b> để chỉ ghé một phần nhỏ dữ liệu: nhanh hơn nhiều nhưng có thể bỏ sót vài hàng đáng lẽ thuộc top. Mức "bắt đúng bao nhiêu phần trăm top thật" gọi là <b>recall</b>; ANN đánh đổi recall lấy tốc độ. Loại index duy nhất hiện có là <code>DiskANN</code>, metric là <code>cosine</code>, <code>dot</code> hoặc <code>euclidean</code> <span class="dt">Learn 10/2026</span>.</p>
+<pre><code>-- SS25 và MI (policy SS25): preview, phải bật trước
+ALTER DATABASE SCOPED CONFIGURATION SET PREVIEW_FEATURES = ON;
+
+CREATE VECTOR INDEX ix_ProductVec_Embedding
+    ON dbo.ProductVec (Embedding)
+    WITH (METRIC = 'cosine', TYPE = 'DiskANN');</code></pre>
+  <p class="note">Dạng lệnh bật <code>PREVIEW_FEATURES</code> ở trên là kiến thức nền, chưa đối chiếu Learn; sổ chỉ xác nhận cần <code>PREVIEW_FEATURES = ON</code>. Tạo index cần tối thiểu 100 hàng vector không NULL, nên bảng mẫu 5 dòng chưa đủ (lab sinh thêm dữ liệu). Bảng có vector index không partition được, không <code>TRUNCATE TABLE</code>, không deploy qua DacPac <span class="dt">Learn 10/2026</span>.</p>
+  <p>Cặp so sánh sau là cùng một việc làm bằng hai cách:</p>
+  <div class="vs">
+    <figure class="good"><figcaption>ENN: VECTOR_DISTANCE, quét toàn bộ</figcaption>
+<pre><code>SELECT TOP (3) ProductId, Name
+FROM dbo.ProductVec
+ORDER BY VECTOR_DISTANCE(
+  'cosine', Embedding, @q);</code></pre></figure>
+    <figure class="good"><figcaption>ANN: VECTOR_SEARCH, dùng index</figcaption>
+<pre><code>SELECT TOP (3) WITH APPROXIMATE
+       t.ProductId, t.Name, r.distance
+FROM VECTOR_SEARCH(
+  TABLE = dbo.ProductVec AS t,
+  COLUMN = Embedding,
+  SIMILAR_TO = @q,
+  METRIC = 'cosine') AS r
+ORDER BY r.distance;</code></pre></figure>
+  </div>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>Name</th><th>distance</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>0,009</td></tr>
+    <tr><td>2</td><td>Folding Umbrella</td><td>0,022</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>0,141</td></tr>
+  </table><p class="s">Số tự soạn, mã chưa chạy thử; cú pháp đầy đủ và tham số khác xem Learn. Trên bảng 5 dòng, không có index, <code>VECTOR_SEARCH</code> làm kNN scan (quét tìm k láng giềng gần nhất) nên kết quả trùng ENN. Trên bảng lớn có index, ANN có thể khác ENN vài hàng.</p></div>
+  <p>Hai điều phải viết đúng. Một: dùng <code>TOP (N) WITH APPROXIMATE</code>; tham số <code>TOP_N</code> đã deprecate và index mới trả lỗi 42274 <span class="dt">Learn 10/2026</span>. Hai: tách bạch trạng thái các phần của tính năng:</p>
+  <table class="dm"><caption>Kiểu vector và hàm: GA ở bốn nền. Vector index và VECTOR_SEARCH: không đều giữa các nền</caption>
+    <tr><th>Tính năng</th><th>Trạng thái</th><th>Nền</th><th>Ghi chú</th></tr>
+    <tr><td data-l="Tính năng">Kiểu <code>vector</code></td><td data-l="Trạng thái">GA</td><td data-l="Nền">SS25, Azure SQL DB, MI, Fabric</td><td data-l="Ghi chú">float16: GA ở Azure SQL DB, MI, Fabric; preview ở SS25</td></tr>
+    <tr><td data-l="Tính năng"><code>VECTOR_DISTANCE</code>, <code>VECTOR_NORMALIZE</code>, <code>VECTORPROPERTY</code></td><td data-l="Trạng thái">GA</td><td data-l="Nền">SS25, Azure SQL DB, MI, Fabric</td><td data-l="Ghi chú">Luôn chính xác, không dùng vector index</td></tr>
+    <tr><td data-l="Tính năng"><code>CREATE VECTOR INDEX</code> và <code>VECTOR_SEARCH</code></td><td data-l="Trạng thái">Azure SQL DB và Fabric: GA. SQL Server 2025: preview. Managed Instance: preview nếu theo update policy "SQL Server 2025", GA nếu theo policy "Always-up-to-date"</td><td data-l="Nền">SS25, Azure SQL DB, MI, Fabric</td><td data-l="Ghi chú">Preview cần <code>PREVIEW_FEATURES = ON</code> <span class="dt">Learn 10/2026</span></td></tr>
+    <tr><td data-l="Tính năng">Full-text search</td><td data-l="Trạng thái">GA</td><td data-l="Nền">SQL Server, Azure SQL DB, MI; Fabric chưa xác nhận</td><td data-l="Ghi chú">Mỗi bảng một full-text index</td></tr>
+  </table>
+  <p>Đọc bảng này: nếu đề đặt bài toán trên SQL Server 2025 và đòi "production, không dùng preview", thì kiểu vector và <code>VECTOR_DISTANCE</code> dùng được, còn vector index và <code>VECTOR_SEARCH</code> thì không phải GA ở đó.</p>
+
+  <h3>Chọn ANN hay ENN, và chọn metric</h3>
+  <ol class="dt3">
+    <li><b>1. Tập vector cần so sánh sau khi lọc là bao nhiêu?</b>
+      <span><b>Dưới khoảng 50.000</b> → ENN (<code>VECTOR_DISTANCE</code>): chính xác, không cần index <span class="dt">Learn 10/2026</span>.</span>
+      <span><b>Nhiều hơn nhiều</b> → câu 2.</span></li>
+    <li><b>Chấp nhận đôi khi sót một vài kết quả để lấy tốc độ?</b>
+      <span><b>Có</b> → ANN (<code>VECTOR_SEARCH</code> + vector index). Nhớ kiểm tra nền và trạng thái preview.</span>
+      <span><b>Không</b> (phải đúng tuyệt đối, ví dụ kiểm tra tuân thủ) → ENN, chấp nhận chậm, hoặc thu hẹp tập bằng bộ lọc trước.</span></li>
+  </ol>
+  <table class="dm"><caption>Bảng quyết định: ANN hay ENN</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Mỗi tenant chỉ vài nghìn tài liệu; lọc theo tenant trước</td><td data-l="Chọn">ENN</td><td data-l="Vì sao hợp">Tập nhỏ, kết quả chính xác, không phụ thuộc preview</td><td data-l="Vì sao không">Index ANN thêm phức tạp và có thể sót</td></tr>
+    <tr><td data-l="Tình huống">Hàng chục triệu vector, độ trễ thấp</td><td data-l="Chọn">ANN</td><td data-l="Vì sao hợp">Chạm một phần nhỏ dữ liệu</td><td data-l="Vì sao không">Quét toàn bộ mỗi truy vấn quá chậm</td></tr>
+    <tr><td data-l="Tình huống">Đã tạo index nhưng vẫn gọi <code>VECTOR_DISTANCE</code></td><td data-l="Chọn">Đổi sang <code>VECTOR_SEARCH</code></td><td data-l="Vì sao hợp">Chỉ <code>VECTOR_SEARCH</code> dùng index</td><td data-l="Vì sao không"><code>VECTOR_DISTANCE</code> luôn quét chính xác</td></tr>
+  </table>
+  <p>Về <b>metric</b>: metric của index (<code>CREATE VECTOR INDEX ... METRIC</code>) và của truy vấn nên chọn theo khuyến nghị của model embedding; phổ biến nhất là cosine. Quy tắc chắc chắn từ phần đầu: nếu vector đã chuẩn hóa độ dài 1 (<code>norm2</code>) thì cosine, dot và euclidean xếp hạng như nhau, chọn gì cũng ra thứ tự giống nhau. Việc index và truy vấn phải trùng metric là kiến thức nền, chưa đối chiếu Learn.</p>
+
+  <h3 class="deeph">Đi sâu: giới hạn khi triển khai, và vì sao ANN "gần đúng"</h3>
+  <ul>
+    <li><b>Giới hạn vector index</b> <span class="dt">Learn 10/2026</span>: loại duy nhất <code>DiskANN</code>; hỗ trợ DML đầy đủ với index mới; tối thiểu 100 hàng vector không NULL; không partition; không <code>TRUNCATE TABLE</code>; không deploy qua DacPac (ảnh hưởng chương SQL Database Projects, ch07: tạo index bằng script sau deploy).</li>
+    <li><b>Không index thì sao:</b> <code>VECTOR_SEARCH</code> không có index sẽ làm kNN scan, vẫn chạy nhưng quét như ENN <span class="dt">Learn 10/2026</span>.</li>
+    <li><b>Cơ chế (kiến thức nền, chưa đối chiếu Learn):</b> chỉ mục kiểu đồ thị nối mỗi vector với các láng giềng gần; truy vấn xuất phát từ một điểm rồi đi dần tới vùng gần câu hỏi, và dừng khi hết cải thiện. Vì không thăm mọi điểm nên có thể bỏ sót; thường có thể đánh đổi giữa độ kỹ lưỡng khi tìm và tốc độ (tham số cụ thể: xem Learn).</li>
+    <li><b>Hybrid:</b> Learn không có hàm hybrid riêng; chỉ có mẫu T-SQL ghép CTE full-text và CTE vector bằng <code>FULL OUTER JOIN</code> và RRF (<code>1/(k + rank)</code>, k = 60) <span class="dt">Learn 10/2026</span>; mẫu đó dùng <code>TOP_N</code>, hiện đã deprecate. Chi tiết ở ch12.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> bảng 30.000 vector; mỗi truy vấn lọc theo cửa hàng còn khoảng 2.000 hàng. ANN hay ENN, và vì sao?</p>
+  <details><summary>Xem đáp án</summary><p>ENN (<code>VECTOR_DISTANCE</code>). Sau khi lọc chỉ còn khoảng 2.000 vector, thấp hơn ngưỡng khoảng 50.000 mà Learn nêu, và ENN cho kết quả chính xác mà không cần index. Ngưỡng này là hướng dẫn, không phải luật cứng: nếu đo thấy chậm thì cân nhắc ANN.</p></details>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Tạo vector index xong vẫn gọi <code>VECTOR_DISTANCE</code>:</b> hàm này luôn chính xác và không dùng index. Muốn dùng index phải gọi <code>VECTOR_SEARCH</code>.</li>
+      <li><b>Viết <code>TOP_N</code> trong <code>VECTOR_SEARCH</code>:</b> đã deprecate (lỗi 42274 với index mới). Dạng đúng là <code>TOP (N) WITH APPROXIMATE</code>.</li>
+      <li><b>"Vector GA nên mọi thứ GA":</b> kiểu vector và hàm vector GA ở bốn nền, nhưng vector index và <code>VECTOR_SEARCH</code> còn preview ở SQL Server 2025 và MI (policy SS25).</li>
+      <li><b>Index trên bảng quá nhỏ:</b> cần tối thiểu 100 hàng vector không NULL; ngoài ra không partition, không <code>TRUNCATE</code>, không deploy qua DacPac.</li>
+      <li><b>Ràng buộc trên cột vector:</b> không DEFAULT, CHECK, PK, FK, B-tree, columnstore; khóa chính đặt ở cột khác.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài → nên nghĩ đến</strong>
+    <div class="tw"><table>
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td>"exact product code or phrase must match"</td><td>Full-text (<code>CONTAINS</code>)</td><td>Chọn vector vì nghe "AI"</td></tr>
+      <tr><td>"users describe intent, vocabulary differs from content"</td><td>Vector search</td><td>Dùng <code>LIKE</code> hoặc full-text</td></tr>
+      <tr><td>"must return the exact nearest results", "small set after filtering"</td><td>ENN, <code>VECTOR_DISTANCE</code></td><td>Tạo vector index ANN</td></tr>
+      <tr><td>"millions of vectors, low latency, accept approximate"</td><td>ANN, <code>VECTOR_SEARCH</code>, <code>TOP (N) WITH APPROXIMATE</code></td><td>Dùng <code>TOP_N</code> hoặc quên kiểm tra preview</td></tr>
+      <tr><td>"dimension exceeds 1998"</td><td>float16 (tối đa 3.996), hoặc model ít chiều hơn</td><td>Nghĩ <code>VECTOR(3000)</code> float32 vẫn hợp lệ</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu: learn.microsoft.com, trang Vectors in SQL (sql-server/ai/vectors, 19/10/2026; nguồn của ngưỡng khoảng 50.000 vector sau lọc), trang vector data type và VECTOR_DISTANCE/NORMALIZE/PROPERTY, VECTOR_SEARCH, CREATE VECTOR INDEX (19/10/2026), Full-text search (19/10/2026), training module intelligent search (28/10/2026). Chưa đối chiếu: full-text trên Fabric (chưa xác nhận), ngôn ngữ full-text được hỗ trợ, cú pháp đầy đủ và tham số khác của <code>VECTOR_SEARCH</code>/<code>CREATE VECTOR INDEX</code>, cách bật <code>PREVIEW_FEATURES</code>, cơ chế bên trong DiskANN, yêu cầu trùng metric index và truy vấn; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Mã T-SQL và pipeline theo IS 19 Secure Development Policy. Nếu dùng dịch vụ Azure hoặc AI mới (ví dụ endpoint embedding) hãy nộp form New Third-Party (IS 14 Third Party Supplier Security Policy, IS 26 Cloud Service Policy): https://app.notion.com/p/330b1344ecea80449a5fea69949a3251. Chỉ dùng dữ liệu mẫu, không dùng dữ liệu khách hàng; nếu làm trên dữ liệu khách, xác nhận hợp đồng cho phép dùng AI. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>

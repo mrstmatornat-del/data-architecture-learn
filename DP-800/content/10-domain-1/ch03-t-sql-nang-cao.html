@@ -1,0 +1,276 @@
+<section class="ch" id="ch3">
+  <span class="tag">Domain 1 · Design and develop</span>
+  <h2 class="t">3. T-SQL nâng cao</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Write advanced T-SQL"):</b>
+    <ul><li>CTE (common table expression) và window function</li>
+    <li>Hàm JSON: JSON_OBJECT, JSON_ARRAY, JSON_ARRAYAGG, JSON_CONTAINS, OPENJSON, JSON_VALUE</li>
+    <li>Regular expression: REGEXP_LIKE, REGEXP_REPLACE, REGEXP_SUBSTR, REGEXP_INSTR, REGEXP_COUNT, REGEXP_MATCHES, REGEXP_SPLIT_TO_TABLE</li>
+    <li>Fuzzy matching: EDIT_DISTANCE, EDIT_DISTANCE_SIMILARITY, JARO_WINKLER_DISTANCE</li>
+    <li>Graph query với MATCH; correlated query; error handling</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail làm sạch và phân tích đơn hàng</strong>
+    <p>Bộ phận kinh doanh của Contoso Retail hỏi bốn câu cùng một tuần. Mỗi khách mua nhiều đơn: đơn lớn nhất của từng khách là đơn nào, và tổng chi tiêu cộng dồn theo thời gian ra sao? Khách nào đăng ký rồi chưa mua lần nào? Số điện thoại nhập tay có đúng khuôn 10 chữ số không? Và có phải "Binh Tran" với "Bihn Tran" là cùng một người nhập hai lần không? Cuối cùng, ứng dụng web cần nhận dữ liệu khách ở dạng JSON, và một lệnh ghi đơn mới không được để lại dữ liệu dở dang khi gặp lỗi. Cả chương dùng một bộ dữ liệu nhỏ để trả lời từng câu.</p></div>
+
+  <p><b>Bộ dữ liệu mẫu dùng xuyên suốt.</b> Hai bảng <code>Customers</code> (5 khách) và <code>Orders</code> (7 đơn). Khách 4 và 5 chưa có đơn nào; khách 5 là bản nhập nhầm của khách 2. Cột <code>Profile</code> chứa JSON dạng chuỗi (ch01 nói kỹ hơn về cột JSON). Mọi số là số minh họa tự soạn.</p>
+  <div class="tw"><table>
+    <caption>Customers</caption>
+    <tr><th>CustomerId</th><th>Name</th><th>Phone</th><th>Profile (JSON)</th></tr>
+    <tr><td>1</td><td>An Nguyen</td><td>0912345678</td><td>{"tier":"gold","tags":["vip","b2b"]}</td></tr>
+    <tr><td>2</td><td>Binh Tran</td><td>+84 90 111 2222</td><td>{"tier":"silver"}</td></tr>
+    <tr><td>3</td><td>Chi Le</td><td>0987654321</td><td>{"tier":"gold","tags":["b2c"]}</td></tr>
+    <tr><td>4</td><td>Dung Pham</td><td>09123</td><td>NULL (của SQL)</td></tr>
+    <tr><td>5</td><td>Bihn Tran</td><td>NULL (của SQL)</td><td>NULL (của SQL)</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <caption>Orders</caption>
+    <tr><th>OrderId</th><th>CustomerId</th><th>OrderDate</th><th>Amount</th></tr>
+    <tr><td>101</td><td>1</td><td>2026-01-05</td><td>120</td></tr>
+    <tr><td>102</td><td>1</td><td>2026-01-20</td><td>80</td></tr>
+    <tr><td>103</td><td>2</td><td>2026-01-07</td><td>200</td></tr>
+    <tr><td>104</td><td>2</td><td>2026-02-02</td><td>50</td></tr>
+    <tr><td>105</td><td>2</td><td>2026-02-15</td><td>150</td></tr>
+    <tr><td>106</td><td>3</td><td>2026-02-10</td><td>80</td></tr>
+    <tr><td>107</td><td>1</td><td>2026-02-18</td><td>60</td></tr>
+  </table></div>
+  <p><b>Mức đối chiếu của chương:</b> CTE, window function, correlated query và TRY/CATCH là kiến thức nền T-SQL của người soạn, chưa đối chiếu Learn theo từng unit. Hàm JSON (JSON_OBJECT, JSON_ARRAY, JSON_ARRAYAGG, JSON_CONTAINS), REGEXP_LIKE, EDIT_DISTANCE và JARO_WINKLER_DISTANCE đã đối chiếu trang Learn (chi tiết ở dòng nguồn cuối chương). Các hàm REGEXP_* còn lại, EDIT_DISTANCE_SIMILARITY và MATCH cho graph chưa đối chiếu: chương chỉ nêu mục đích, cú pháp xem Learn.</p>
+
+  <h3>CTE: đặt tên cho một bước trung gian</h3>
+  <p><b>CTE (common table expression)</b> là một truy vấn con được đặt tên, viết ngay trước câu <code>SELECT</code> chính bằng từ khóa <code>WITH</code>. Hình dung bạn làm bài toán nhiều bước trên giấy nháp: bước 1 ra một bảng nhỏ, bước 2 dùng bảng đó. CTE cho phép viết các bước theo thứ tự đọc từ trên xuống, thay vì lồng truy vấn con trong truy vấn con. Câu hỏi: khách nào có tổng chi tiêu từ 200 trở lên?</p>
+<pre><code>WITH Tong AS (
+    SELECT CustomerId, SUM(Amount) AS Total
+    FROM Orders
+    GROUP BY CustomerId
+)
+SELECT c.Name, t.Total
+FROM Tong AS t
+JOIN Customers AS c ON c.CustomerId = t.CustomerId
+WHERE t.Total &gt;= 200
+ORDER BY t.Total DESC;</code></pre>
+<div class="out tbl"><table><tr><th>Name</th><th>Total</th></tr><tr><td>Binh Tran</td><td>400</td></tr><tr><td>An Nguyen</td><td>260</td></tr></table><p class="s">Số minh họa tự soạn; chưa chạy thử.</p></div>
+  <ol class="cn"><li><code>Tong</code> là tên bước 1: tổng Amount theo khách (An 260, Binh 400, Chi 80).</li><li>Câu <code>SELECT</code> chính đọc <code>Tong</code> như một bảng thật rồi nối với <code>Customers</code> để lấy tên.</li><li>Có thể nối nhiều CTE bằng dấu phẩy: <code>WITH A AS (...), B AS (...)</code>, và CTE sau được dùng CTE trước.</li></ol>
+  <p><b>Khi nào dùng và vì sao:</b> khi truy vấn có hai bước trở lên, hoặc khi cần lọc theo kết quả của window function (mục sau). Phương án khác không hợp hơn: truy vấn con lồng nhau cho cùng kết quả nhưng khó đọc; bảng tạm (temp table) hợp khi cần dùng lại kết quả nhiều câu lệnh hoặc cần index trên kết quả, còn CTE chỉ sống trong đúng một câu lệnh. CTE không phải bảng lưu sẵn: nó là cách viết, nên đừng mong nó tự "nhớ" kết quả khi bạn tham chiếu hai lần (kiến thức nền, chưa đối chiếu Learn).</p>
+
+  <h3>Window function: tính trên nhóm mà không gộp dòng</h3>
+  <p>Bạn đã biết <code>GROUP BY</code>: gộp nhiều dòng thành một dòng mỗi nhóm. <b>Window function (hàm cửa sổ)</b> làm khác: giữ nguyên mọi dòng và thêm một cột tính toán dựa trên "cửa sổ" các dòng liên quan. Phần quyết định cửa sổ là mệnh đề <code>OVER (...)</code> với ba phần, đều tùy chọn:</p>
+  <ul>
+    <li><code>PARTITION BY</code>: chia bảng thành các nhóm (<b>partition</b>), như xếp đơn hàng vào từng chồng theo khách. Phép tính chạy riêng trong mỗi chồng. Bỏ đi thì cả bảng là một chồng.</li>
+    <li><code>ORDER BY</code>: xếp thứ tự dòng trong mỗi chồng (ví dụ theo ngày đặt). Hàm xếp hạng và hàm "dòng trước" bắt buộc có.</li>
+    <li>Khung (<code>ROWS</code> hoặc <code>RANGE</code>): cửa sổ trượt gồm những dòng nào quanh dòng hiện tại, ví dụ "từ dòng đầu đến dòng hiện tại" cho tổng cộng dồn.</li>
+  </ul>
+  <p>Hình "Window function chia 7 đơn hàng" ở đầu chương cho thấy kết quả của câu dưới đây. Đọc từng cột <code>rn</code>, <code>running</code>, <code>prev_amt</code> theo hình.</p>
+<pre><code>SELECT OrderId, CustomerId, Amount,
+  ROW_NUMBER() OVER (PARTITION BY CustomerId
+                     ORDER BY OrderDate) AS rn,
+  SUM(Amount) OVER (PARTITION BY CustomerId
+                    ORDER BY OrderDate
+                    ROWS UNBOUNDED PRECEDING) AS running,
+  LAG(Amount) OVER (PARTITION BY CustomerId
+                    ORDER BY OrderDate) AS prev_amt
+FROM Orders
+ORDER BY CustomerId, OrderDate;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>CustomerId</th><th>Amount</th><th>rn</th><th>running</th><th>prev_amt</th></tr>
+<tr><td>101</td><td>1</td><td>120</td><td>1</td><td>120</td><td>NULL</td></tr>
+<tr><td>102</td><td>1</td><td>80</td><td>2</td><td>200</td><td>120</td></tr>
+<tr><td>107</td><td>1</td><td>60</td><td>3</td><td>260</td><td>80</td></tr>
+<tr><td>103</td><td>2</td><td>200</td><td>1</td><td>200</td><td>NULL</td></tr>
+<tr><td>104</td><td>2</td><td>50</td><td>2</td><td>250</td><td>200</td></tr>
+<tr><td>105</td><td>2</td><td>150</td><td>3</td><td>400</td><td>50</td></tr>
+<tr><td>106</td><td>3</td><td>80</td><td>1</td><td>80</td><td>NULL</td></tr></table><p class="s">Số tính tay từ bảng mẫu; chưa chạy thử.</p></div>
+  <p><b>Ba hàm xếp hạng khác nhau ở chỗ xử lý hòa.</b> Đơn 102 và 106 cùng Amount 80. <code>ROW_NUMBER</code> luôn cho số duy nhất (hòa thì thứ tự tùy ý, nên thêm cột phụ vào <code>ORDER BY</code> để kết quả ổn định). <code>RANK</code> cho hai dòng hòa cùng hạng rồi nhảy cách (1, 2, 3, 4, 4, 6, 7). <code>DENSE_RANK</code> cùng hạng nhưng không nhảy cách (1, 2, 3, 4, 4, 5, 6).</p>
+<pre><code>SELECT OrderId, Amount,
+  ROW_NUMBER() OVER (ORDER BY Amount DESC, OrderId) AS rn,
+  RANK()       OVER (ORDER BY Amount DESC) AS rk,
+  DENSE_RANK() OVER (ORDER BY Amount DESC) AS dr
+FROM Orders
+ORDER BY Amount DESC, OrderId;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>Amount</th><th>rn</th><th>rk</th><th>dr</th></tr>
+<tr><td>103</td><td>200</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>105</td><td>150</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>101</td><td>120</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>102</td><td>80</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>106</td><td>80</td><td>5</td><td>4</td><td>4</td></tr>
+<tr><td>107</td><td>60</td><td>6</td><td>6</td><td>5</td></tr>
+<tr><td>104</td><td>50</td><td>7</td><td>7</td><td>6</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <p><b>Mẫu hay gặp nhất: đơn lớn nhất của mỗi khách.</b> Window function không được viết trong <code>WHERE</code> (<code>WHERE</code> chạy trước khi cột cửa sổ được tính), nên ta tính <code>rn</code> trong một CTE rồi lọc ở câu <code>SELECT</code> ngoài. Đây là chỗ CTE và window function đi cùng nhau. Dùng <code>ROW_NUMBER</code> (không phải <code>RANK</code>) khi đề cần đúng một dòng mỗi nhóm, vì <code>RANK</code> trả nhiều dòng nếu hòa.</p>
+<pre><code>WITH Xep AS (
+  SELECT OrderId, CustomerId, Amount,
+    ROW_NUMBER() OVER (PARTITION BY CustomerId
+                       ORDER BY Amount DESC, OrderId) AS rn
+  FROM Orders
+)
+SELECT OrderId, CustomerId, Amount
+FROM Xep
+WHERE rn = 1
+ORDER BY CustomerId;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>CustomerId</th><th>Amount</th></tr><tr><td>101</td><td>1</td><td>120</td></tr><tr><td>103</td><td>2</td><td>200</td></tr><tr><td>106</td><td>3</td><td>80</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+
+  <h3 class="deeph">Đi sâu: khung ROWS và RANGE, CTE đệ quy</h3>
+  <ul>
+    <li><b>Khung mặc định.</b> Khi có <code>ORDER BY</code> mà không viết khung, khung mặc định là <code>RANGE</code> từ dòng đầu đến dòng hiện tại (kiến thức nền, chưa đối chiếu Learn). Với <code>RANGE</code>, các dòng cùng giá trị sắp xếp (hòa) được coi là cùng "vị trí" nên cùng nhận một tổng cộng dồn; <code>ROWS</code> đếm theo từng dòng vật lý. Viết <code>ROWS</code> rõ ràng cho tổng cộng dồn để kết quả dễ đoán.</li>
+    <li><b>Hàm khác trong họ.</b> <code>LEAD</code> (dòng sau), <code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTILE</code> (chia thành n nhóm đều), và các hàm tổng hợp quen thuộc (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>) đều chạy được với <code>OVER</code>.</li>
+    <li><b>CTE đệ quy</b> là CTE tự gọi lại chính nó, dùng cho cây (sơ đồ tổ chức, danh mục cha con) hoặc sinh dãy số, dãy ngày: phần "neo" cho dòng khởi đầu, sau đó <code>UNION ALL</code> với phần đệ quy tham chiếu tên CTE. Có giới hạn số vòng lặp mặc định, chỉnh bằng <code>OPTION (MAXRECURSION n)</code> (kiến thức nền, chưa đối chiếu Learn). Quan hệ nhiều bước kiểu mạng lưới thì xem graph ở phần Đi sâu về MATCH bên dưới.</li>
+  </ul>
+
+  <h3>Correlated query: truy vấn con nhìn ra dòng ngoài</h3>
+  <p><b>Correlated subquery</b> là truy vấn con có tham chiếu cột của truy vấn ngoài, nên về mặt ý nghĩa nó được tính lại cho từng dòng ngoài (bộ tối ưu thường viết lại thành join nên không nhất thiết chạy từng dòng một). Dạng quan trọng nhất là <code>EXISTS</code> và <code>NOT EXISTS</code>: chỉ hỏi "có tồn tại dòng nào khớp không", không quan tâm là bao nhiêu dòng.</p>
+<pre><code>-- Khách có ít nhất một đơn trên 100
+SELECT c.Name FROM Customers AS c
+WHERE EXISTS (SELECT 1 FROM Orders AS o
+              WHERE o.CustomerId = c.CustomerId
+                AND o.Amount &gt; 100);
+
+-- Khách chưa mua lần nào
+SELECT c.Name FROM Customers AS c
+WHERE NOT EXISTS (SELECT 1 FROM Orders AS o
+                  WHERE o.CustomerId = c.CustomerId);</code></pre>
+<div class="out tbl"><table><tr><th>Truy vấn</th><th>Kết quả</th></tr><tr><td>EXISTS (Amount &gt; 100)</td><td>An Nguyen, Binh Tran</td></tr><tr><td>NOT EXISTS</td><td>Dung Pham, Bihn Tran</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <p><b>Vì sao chọn <code>EXISTS</code>:</b> dừng ngay khi thấy dòng khớp đầu tiên, và không bị lỗi tam giá trị của <code>NOT IN</code> (nếu danh sách con có một <code>NULL</code>, <code>NOT IN</code> không trả dòng nào). Phương án khác: <code>LEFT JOIN ... WHERE o.OrderId IS NULL</code> cho cùng kết quả; join nhân dòng lên nếu khách có nhiều đơn, nên khi chỉ cần "có hay không" thì <code>EXISTS</code> gọn hơn. Muốn lấy "đơn mới nhất của mỗi khách" kèm mọi cột, ngoài <code>ROW_NUMBER</code> còn có <code>CROSS APPLY</code> với <code>SELECT TOP (1)</code> (kiến thức nền).</p>
+  <p>Cặp ví dụ dưới đây là lỗi điển hình khi đếm đơn mỗi khách bằng <code>LEFT JOIN</code>: khách chưa mua vẫn có một dòng (cột của <code>Orders</code> là <code>NULL</code>), và <code>COUNT(*)</code> đếm dòng đó, còn <code>COUNT(cột)</code> bỏ qua <code>NULL</code>.</p>
+  <div class="vs">
+<figure class="bad"><pre><code>SELECT c.CustomerId,
+       COUNT(*) AS n_orders
+FROM Customers AS c
+LEFT JOIN Orders AS o
+  ON o.CustomerId = c.CustomerId
+GROUP BY c.CustomerId;</code></pre><figcaption>Sai: khách 4 và 5 báo 1 đơn</figcaption></figure>
+<figure class="good"><pre><code>SELECT c.CustomerId,
+       COUNT(o.OrderId) AS n_orders
+FROM Customers AS c
+LEFT JOIN Orders AS o
+  ON o.CustomerId = c.CustomerId
+GROUP BY c.CustomerId;</code></pre><figcaption>Đúng: đếm cột của bảng bên phải</figcaption></figure>
+  </div>
+<div class="out tbl"><table><tr><th>CustomerId</th><th>COUNT(*) (sai)</th><th>COUNT(o.OrderId) (đúng)</th></tr><tr><td>1</td><td>3</td><td>3</td></tr><tr><td>2</td><td>3</td><td>3</td></tr><tr><td>3</td><td>1</td><td>1</td></tr><tr><td>4</td><td>1</td><td>0</td></tr><tr><td>5</td><td>1</td><td>0</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+
+  <h3>Hàm JSON: đọc, tách và dựng JSON</h3>
+  <p>JSON là văn bản có cấu trúc (cặp khóa-giá trị, mảng) mà ứng dụng web trao đổi hằng ngày. Trong SQL Server, JSON lưu trong cột chuỗi (<code>nvarchar</code>) hoặc kiểu <code>json</code> (kiểu này và nền hỗ trợ: xem Learn); các hàm dưới đây đọc và dựng nó. Chỗ trỏ vào một phần của JSON gọi là <b>path</b>, viết dạng <code>$.tier</code> (dấu <code>$</code> là gốc) hoặc <code>$.tags[0]</code>.</p>
+  <ul>
+    <li><b><code>JSON_VALUE(json, path)</code></b>: lấy một giá trị đơn (chuỗi, số, true/false). Kết quả là chuỗi, nên so sánh số phải <code>CAST</code>.</li>
+    <li><b><code>OPENJSON</code></b>: biến một mảng JSON thành bảng (mỗi phần tử một dòng), dùng mệnh đề <code>WITH</code> để đặt tên và kiểu cột.</li>
+    <li><b><code>JSON_OBJECT</code>, <code>JSON_ARRAY</code></b>: dựng JSON từ giá trị cột. Hai hàm này nhận tùy chọn <code>NULL ON NULL</code> (ghi giá trị null vào JSON) hoặc <code>ABSENT ON NULL</code> (bỏ phần tử đó), và <code>RETURNING json</code> để trả kiểu <code>json</code> thay vì chuỗi. Mặc định của từng hàm: xem Learn <span class="dt">Learn 10–11/2026</span>.</li>
+    <li><b><code>JSON_ARRAYAGG</code></b>: gom nhiều dòng thành một mảng JSON, dùng cùng <code>GROUP BY</code>. Theo Learn, hàm này áp dụng từ SQL Server 2025; các nền khác xem Learn <span class="dt">Learn 10–11/2026</span>.</li>
+    <li><b><code>JSON_CONTAINS(target, search_value [, path] [, search_mode])</code></b>: kiểm tra JSON có chứa một giá trị (tại path nếu có). Không hỗ trợ ở Fabric Data Warehouse <span class="dt">Learn 10–11/2026</span>. Ý nghĩa của <code>search_mode</code> và giá trị trả về chính xác: xem Learn.</li>
+  </ul>
+<pre><code>-- Đọc một giá trị từ cột JSON
+SELECT CustomerId, JSON_VALUE(Profile, '$.tier') AS tier
+FROM Customers;
+
+-- Tách mảng dòng hàng thành bảng
+DECLARE @j nvarchar(max) =
+  N'[{"sku":"A1","qty":2},{"sku":"B2","qty":1}]';
+SELECT sku, qty
+FROM OPENJSON(@j)
+     WITH (sku nvarchar(10) '$.sku', qty int '$.qty');</code></pre>
+<div class="out tbl"><table><tr><th>CustomerId</th><th>tier</th></tr><tr><td>1</td><td>gold</td></tr><tr><td>2</td><td>silver</td></tr><tr><td>3</td><td>gold</td></tr><tr><td>4</td><td>NULL</td></tr><tr><td>5</td><td>NULL</td></tr></table><table><tr><th>sku</th><th>qty</th></tr><tr><td>A1</td><td>2</td></tr><tr><td>B2</td><td>1</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <p>Chiều ngược lại: trả dữ liệu cho ứng dụng dưới dạng JSON. Câu đầu dựng một đối tượng cho mỗi khách; với khách 4 (không có <code>tier</code>) hai tùy chọn cho kết quả khác nhau. Câu thứ hai gom mã đơn của mỗi khách thành mảng.</p>
+<pre><code>SELECT JSON_OBJECT('id': CustomerId,
+         'tier': JSON_VALUE(Profile, '$.tier') NULL ON NULL)
+FROM Customers WHERE CustomerId = 4;
+-- đổi thành ABSENT ON NULL thì khóa "tier" biến mất
+
+SELECT CustomerId, JSON_ARRAYAGG(OrderId) AS order_ids
+FROM Orders
+GROUP BY CustomerId;
+
+SELECT CustomerId FROM Customers
+WHERE JSON_CONTAINS(Profile, 'gold', '$.tier') = 1;</code></pre>
+<div class="out">{"id":4,"tier":null}      (với ABSENT ON NULL: {"id":4})
+
+CustomerId  order_ids
+1           [101,102,107]   (thứ tự phần tử không được đảm bảo)
+2           [103,104,105]
+3           [106]
+
+JSON_CONTAINS(Profile, ...) lọc theo tier = gold: dự kiến khách 1 và 3
+(chưa chạy thử; kiểm tra cách viết path và giá trị trả về ở Learn)</div>
+  <p><b>Chọn JSON hay bảng quan hệ?</b> Dữ liệu có cấu trúc cố định, cần ràng buộc và join nhiều thì để bảng quan hệ. JSON hợp với thuộc tính thay đổi theo bản ghi (như <code>Profile</code>) hoặc khi cần trao đổi với API; <code>OPENJSON</code> là cầu nối khi cần xem JSON như bảng. Cách lập index cho cột JSON nằm ở ch01.</p>
+
+  <h3>Regular expression: so khớp theo khuôn</h3>
+  <p><b>Regular expression (regex, biểu thức chính quy)</b> là ngôn ngữ nhỏ để mô tả "khuôn" của chuỗi: <code>[0-9]</code> là một chữ số, <code>{9}</code> là lặp đúng 9 lần, <code>^</code> là đầu chuỗi, <code>$</code> là cuối chuỗi. <code>REGEXP_LIKE(string, pattern [, flags])</code> trả đúng/sai cho việc chuỗi có khớp khuôn không. Theo Learn, hàm cần database ở <b>compatibility level 170</b> (số phiên bản hành vi của database) và không có từ SQL Server 2022 trở xuống; nó GA ở SQL Server 2025, Azure SQL Database, SQL Managed Instance và SQL database in Fabric, còn ở Fabric Data Warehouse là preview <span class="dt">Learn 10–11/2026</span>.</p>
+<pre><code>-- Điện thoại hợp lệ: đúng 10 chữ số, bắt đầu bằng 0
+SELECT CustomerId, Phone
+FROM Customers
+WHERE REGEXP_LIKE(Phone, '^0[0-9]{9}$');</code></pre>
+<div class="out tbl"><table><tr><th>CustomerId</th><th>Phone</th></tr><tr><td>1</td><td>0912345678</td></tr><tr><td>3</td><td>0987654321</td></tr></table><p class="s">Số tính tay; chưa chạy thử. Khách 2 (có dấu cách và +84), khách 4 (5 chữ số) và khách 5 (NULL) không khớp.</p></div>
+  <ol class="cn"><li><code>^</code> và <code>$</code> neo hai đầu: thiếu chúng, khuôn khớp ở bất kỳ vị trí nào trong chuỗi (hành vi chung của regex, kiến thức nền).</li><li>Dòng có <code>NULL</code> cho kết quả không đúng nên không được chọn, giống mọi điều kiện <code>WHERE</code>.</li><li>Theo Learn, khi khuôn bắt đầu bằng <code>^</code> thì điều kiện có thể dùng index (SARGable); hãy xem execution plan để chắc, chương 6 dạy cách đọc.</li></ol>
+  <p><b>Khi nào chọn regex thay vì <code>LIKE</code>:</b> <code>LIKE</code> chỉ có <code>%</code>, <code>_</code> và <code>[a-z]</code>; muốn "đúng 9 chữ số" phải lặp lớp ký tự chín lần, và không có lựa chọn "hoặc". Regex diễn đạt được lặp, lựa chọn, nhóm. Đổi lại cú pháp khó đọc hơn, nên với tiền tố đơn giản (<code>Name LIKE 'An%'</code>) cứ dùng <code>LIKE</code>.</p>
+
+  <h3>Fuzzy matching: gần giống chứ không cần giống hệt</h3>
+  <p>Dữ liệu nhập tay có lỗi gõ. <b>Fuzzy matching</b> đo độ "gần giống" giữa hai chuỗi thay cho so sánh bằng. <code>EDIT_DISTANCE(a, b)</code> trả số nguyên là số thao tác sửa tối thiểu (thêm, bớt, đổi một ký tự, hoặc đổi chỗ hai ký tự kề nhau) để biến chuỗi này thành chuỗi kia; 0 nghĩa là giống hệt. Theo Learn hàm dùng thuật toán Damerau-Levenshtein (biến thể OSA), nên đổi chỗ hai ký tự kề nhau chỉ tính 1 lần sửa. <code>JARO_WINKLER_DISTANCE</code> trả số thực (float) và ưu tiên các chuỗi giống nhau ở phần đầu, hợp với tên người; thang giá trị và chiều so sánh xem Learn. Cả hai không nhận <code>varchar(max)</code> và <code>nvarchar(max)</code>; chúng GA từ SQL Server 2025 CU11, các bản 2025 trước đó là preview <span class="dt">Learn 10–11/2026</span>.</p>
+<pre><code>SELECT a.CustomerId AS id_a, b.CustomerId AS id_b,
+       a.Name, b.Name AS name_b,
+       EDIT_DISTANCE(a.Name, b.Name) AS dist
+FROM Customers AS a
+JOIN Customers AS b ON a.CustomerId &lt; b.CustomerId
+WHERE EDIT_DISTANCE(a.Name, b.Name) &lt;= 2;</code></pre>
+<div class="out tbl"><table><tr><th>id_a</th><th>id_b</th><th>Name</th><th>name_b</th><th>dist</th></tr><tr><td>2</td><td>5</td><td>Binh Tran</td><td>Bihn Tran</td><td>1</td></tr></table><p class="s">Số tính tay (đổi chỗ n và h tính 1 lần sửa theo OSA); chưa chạy thử.</p></div>
+  <ol class="cn"><li><code>a.CustomerId &lt; b.CustomerId</code> loại cặp trùng và cặp tự so với chính nó.</li><li>Ngưỡng 2 do bạn chọn: nhỏ quá bỏ sót, lớn quá gom nhầm hai người khác nhau.</li><li>Hàm chạy trên từng cặp nên so cả bảng với cả bảng tốn n&sup2; phép tính, và không dùng được index; thu hẹp ứng viên trước (cùng chữ cái đầu, cùng thành phố) rồi mới đo (kiến thức nền).</li></ol>
+
+  <h3>So khớp chuỗi: chọn công cụ nào</h3>
+  <p>Hình "Chọn cách so khớp chuỗi" ở đầu chương là cây hỏi; bảng dưới là phiên bản tra nhanh. Đọc theo hàng: tìm cụm giống đề bài ở cột đầu rồi xem cột "Chọn". Ví dụ áp dụng: đề nói "tìm khách trùng do gõ sai tên" thì dòng thứ ba, <code>EDIT_DISTANCE</code>, chứ không phải <code>LIKE</code> (không bắt được "Bihn") và không phải vector (đắt hơn nhiều và không cần hiểu nghĩa).</p>
+  <div class="tw"><table class="dm">
+    <caption>Chọn hàm so khớp chuỗi</caption>
+    <tr><th>Đề bài có</th><th>Chọn</th><th>Vì</th><th>Đánh đổi</th></tr>
+    <tr><td data-l="Đề bài có">tên bắt đầu bằng một đoạn cố định</td><td data-l="Chọn">LIKE 'An%'</td><td data-l="Vì">đơn giản, có thể seek index khi mẫu không mở đầu bằng %</td><td data-l="Đánh đổi">mẫu bắt đầu bằng % thì phải quét; không diễn đạt được lặp hay lựa chọn</td></tr>
+    <tr><td data-l="Đề bài có">chuỗi phải đúng một khuôn (điện thoại, mã đơn)</td><td data-l="Chọn">REGEXP_LIKE</td><td data-l="Vì">diễn đạt lặp, lựa chọn, nhóm</td><td data-l="Đánh đổi">cần compat level 170; khó đọc; chỉ nên kỳ vọng seek khi neo bằng ^</td></tr>
+    <tr><td data-l="Đề bài có">trùng do gõ sai vài ký tự</td><td data-l="Chọn">EDIT_DISTANCE</td><td data-l="Vì">trả số lần sửa nên đặt ngưỡng rõ ràng</td><td data-l="Đánh đổi">không dùng index; không hiểu nghĩa; không nhận kiểu (max)</td></tr>
+    <tr><td data-l="Đề bài có">tên người gần giống, phần đầu quan trọng</td><td data-l="Chọn">JARO_WINKLER_DISTANCE</td><td data-l="Vì">ưu tiên phần đầu chuỗi giống nhau</td><td data-l="Đánh đổi">thang giá trị khác EDIT_DISTANCE (xem Learn); cũng không hiểu nghĩa</td></tr>
+    <tr><td data-l="Đề bài có">khác chữ nhưng cùng ý</td><td data-l="Chọn">embedding và vector (ch10, ch11)</td><td data-l="Vì">so khớp theo nghĩa</td><td data-l="Đánh đổi">cần model embedding, tốn chi phí và dung lượng</td></tr>
+  </table></div>
+
+  <h3 class="deeph">Đi sâu: các hàm REGEXP_* còn lại, EDIT_DISTANCE_SIMILARITY, graph MATCH</h3>
+  <p class="note">Mục này chỉ nêu mục đích ở mức khái niệm. Các hàm dưới đây chưa được đối chiếu Learn trong sổ của khóa; tên có trong study guide, còn cú pháp, tham số, giá trị trả về và nền hỗ trợ: xem Learn.</p>
+  <ul>
+    <li><b>REGEXP_REPLACE</b>: thay phần khớp khuôn bằng chuỗi khác (ví dụ xóa mọi ký tự không phải số khỏi số điện thoại).</li>
+    <li><b>REGEXP_SUBSTR</b>: lấy ra đoạn khớp khuôn (ví dụ tách mã đơn nằm giữa một câu ghi chú).</li>
+    <li><b>REGEXP_INSTR</b>: cho biết vị trí đoạn khớp trong chuỗi. <b>REGEXP_COUNT</b>: đếm số lần khớp.</li>
+    <li><b>REGEXP_MATCHES</b>: trả các đoạn khớp thành tập dòng. <b>REGEXP_SPLIT_TO_TABLE</b>: tách một chuỗi thành nhiều dòng theo khuôn phân cách.</li>
+    <li><b>EDIT_DISTANCE_SIMILARITY</b>: cùng họ với <code>EDIT_DISTANCE</code> nhưng đo độ giống (càng giống càng lớn) thay vì số lần sửa; thang giá trị xem Learn.</li>
+    <li><b>Graph và MATCH</b>: bảng graph (node và edge, tạo ở ch01) cho phép hỏi quan hệ nhiều bước như "bạn của bạn" hoặc "khách mua cùng sản phẩm với khách này". Điều kiện duyệt đường đi viết bằng <code>MATCH</code> trong mệnh đề <code>WHERE</code>, gọn hơn chuỗi <code>JOIN</code> dài khi số bước thay đổi. Cú pháp cụ thể của <code>MATCH</code> xem Learn; chương này không dạy.</li>
+  </ul>
+
+  <h3>Xử lý lỗi: TRY/CATCH, THROW và transaction</h3>
+  <p>Một lệnh ghi đơn mới có thể lỗi (khách không tồn tại, vi phạm ràng buộc). <b>Transaction</b> là nhóm lệnh được xem như một khối: hoặc cả khối thành công (<code>COMMIT</code>), hoặc hoàn tác hết (<code>ROLLBACK</code>). Khối <code>BEGIN TRY ... END TRY</code> chạy mã; nếu có lỗi, điều khiển nhảy sang <code>BEGIN CATCH ... END CATCH</code>. Đây là kiến thức nền T-SQL, chưa đối chiếu Learn theo unit. Mẫu chuẩn: bật <code>SET XACT_ABORT ON</code> (lỗi lúc chạy tự đánh dấu transaction để hủy), hoàn tác nếu còn transaction mở, rồi ném lại lỗi bằng <code>THROW</code> không tham số để bên gọi vẫn thấy lỗi gốc.</p>
+<pre><code>SET XACT_ABORT ON;
+BEGIN TRY
+  BEGIN TRAN;
+    INSERT INTO Orders (OrderId, CustomerId, OrderDate, Amount)
+    VALUES (108, 99, '2026-03-01', 70);   -- khách 99 không tồn tại
+  COMMIT;
+END TRY
+BEGIN CATCH
+  IF @@TRANCOUNT &gt; 0 ROLLBACK;
+  -- ghi log: ERROR_NUMBER(), ERROR_MESSAGE(), ERROR_LINE()
+  THROW;
+END CATCH;</code></pre>
+<div class="out err">Msg 547, Level 16: The INSERT statement conflicted with the FOREIGN KEY constraint ...
+(giả định có khóa ngoại Orders.CustomerId tham chiếu Customers; chưa chạy thử; Orders vẫn 7 dòng)</div>
+  <ol class="cn"><li><code>XACT_ABORT ON</code>: lỗi lúc chạy làm hủy transaction thay vì để dở dang.</li><li>Trong <code>CATCH</code>, các hàm <code>ERROR_NUMBER()</code>, <code>ERROR_MESSAGE()</code>, <code>ERROR_LINE()</code>, <code>ERROR_SEVERITY()</code> cho thông tin lỗi để ghi log; chỉ có nghĩa bên trong khối CATCH.</li><li><code>THROW;</code> không tham số chỉ dùng trong CATCH và giữ nguyên số lỗi gốc. Câu lệnh đứng trước <code>THROW</code> phải kết thúc bằng dấu <code>;</code>. <code>RAISERROR</code> là cách cũ.</li></ol>
+  <p><b>Vì sao không bỏ qua lỗi:</b> nếu không có CATCH, lỗi ngắt lô lệnh nhưng transaction có thể còn mở giữ khóa và chặn người khác; nếu CATCH nuốt lỗi mà không <code>THROW</code>, ứng dụng tưởng đã thành công. Giới hạn: <code>TRY/CATCH</code> không bắt được mọi lỗi (ví dụ lỗi biên dịch cùng phạm vi, hoặc lỗi nghiêm trọng làm đứt kết nối); với transaction hỏng, kiểm tra <code>XACT_STATE()</code> (giá trị -1 nghĩa là chỉ còn rollback được) (kiến thức nền, chưa đối chiếu Learn). Chương 2 nhắc lại trong bối cảnh stored procedure.</p>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Window function trong <code>WHERE</code></b> bị lỗi: bọc trong CTE hoặc truy vấn con rồi lọc ở ngoài.</li>
+      <li><b><code>RANK</code> thay cho <code>ROW_NUMBER</code></b> khi đề cần đúng một dòng mỗi nhóm: hòa thì <code>RANK</code> trả nhiều dòng.</li>
+      <li><b><code>COUNT(*)</code> sau <code>LEFT JOIN</code></b> đếm cả dòng thiếu; muốn đếm số đơn thật thì <code>COUNT(o.OrderId)</code>.</li>
+      <li><b>Hàm bọc quanh cột trong <code>WHERE</code> làm mất khả năng seek</b>: <code>WHERE YEAR(OrderDate) = 2026</code> phải quét; viết <code>OrderDate &gt;= '2026-01-01' AND OrderDate &lt; '2027-01-01'</code> (SARGable) để dùng index. <code>EDIT_DISTANCE</code> trong <code>WHERE</code> cũng vậy (kiến thức nền).</li>
+      <li><b><code>JSON_VALUE</code> chỉ lấy giá trị đơn</b>: với mảng hoặc đối tượng nó trả NULL ở chế độ mặc định; muốn lấy khúc JSON dùng <code>JSON_QUERY</code>; muốn mỗi phần tử một dòng dùng <code>OPENJSON</code> (kiến thức nền).</li>
+      <li><b><code>REGEXP_LIKE</code> báo lỗi khi database chưa ở compat level 170</b>, và <code>EDIT_DISTANCE</code> không nhận <code>varchar(max)</code>/<code>nvarchar(max)</code> <span class="dt">Learn 10–11/2026</span>.</li>
+      <li><b><code>NOT IN</code> với danh sách có NULL</b> không trả dòng nào; dùng <code>NOT EXISTS</code>.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài, nên nghĩ đến</strong>
+    <div class="tw"><table class="dm">
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td data-l="Cụm trong đề">top 1 / mới nhất của từng nhóm, running total, so với dòng trước</td><td data-l="Nên nghĩ đến">window function (ROW_NUMBER, SUM OVER, LAG), thường trong CTE</td><td data-l="Lỗi hay chọn sai">GROUP BY rồi mất các cột khác; RANK khi cần đúng một dòng</td></tr>
+      <tr><td data-l="Cụm trong đề">khách chưa có đơn / không tồn tại bản ghi liên quan</td><td data-l="Nên nghĩ đến">NOT EXISTS (correlated)</td><td data-l="Lỗi hay chọn sai">NOT IN với NULL; COUNT(*) sau LEFT JOIN</td></tr>
+      <tr><td data-l="Cụm trong đề">kiểm tra đúng khuôn, tách hoặc thay phần khớp</td><td data-l="Nên nghĩ đến">REGEXP_LIKE (và họ REGEXP_*), compat level 170</td><td data-l="Lỗi hay chọn sai">LIKE phức tạp; quên neo ^ và $</td></tr>
+      <tr><td data-l="Cụm trong đề">bản ghi trùng do gõ sai, tên gần giống</td><td data-l="Nên nghĩ đến">EDIT_DISTANCE hoặc JARO_WINKLER_DISTANCE</td><td data-l="Lỗi hay chọn sai">so bằng hoặc LIKE; dùng vector khi không cần hiểu nghĩa</td></tr>
+      <tr><td data-l="Cụm trong đề">trả dữ liệu dạng JSON cho API, đọc cột JSON</td><td data-l="Nên nghĩ đến">JSON_OBJECT, JSON_ARRAYAGG, JSON_VALUE, OPENJSON</td><td data-l="Lỗi hay chọn sai">dùng JSON_VALUE cho mảng; ghép chuỗi JSON bằng tay</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com): REGEXP_LIKE (19/10/2026); JSON_OBJECT, JSON_ARRAY, JSON_ARRAYAGG, JSON_CONTAINS (19/10/2026); EDIT_DISTANCE và JARO_WINKLER_DISTANCE (17/11/2026); danh sách hàm theo study guide DP-800 (30/11/2026). Chưa đối chiếu: JSON_VALUE, OPENJSON, CTE, window function, correlated query, TRY/CATCH (kiến thức nền T-SQL); REGEXP_REPLACE, REGEXP_SUBSTR, REGEXP_INSTR, REGEXP_COUNT, REGEXP_MATCHES, REGEXP_SPLIT_TO_TABLE, EDIT_DISTANCE_SIMILARITY, MATCH cho graph (chỉ nêu mục đích, xem Learn). Bộ dữ liệu và kết quả là số minh họa tự soạn; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Khi viết T-SQL cho dự án, theo IS 19 Secure Development Policy (mã, repository, CI/CD). Chỉ dùng dữ liệu mẫu như trong chương; không đưa dữ liệu khách hàng vào bài tập hay vào công cụ AI khi chưa xác nhận hợp đồng khách cho phép. Nếu lab cần dịch vụ Azure hoặc AI mới, nộp form New Third-Party theo IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy; ISMS xác nhận. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>

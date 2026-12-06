@@ -1,1 +1,446 @@
-{"tong-quan": {"minutes": 10,"one": "Khung khóa học DP-800 đang được dựng; hiện mới có tổng quan kỳ thi theo study guide.","objectives": ["Nêu ba domain của kỳ thi và trọng số mỗi domain","Biết khóa này dựa trên study guide, không có module Learn riêng"]}}
+{
+"tong-quan": {
+"minutes": 30,
+"one": "Nắm ba domain và 13 chương, chọn lộ trình 6 đến 7 tuần theo trình độ của mình, và hiểu vì sao khóa này tự đối chiếu từng trang Learn thay vì từng module.",
+"objectives": [
+"Chọn điểm bắt đầu và chương ôn trước từ kết quả bài xếp trình độ",
+"Lập kế hoạch học 6 đến 7 tuần theo thứ tự đề xuất, giải thích vì sao ch09 đứng trước ch10",
+"Phân biệt nhãn đã đối chiếu Learn với kiến thức nền khi đọc chương"
+],
+"mistakes": [
+"Học theo thứ tự chương rồi gặp ch10 mà chưa biết cơ chế phát hiện thay đổi ở ch09.",
+"Bỏ qua Domain 1 và 2 vì phần AI hấp dẫn hơn, trong khi hai domain này chiếm khoảng ba phần tư đề.",
+"Tin rằng mọi câu trong tài liệu đã được đối chiếu Learn; chỉ nhãn xanh mới là đã mở đúng trang tài liệu."
+],
+"fig": [
+"ch0-ban-do",
+"ch0-lo-trinh"
+],
+"skip": "Nếu đã thi chứng chỉ Microsoft khác, có thể đọc lướt phần nhãn độ tin cậy; vẫn nên làm bài xếp trình độ ở cuối chương.",
+"quiz": [
+{
+"q": "Bảng Customers có 5 khách, bảng Orders có cột CustomerId. Bạn cần liệt kê MỌI khách kèm số đơn, khách chưa có đơn phải hiện 0. Cách viết nào đúng?",
+"o": [
+"Customers INNER JOIN Orders, GROUP BY khách, COUNT(*)",
+"Customers LEFT JOIN Orders, GROUP BY khách, COUNT(*)",
+"Customers LEFT JOIN Orders, GROUP BY khách, COUNT(Orders.OrderId)",
+"Customers CROSS JOIN Orders, GROUP BY khách, COUNT(Orders.OrderId)"
+],
+"a": 2,
+"w": [
+"Sai. INNER JOIN chỉ giữ khách có ít nhất một đơn, nên khách chưa mua biến mất khỏi kết quả thay vì hiện 0.",
+"Gần đúng nhưng sai. LEFT JOIN giữ đủ khách, song khách chưa có đơn vẫn có một dòng với cột Orders là NULL, và COUNT(*) đếm dòng đó nên ra 1 thay vì 0.",
+"Đúng. LEFT JOIN giữ đủ 5 khách; COUNT(Orders.OrderId) chỉ đếm giá trị khác NULL, nên khách chưa có đơn ra 0.",
+"Sai. CROSS JOIN ghép mọi khách với mọi đơn (tích Descartes), số đếm không còn phản ánh đơn của từng khách."
+]
+},
+{
+"q": "Bạn chỉ muốn giữ những khách có tổng Amount trên 1000. Điều kiện nào đặt đúng chỗ?",
+"o": [
+"GROUP BY CustomerId HAVING SUM(Amount) > 1000",
+"WHERE SUM(Amount) > 1000 đặt trước GROUP BY",
+"WHERE Amount > 1000 đặt trước GROUP BY",
+"ORDER BY SUM(Amount) > 1000"
+],
+"a": 0,
+"w": [
+"Đúng. HAVING lọc sau khi nhóm, nên dùng được hàm tổng hợp như SUM.",
+"Sai. WHERE chạy trước khi nhóm nên không dùng được hàm tổng hợp; câu lệnh báo lỗi.",
+"Sai về ý nghĩa. Câu này lọc từng dòng đơn lẻ trên 1000 rồi mới cộng, kết quả khác với tổng của khách trên 1000.",
+"Sai. ORDER BY chỉ sắp xếp, không lọc nhóm."
+]
+},
+{
+"q": "Bạn cần thêm cột tổng lũy kế Amount theo OrderDate cho từng khách, mà vẫn giữ nguyên mọi dòng đơn. Dùng gì?",
+"o": [
+"GROUP BY CustomerId, OrderDate rồi SUM(Amount)",
+"ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY OrderDate)",
+"SUM(Amount) OVER (PARTITION BY CustomerId), không có ORDER BY",
+"SUM(Amount) OVER (PARTITION BY CustomerId ORDER BY OrderDate)"
+],
+"a": 3,
+"w": [
+"Sai. GROUP BY gộp dòng lại, bạn mất chi tiết từng đơn.",
+"Sai. ROW_NUMBER chỉ đánh số thứ tự trong từng khách, không cộng dồn Amount.",
+"Sai. Không có ORDER BY, SUM OVER cho tổng của cả khách và mọi dòng của khách có cùng một giá trị, không phải lũy kế.",
+"Đúng. Window function giữ nguyên các dòng; PARTITION BY chia theo khách, ORDER BY OrderDate làm tổng cộng dồn theo thời gian."
+]
+},
+{
+"q": "Cột Details (nvarchar) chứa {\"city\":\"Hue\",\"tags\":[\"a\",\"b\"]}. Muốn lấy nguyên mảng tags dưới dạng JSON thì nói nào đúng?",
+"o": [
+"JSON_VALUE(Details, '$.tags') trả về chuỗi a,b nối các phần tử lại thành một chuỗi",
+"JSON_QUERY(Details, '$.tags') trả về mảng JSON; JSON_VALUE chỉ lấy giá trị đơn",
+"ISJSON(Details) trả về chính mảng tags để dùng tiếp trong truy vấn",
+"OPENJSON không dùng được với mảng, chỉ dùng cho đối tượng có khóa"
+],
+"a": 1,
+"w": [
+"Sai. JSON_VALUE lấy giá trị đơn (scalar); với một mảng, ở chế độ mặc định (lax) nó trả về NULL chứ không nối phần tử thành chuỗi.",
+"Đúng. JSON_QUERY trả về đối tượng hoặc mảng JSON, JSON_VALUE trả giá trị đơn. Muốn mỗi phần tử một dòng thì dùng thêm OPENJSON.",
+"Sai. ISJSON chỉ kiểm tra chuỗi có phải JSON hợp lệ không, trả về 1 hoặc 0.",
+"Sai. OPENJSON chính là hàm tách mảng hay đối tượng JSON thành các dòng."
+]
+},
+{
+"q": "Truy vấn WHERE CustomerId = 42 trên bảng 10 triệu dòng trả về 20 dòng, nhưng execution plan thực tế cho thấy Clustered Index Scan đọc cả bảng. Bước đầu hợp lý nhất?",
+"o": [
+"Đổi SELECT liệt kê cột thành SELECT * cho gọn và để SQL Server tự chọn cột",
+"Xóa clustered index để SQL Server tự chọn cách đọc hợp lý hơn cho bảng",
+"Tạo nonclustered index trên CustomerId, rồi xem plan có chuyển sang Index Seek không",
+"Thêm NOLOCK vào mọi bảng trong truy vấn để giảm thời gian chờ khóa"
+],
+"a": 2,
+"w": [
+"Sai. SELECT * thường làm xấu thêm vì lấy nhiều cột hơn mức cần và khó dùng index che phủ.",
+"Sai. Bỏ clustered index khiến bảng thành heap, truy vấn này vẫn phải quét toàn bộ.",
+"Đúng. Điều kiện lọc chọn lọc cao trên cột chưa có index; nonclustered index cho phép seek thay vì quét. Luôn kiểm lại plan sau khi tạo.",
+"Sai. NOLOCK đổi hành vi khóa, không giải quyết việc phải đọc cả bảng, và còn có nguy cơ đọc dữ liệu chưa commit."
+]
+},
+{
+"q": "Chuyển tiền gồm hai UPDATE: trừ tài khoản A rồi cộng tài khoản B. Nếu lỗi xảy ra sau UPDATE đầu thì cách nào đảm bảo không mất tiền?",
+"o": [
+"Gộp hai UPDATE vào một transaction, lỗi thì ROLLBACK, cả hai xong mới COMMIT",
+"Chạy hai UPDATE riêng, mỗi câu tự commit, và ghi log lại để đối chiếu thủ công sau",
+"Thêm NOLOCK vào hai UPDATE để các phiên khác không bị chặn trong lúc chuyển tiền",
+"Chỉ cần chạy lại cả đoạn lệnh sau khi lỗi xảy ra, cho đến khi không còn báo lỗi"
+],
+"a": 0,
+"w": [
+"Đúng. Transaction đảm bảo tính nguyên tử: hoặc cả hai thay đổi được lưu, hoặc không thay đổi nào.",
+"Sai. Ở chế độ tự commit, UPDATE đầu đã được lưu; lỗi sau đó để lại A bị trừ mà B chưa được cộng.",
+"Sai. Gợi ý NOLOCK liên quan cách đọc dữ liệu, không làm hai lệnh ghi thành một khối.",
+"Sai. Chạy lại sẽ trừ A lần nữa, làm sai số tiền thay vì khôi phục trạng thái ban đầu."
+]
+},
+{
+"q": "Bạn sửa một file SQL trên nhánh feature và muốn đưa vào main sau khi đồng nghiệp xem lại. Quy trình thông thường nào đúng?",
+"o": [
+"Commit thẳng lên main cho nhanh",
+"Sao chép file sang thư mục main rồi gửi email cho đồng nghiệp",
+"Force push nhánh feature đè lên main",
+"Push nhánh feature, mở pull request, đồng nghiệp duyệt rồi merge"
+],
+"a": 3,
+"w": [
+"Sai. Commit thẳng lên main bỏ qua bước rà soát, đúng điều pull request sinh ra để tránh.",
+"Sai. Sao chép thủ công làm mất lịch sử thay đổi và không có cơ chế duyệt.",
+"Sai. Force push đè lịch sử, có thể làm mất công của người khác.",
+"Đúng. Pull request là chỗ để rà soát, thảo luận và để pipeline kiểm tra trước khi merge vào main."
+]
+},
+{
+"q": "Two product descriptions use different words but mean the same thing. An embedding model turns each text into a vector. What should you expect?",
+"o": [
+"The two vectors are identical, because identical meaning always produces identical numbers",
+"The two vectors are close together (small cosine distance) even though the words differ",
+"The two vectors are far apart, because the words in the two texts are different",
+"The vector length equals the number of characters in the text, so longer texts give longer vectors"
+],
+"a": 1,
+"w": [
+"Wrong. Similar meaning gives nearby vectors, rarely exactly identical ones.",
+"Correct. Embeddings place texts with similar meaning close together in vector space, which is why vector search can match meaning rather than exact words.",
+"Wrong. That describes keyword matching; embeddings are meant to capture meaning beyond the exact words.",
+"Wrong. The number of dimensions is fixed by the model and does not depend on text length."
+]
+},
+{
+"q": "Bạn cần gửi một đoạn văn bản tới một dịch vụ qua REST để nhận lại kết quả xử lý. Cách gọi thông thường nhất?",
+"o": [
+"GET, nhét cả đoạn văn dài vào URL của yêu cầu để dịch vụ đọc",
+"DELETE, kèm đoạn văn trong URL để dịch vụ xử lý rồi xóa",
+"POST với body JSON và header Content-Type: application/json",
+"HEAD, vì chỉ cần phần đầu của phản hồi chứ không cần nội dung"
+],
+"a": 2,
+"w": [
+"Sai. GET dùng để đọc, dữ liệu dài trong URL dễ vượt giới hạn độ dài và lộ trong log.",
+"Sai. DELETE dùng để xóa tài nguyên, không phải để gửi dữ liệu xử lý.",
+"Đúng. POST gửi dữ liệu trong body; khai báo kiểu nội dung bằng Content-Type để dịch vụ đọc đúng JSON.",
+"Sai. HEAD chỉ lấy phần đầu phản hồi, không có body."
+]
+},
+{
+"q": "Một học viên làm đúng các câu 1 đến 6 (SQL) nhưng sai câu 7 (Git) và câu 9 (REST). Kế hoạch nào hợp lý nhất với khóa này?",
+"o": [
+"Học lại toàn bộ SQL từ đầu trước khi đọc bất kỳ chương nào khác của khóa",
+"Vẫn theo thứ tự đề xuất, đi nhanh phần SQL, bổ sung Git và REST cơ bản trước ch07, ch08, ch13",
+"Bỏ ch07 và ch08 vì hai chương này không thuộc phần AI của kỳ thi",
+"Học ch10 trước và bỏ ch09 vì phần AI hấp dẫn hơn phần phát hiện thay đổi"
+],
+"a": 1,
+"w": [
+"Sai. Nhóm SQL đã đúng, học lại từ đầu tốn thời gian không cần thiết.",
+"Đúng. Điểm yếu nằm ở Git và REST, là nền của ch07, ch08, ch13 (ở các tuần sau), nên bổ sung ngay trước đó trong khi vẫn theo thứ tự đề xuất, nơi ch09 đứng trước ch10.",
+"Sai. ch07 và ch08 thuộc Domain 2, mỗi chương ước khoảng 8%, bỏ đi là bỏ một phần đáng kể của đề.",
+"Sai. ch09 dạy cơ chế phát hiện thay đổi mà ch10 cần khi nói về duy trì embedding; bỏ ch09 làm ch10 khó hiểu."
+]
+}
+]
+},
+"ch11": {
+"minutes": 70,
+"one": "Full-text tìm theo từ, vector tìm theo nghĩa; ENN (VECTOR_DISTANCE) luôn chính xác, ANN (VECTOR_SEARCH + vector index) nhanh nhưng gần đúng.",
+"prereq": [
+"full-text-index"
+],
+"objectives": [
+"Chọn full-text, vector hoặc hybrid theo tình huống",
+"Chọn đúng hàm (CONTAINS, FREETEXT, VECTOR_DISTANCE, VECTOR_SEARCH) cho từng yêu cầu",
+"Đánh giá khi nào dùng ANN hay ENN, và tránh nhầm GA với preview giữa các nền"
+],
+"mistakes": [
+"Nghĩ tạo vector index xong thì VECTOR_DISTANCE tự dùng index (nó luôn quét chính xác; chỉ VECTOR_SEARCH dùng index).",
+"Nghĩ mọi tính năng vector đều GA ở SQL Server 2025 (vector index và VECTOR_SEARCH còn preview ở đó và ở MI theo policy SS25).",
+"Viết TOP_N thay vì TOP (N) WITH APPROXIMATE (TOP_N đã deprecate).",
+"Nghĩ cosine, euclidean và dot luôn xếp hạng giống nhau (chỉ giống khi vector đã chuẩn hóa)."
+],
+"fig": [
+"ch11-khoang-cach-2d",
+"ch11-enn-vs-ann"
+],
+"skip": "Lần đầu học có thể bỏ qua khối Đi sâu cuối chương.",
+"quiz": [
+{
+"q": "Contoso: khách gõ 'something to stay dry in the rain', mô tả sản phẩm viết 'waterproof jacket'. Không sản phẩm nào chứa các từ của câu hỏi. Nên dùng cách tìm nào làm chính?",
+"o": [
+"Full-text với FREETEXT trên cột mô tả",
+"Vector search trên embedding của mô tả",
+"LIKE '%stay dry%' trên cột mô tả",
+"Full-text với CONTAINS và tiền tố"
+],
+"a": 1,
+"w": [
+"FREETEXT khớp theo từ và gốc từ; nếu mô tả không chứa từ của câu hỏi thì vẫn bỏ sót.",
+"Đúng: embedding đặt hai câu cùng ý ở gần nhau dù dùng từ khác, nên vector search bắt được 'waterproof'.",
+"LIKE chỉ khớp chuỗi con đúng nguyên văn, kém hơn full-text cả về nghĩa lẫn hiệu năng.",
+"CONTAINS với tiền tố vẫn là khớp từ; hợp cho mã hoặc cụm chính xác, không hợp cho đồng nghĩa."
+]
+},
+{
+"q": "Một ứng dụng nhiều tenant: mỗi truy vấn lọc theo tenant và chỉ còn khoảng 2.000 vector. Yêu cầu kết quả đúng tuyệt đối, và cơ sở dữ liệu là SQL Server 2025 chạy production. Chọn gì?",
+"o": [
+"ENN bằng ORDER BY VECTOR_DISTANCE",
+"ANN bằng VECTOR_SEARCH và vector index",
+"Full-text, vì dữ liệu nhỏ",
+"Hybrid search"
+],
+"a": 0,
+"w": [
+"Đúng: tập sau lọc nhỏ (dưới ngưỡng khoảng 50.000 theo Learn 12/2026), cần chính xác, và VECTOR_DISTANCE là GA ở cả bốn nền nên không dính preview.",
+"ANN đánh đổi độ đầy đủ lấy tốc độ, không cần cho tập nhỏ; thêm nữa vector index còn preview ở SQL Server 2025.",
+"Full-text tìm theo từ, không trả lời được yêu cầu tìm theo nghĩa bằng vector.",
+"Hybrid không được yêu cầu: đề không nói cần bắt cả từ khóa chính xác lẫn ý."
+]
+},
+{
+"q": "You created a vector index on a table, but queries using ORDER BY VECTOR_DISTANCE(...) are still slow and the execution plan scans all rows. What is the correct explanation and fix?",
+"o": [
+"The index needs to be rebuilt with a different METRIC so that the optimizer picks it for this ORDER BY query",
+"The database compatibility level is too low for vector indexes, so raise it and run the query again",
+"TOP_N must be added to the query so that the index is considered by the optimizer",
+"VECTOR_DISTANCE never uses a vector index; use VECTOR_SEARCH with TOP (N) WITH APPROXIMATE"
+],
+"a": 3,
+"w": [
+"The metric is not the cause: the function ignores the index whatever the metric is.",
+"Compatibility level is not what blocks the index here; the function simply does not use it.",
+"TOP_N is deprecated and gives error 42274 with new indexes; it is not the fix.",
+"Correct: VECTOR_DISTANCE always computes exact distances. Only VECTOR_SEARCH can use the vector index."
+]
+},
+{
+"q": "Model embedding trả về 3.000 chiều. Bạn khai báo cột bằng VECTOR(3000) (mặc định float32) và gặp lỗi. Cách xử lý đúng theo sổ đối chiếu Learn 10/2026?",
+"o": [
+"Thêm ràng buộc CHECK để giới hạn số chiều của cột về dưới mức cho phép",
+"Đặt cột làm khóa chính để SQL Server tự cắt bớt số chiều khi lưu",
+"Dùng base type float16 (tối đa 3.996 chiều) hoặc chọn model ít chiều hơn",
+"Dùng columnstore index để nén cột vector xuống còn ít chiều hơn"
+],
+"a": 2,
+"w": [
+"Cột vector không hỗ trợ CHECK, và CHECK cũng không nới giới hạn số chiều.",
+"Cột vector không làm được khóa chính, và SQL Server không tự cắt chiều.",
+"Đúng: float32 mặc định tối đa 1.998 chiều, float16 tối đa 3.996 (float16 còn preview ở SQL Server 2025).",
+"Cột vector không hỗ trợ columnstore, và index không thay đổi giới hạn số chiều."
+]
+},
+{
+"q": "Q = (4, 3), D1 = (8, 6), D2 = (3, 4). Theo cosine distance, D1 hay D2 gần Q hơn, và vì sao?",
+"o": [
+"D1 gần hơn: cùng hướng với Q nên cosine distance bằng 0",
+"D2 gần hơn: điểm D2 nằm sát điểm Q",
+"Hai điểm gần bằng nhau vì cùng độ dài 5",
+"Không so được vì hai vector khác độ dài"
+],
+"a": 0,
+"w": [
+"Đúng: cosine chỉ đo góc, D1 cùng hướng nên khoảng cách 0 (D2 là 0,04). Euclidean mới chọn D2.",
+"Đó là cách nghĩ của euclidean (1,41 so với 5,00), không phải cosine.",
+"D1 có độ dài 10, D2 có độ dài 5; và cosine dù sao cũng bỏ qua độ dài.",
+"Cosine so được vector khác độ dài, vì nó bỏ qua độ dài."
+]
+},
+{
+"q": "CREATE VECTOR INDEX trên bảng mẫu chỉ có 40 hàng có vector báo lỗi. Nguyên nhân phù hợp nhất theo sổ đối chiếu Learn 12/2026 là gì?",
+"o": [
+"TYPE chỉ được là 'DiskANN' hoặc 'HNSW'",
+"Cột vector bắt buộc có DEFAULT",
+"Index cần tối thiểu 100 hàng vector không NULL",
+"Bảng phải được partition trước"
+],
+"a": 2,
+"w": [
+"Learn ghi 'DiskANN' là loại duy nhất, không có lựa chọn HNSW.",
+"Cột vector không hỗ trợ DEFAULT.",
+"Đúng: cần ít nhất 100 hàng vector không NULL; với bảng 40 hàng thì VECTOR_SEARCH chỉ làm kNN scan.",
+"Bảng có vector index không được partition."
+]
+}
+]
+},
+"ch3": {
+"minutes": 80,
+"one": "CTE chia bài toán thành các bước đọc từ trên xuống, window function tính trên nhóm mà vẫn giữ mọi dòng; JSON, regex và fuzzy matching là bộ công cụ làm sạch và trao đổi dữ liệu.",
+"prereq": [
+"aggregate",
+"sargable",
+"compat-level"
+],
+"objectives": [
+"Viết truy vấn dùng CTE và ROW_NUMBER để lấy dòng đầu tiên của mỗi nhóm",
+"Chọn đúng giữa LIKE, REGEXP_LIKE và EDIT_DISTANCE cho từng đề bài",
+"Tránh lỗi NULL và transaction: dùng COUNT(cột), TRY/CATCH kèm THROW"
+],
+"mistakes": [
+"Nghĩ window function giống GROUP BY (nó giữ nguyên mọi dòng và chỉ thêm cột tính).",
+"Viết window function trong WHERE (phải tính trong CTE rồi lọc ở câu ngoài).",
+"Dùng COUNT(*) sau LEFT JOIN và tưởng khách chưa mua có 1 đơn.",
+"Nghĩ EDIT_DISTANCE hay JARO_WINKLER hiểu được nghĩa của chữ (chúng chỉ so ký tự)."
+],
+"fig": [
+"ch3-window-partition",
+"ch3-chon-so-khop"
+],
+"skip": "Lần đầu có thể bỏ qua hai khối Đi sâu (khung ROWS/RANGE và CTE đệ quy; các hàm REGEXP_* còn lại và graph MATCH), nhưng nên đọc lướt danh sách hàm trong khối thứ hai vì đề cương có nêu.",
+"read_first": [
+"Các hàm REGEXP_REPLACE, REGEXP_SUBSTR, REGEXP_INSTR, REGEXP_COUNT, REGEXP_MATCHES, REGEXP_SPLIT_TO_TABLE, EDIT_DISTANCE_SIMILARITY và MATCH chỉ được nêu mục đích trong khối Đi sâu; chưa đối chiếu Learn nên cú pháp xem Learn."
+],
+"quiz": [
+{
+"q": "Contoso cần đúng một dòng cho mỗi khách: đơn có Amount lớn nhất, và dữ liệu thật có thể có khách với hai đơn cùng Amount cao nhất (bộ mẫu chưa có trường hợp này). Cách nào đảm bảo đúng một dòng mỗi khách?",
+"o": [
+"Tính RANK() OVER (PARTITION BY CustomerId ORDER BY Amount DESC) trong CTE rồi lọc cột hạng bằng 1",
+"Tính ROW_NUMBER trong CTE, lọc rn = 1 ở câu ngoài, thêm OrderId vào ORDER BY",
+"GROUP BY CustomerId lấy MAX(Amount) rồi lấy luôn mọi cột khác của đơn đó trong cùng câu",
+"Tính DENSE_RANK() OVER (PARTITION BY CustomerId ORDER BY Amount DESC) rồi lọc cột hạng bằng 1"
+],
+"a": 1,
+"w": [
+"Sai: RANK cho hai dòng hòa cùng hạng 1 nên trả hai dòng cho khách đó.",
+"Đúng: ROW_NUMBER luôn cho số duy nhất; cột phụ làm thứ tự khi hòa ổn định; phải bọc trong CTE vì không lọc window function trong WHERE.",
+"Sai: GROUP BY chỉ cho phép cột nhóm hoặc hàm tổng hợp; không lấy được các cột khác của đơn lớn nhất, và nếu hòa vẫn mơ hồ.",
+"Sai: DENSE_RANK cũng cho hai dòng hòa cùng hạng 1, nên vẫn trả nhiều dòng."
+]
+},
+{
+"q": "A developer counts orders per customer with a LEFT JOIN from Customers to Orders and COUNT(*). Customers with no orders show a count of 1. What is the best fix?",
+"o": [
+"Change the LEFT JOIN to an INNER JOIN so that zero-order customers are kept with a count of 0",
+"Add DISTINCT inside COUNT(*) so duplicate rows are removed",
+"Use COUNT(o.OrderId), because COUNT on a column ignores the NULLs from the unmatched side",
+"Add HAVING COUNT(*) > 1 to hide the wrong rows"
+],
+"a": 2,
+"w": [
+"Wrong: an INNER JOIN drops customers without orders entirely instead of showing 0.",
+"Wrong: COUNT(DISTINCT *) is not valid, and removing duplicates would not change that the unmatched row is counted.",
+"Correct: the unmatched customer has one joined row whose Orders columns are NULL. COUNT(*) counts the row, COUNT(o.OrderId) skips the NULL and returns 0.",
+"Wrong: HAVING only hides customers; it does not fix the count and would also hide customers with a real single order."
+]
+},
+{
+"q": "Bộ phận dữ liệu nghi có khách bị nhập hai lần do gõ sai tên (ví dụ Binh Tran và Bihn Tran). Cách nào hợp nhất để tìm các cặp nghi trùng?",
+"o": [
+"So từng cặp tên bằng EDIT_DISTANCE với ngưỡng nhỏ, sau khi thu hẹp ứng viên",
+"Dùng LIKE '%Tran%' để lấy mọi khách có họ Tran và coi như trùng",
+"Dùng REGEXP_LIKE với khuôn chỉ chấp nhận chữ cái đầu viết hoa",
+"Tạo embedding cho mọi tên và dùng VECTOR_DISTANCE vì chỉ vector so sánh được các chuỗi khác nhau"
+],
+"a": 0,
+"w": [
+"Đúng: EDIT_DISTANCE trả số lần sửa nên đặt ngưỡng rõ ràng và bắt được hoán vị Bihn/Binh; thu hẹp ứng viên vì hàm không dùng index.",
+"Sai: LIKE tìm đoạn cố định, không đo độ gần giống; nó gom mọi người họ Tran và không bắt lỗi gõ ở phần khác.",
+"Sai: REGEXP_LIKE kiểm tra khuôn của một chuỗi, không so hai chuỗi với nhau.",
+"Sai: vector so theo nghĩa, đắt và thừa cho lỗi gõ; các hàm EDIT_DISTANCE và JARO_WINKLER_DISTANCE vẫn so được chuỗi khác nhau."
+]
+},
+{
+"q": "Cột Profile của một khách chứa {\"tier\":\"gold\",\"tags\":[\"vip\",\"b2b\"]}. Với cấu hình mặc định, JSON_VALUE(Profile, '$.tags') trả về gì?",
+"o": [
+"Chuỗi [\"vip\",\"b2b\"] nguyên văn, như khi dùng JSON_QUERY",
+"Chuỗi vip (phần tử đầu tiên)",
+"Luôn báo lỗi cú pháp vì path này không hợp lệ trong mọi chế độ",
+"NULL, vì mảng không phải giá trị đơn"
+],
+"a": 3,
+"w": [
+"Sai: lấy nguyên khúc JSON là việc của JSON_QUERY, không phải JSON_VALUE.",
+"Sai: muốn phần tử đầu phải ghi path '$.tags[0]'.",
+"Sai: path hợp lệ; ở chế độ mặc định (lax) JSON_VALUE trả NULL khi giá trị không phải giá trị đơn, chỉ chế độ strict mới báo lỗi (kiến thức nền, chưa đối chiếu Learn).",
+"Đúng: mảng không phải giá trị đơn nên kết quả là NULL; dùng JSON_QUERY để lấy khúc JSON hoặc OPENJSON để tách thành dòng."
+]
+},
+{
+"q": "Một câu lệnh có WHERE ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY Amount DESC) = 1 và báo lỗi. Nguyên nhân và cách sửa nào đúng?",
+"o": [
+"ROW_NUMBER không hỗ trợ PARTITION BY nên phải đổi sang GROUP BY",
+"Database cần compatibility level 170 mới dùng được window function trong WHERE",
+"WHERE chạy trước cột cửa sổ; tính trong CTE rồi lọc ở ngoài",
+"Phải chuyển điều kiện sang HAVING"
+],
+"a": 2,
+"w": [
+"Sai: PARTITION BY là phần cốt lõi của OVER; GROUP BY sẽ gộp dòng chứ không đánh số.",
+"Sai: compat level 170 liên quan REGEXP_LIKE theo Learn, không liên quan window function.",
+"Đúng: window function chỉ được viết trong SELECT hoặc ORDER BY; bọc trong CTE (hoặc truy vấn con) để lọc theo kết quả.",
+"Sai: HAVING lọc sau GROUP BY trên hàm tổng hợp, không dùng được cho window function."
+]
+},
+{
+"q": "Một đoạn mã mở transaction rồi INSERT đơn mới. Khối CATCH nào giữ dữ liệu nhất quán và vẫn cho nơi gọi biết đã có lỗi?",
+"o": [
+"Chỉ SELECT ERROR_MESSAGE() rồi kết thúc khối CATCH",
+"Nếu @@TRANCOUNT lớn hơn 0 thì ROLLBACK, sau đó THROW",
+"COMMIT để giữ phần đã ghi, rồi RAISERROR một thông báo chung",
+"Không cần viết gì vì TRY/CATCH tự động hoàn tác transaction"
+],
+"a": 1,
+"w": [
+"Sai: chỉ đọc thông báo thì transaction vẫn có thể còn mở giữ khóa, và nơi gọi tưởng thành công.",
+"Đúng: hoàn tác phần dở dang rồi ném lại lỗi gốc để bên gọi xử lý (kiến thức nền, chưa đối chiếu Learn).",
+"Sai: COMMIT sau lỗi giữ lại dữ liệu dở dang, và thông báo chung làm mất số lỗi gốc.",
+"Sai: TRY/CATCH không tự rollback; việc hủy transaction do bạn viết (hoặc XACT_ABORT ON hỗ trợ)."
+]
+},
+{
+"q": "Một database vừa nâng từ SQL Server 2022 giữ compatibility level 160 báo lỗi khi chạy REGEXP_LIKE. Theo Learn (đọc 12/2026), điều kiện nào cần để dùng hàm này?",
+"o": [
+"Đặt compatibility level 170 cho database",
+"Cài thêm extension regex riêng cho SQL Server",
+"Chỉ dùng cột kiểu varchar(max)",
+"Bật PREVIEW_FEATURES vì hàm vẫn là preview trên mọi nền"
+],
+"a": 0,
+"w": [
+"Đúng: Learn nêu REGEXP_LIKE cần compat level 170 và không có từ SQL Server 2022 trở xuống.",
+"Sai: hàm có sẵn trong engine, không cần extension.",
+"Sai: không có yêu cầu kiểu varchar(max); đó còn là kiểu mà EDIT_DISTANCE không nhận.",
+"Sai: REGEXP_LIKE GA ở SQL Server 2025, Azure SQL Database, Managed Instance và SQL database in Fabric; chỉ Fabric Data Warehouse là preview."
+]
+}
+]
+}
+}

@@ -253,10 +253,11 @@
     b.setAttribute('aria-label','Chép đoạn code '+p.getAttribute('data-lang'));
     b.onclick=function(){
       var t=p.querySelector('code').textContent;
-      var done=function(){b.textContent='Đã chép ✓';setTimeout(function(){b.textContent='Chép'},1500)};
-      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(done,function(){})}
-      else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()}
+      var say=function(m){b.textContent=m;st.textContent=m;setTimeout(function(){b.textContent='Chép';st.textContent=''},2000)};
+      var fb=function(){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();say(ok?'Đã chép ✓':'Không chép được, hãy bôi đen rồi Ctrl+C')};
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){say('Đã chép ✓')},fb)}else{fb()}
     };
-    p.appendChild(b);
+    var st=document.createElement('span');st.className='sr-only';st.setAttribute('role','status');
+    p.appendChild(b);p.appendChild(st);
   });
 })();

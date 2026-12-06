@@ -171,6 +171,14 @@ def convert_practice(text):
     return out
 
 
+_VI = re.compile("[ăâêôơưđáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]", re.I)
+
+
+def _lang(s):
+    """Câu không có dấu tiếng Việt thì gắn lang="en" cho trình đọc màn hình."""
+    return "" if _VI.search(s) else ' lang="en"'
+
+
 def why_html(w):
     if isinstance(w, list):
         return "<ul class=\"wl\">%s</ul>" % "".join("<li><b>%s.</b> %s</li>" % ("ABCDEF"[i], esc(x)) for i, x in enumerate(w))
@@ -229,10 +237,10 @@ def decorate(sid, label, text, ctx):
         for n, q in enumerate(m["quiz"], 1):
             if not 0 <= q["a"] < len(q["o"]):
                 sys.exit("Đáp án quiz ngoài phạm vi: %s q%d" % (sid, n))
-            qs.append('<div class="qz" data-id="%sq%d" data-answer="%d"><p class="qq">%s</p><ol class="opts">%s</ol>'
+            qs.append('<div class="qz" role="group" aria-labelledby="%sq%dh" data-id="%sq%d" data-answer="%d"><p class="qq" id="%sq%dh"%s>%s</p><ol class="opts">%s</ol>'
                       '<div class="why" hidden>%s</div><p class="qres" role="status" aria-live="polite"></p></div>' % (
-                sid, n, q["a"], esc(q["q"]),
-                "".join('<li><button type="button">%s</button></li>' % esc(o) for o in q["o"]), why_html(q["w"])))
+                sid, n, sid, n, q["a"], sid, n, _lang(q["q"]), esc(q["q"]),
+                "".join('<li><button type="button"%s>%s</button></li>' % (_lang(o), esc(o)) for o in q["o"]), why_html(q["w"])))
         foot.append('<div class="lm-quiz"><h3 class="deeph">Tự kiểm tra</h3>%s<div class="qscore" data-scope="%sq"></div> <button type="button" class="lnk qreset" data-scope="%sq">Làm lại phần tự kiểm tra</button></div>' % ("".join(qs), sid, sid))
     i = order.index(sid)
     prev_a = '<a class="lm-prev" href="#%s">← %s</a>' % (order[i - 1], esc(labels[order[i - 1]])) if i > 0 else "<span></span>"

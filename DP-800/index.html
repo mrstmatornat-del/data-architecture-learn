@@ -32,20 +32,74 @@
   <a href="#tong-quan">Tổng quan kỳ thi</a>
   <h2>Ba domain</h2>
   <a href="#domain-1">Domain 1 · Design and develop (35–40%)</a>
+  <a class="sub2" href="#ch3">3. T-SQL nâng cao</a>
+  <a class="sub3" data-ch="ch3" href="#ch3-a">3.a CTE: đặt tên cho một bước trung gian</a>
+  <a class="sub3" data-ch="ch3" href="#ch3-b">3.b Window function: tính trên nhóm mà không gộp dòng</a>
+  <a class="sub3" data-ch="ch3" href="#ch3-c">3.c Correlated query: truy vấn con nhìn ra dòng ngoài</a>
+  <a class="sub3" data-ch="ch3" href="#ch3-d">3.d Hàm JSON: đọc, tách và dựng JSON</a>
+  <a class="sub3" data-ch="ch3" href="#ch3-e">3.e Regular expression: so khớp theo khuôn</a>
+  <a class="sub3" data-ch="ch3" href="#ch3-f">3.f Fuzzy matching: gần giống chứ không cần giống hệt</a>
+  <a class="sub3" data-ch="ch3" href="#ch3-g">3.g So khớp chuỗi: chọn công cụ nào</a>
+  <a class="sub3" data-ch="ch3" href="#ch3-h">3.h Xử lý lỗi: TRY/CATCH, THROW và transaction</a>
   <a href="#domain-2">Domain 2 · Secure, optimize, deploy (35–40%)</a>
   <a href="#domain-3">Domain 3 · AI capabilities (25–30%)</a>
+  <a class="sub2" href="#ch11">11. Tìm kiếm: full-text và vector</a>
+  <a class="sub3" data-ch="ch11" href="#ch11-a">11.a Embedding là gì, và &quot;gần nhau về nghĩa&quot; nghĩa là gì</a>
+  <a class="sub3" data-ch="ch11" href="#ch11-b">11.b Chọn full-text, vector hay hybrid</a>
+  <a class="sub3" data-ch="ch11" href="#ch11-c">11.c Implement full-text search</a>
+  <a class="sub3" data-ch="ch11" href="#ch11-d">11.d Thiết kế dữ liệu vector: kiểu, kích thước, chuẩn hóa</a>
+  <a class="sub3" data-ch="ch11" href="#ch11-e">11.e ENN: tìm chính xác bằng VECTOR_DISTANCE</a>
+  <a class="sub3" data-ch="ch11" href="#ch11-f">11.f ANN: vector index và VECTOR_SEARCH</a>
+  <a class="sub3" data-ch="ch11" href="#ch11-g">11.g Chọn ANN hay ENN, và chọn metric</a>
   <h2>Công cụ học</h2>
-  <a href="#thuat-ngu">Bảng thuật ngữ (0)</a>
+  <a href="#thuat-ngu">Bảng thuật ngữ (26)</a>
 </nav>
 <main id="main" tabindex="-1">
 <div class="view on" id="v-tong-quan">
 <header class="hero">
   <h1>Ôn tập DP-800 theo chương</h1>
-  <p class="lead">Bộ tài liệu tiếng Việt cho đội ôn thi Microsoft DP-800 (Developing AI-Enabled Database Solutions, chứng chỉ SQL AI Developer Associate). Khung khóa học đang dựng; chương nội dung sẽ được thêm theo kế hoạch trong CURRICULUM.md.</p>
+  <p class="lead">Bộ tài liệu tiếng Việt cho đội ôn thi Microsoft DP-800 (Developing AI-Enabled Database Solutions, chứng chỉ SQL AI Developer Associate). Các chương được viết theo từng đợt: hiện có tổng quan này, chương 3 và chương 11; những chương còn lại được đánh dấu "sắp có" trong bảng bản đồ bên dưới.</p>
 </header>
 <section class="ch" id="tong-quan">
   <span class="tag">Mở đầu</span>
-  <h2 class="t">Tổng quan kỳ thi</h2><div class="lm-head"><span class="lm-time">⏱ khoảng 10 phút</span><div class="lm-obj"><b>Học xong chương này bạn sẽ:</b><ul><li>Nêu ba domain của kỳ thi và trọng số mỗi domain</li><li>Biết khóa này dựa trên study guide, không có module Learn riêng</li></ul></div><p class="lm-one"><b>Một câu:</b> Khung khóa học DP-800 đang được dựng; hiện mới có tổng quan kỳ thi theo study guide.</p><p class="lm-skip">Đây là bản tóm tắt do AI soạn, hãy đối chiếu Microsoft Learn trước khi thi. Chuyển sang Chế độ Ôn thi (cột bên trái) để thấy nhãn vàng "cần tra lại Learn" ở những mục chưa chắc.</p></div>
+  <h2 class="t">Tổng quan kỳ thi</h2><div class="lm-head"><span class="lm-time">⏱ khoảng 30 phút</span><div class="lm-obj"><b>Học xong chương này bạn sẽ:</b><ul><li>Chọn điểm bắt đầu và chương ôn trước từ kết quả bài xếp trình độ</li><li>Lập kế hoạch học 6 đến 7 tuần theo thứ tự đề xuất, giải thích vì sao ch09 đứng trước ch10</li><li>Phân biệt nhãn đã đối chiếu Learn với kiến thức nền khi đọc chương</li></ul></div><p class="lm-one"><b>Một câu:</b> Nắm ba domain và 13 chương, chọn lộ trình 6 đến 7 tuần theo trình độ của mình, và hiểu vì sao khóa này tự đối chiếu từng trang Learn thay vì từng module.</p><p class="lm-skip">Đây là bản tóm tắt do AI soạn, hãy đối chiếu Microsoft Learn trước khi thi. Chuyển sang Chế độ Ôn thi (cột bên trái) để thấy nhãn vàng "cần tra lại Learn" ở những mục chưa chắc.</p><p class="lm-skip beg"><b>Lần đầu học:</b> Nếu đã thi chứng chỉ Microsoft khác, có thể đọc lướt phần nhãn độ tin cậy; vẫn nên làm bài xếp trình độ ở cuối chương.</p></div><figure><svg viewBox="0 0 640 344" role="img" aria-labelledby="ft-ch0-ban-do">
+<title id="ft-ch0-ban-do">Bản đồ ba domain DP-800 và 13 chương; số trong vòng tròn là thứ tự học đề xuất</title>
+<rect class="ac" x="5" y="4" width="190" height="44" rx="8"/><text class="b" x="100" y="23" text-anchor="middle">Domain 1 · 35–40%</text><text class="s" x="100" y="39" text-anchor="middle">Design and develop</text>
+<rect class="gd" x="225" y="4" width="190" height="44" rx="8"/><text class="b" x="320" y="23" text-anchor="middle">Domain 2 · 35–40%</text><text class="s" x="320" y="39" text-anchor="middle">Secure, optimize, deploy</text>
+<rect class="bx" x="445" y="4" width="190" height="44" rx="8"/><text class="b" x="540" y="23" text-anchor="middle">Domain 3 · 25–30%</text><text class="s" x="540" y="39" text-anchor="middle">Implement AI capabilities</text>
+
+<rect class="ac" x="5" y="58" width="190" height="44" rx="8"/><text class="b" x="15" y="77">ch01 Thiết kế bảng</text><text class="s" x="15" y="93">index, temporal, JSON</text><circle class="bx" cx="175" cy="80" r="11"/><text class="b" x="175" y="84" text-anchor="middle">1</text>
+<rect class="ac" x="5" y="110" width="190" height="44" rx="8"/><text class="b" x="15" y="129">ch02 Programmability</text><text class="s" x="15" y="145">view, hàm, procedure</text><circle class="bx" cx="175" cy="132" r="11"/><text class="b" x="175" y="136" text-anchor="middle">2</text>
+<rect class="ac" x="5" y="162" width="190" height="44" rx="8"/><text class="b" x="15" y="181">ch03 T-SQL nâng cao</text><text class="s" x="15" y="197">CTE, window, JSON, regex</text><circle class="bx" cx="175" cy="184" r="11"/><text class="b" x="175" y="188" text-anchor="middle">3</text>
+<rect class="ac" x="5" y="214" width="190" height="44" rx="8"/><text class="b" x="15" y="233">ch04 Công cụ AI, MCP</text><text class="s" x="15" y="249">rủi ro, Copilot, MCP</text><circle class="bx" cx="175" cy="236" r="11"/><text class="b" x="175" y="240" text-anchor="middle">13</text>
+
+<rect class="gd" x="225" y="58" width="190" height="44" rx="8"/><text class="b" x="235" y="77">ch05 Bảo mật dữ liệu</text><text class="s" x="235" y="93">AE, DDM, RLS, audit</text><circle class="bx" cx="395" cy="80" r="11"/><text class="b" x="395" y="84" text-anchor="middle">4</text>
+<rect class="gd" x="225" y="110" width="190" height="44" rx="8"/><text class="b" x="235" y="129">ch06 Hiệu năng</text><text class="s" x="235" y="145">plan, Query Store, lock</text><circle class="bx" cx="395" cy="132" r="11"/><text class="b" x="395" y="136" text-anchor="middle">5</text>
+<rect class="gd" x="225" y="162" width="190" height="44" rx="8"/><text class="b" x="235" y="181">ch07 CI/CD cho SQL</text><text class="s" x="235" y="197">project, pipeline</text><circle class="bx" cx="395" cy="184" r="11"/><text class="b" x="395" y="188" text-anchor="middle">11</text>
+<rect class="gd" x="225" y="214" width="190" height="44" rx="8"/><text class="b" x="235" y="233">ch08 Data API builder</text><text class="s" x="235" y="249">REST, GraphQL</text><circle class="bx" cx="395" cy="236" r="11"/><text class="b" x="395" y="240" text-anchor="middle">12</text>
+<rect class="gd" x="225" y="266" width="190" height="44" rx="8"/><text class="b" x="235" y="285">ch09 Bắt thay đổi</text><text class="s" x="235" y="301">CES, CDC, Change Tracking</text><circle class="bx" cx="395" cy="288" r="11"/><text class="b" x="395" y="292" text-anchor="middle">6</text>
+
+<rect class="bx" x="445" y="58" width="190" height="44" rx="8"/><text class="b" x="455" y="77">ch10 Embedding</text><text class="s" x="455" y="93">model ngoài, chunk</text><circle class="ac" cx="615" cy="80" r="11"/><text class="b" x="615" y="84" text-anchor="middle">7</text>
+<rect class="bx" x="445" y="110" width="190" height="44" rx="8"/><text class="b" x="455" y="129">ch11 Tìm kiếm</text><text class="s" x="455" y="145">full-text, vector, index</text><circle class="ac" cx="615" cy="132" r="11"/><text class="b" x="615" y="136" text-anchor="middle">8</text>
+<rect class="bx" x="445" y="162" width="190" height="44" rx="8"/><text class="b" x="455" y="181">ch12 Hybrid search</text><text class="s" x="455" y="197">RRF, đánh giá</text><circle class="ac" cx="615" cy="184" r="11"/><text class="b" x="615" y="188" text-anchor="middle">9</text>
+<rect class="bx" x="445" y="214" width="190" height="44" rx="8"/><text class="b" x="455" y="233">ch13 RAG trong T-SQL</text><text class="s" x="455" y="249">gọi REST endpoint</text><circle class="ac" cx="615" cy="236" r="11"/><text class="b" x="615" y="240" text-anchor="middle">10</text>
+
+<text class="s" x="445" y="296">Vòng tròn: thứ tự học,</text><text class="s" x="445" y="312">khác thứ tự chương.</text>
+<text class="s" x="5" y="335">Sau ch04 (thứ 13) là ôn tập. Ước tính % theo chương nằm trong bảng bên dưới.</text>
+</svg><figcaption>Ba domain và 13 chương. Cột trái và giữa là Domain 1 và 2, cột phải là Domain 3 (AI). Số trong vòng tròn là thứ tự học: ch09 đứng trước ch10 vì cơ chế phát hiện thay đổi là nền cho việc giữ embedding luôn mới, còn ch04 để cuối.</figcaption></figure><figure><svg viewBox="0 0 640 214" role="img" aria-labelledby="ft-ch0-lo-trinh">
+<title id="ft-ch0-lo-trinh">Dòng thời gian 7 tuần: chương và lab theo từng tuần, kèm hai ghi chú về ôn cuối tuần và bản 6 tuần</title>
+<rect class="ac" x="5" y="6" width="84" height="100" rx="8"/><text class="b" x="47" y="26" text-anchor="middle">Tuần 1</text><text class="s" x="47" y="48" text-anchor="middle">ch00, ch01</text><text class="s" x="47" y="66" text-anchor="middle">Xếp trình độ</text><text class="s" x="47" y="84" text-anchor="middle">Lab L1 (đầu)</text>
+<rect class="ac" x="94" y="6" width="84" height="100" rx="8"/><text class="b" x="136" y="26" text-anchor="middle">Tuần 2</text><text class="s" x="136" y="48" text-anchor="middle">ch02, ch03</text><text class="s" x="136" y="66" text-anchor="middle">Lab L1</text><text class="s" x="136" y="84" text-anchor="middle">window, JSON</text>
+<rect class="gd" x="183" y="6" width="84" height="100" rx="8"/><text class="b" x="225" y="26" text-anchor="middle">Tuần 3</text><text class="s" x="225" y="48" text-anchor="middle">ch05, ch06</text><text class="s" x="225" y="66" text-anchor="middle">Lab L2, L3</text><text class="s" x="225" y="84" text-anchor="middle">(RLS, plan)</text>
+<rect class="gd" x="272" y="6" width="84" height="100" rx="8"/><text class="b" x="314" y="26" text-anchor="middle">Tuần 4</text><text class="s" x="314" y="48" text-anchor="middle">ch09, ch10</text><text class="s" x="314" y="66" text-anchor="middle">Lab L4</text><text class="s" x="314" y="84" text-anchor="middle">(embedding)</text>
+<rect class="bx" x="361" y="6" width="84" height="100" rx="8"/><text class="b" x="403" y="26" text-anchor="middle">Tuần 5</text><text class="s" x="403" y="48" text-anchor="middle">ch11, ch12</text><text class="s" x="403" y="66" text-anchor="middle">Lab L5</text><text class="s" x="403" y="84" text-anchor="middle">vector, RRF</text>
+<rect class="bx" x="450" y="6" width="84" height="100" rx="8"/><text class="b" x="492" y="26" text-anchor="middle">Tuần 6</text><text class="s" x="492" y="48" text-anchor="middle">ch13, ch07</text><text class="s" x="492" y="66" text-anchor="middle">Lab L6, L7</text><text class="s" x="492" y="84" text-anchor="middle">(RAG, CI/CD)</text>
+<rect class="gd" x="539" y="6" width="96" height="100" rx="8"/><text class="b" x="587" y="26" text-anchor="middle">Tuần 7</text><text class="s" x="587" y="48" text-anchor="middle">ch08, ch04</text><text class="s" x="587" y="66" text-anchor="middle">Lab L8, L9</text><text class="s" x="587" y="84" text-anchor="middle">Ôn tập</text>
+<path class="ln" d="M5 122H633" marker-end="url(#ah)"/>
+<text class="s" x="5" y="140">Màu khối theo domain chủ đạo của tuần, cùng màu với hình bản đồ ba domain.</text>
+<rect class="wn" x="5" y="152" width="305" height="54" rx="8"/><text class="b" x="157" y="172" text-anchor="middle">Cuối mỗi tuần</text><text class="s" x="157" y="190" text-anchor="middle">làm lại câu tự kiểm tra của tuần trước</text>
+<rect class="bx" x="330" y="152" width="305" height="54" rx="8"/><text class="b" x="482" y="172" text-anchor="middle">Bản 6 tuần</text><text class="s" x="482" y="190" text-anchor="middle">nén tuần 1 và 2 nếu nhóm SQL đúng hết</text>
+</svg><figcaption>Lộ trình 7 tuần, mỗi tuần 6 đến 8 giờ gồm đọc, lab, tự kiểm tra và đọc lại. Thứ tự học khác thứ tự chương (ch09 trước ch10, ch04 gần cuối). Nếu bài xếp trình độ cho thấy nền SQL đã vững, nén tuần 1 và 2 để thành 6 tuần.</figcaption></figure>
   <div class="box"><strong class="k">Ngày đối chiếu: 06/12/2026</strong>Thông tin dưới đây lấy từ trang
     <a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/dp-800">study guide DP-800</a>
     (metadata ghi cập nhật 30/11/2026, phần kỹ năng ghi "skills measured as of March 12, 2026"). Trang không nêu số câu hay thời lượng thi, và không liệt kê learning path hay module riêng cho DP-800. Hãy mở lại trang này trước khi thi. <span class="v">đã đối chiếu Learn</span></div>
@@ -56,13 +110,402 @@
     <tr><td>Implement AI capabilities in database solutions</td><td>25–30%</td></tr>
   </table></div>
   <p>Điểm đạt là 700 trở lên. Phần lớn câu hỏi về tính năng GA; đề có thể có tính năng preview nếu hay được dùng. Các gạch đầu dòng trong study guide chỉ minh họa cách đánh giá, đề có thể hỏi chủ đề liên quan.</p>
-<div class="lm-foot"><span></span><button type="button" class="lm-done" data-sec="tong-quan" aria-pressed="false">Đánh dấu đã học</button><span></span></div></section>
+
+  <h3>Khóa này dành cho ai</h3>
+  <p>Dành cho đồng nghiệp ở SBI nghiêng về BI: đã viết truy vấn hằng ngày nhưng chưa làm nhiều với lập trình trong cơ sở dữ liệu, bảo mật, tối ưu, hay tìm kiếm vector. Khóa không dạy SQL nhập môn.</p>
+  <div class="tw"><table>
+    <tr><th>Giả định bạn đã biết (không dạy lại)</th><th>Sẽ được dạy từ đầu, ngay trong chương cần đến</th></tr>
+    <tr>
+      <td>SELECT, JOIN, GROUP BY; INSERT và UPDATE; khóa chính và khóa ngoại; dùng được SSMS hoặc VS Code; Git cơ bản (commit, branch)</td>
+      <td><dfn data-term="window-function">Window function</dfn>, <dfn data-term="cte">CTE</dfn>; JSON trong SQL; index và <dfn data-term="execution-plan">execution plan</dfn>; transaction và isolation; <dfn data-term="embedding">embedding</dfn> và <dfn data-term="khoang-cach-vector">khoảng cách vector</dfn>; HTTP, REST, GraphQL; Managed Identity; pull request và pipeline</td>
+    </tr>
+  </table></div>
+  <p>Nếu chưa chắc mình ở mức nào, làm bài xếp trình độ 10 câu ở cuối chương này (mục "Tự kiểm tra") trước khi lập kế hoạch. Đề thi viết bằng tiếng Anh nên tên hàm, thuật ngữ và tên dịch vụ giữ nguyên tiếng Anh trong toàn bộ tài liệu.</p>
+
+  <h3>Cách học: thứ tự đề xuất và nhịp mỗi tuần</h3>
+  <p>Hình đầu chương cho thấy lộ trình 7 tuần, mỗi tuần 6 đến 8 giờ. Con số này gồm đọc, lab, tự kiểm tra và đọc lại chỗ vướng. Theo ước tính của người soạn (chưa đo bằng người học thật), riêng một lượt đọc khoảng 11 đến 12 giờ và lab khoảng 8 đến 10 giờ; phần giờ còn lại là đọc lại, ôn cuối tuần và đệm cho tuần bận. Một tuần nên chia gần như: ba giờ đọc, hai đến ba giờ lab, một giờ tự kiểm tra và ôn.</p>
+  <p>Thứ tự học không trùng thứ tự chương: ch00, ch01, ch02, ch03, ch05, ch06, ch09, ch10, ch11, ch12, ch13, ch07, ch08, ch04, rồi ôn tập. Ba lý do chính:</p>
+  <ul>
+    <li><b>ch09 trước ch10.</b> Chương 9 dạy cách phát hiện dòng nào vừa đổi (<dfn data-term="ces">CES</dfn>, <dfn data-term="cdc">CDC</dfn>, Change Tracking...). Chương 10 cần đúng điều đó khi bàn cách giữ cột embedding luôn khớp với dữ liệu gốc; học ngược lại, "duy trì embedding" sẽ giống phép thuật.</li>
+    <li><b>Phần AI (Domain 3) đứng trước CI/CD và Data API builder.</b> Để giữ động lực ở giữa khóa, và vì lab AI dùng lại hiểu biết về T-SQL, JSON và hiệu năng vừa học.</li>
+    <li><b>ch04 để gần cuối.</b> Rủi ro khi dùng công cụ AI và MCP dễ hiểu hơn khi đã có ý thức bảo mật từ ch05 và ch07.</li>
+  </ul>
+  <div class="tw"><table>
+    <tr><th>Tuần</th><th>Chương</th><th>Lab dự kiến</th><th>Ghi chú</th></tr>
+    <tr><td>1</td><td>ch00 (xếp trình độ), ch01</td><td>L1: schema, bảng temporal, cột JSON</td><td>Ghi lại nhóm câu sai trong bài xếp trình độ</td></tr>
+    <tr><td>2</td><td>ch02, ch03</td><td>L1: window function, REGEXP</td><td>ch03 hay làm người học kẹt: dành thêm thời gian</td></tr>
+    <tr><td>3</td><td>ch05, ch06</td><td>L2: RLS và DDM so hai vai trò; L3: truy vấn chậm và deadlock, tìm bằng Query Store</td><td>Tuần nặng nhất về lab</td></tr>
+    <tr><td>4</td><td>ch09, ch10</td><td>L4: giữ embedding đồng bộ bằng trigger hoặc Change Tracking</td><td>Đọc ch09 trước</td></tr>
+    <tr><td>5</td><td>ch11, ch12</td><td>L5: tìm kiếm vector và hybrid (<dfn data-term="rrf">RRF</dfn>)</td><td>ch11 cũng hay làm người học kẹt</td></tr>
+    <tr><td>6</td><td>ch13, ch07</td><td>L6: RAG nhỏ; L7: project và pipeline GitHub Actions</td><td>ch13 dùng lại ch10 và ch11, đọc lại hai chương đó nếu quên</td></tr>
+    <tr><td>7</td><td>ch08, ch04, ôn tập</td><td>L8: Data API builder hai entity và một stored procedure; L9: bài tích hợp cuối khóa</td><td>Làm lại câu sai; làm Practice Assessment nếu truy cập được (liên kết nằm trên trang study guide)</td></tr>
+  </table></div>
+  <p>Cuối mỗi tuần, làm lại các câu tự kiểm tra của tuần trước thay vì chỉ làm câu mới. Nếu bài xếp trình độ cho thấy nhóm SQL đã vững, nén tuần 1 và 2 thành một tuần để có bản 6 tuần. Các lab là kế hoạch: <span class="u">kiến thức nền</span> hướng dẫn lab chưa có trên site, và môi trường cần (nền nào hỗ trợ tính năng nào, GA hay preview, chi phí Azure) chưa được kiểm chứng.</p>
+
+  <h3>Bản đồ ba domain và 13 chương</h3>
+  <p>Cột "Ước tính" là tỷ lệ do người soạn ước theo từng chương, không phải số của Learn (study guide chỉ cho phần trăm theo domain). Cột "Trạng thái" cập nhật khi có thêm chương.</p>
+  <div class="tw"><table>
+    <tr><th>Chương</th><th>Nội dung</th><th>Domain</th><th>Ước tính</th><th>Trạng thái</th></tr>
+    <tr><td>ch01</td><td>Thiết kế bảng và đối tượng đặc biệt (index, columnstore, temporal, ledger, graph, cột JSON, ràng buộc, partition)</td><td>1</td><td>~10%</td><td>Sắp có</td></tr>
+    <tr><td>ch02</td><td>Programmability: view, hàm, stored procedure, trigger, xử lý lỗi</td><td>1</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch03</td><td>T-SQL nâng cao: CTE, window, hàm JSON, REGEXP, <dfn data-term="edit-distance">fuzzy matching</dfn></td><td>1</td><td>~13%</td><td><b>Đã có</b></td></tr>
+    <tr><td>ch04</td><td>Công cụ AI hỗ trợ và MCP: rủi ro bảo mật, Copilot, file instruction</td><td>1</td><td>~6%</td><td>Sắp có</td></tr>
+    <tr><td>ch05</td><td>Bảo mật dữ liệu: Always Encrypted, DDM, RLS, quyền, audit</td><td>2</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch06</td><td>Hiệu năng: isolation, execution plan, Query Store, blocking, deadlock</td><td>2</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch07</td><td>SQL Database Projects và CI/CD</td><td>2</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch08</td><td>Data API builder: REST, GraphQL, triển khai, giám sát</td><td>2</td><td>~8%</td><td>Sắp có</td></tr>
+    <tr><td>ch09</td><td>Phát hiện thay đổi: CES, CDC, Change Tracking, Azure Functions SQL trigger, Logic Apps</td><td>2</td><td>~5%</td><td>Sắp có</td></tr>
+    <tr><td>ch10</td><td>Model ngoài và embedding: chọn model, chunk, sinh và duy trì embedding</td><td>3</td><td>~7%</td><td>Sắp có</td></tr>
+    <tr><td>ch11</td><td>Tìm kiếm: <dfn data-term="full-text-index">full-text</dfn> và vector, <dfn data-term="ann">ANN</dfn> so với <dfn data-term="enn">ENN</dfn></td><td>3</td><td>~9%</td><td><b>Đã có</b></td></tr>
+    <tr><td>ch12</td><td>Hybrid search, RRF, đánh giá hiệu năng tìm kiếm</td><td>3</td><td>~5%</td><td>Sắp có</td></tr>
+    <tr><td>ch13</td><td>RAG với sp_invoke_external_rest_endpoint</td><td>3</td><td>~5%</td><td>Sắp có</td></tr>
+  </table></div>
+  <p>Cộng theo domain, các ước tính xấp xỉ 37%, 37% và 26%, khớp với khoảng trong study guide. Domain 1 và 2 cộng lại chiếm khoảng ba phần tư đề, vì vậy phần AI hấp dẫn nhưng không thay thế được nền T-SQL, bảo mật và hiệu năng.</p>
+
+  <h3>Nhãn độ tin cậy và vì sao không đối chiếu từng unit Learn</h3>
+  <p>Với nhiều chứng chỉ, mỗi chương bám một learning path và đối chiếu được từng unit. DP-800 thì không: trang study guide không liệt kê learning path hay module riêng cho kỳ thi này <span class="v">đã đối chiếu Learn</span>, và theo ghi nhận của người soạn, liên kết "Get trained" trên trang trỏ nhầm sang chứng chỉ khác (DP-750); hãy mở lại để kiểm tra. <span class="u">kiến thức nền</span> Vì vậy khóa này tự đối chiếu theo từng trang tài liệu cụ thể:</p>
+  <ul>
+    <li><span class="v">đã đối chiếu Learn</span> chỉ dùng khi người soạn đã mở đúng trang tài liệu Microsoft Learn; URL và ngày trang nằm ở dòng "Nguồn đối chiếu" cuối chương.</li>
+    <li><span class="u">kiến thức nền</span> nghĩa là điều đó đúng theo hiểu biết chung nhưng chưa mở trang Learn để kiểm chứng; hãy kiểm tra trước khi thi, nhất là giới hạn, số liệu và trạng thái GA hay preview.</li>
+    <li>Chip ngày (như <span class="dt">Learn 11/2026</span>) đặt cạnh chỗ dễ đổi nhất (preview, giới hạn, nền hỗ trợ) để bạn biết nên mở lại trang nào.</li>
+    <li>Mã T-SQL mẫu đều ghi "chưa chạy thử"; số trong kết quả mẫu là số minh họa tự soạn. Không chương nào dùng đề thi thật hay dump.</li>
+  </ul>
+  <p>Tóm lại: tài liệu này là bản nháp để học khái niệm và cách chọn giải pháp, không thay Microsoft Learn. Chuyển sang Chế độ Ôn thi (cột bên trái) để thấy rõ các chỗ cần tra lại.</p>
+
+  <h3>Bài xếp trình độ 10 câu</h3>
+  <p>Bài nằm ở cuối chương này (mục "Tự kiểm tra"), tự chấm, không lưu thành điểm và không dùng để đánh giá ai. Mục đích duy nhất là chọn nơi bắt đầu. Cách đọc kết quả: nếu sai từ hai câu trở lên trong cùng một nhóm, hãy ôn chương ở cột cuối trước khi vào tuần tương ứng; sai một câu lẻ thì chỉ ghi chú và đọc kỹ chương đó khi tới lượt.</p>
+  <div class="tw"><table>
+    <tr><th>Nhóm</th><th>Câu</th><th>Chủ đề</th><th>Nếu sai nhiều thì ôn</th></tr>
+    <tr><td>SQL nền</td><td>1, 2</td><td>JOIN, GROUP BY và HAVING</td><td>Ôn T-SQL cơ bản ngoài khóa này trước tuần 1 (khóa giả định đã biết); rồi đọc ch03</td></tr>
+    <tr><td>T-SQL nâng cao</td><td>3, 4</td><td>Window function, JSON trong SQL</td><td>ch03; riêng JSON thêm ch01 (cột JSON)</td></tr>
+    <tr><td>Index, plan, transaction</td><td>5, 6</td><td>Index và execution plan; transaction</td><td>ch01 (index), ch02 (xử lý lỗi), ch06 (plan, isolation)</td></tr>
+    <tr><td>Công cụ và API</td><td>7, 9</td><td>Git và pull request; REST và JSON</td><td>ch07 (Git, pipeline), ch08 và ch13 (REST)</td></tr>
+    <tr><td>AI</td><td>8</td><td>Khái niệm embedding</td><td>ch10, rồi ch11</td></tr>
+    <tr><td>Kế hoạch</td><td>10</td><td>Ai nên học trước phần nào</td><td>Mục "Cách học" ở trên</td></tr>
+  </table></div>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Ví dụ trong khóa là dữ liệu tự soạn; đừng thay bằng dữ liệu khách hàng khi thực hành, và nếu làm việc với dữ liệu hay môi trường của khách, hãy xác nhận khách cho phép dùng AI. Code và pipeline: IS 19 Secure Development Policy. Nếu lab cần dịch vụ Azure hoặc AI mới: IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy, nộp form <a href="https://app.notion.com/p/330b1344ecea80449a5fea69949a3251">New Third-Party</a>; ISMS xác nhận. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">trang chính sách SBI</a>. Tài liệu là bản nháp, không phải tư vấn pháp lý, tuân thủ hay bảo mật; người học tự rà trước khi dựa vào.</p></div>
+  <p class="foot">Nguồn đối chiếu: study guide DP-800 (metadata 30/11/2026); chưa đối chiếu: số câu và thời lượng thi (trang không nêu), môi trường và chi phí lab, tỷ lệ theo chương (ước tính của người soạn); chương này không có mã mẫu.</p>
+<aside class="box trap"><b>Hiểu nhầm hay gặp</b><ul><li>Học theo thứ tự chương rồi gặp ch10 mà chưa biết cơ chế phát hiện thay đổi ở ch09.</li><li>Bỏ qua Domain 1 và 2 vì phần AI hấp dẫn hơn, trong khi hai domain này chiếm khoảng ba phần tư đề.</li><li>Tin rằng mọi câu trong tài liệu đã được đối chiếu Learn; chỉ nhãn xanh mới là đã mở đúng trang tài liệu.</li></ul></aside><div class="lm-quiz"><h3 class="deeph">Tự kiểm tra</h3><div class="qz" role="group" aria-labelledby="tong-quanq1h" data-id="tong-quanq1" data-answer="2"><p class="qq" id="tong-quanq1h">Bảng Customers có 5 khách, bảng Orders có cột CustomerId. Bạn cần liệt kê MỌI khách kèm số đơn, khách chưa có đơn phải hiện 0. Cách viết nào đúng?</p><ol class="opts"><li><button type="button">Customers INNER JOIN Orders, GROUP BY khách, COUNT(*)</button></li><li><button type="button">Customers LEFT JOIN Orders, GROUP BY khách, COUNT(*)</button></li><li><button type="button">Customers LEFT JOIN Orders, GROUP BY khách, COUNT(Orders.OrderId)</button></li><li><button type="button">Customers CROSS JOIN Orders, GROUP BY khách, COUNT(Orders.OrderId)</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai. INNER JOIN chỉ giữ khách có ít nhất một đơn, nên khách chưa mua biến mất khỏi kết quả thay vì hiện 0.</li><li><b>B.</b> Gần đúng nhưng sai. LEFT JOIN giữ đủ khách, song khách chưa có đơn vẫn có một dòng với cột Orders là NULL, và COUNT(*) đếm dòng đó nên ra 1 thay vì 0.</li><li><b>C.</b> Đúng. LEFT JOIN giữ đủ 5 khách; COUNT(Orders.OrderId) chỉ đếm giá trị khác NULL, nên khách chưa có đơn ra 0.</li><li><b>D.</b> Sai. CROSS JOIN ghép mọi khách với mọi đơn (tích Descartes), số đếm không còn phản ánh đơn của từng khách.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq2h" data-id="tong-quanq2" data-answer="0"><p class="qq" id="tong-quanq2h">Bạn chỉ muốn giữ những khách có tổng Amount trên 1000. Điều kiện nào đặt đúng chỗ?</p><ol class="opts"><li><button type="button" lang="en">GROUP BY CustomerId HAVING SUM(Amount) &gt; 1000</button></li><li><button type="button">WHERE SUM(Amount) &gt; 1000 đặt trước GROUP BY</button></li><li><button type="button">WHERE Amount &gt; 1000 đặt trước GROUP BY</button></li><li><button type="button" lang="en">ORDER BY SUM(Amount) &gt; 1000</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Đúng. HAVING lọc sau khi nhóm, nên dùng được hàm tổng hợp như SUM.</li><li><b>B.</b> Sai. WHERE chạy trước khi nhóm nên không dùng được hàm tổng hợp; câu lệnh báo lỗi.</li><li><b>C.</b> Sai về ý nghĩa. Câu này lọc từng dòng đơn lẻ trên 1000 rồi mới cộng, kết quả khác với tổng của khách trên 1000.</li><li><b>D.</b> Sai. ORDER BY chỉ sắp xếp, không lọc nhóm.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq3h" data-id="tong-quanq3" data-answer="3"><p class="qq" id="tong-quanq3h">Bạn cần thêm cột tổng lũy kế Amount theo OrderDate cho từng khách, mà vẫn giữ nguyên mọi dòng đơn. Dùng gì?</p><ol class="opts"><li><button type="button">GROUP BY CustomerId, OrderDate rồi SUM(Amount)</button></li><li><button type="button" lang="en">ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY OrderDate)</button></li><li><button type="button">SUM(Amount) OVER (PARTITION BY CustomerId), không có ORDER BY</button></li><li><button type="button" lang="en">SUM(Amount) OVER (PARTITION BY CustomerId ORDER BY OrderDate)</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai. GROUP BY gộp dòng lại, bạn mất chi tiết từng đơn.</li><li><b>B.</b> Sai. ROW_NUMBER chỉ đánh số thứ tự trong từng khách, không cộng dồn Amount.</li><li><b>C.</b> Sai. Không có ORDER BY, SUM OVER cho tổng của cả khách và mọi dòng của khách có cùng một giá trị, không phải lũy kế.</li><li><b>D.</b> Đúng. Window function giữ nguyên các dòng; PARTITION BY chia theo khách, ORDER BY OrderDate làm tổng cộng dồn theo thời gian.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq4h" data-id="tong-quanq4" data-answer="1"><p class="qq" id="tong-quanq4h">Cột Details (nvarchar) chứa {&quot;city&quot;:&quot;Hue&quot;,&quot;tags&quot;:[&quot;a&quot;,&quot;b&quot;]}. Muốn lấy nguyên mảng tags dưới dạng JSON thì nói nào đúng?</p><ol class="opts"><li><button type="button">JSON_VALUE(Details, &#x27;$.tags&#x27;) trả về chuỗi a,b nối các phần tử lại thành một chuỗi</button></li><li><button type="button">JSON_QUERY(Details, &#x27;$.tags&#x27;) trả về mảng JSON; JSON_VALUE chỉ lấy giá trị đơn</button></li><li><button type="button">ISJSON(Details) trả về chính mảng tags để dùng tiếp trong truy vấn</button></li><li><button type="button">OPENJSON không dùng được với mảng, chỉ dùng cho đối tượng có khóa</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai. JSON_VALUE lấy giá trị đơn (scalar); với một mảng, ở chế độ mặc định (lax) nó trả về NULL chứ không nối phần tử thành chuỗi.</li><li><b>B.</b> Đúng. JSON_QUERY trả về đối tượng hoặc mảng JSON, JSON_VALUE trả giá trị đơn. Muốn mỗi phần tử một dòng thì dùng thêm OPENJSON.</li><li><b>C.</b> Sai. ISJSON chỉ kiểm tra chuỗi có phải JSON hợp lệ không, trả về 1 hoặc 0.</li><li><b>D.</b> Sai. OPENJSON chính là hàm tách mảng hay đối tượng JSON thành các dòng.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq5h" data-id="tong-quanq5" data-answer="2"><p class="qq" id="tong-quanq5h">Truy vấn WHERE CustomerId = 42 trên bảng 10 triệu dòng trả về 20 dòng, nhưng execution plan thực tế cho thấy Clustered Index Scan đọc cả bảng. Bước đầu hợp lý nhất?</p><ol class="opts"><li><button type="button">Đổi SELECT liệt kê cột thành SELECT * cho gọn và để SQL Server tự chọn cột</button></li><li><button type="button">Xóa clustered index để SQL Server tự chọn cách đọc hợp lý hơn cho bảng</button></li><li><button type="button">Tạo nonclustered index trên CustomerId, rồi xem plan có chuyển sang Index Seek không</button></li><li><button type="button">Thêm NOLOCK vào mọi bảng trong truy vấn để giảm thời gian chờ khóa</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai. SELECT * thường làm xấu thêm vì lấy nhiều cột hơn mức cần và khó dùng index che phủ.</li><li><b>B.</b> Sai. Bỏ clustered index khiến bảng thành heap, truy vấn này vẫn phải quét toàn bộ.</li><li><b>C.</b> Đúng. Điều kiện lọc chọn lọc cao trên cột chưa có index; nonclustered index cho phép seek thay vì quét. Luôn kiểm lại plan sau khi tạo.</li><li><b>D.</b> Sai. NOLOCK đổi hành vi khóa, không giải quyết việc phải đọc cả bảng, và còn có nguy cơ đọc dữ liệu chưa commit.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq6h" data-id="tong-quanq6" data-answer="0"><p class="qq" id="tong-quanq6h">Chuyển tiền gồm hai UPDATE: trừ tài khoản A rồi cộng tài khoản B. Nếu lỗi xảy ra sau UPDATE đầu thì cách nào đảm bảo không mất tiền?</p><ol class="opts"><li><button type="button">Gộp hai UPDATE vào một transaction, lỗi thì ROLLBACK, cả hai xong mới COMMIT</button></li><li><button type="button">Chạy hai UPDATE riêng, mỗi câu tự commit, và ghi log lại để đối chiếu thủ công sau</button></li><li><button type="button">Thêm NOLOCK vào hai UPDATE để các phiên khác không bị chặn trong lúc chuyển tiền</button></li><li><button type="button">Chỉ cần chạy lại cả đoạn lệnh sau khi lỗi xảy ra, cho đến khi không còn báo lỗi</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Đúng. Transaction đảm bảo tính nguyên tử: hoặc cả hai thay đổi được lưu, hoặc không thay đổi nào.</li><li><b>B.</b> Sai. Ở chế độ tự commit, UPDATE đầu đã được lưu; lỗi sau đó để lại A bị trừ mà B chưa được cộng.</li><li><b>C.</b> Sai. Gợi ý NOLOCK liên quan cách đọc dữ liệu, không làm hai lệnh ghi thành một khối.</li><li><b>D.</b> Sai. Chạy lại sẽ trừ A lần nữa, làm sai số tiền thay vì khôi phục trạng thái ban đầu.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq7h" data-id="tong-quanq7" data-answer="3"><p class="qq" id="tong-quanq7h">Bạn sửa một file SQL trên nhánh feature và muốn đưa vào main sau khi đồng nghiệp xem lại. Quy trình thông thường nào đúng?</p><ol class="opts"><li><button type="button">Commit thẳng lên main cho nhanh</button></li><li><button type="button">Sao chép file sang thư mục main rồi gửi email cho đồng nghiệp</button></li><li><button type="button">Force push nhánh feature đè lên main</button></li><li><button type="button">Push nhánh feature, mở pull request, đồng nghiệp duyệt rồi merge</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai. Commit thẳng lên main bỏ qua bước rà soát, đúng điều pull request sinh ra để tránh.</li><li><b>B.</b> Sai. Sao chép thủ công làm mất lịch sử thay đổi và không có cơ chế duyệt.</li><li><b>C.</b> Sai. Force push đè lịch sử, có thể làm mất công của người khác.</li><li><b>D.</b> Đúng. Pull request là chỗ để rà soát, thảo luận và để pipeline kiểm tra trước khi merge vào main.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq8h" data-id="tong-quanq8" data-answer="1"><p class="qq" id="tong-quanq8h" lang="en">Two product descriptions use different words but mean the same thing. An embedding model turns each text into a vector. What should you expect?</p><ol class="opts"><li><button type="button" lang="en">The two vectors are identical, because identical meaning always produces identical numbers</button></li><li><button type="button" lang="en">The two vectors are close together (small cosine distance) even though the words differ</button></li><li><button type="button" lang="en">The two vectors are far apart, because the words in the two texts are different</button></li><li><button type="button" lang="en">The vector length equals the number of characters in the text, so longer texts give longer vectors</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Wrong. Similar meaning gives nearby vectors, rarely exactly identical ones.</li><li><b>B.</b> Correct. Embeddings place texts with similar meaning close together in vector space, which is why vector search can match meaning rather than exact words.</li><li><b>C.</b> Wrong. That describes keyword matching; embeddings are meant to capture meaning beyond the exact words.</li><li><b>D.</b> Wrong. The number of dimensions is fixed by the model and does not depend on text length.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq9h" data-id="tong-quanq9" data-answer="2"><p class="qq" id="tong-quanq9h">Bạn cần gửi một đoạn văn bản tới một dịch vụ qua REST để nhận lại kết quả xử lý. Cách gọi thông thường nhất?</p><ol class="opts"><li><button type="button">GET, nhét cả đoạn văn dài vào URL của yêu cầu để dịch vụ đọc</button></li><li><button type="button">DELETE, kèm đoạn văn trong URL để dịch vụ xử lý rồi xóa</button></li><li><button type="button">POST với body JSON và header Content-Type: application/json</button></li><li><button type="button">HEAD, vì chỉ cần phần đầu của phản hồi chứ không cần nội dung</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai. GET dùng để đọc, dữ liệu dài trong URL dễ vượt giới hạn độ dài và lộ trong log.</li><li><b>B.</b> Sai. DELETE dùng để xóa tài nguyên, không phải để gửi dữ liệu xử lý.</li><li><b>C.</b> Đúng. POST gửi dữ liệu trong body; khai báo kiểu nội dung bằng Content-Type để dịch vụ đọc đúng JSON.</li><li><b>D.</b> Sai. HEAD chỉ lấy phần đầu phản hồi, không có body.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="tong-quanq10h" data-id="tong-quanq10" data-answer="1"><p class="qq" id="tong-quanq10h">Một học viên làm đúng các câu 1 đến 6 (SQL) nhưng sai câu 7 (Git) và câu 9 (REST). Kế hoạch nào hợp lý nhất với khóa này?</p><ol class="opts"><li><button type="button">Học lại toàn bộ SQL từ đầu trước khi đọc bất kỳ chương nào khác của khóa</button></li><li><button type="button">Vẫn theo thứ tự đề xuất, đi nhanh phần SQL, bổ sung Git và REST cơ bản trước ch07, ch08, ch13</button></li><li><button type="button">Bỏ ch07 và ch08 vì hai chương này không thuộc phần AI của kỳ thi</button></li><li><button type="button">Học ch10 trước và bỏ ch09 vì phần AI hấp dẫn hơn phần phát hiện thay đổi</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai. Nhóm SQL đã đúng, học lại từ đầu tốn thời gian không cần thiết.</li><li><b>B.</b> Đúng. Điểm yếu nằm ở Git và REST, là nền của ch07, ch08, ch13 (ở các tuần sau), nên bổ sung ngay trước đó trong khi vẫn theo thứ tự đề xuất, nơi ch09 đứng trước ch10.</li><li><b>C.</b> Sai. ch07 và ch08 thuộc Domain 2, mỗi chương ước khoảng 8%, bỏ đi là bỏ một phần đáng kể của đề.</li><li><b>D.</b> Sai. ch09 dạy cơ chế phát hiện thay đổi mà ch10 cần khi nói về duy trì embedding; bỏ ch09 làm ch10 khó hiểu.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qscore" data-scope="tong-quanq"></div> <button type="button" class="lnk qreset" data-scope="tong-quanq">Làm lại phần tự kiểm tra</button></div><div class="lm-foot"><span></span><button type="button" class="lm-done" data-sec="tong-quan" aria-pressed="false">Đánh dấu đã học</button><a class="lm-next" href="#ch3">3. T-SQL nâng cao →</a></div></section>
 </div>
 <div class="view" id="domain-1">
 <header class="hero"><span class="tag">Domain 1</span>
 <h1>Design and develop database solutions</h1>
-<p class="lead">35–40% của đề. Đối tượng cơ sở dữ liệu, lập trình trong SQL, T-SQL nâng cao và công cụ AI hỗ trợ.</p></header>
+<p class="lead">35–40% của đề. Đối tượng cơ sở dữ liệu, lập trình trong SQL, T-SQL nâng cao và công cụ AI hỗ trợ.</p><div class="toc"><b>Trong mục này</b><a href="#ch3">3. T-SQL nâng cao</a></div><p class="legend">Nhãn <span class="v">đã đối chiếu Learn</span> nghĩa là tôi đã đọc trang Microsoft Learn tương ứng (ngày ghi ở từng chương). Nhãn <span class="u">kiến thức nền</span> nghĩa là chưa đối chiếu; hãy kiểm tra trước khi thi. Study guide DP-800 không có module Learn riêng, nên mọi nội dung đều phải đối chiếu từng trang tài liệu.</p></header>
+<section class="ch" id="ch3">
+  <span class="tag">Domain 1 · Design and develop</span>
+  <h2 class="t">3. T-SQL nâng cao</h2><div class="lm-head"><span class="lm-time">⏱ khoảng 80 phút</span><div class="lm-obj"><b>Học xong chương này bạn sẽ:</b><ul><li>Viết truy vấn dùng CTE và ROW_NUMBER để lấy dòng đầu tiên của mỗi nhóm</li><li>Chọn đúng giữa LIKE, REGEXP_LIKE và EDIT_DISTANCE cho từng đề bài</li><li>Tránh lỗi NULL và transaction: dùng COUNT(cột), TRY/CATCH kèm THROW</li></ul></div><p class="lm-pre"><b>Nên biết trước:</b> <dfn data-term="aggregate">Hàm tổng hợp (aggregate)</dfn>, <dfn data-term="sargable">SARGable</dfn>, <dfn data-term="compat-level">Compatibility level</dfn></p><p class="lm-one"><b>Một câu:</b> CTE chia bài toán thành các bước đọc từ trên xuống, window function tính trên nhóm mà vẫn giữ mọi dòng; JSON, regex và fuzzy matching là bộ công cụ làm sạch và trao đổi dữ liệu.</p><aside class="box ex"><b>Đọc trước chương này</b><ul><li>Các hàm REGEXP_REPLACE, REGEXP_SUBSTR, REGEXP_INSTR, REGEXP_COUNT, REGEXP_MATCHES, REGEXP_SPLIT_TO_TABLE, EDIT_DISTANCE_SIMILARITY và MATCH chỉ được nêu mục đích trong khối Đi sâu; chưa đối chiếu Learn nên cú pháp xem Learn.</li></ul></aside><p class="lm-skip">Đây là bản tóm tắt do AI soạn, hãy đối chiếu Microsoft Learn trước khi thi. Chuyển sang Chế độ Ôn thi (cột bên trái) để thấy nhãn vàng "cần tra lại Learn" ở những mục chưa chắc.</p><p class="lm-skip beg"><b>Lần đầu học:</b> Lần đầu có thể bỏ qua hai khối Đi sâu (khung ROWS/RANGE và CTE đệ quy; các hàm REGEXP_* còn lại và graph MATCH), nhưng nên đọc lướt danh sách hàm trong khối thứ hai vì đề cương có nêu.</p></div><figure><svg viewBox="0 0 640 318" role="img" aria-labelledby="ft-ch3-win">
+<title id="ft-ch3-win">Window function chia 7 đơn hàng thành 3 partition theo khách và đánh số, cộng dồn, lấy dòng trước</title>
+<text class="s" x="24" y="18">OrderId</text><text class="s" x="84" y="18">Ngày</text><text class="s" x="154" y="18">Amount</text><text class="s" x="224" y="18">rn</text><text class="s" x="270" y="18">running</text><text class="s" x="350" y="18">prev_amt (LAG)</text>
+<rect class="ac" x="10" y="26" width="450" height="96" rx="8"/><text class="b" x="22" y="44">Partition: CustomerId = 1</text>
+<text x="24" y="66">101</text><text x="84" y="66">01-05</text><text x="154" y="66">120</text><text x="224" y="66">1</text><text x="270" y="66">120</text><text x="350" y="66">NULL</text>
+<text x="24" y="88">102</text><text x="84" y="88">01-20</text><text x="154" y="88">80</text><text x="224" y="88">2</text><text x="270" y="88">200</text><text x="350" y="88">120</text>
+<text x="24" y="110">107</text><text x="84" y="110">02-18</text><text x="154" y="110">60</text><text x="224" y="110">3</text><text x="270" y="110">260</text><text x="350" y="110">80</text>
+<rect class="gd" x="10" y="132" width="450" height="96" rx="8"/><text class="b" x="22" y="150">Partition: CustomerId = 2</text>
+<text x="24" y="172">103</text><text x="84" y="172">01-07</text><text x="154" y="172">200</text><text x="224" y="172">1</text><text x="270" y="172">200</text><text x="350" y="172">NULL</text>
+<text x="24" y="194">104</text><text x="84" y="194">02-02</text><text x="154" y="194">50</text><text x="224" y="194">2</text><text x="270" y="194">250</text><text x="350" y="194">200</text>
+<text x="24" y="216">105</text><text x="84" y="216">02-15</text><text x="154" y="216">150</text><text x="224" y="216">3</text><text x="270" y="216">400</text><text x="350" y="216">50</text>
+<rect class="wn" x="10" y="238" width="450" height="52" rx="8"/><text class="b" x="22" y="256">Partition: CustomerId = 3</text>
+<text x="24" y="278">106</text><text x="84" y="278">02-10</text><text x="154" y="278">80</text><text x="224" y="278">1</text><text x="270" y="278">80</text><text x="350" y="278">NULL</text>
+<text class="b" x="474" y="48">PARTITION BY</text><text class="s" x="474" y="66">chia bảng thành nhóm;</text><text class="s" x="474" y="82">số đếm làm lại từ đầu</text>
+<text class="b" x="474" y="132">ORDER BY</text><text class="s" x="474" y="150">xếp dòng trong nhóm</text><text class="s" x="474" y="166">theo ngày đặt</text>
+<text class="b" x="474" y="206">Khác GROUP BY</text><text class="s" x="474" y="224">vẫn giữ cả 7 dòng,</text><text class="s" x="474" y="240">chỉ thêm cột tính</text>
+<text class="s" x="474" y="280">Số minh họa tự soạn.</text>
+</svg><figcaption>Bảy đơn hàng của Contoso (số minh họa tự soạn) được chia theo khách. Trong mỗi nhóm, các dòng xếp theo ngày; ROW_NUMBER đếm từ 1, SUM ... OVER cộng dồn, LAG lấy Amount của dòng ngay trước (NULL ở dòng đầu). Khác GROUP BY: không dòng nào bị gộp mất.</figcaption></figure><figure><svg viewBox="0 0 640 312" role="img" aria-labelledby="ft-ch3-match">
+<title id="ft-ch3-match">Chọn cách so khớp chuỗi: LIKE, REGEXP_LIKE, EDIT_DISTANCE, JARO_WINKLER_DISTANCE hay vector</title>
+<text class="b" x="10" y="18">Bạn cần tìm gì?</text><text class="b" x="316" y="18">Dùng</text><text class="b" x="480" y="18">Lưu ý</text>
+<rect class="bx" x="10" y="28" width="270" height="46" rx="8"/><text class="b" x="22" y="48">Bắt đầu bằng đoạn cố định</text><text class="s" x="22" y="64">tên bắt đầu bằng "An"</text>
+<path class="ln" d="M280 51H306" marker-end="url(#ah)"/><rect class="ac" x="308" y="28" width="150" height="46" rx="8"/><text class="b" x="383" y="56" text-anchor="middle">LIKE 'An%'</text>
+<text class="s" x="472" y="46">seek được nếu mẫu</text><text class="s" x="472" y="62">không mở đầu bằng %</text>
+<rect class="bx" x="10" y="84" width="270" height="46" rx="8"/><text class="b" x="22" y="104">Đúng một hình dạng</text><text class="s" x="22" y="120">10 chữ số bắt đầu bằng 0</text>
+<path class="ln" d="M280 107H306" marker-end="url(#ah)"/><rect class="ac" x="308" y="84" width="150" height="46" rx="8"/><text class="b" x="383" y="112" text-anchor="middle">REGEXP_LIKE</text>
+<text class="s" x="472" y="102">cần compat level 170</text><text class="s" x="472" y="118">neo ^ để có thể seek</text>
+<rect class="bx" x="10" y="140" width="270" height="46" rx="8"/><text class="b" x="22" y="160">Gần giống, sai vài ký tự</text><text class="s" x="22" y="176">Binh Tran và Bihn Tran</text>
+<path class="ln" d="M280 163H306" marker-end="url(#ah)"/><rect class="gd" x="308" y="140" width="150" height="46" rx="8"/><text class="b" x="383" y="168" text-anchor="middle">EDIT_DISTANCE</text>
+<text class="s" x="472" y="158">trả số lần sửa (int)</text><text class="s" x="472" y="174">0 là giống hệt</text>
+<rect class="bx" x="10" y="196" width="270" height="46" rx="8"/><text class="b" x="22" y="216">Gần giống, ưu tiên đầu chuỗi</text><text class="s" x="22" y="232">tên người, họ giống nhau</text>
+<path class="ln" d="M280 219H306" marker-end="url(#ah)"/><rect class="gd" x="308" y="196" width="150" height="46" rx="8"/><text class="b" x="383" y="215" text-anchor="middle">JARO_WINKLER</text><text class="b" x="383" y="232" text-anchor="middle">_DISTANCE</text>
+<text class="s" x="472" y="214">trả float; thang và</text><text class="s" x="472" y="230">chiều so sánh: xem Learn</text>
+<rect class="bx" x="10" y="252" width="270" height="46" rx="8"/><text class="b" x="22" y="272">Giống về nghĩa, khác về chữ</text><text class="s" x="22" y="288">"hoàn tiền" và "refund"</text>
+<path class="ln" d="M280 275H306" marker-end="url(#ah)"/><rect class="wn" x="308" y="252" width="150" height="46" rx="8"/><text class="b" x="383" y="280" text-anchor="middle">Vector (ch11)</text>
+<text class="s" x="472" y="270">cần embedding;</text><text class="s" x="472" y="286">không phải hàm chuỗi</text>
+</svg><figcaption>Cây chọn theo loại câu hỏi. Bốn hàm đầu so sánh ký tự, nên không hiểu nghĩa; muốn hiểu nghĩa phải dùng embedding và vector (chương 11). Minh họa do người soạn tổng hợp.</figcaption></figure><nav class="ch-toc" aria-label="Trong chương này"><b>Trong chương này</b><ol><li><a href="#ch3-a"><span class="sn">3.a</span> CTE: đặt tên cho một bước trung gian</a></li><li><a href="#ch3-b"><span class="sn">3.b</span> Window function: tính trên nhóm mà không gộp dòng</a></li><li><a href="#ch3-c"><span class="sn">3.c</span> Correlated query: truy vấn con nhìn ra dòng ngoài</a></li><li><a href="#ch3-d"><span class="sn">3.d</span> Hàm JSON: đọc, tách và dựng JSON</a></li><li><a href="#ch3-e"><span class="sn">3.e</span> Regular expression: so khớp theo khuôn</a></li><li><a href="#ch3-f"><span class="sn">3.f</span> Fuzzy matching: gần giống chứ không cần giống hệt</a></li><li><a href="#ch3-g"><span class="sn">3.g</span> So khớp chuỗi: chọn công cụ nào</a></li><li><a href="#ch3-h"><span class="sn">3.h</span> Xử lý lỗi: TRY/CATCH, THROW và transaction</a></li></ol></nav>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Write advanced T-SQL"):</b>
+    <ul><li><dfn data-term="cte">CTE</dfn> (common table expression) và <dfn data-term="window-function">window function</dfn></li>
+    <li>Hàm JSON: JSON_OBJECT, JSON_ARRAY, JSON_ARRAYAGG, JSON_CONTAINS, OPENJSON, JSON_VALUE</li>
+    <li><dfn data-term="regex">Regular expression</dfn>: REGEXP_LIKE, REGEXP_REPLACE, REGEXP_SUBSTR, REGEXP_INSTR, REGEXP_COUNT, REGEXP_MATCHES, REGEXP_SPLIT_TO_TABLE</li>
+    <li><dfn data-term="edit-distance">Fuzzy matching</dfn>: EDIT_DISTANCE, EDIT_DISTANCE_SIMILARITY, JARO_WINKLER_DISTANCE</li>
+    <li>Graph query với MATCH; <dfn data-term="correlated-subquery">correlated query</dfn>; error handling</li></ul></div>
 
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail làm sạch và phân tích đơn hàng</strong>
+    <p>Bộ phận kinh doanh của Contoso Retail hỏi bốn câu cùng một tuần. Mỗi khách mua nhiều đơn: đơn lớn nhất của từng khách là đơn nào, và tổng chi tiêu cộng dồn theo thời gian ra sao? Khách nào đăng ký rồi chưa mua lần nào? Số điện thoại nhập tay có đúng khuôn 10 chữ số không? Và có phải "Binh Tran" với "Bihn Tran" là cùng một người nhập hai lần không? Cuối cùng, ứng dụng web cần nhận dữ liệu khách ở dạng JSON, và một lệnh ghi đơn mới không được để lại dữ liệu dở dang khi gặp lỗi. Cả chương dùng một bộ dữ liệu nhỏ để trả lời từng câu.</p></div>
+
+  <p><b>Bộ dữ liệu mẫu dùng xuyên suốt.</b> Hai bảng <code>Customers</code> (5 khách) và <code>Orders</code> (7 đơn). Khách 4 và 5 chưa có đơn nào; khách 5 là bản nhập nhầm của khách 2. Cột <code>Profile</code> chứa JSON dạng chuỗi (ch01 nói kỹ hơn về cột JSON). Mọi số là số minh họa tự soạn.</p>
+  <div class="tw"><table>
+    <caption>Customers</caption>
+    <tr><th>CustomerId</th><th>Name</th><th>Phone</th><th>Profile (JSON)</th></tr>
+    <tr><td>1</td><td>An Nguyen</td><td>0912345678</td><td>{"tier":"gold","tags":["vip","b2b"]}</td></tr>
+    <tr><td>2</td><td>Binh Tran</td><td>+84 90 111 2222</td><td>{"tier":"silver"}</td></tr>
+    <tr><td>3</td><td>Chi Le</td><td>0987654321</td><td>{"tier":"gold","tags":["b2c"]}</td></tr>
+    <tr><td>4</td><td>Dung Pham</td><td>09123</td><td>NULL (của SQL)</td></tr>
+    <tr><td>5</td><td>Bihn Tran</td><td>NULL (của SQL)</td><td>NULL (của SQL)</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <caption>Orders</caption>
+    <tr><th>OrderId</th><th>CustomerId</th><th>OrderDate</th><th>Amount</th></tr>
+    <tr><td>101</td><td>1</td><td>2026-01-05</td><td>120</td></tr>
+    <tr><td>102</td><td>1</td><td>2026-01-20</td><td>80</td></tr>
+    <tr><td>103</td><td>2</td><td>2026-01-07</td><td>200</td></tr>
+    <tr><td>104</td><td>2</td><td>2026-02-02</td><td>50</td></tr>
+    <tr><td>105</td><td>2</td><td>2026-02-15</td><td>150</td></tr>
+    <tr><td>106</td><td>3</td><td>2026-02-10</td><td>80</td></tr>
+    <tr><td>107</td><td>1</td><td>2026-02-18</td><td>60</td></tr>
+  </table></div>
+  <p><b>Mức đối chiếu của chương:</b> CTE, window function, correlated query và <dfn data-term="try-catch">TRY/CATCH</dfn> là kiến thức nền T-SQL của người soạn, chưa đối chiếu Learn theo từng unit. Hàm JSON (JSON_OBJECT, JSON_ARRAY, JSON_ARRAYAGG, JSON_CONTAINS), REGEXP_LIKE, EDIT_DISTANCE và JARO_WINKLER_DISTANCE đã đối chiếu trang Learn (chi tiết ở dòng nguồn cuối chương). Các hàm REGEXP_* còn lại, EDIT_DISTANCE_SIMILARITY và MATCH cho graph chưa đối chiếu: chương chỉ nêu mục đích, cú pháp xem Learn.</p>
+
+  <h3 id="ch3-a"><span class="sn">3.a</span> CTE: đặt tên cho một bước trung gian</h3>
+  <p><b>CTE (common table expression)</b> là một truy vấn con được đặt tên, viết ngay trước câu <code>SELECT</code> chính bằng từ khóa <code>WITH</code>. Hình dung bạn làm bài toán nhiều bước trên giấy nháp: bước 1 ra một bảng nhỏ, bước 2 dùng bảng đó. CTE cho phép viết các bước theo thứ tự đọc từ trên xuống, thay vì lồng truy vấn con trong truy vấn con. Câu hỏi: khách nào có tổng chi tiêu từ 200 trở lên?</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">WITH</span> Tong <span class="k">AS</span> (
+    <span class="k">SELECT</span> CustomerId, <span class="f">SUM</span>(Amount) <span class="k">AS</span> Total
+    <span class="k">FROM</span> Orders
+    <span class="k">GROUP</span> <span class="k">BY</span> CustomerId
+)
+<span class="k">SELECT</span> c.Name, t.Total
+<span class="k">FROM</span> Tong <span class="k">AS</span> t
+<span class="k">JOIN</span> Customers <span class="k">AS</span> c <span class="k">ON</span> c.CustomerId = t.CustomerId
+<span class="k">WHERE</span> t.Total &gt;= <span class="n">200</span>
+<span class="k">ORDER</span> <span class="k">BY</span> t.Total <span class="k">DESC</span>;</code></pre>
+<div class="out tbl"><table><tr><th>Name</th><th>Total</th></tr><tr><td>Binh Tran</td><td>400</td></tr><tr><td>An Nguyen</td><td>260</td></tr></table><p class="s">Số minh họa tự soạn; chưa chạy thử.</p></div>
+  <ol class="cn"><li><code>Tong</code> là tên bước 1: tổng Amount theo khách (An 260, Binh 400, Chi 80).</li><li>Câu <code>SELECT</code> chính đọc <code>Tong</code> như một bảng thật rồi nối với <code>Customers</code> để lấy tên.</li><li>Có thể nối nhiều CTE bằng dấu phẩy: <code>WITH A AS (...), B AS (...)</code>, và CTE sau được dùng CTE trước.</li></ol>
+  <p><b>Khi nào dùng và vì sao:</b> khi truy vấn có hai bước trở lên, hoặc khi cần lọc theo kết quả của window function (mục sau). Phương án khác không hợp hơn: truy vấn con lồng nhau cho cùng kết quả nhưng khó đọc; bảng tạm (temp table) hợp khi cần dùng lại kết quả nhiều câu lệnh hoặc cần index trên kết quả, còn CTE chỉ sống trong đúng một câu lệnh. CTE không phải bảng lưu sẵn: nó là cách viết, nên đừng mong nó tự "nhớ" kết quả khi bạn tham chiếu hai lần (kiến thức nền, chưa đối chiếu Learn).</p>
+
+  <h3 id="ch3-b"><span class="sn">3.b</span> Window function: tính trên nhóm mà không gộp dòng</h3>
+  <p>Bạn đã biết <code>GROUP BY</code>: gộp nhiều dòng thành một dòng mỗi nhóm. <b>Window function (hàm cửa sổ)</b> làm khác: giữ nguyên mọi dòng và thêm một cột tính toán dựa trên "cửa sổ" các dòng liên quan. Phần quyết định cửa sổ là mệnh đề <code>OVER (...)</code> với ba phần, đều tùy chọn:</p>
+  <ul>
+    <li><code>PARTITION BY</code>: chia bảng thành các nhóm (<b>partition</b>), như xếp đơn hàng vào từng chồng theo khách. Phép tính chạy riêng trong mỗi chồng. Bỏ đi thì cả bảng là một chồng.</li>
+    <li><code>ORDER BY</code>: xếp thứ tự dòng trong mỗi chồng (ví dụ theo ngày đặt). Hàm xếp hạng và hàm "dòng trước" bắt buộc có.</li>
+    <li>Khung (<code>ROWS</code> hoặc <code>RANGE</code>): cửa sổ trượt gồm những dòng nào quanh dòng hiện tại, ví dụ "từ dòng đầu đến dòng hiện tại" cho tổng cộng dồn.</li>
+  </ul>
+  <p>Hình "Window function chia 7 đơn hàng" ở đầu chương cho thấy kết quả của câu dưới đây. Đọc từng cột <code>rn</code>, <code>running</code>, <code>prev_amt</code> theo hình.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> OrderId, CustomerId, Amount,
+  <span class="f">ROW_NUMBER</span>() <span class="k">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> CustomerId
+                     <span class="k">ORDER</span> <span class="k">BY</span> OrderDate) <span class="k">AS</span> rn,
+  <span class="f">SUM</span>(Amount) <span class="k">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> CustomerId
+                    <span class="k">ORDER</span> <span class="k">BY</span> OrderDate
+                    <span class="k">ROWS</span> <span class="k">UNBOUNDED</span> <span class="k">PRECEDING</span>) <span class="k">AS</span> running,
+  <span class="f">LAG</span>(Amount) <span class="k">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> CustomerId
+                    <span class="k">ORDER</span> <span class="k">BY</span> OrderDate) <span class="k">AS</span> prev_amt
+<span class="k">FROM</span> Orders
+<span class="k">ORDER</span> <span class="k">BY</span> CustomerId, OrderDate;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>CustomerId</th><th>Amount</th><th>rn</th><th>running</th><th>prev_amt</th></tr>
+<tr><td>101</td><td>1</td><td>120</td><td>1</td><td>120</td><td>NULL</td></tr>
+<tr><td>102</td><td>1</td><td>80</td><td>2</td><td>200</td><td>120</td></tr>
+<tr><td>107</td><td>1</td><td>60</td><td>3</td><td>260</td><td>80</td></tr>
+<tr><td>103</td><td>2</td><td>200</td><td>1</td><td>200</td><td>NULL</td></tr>
+<tr><td>104</td><td>2</td><td>50</td><td>2</td><td>250</td><td>200</td></tr>
+<tr><td>105</td><td>2</td><td>150</td><td>3</td><td>400</td><td>50</td></tr>
+<tr><td>106</td><td>3</td><td>80</td><td>1</td><td>80</td><td>NULL</td></tr></table><p class="s">Số tính tay từ bảng mẫu; chưa chạy thử.</p></div>
+  <p><b>Ba hàm xếp hạng khác nhau ở chỗ xử lý hòa.</b> Đơn 102 và 106 cùng Amount 80. <code>ROW_NUMBER</code> luôn cho số duy nhất (hòa thì thứ tự tùy ý, nên thêm cột phụ vào <code>ORDER BY</code> để kết quả ổn định). <code>RANK</code> cho hai dòng hòa cùng hạng rồi nhảy cách (1, 2, 3, 4, 4, 6, 7). <code>DENSE_RANK</code> cùng hạng nhưng không nhảy cách (1, 2, 3, 4, 4, 5, 6).</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> OrderId, Amount,
+  <span class="f">ROW_NUMBER</span>() <span class="k">OVER</span> (<span class="k">ORDER</span> <span class="k">BY</span> Amount <span class="k">DESC</span>, OrderId) <span class="k">AS</span> rn,
+  <span class="f">RANK</span>()       <span class="k">OVER</span> (<span class="k">ORDER</span> <span class="k">BY</span> Amount <span class="k">DESC</span>) <span class="k">AS</span> rk,
+  <span class="f">DENSE_RANK</span>() <span class="k">OVER</span> (<span class="k">ORDER</span> <span class="k">BY</span> Amount <span class="k">DESC</span>) <span class="k">AS</span> dr
+<span class="k">FROM</span> Orders
+<span class="k">ORDER</span> <span class="k">BY</span> Amount <span class="k">DESC</span>, OrderId;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>Amount</th><th>rn</th><th>rk</th><th>dr</th></tr>
+<tr><td>103</td><td>200</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><td>105</td><td>150</td><td>2</td><td>2</td><td>2</td></tr>
+<tr><td>101</td><td>120</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td>102</td><td>80</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>106</td><td>80</td><td>5</td><td>4</td><td>4</td></tr>
+<tr><td>107</td><td>60</td><td>6</td><td>6</td><td>5</td></tr>
+<tr><td>104</td><td>50</td><td>7</td><td>7</td><td>6</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <p><b>Mẫu hay gặp nhất: đơn lớn nhất của mỗi khách.</b> Window function không được viết trong <code>WHERE</code> (<code>WHERE</code> chạy trước khi cột cửa sổ được tính), nên ta tính <code>rn</code> trong một CTE rồi lọc ở câu <code>SELECT</code> ngoài. Đây là chỗ CTE và window function đi cùng nhau. Dùng <code>ROW_NUMBER</code> (không phải <code>RANK</code>) khi đề cần đúng một dòng mỗi nhóm, vì <code>RANK</code> trả nhiều dòng nếu hòa.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">WITH</span> Xep <span class="k">AS</span> (
+  <span class="k">SELECT</span> OrderId, CustomerId, Amount,
+    <span class="f">ROW_NUMBER</span>() <span class="k">OVER</span> (<span class="k">PARTITION</span> <span class="k">BY</span> CustomerId
+                       <span class="k">ORDER</span> <span class="k">BY</span> Amount <span class="k">DESC</span>, OrderId) <span class="k">AS</span> rn
+  <span class="k">FROM</span> Orders
+)
+<span class="k">SELECT</span> OrderId, CustomerId, Amount
+<span class="k">FROM</span> Xep
+<span class="k">WHERE</span> rn = <span class="n">1</span>
+<span class="k">ORDER</span> <span class="k">BY</span> CustomerId;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>CustomerId</th><th>Amount</th></tr><tr><td>101</td><td>1</td><td>120</td></tr><tr><td>103</td><td>2</td><td>200</td></tr><tr><td>106</td><td>3</td><td>80</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+
+  <details class="deep"><summary>Đi sâu: khung ROWS và RANGE, CTE đệ quy</summary>
+  <ul>
+    <li><b>Khung mặc định.</b> Khi có <code>ORDER BY</code> mà không viết khung, khung mặc định là <code>RANGE</code> từ dòng đầu đến dòng hiện tại (kiến thức nền, chưa đối chiếu Learn). Với <code>RANGE</code>, các dòng cùng giá trị sắp xếp (hòa) được coi là cùng "vị trí" nên cùng nhận một tổng cộng dồn; <code>ROWS</code> đếm theo từng dòng vật lý. Viết <code>ROWS</code> rõ ràng cho tổng cộng dồn để kết quả dễ đoán.</li>
+    <li><b>Hàm khác trong họ.</b> <code>LEAD</code> (dòng sau), <code>FIRST_VALUE</code>, <code>LAST_VALUE</code>, <code>NTILE</code> (chia thành n nhóm đều), và các <dfn data-term="aggregate">hàm tổng hợp</dfn> quen thuộc (<code>SUM</code>, <code>AVG</code>, <code>COUNT</code>) đều chạy được với <code>OVER</code>.</li>
+    <li><b>CTE đệ quy</b> là CTE tự gọi lại chính nó, dùng cho cây (sơ đồ tổ chức, danh mục cha con) hoặc sinh dãy số, dãy ngày: phần "neo" cho dòng khởi đầu, sau đó <code>UNION ALL</code> với phần đệ quy tham chiếu tên CTE. Có giới hạn số vòng lặp mặc định, chỉnh bằng <code>OPTION (MAXRECURSION n)</code> (kiến thức nền, chưa đối chiếu Learn). Quan hệ nhiều bước kiểu mạng lưới thì xem graph ở phần Đi sâu về MATCH bên dưới.</li>
+  </ul>
+
+  </details>
+<h3 id="ch3-c"><span class="sn">3.c</span> Correlated query: truy vấn con nhìn ra dòng ngoài</h3>
+  <p><b>Correlated subquery</b> là truy vấn con có tham chiếu cột của truy vấn ngoài, nên về mặt ý nghĩa nó được tính lại cho từng dòng ngoài (<dfn data-term="query-optimizer">bộ tối ưu</dfn> thường viết lại thành join nên không nhất thiết chạy từng dòng một). Dạng quan trọng nhất là <code>EXISTS</code> và <code>NOT EXISTS</code>: chỉ hỏi "có tồn tại dòng nào khớp không", không quan tâm là bao nhiêu dòng.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="c">-- Khách có ít nhất một đơn trên 100</span>
+<span class="k">SELECT</span> c.Name <span class="k">FROM</span> Customers <span class="k">AS</span> c
+<span class="k">WHERE</span> <span class="k">EXISTS</span> (<span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> Orders <span class="k">AS</span> o
+              <span class="k">WHERE</span> o.CustomerId = c.CustomerId
+                <span class="k">AND</span> o.Amount &gt; <span class="n">100</span>);
+
+<span class="c">-- Khách chưa mua lần nào</span>
+<span class="k">SELECT</span> c.Name <span class="k">FROM</span> Customers <span class="k">AS</span> c
+<span class="k">WHERE</span> <span class="k">NOT</span> <span class="k">EXISTS</span> (<span class="k">SELECT</span> <span class="n">1</span> <span class="k">FROM</span> Orders <span class="k">AS</span> o
+                  <span class="k">WHERE</span> o.CustomerId = c.CustomerId);</code></pre>
+<div class="out tbl"><table><tr><th>Truy vấn</th><th>Kết quả</th></tr><tr><td>EXISTS (Amount &gt; 100)</td><td>An Nguyen, Binh Tran</td></tr><tr><td>NOT EXISTS</td><td>Dung Pham, Bihn Tran</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <p><b>Vì sao chọn <code>EXISTS</code>:</b> dừng ngay khi thấy dòng khớp đầu tiên, và không bị lỗi tam giá trị của <code>NOT IN</code> (nếu danh sách con có một <code>NULL</code>, <code>NOT IN</code> không trả dòng nào). Phương án khác: <code>LEFT JOIN ... WHERE o.OrderId IS NULL</code> cho cùng kết quả; join nhân dòng lên nếu khách có nhiều đơn, nên khi chỉ cần "có hay không" thì <code>EXISTS</code> gọn hơn. Muốn lấy "đơn mới nhất của mỗi khách" kèm mọi cột, ngoài <code>ROW_NUMBER</code> còn có <code>CROSS APPLY</code> với <code>SELECT TOP (1)</code> (kiến thức nền).</p>
+  <p>Cặp ví dụ dưới đây là lỗi điển hình khi đếm đơn mỗi khách bằng <code>LEFT JOIN</code>: khách chưa mua vẫn có một dòng (cột của <code>Orders</code> là <code>NULL</code>), và <code>COUNT(*)</code> đếm dòng đó, còn <code>COUNT(cột)</code> bỏ qua <code>NULL</code>.</p>
+  <div class="vs">
+<figure class="bad"><pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> c.CustomerId,
+       <span class="f">COUNT</span>(*) <span class="k">AS</span> n_orders
+<span class="k">FROM</span> Customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> Orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.CustomerId = c.CustomerId
+<span class="k">GROUP</span> <span class="k">BY</span> c.CustomerId;</code></pre><figcaption>Sai: khách 4 và 5 báo 1 đơn</figcaption></figure>
+<figure class="good"><pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> c.CustomerId,
+       <span class="f">COUNT</span>(o.OrderId) <span class="k">AS</span> n_orders
+<span class="k">FROM</span> Customers <span class="k">AS</span> c
+<span class="k">LEFT</span> <span class="k">JOIN</span> Orders <span class="k">AS</span> o
+  <span class="k">ON</span> o.CustomerId = c.CustomerId
+<span class="k">GROUP</span> <span class="k">BY</span> c.CustomerId;</code></pre><figcaption>Đúng: đếm cột của bảng bên phải</figcaption></figure>
+  </div>
+<div class="out tbl"><table><tr><th>CustomerId</th><th>COUNT(*) (sai)</th><th>COUNT(o.OrderId) (đúng)</th></tr><tr><td>1</td><td>3</td><td>3</td></tr><tr><td>2</td><td>3</td><td>3</td></tr><tr><td>3</td><td>1</td><td>1</td></tr><tr><td>4</td><td>1</td><td>0</td></tr><tr><td>5</td><td>1</td><td>0</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+
+  <h3 id="ch3-d"><span class="sn">3.d</span> Hàm JSON: đọc, tách và dựng JSON</h3>
+  <p>JSON là văn bản có cấu trúc (cặp khóa-giá trị, mảng) mà ứng dụng web trao đổi hằng ngày. Trong SQL Server, JSON lưu trong cột chuỗi (<code>nvarchar</code>) hoặc kiểu <code>json</code> (kiểu này và nền hỗ trợ: xem Learn); các hàm dưới đây đọc và dựng nó. Chỗ trỏ vào một phần của JSON gọi là <b>path</b>, viết dạng <code>$.tier</code> (dấu <code>$</code> là gốc) hoặc <code>$.tags[0]</code>.</p>
+  <ul>
+    <li><b><code>JSON_VALUE(json, path)</code></b>: lấy một giá trị đơn (chuỗi, số, true/false). Kết quả là chuỗi, nên so sánh số phải <code>CAST</code>.</li>
+    <li><b><code>OPENJSON</code></b>: biến một mảng JSON thành bảng (mỗi phần tử một dòng), dùng mệnh đề <code>WITH</code> để đặt tên và kiểu cột.</li>
+    <li><b><code>JSON_OBJECT</code>, <code>JSON_ARRAY</code></b>: dựng JSON từ giá trị cột. Hai hàm này nhận tùy chọn <code>NULL ON NULL</code> (ghi giá trị null vào JSON) hoặc <code>ABSENT ON NULL</code> (bỏ phần tử đó), và <code>RETURNING json</code> để trả kiểu <code>json</code> thay vì chuỗi. Mặc định của từng hàm: xem Learn <span class="dt">Learn 10–11/2026</span>.</li>
+    <li><b><code>JSON_ARRAYAGG</code></b>: gom nhiều dòng thành một mảng JSON, dùng cùng <code>GROUP BY</code>. Theo Learn, hàm này áp dụng từ SQL Server 2025; các nền khác xem Learn <span class="dt">Learn 10–11/2026</span>.</li>
+    <li><b><code>JSON_CONTAINS(target, search_value [, path] [, search_mode])</code></b>: kiểm tra JSON có chứa một giá trị (tại path nếu có). Không hỗ trợ ở Fabric Data Warehouse <span class="dt">Learn 10–11/2026</span>. Ý nghĩa của <code>search_mode</code> và giá trị trả về chính xác: xem Learn.</li>
+  </ul>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="c">-- Đọc một giá trị từ cột JSON</span>
+<span class="k">SELECT</span> CustomerId, <span class="f">JSON_VALUE</span>(Profile, <span class="s">'$.tier'</span>) <span class="k">AS</span> tier
+<span class="k">FROM</span> Customers;
+
+<span class="c">-- Tách mảng dòng hàng thành bảng</span>
+<span class="k">DECLARE</span> <span class="var">@j</span> <span class="f">nvarchar</span>(max) =
+  N<span class="s">'[{"sku":"A1","qty":2},{"sku":"B2","qty":1}]'</span>;
+<span class="k">SELECT</span> sku, qty
+<span class="k">FROM</span> <span class="f">OPENJSON</span>(<span class="var">@j</span>)
+     <span class="k">WITH</span> (sku <span class="f">nvarchar</span>(<span class="n">10</span>) <span class="s">'$.sku'</span>, qty int <span class="s">'$.qty'</span>);</code></pre>
+<div class="out tbl"><table><tr><th>CustomerId</th><th>tier</th></tr><tr><td>1</td><td>gold</td></tr><tr><td>2</td><td>silver</td></tr><tr><td>3</td><td>gold</td></tr><tr><td>4</td><td>NULL</td></tr><tr><td>5</td><td>NULL</td></tr></table><table><tr><th>sku</th><th>qty</th></tr><tr><td>A1</td><td>2</td></tr><tr><td>B2</td><td>1</td></tr></table><p class="s">Số tính tay; chưa chạy thử.</p></div>
+  <p>Chiều ngược lại: trả dữ liệu cho ứng dụng dưới dạng JSON. Câu đầu dựng một đối tượng cho mỗi khách; với khách 4 (không có <code>tier</code>) hai tùy chọn cho kết quả khác nhau. Câu thứ hai gom mã đơn của mỗi khách thành mảng.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> <span class="f">JSON_OBJECT</span>(<span class="s">'id'</span>: CustomerId,
+         <span class="s">'tier'</span>: <span class="f">JSON_VALUE</span>(Profile, <span class="s">'$.tier'</span>) <span class="k">NULL</span> <span class="k">ON</span> <span class="k">NULL</span>)
+<span class="k">FROM</span> Customers <span class="k">WHERE</span> CustomerId = <span class="n">4</span>;
+<span class="c">-- đổi thành ABSENT ON NULL thì khóa "tier" biến mất</span>
+
+<span class="k">SELECT</span> CustomerId, <span class="f">JSON_ARRAYAGG</span>(OrderId) <span class="k">AS</span> order_ids
+<span class="k">FROM</span> Orders
+<span class="k">GROUP</span> <span class="k">BY</span> CustomerId;
+
+<span class="k">SELECT</span> CustomerId <span class="k">FROM</span> Customers
+<span class="k">WHERE</span> <span class="f">JSON_CONTAINS</span>(Profile, <span class="s">'gold'</span>, <span class="s">'$.tier'</span>) = <span class="n">1</span>;</code></pre>
+<div class="out">{"id":4,"tier":null}      (với ABSENT ON NULL: {"id":4})
+
+CustomerId  order_ids
+1           [101,102,107]   (thứ tự phần tử không được đảm bảo)
+2           [103,104,105]
+3           [106]
+
+JSON_CONTAINS(Profile, ...) lọc theo tier = gold: dự kiến khách 1 và 3
+(chưa chạy thử; kiểm tra cách viết path và giá trị trả về ở Learn)</div>
+  <p><b>Chọn JSON hay bảng quan hệ?</b> Dữ liệu có cấu trúc cố định, cần ràng buộc và join nhiều thì để bảng quan hệ. JSON hợp với thuộc tính thay đổi theo bản ghi (như <code>Profile</code>) hoặc khi cần trao đổi với API; <code>OPENJSON</code> là cầu nối khi cần xem JSON như bảng. Cách lập index cho cột JSON nằm ở ch01.</p>
+
+  <h3 id="ch3-e"><span class="sn">3.e</span> Regular expression: so khớp theo khuôn</h3>
+  <p><b>Regular expression (regex, biểu thức chính quy)</b> là ngôn ngữ nhỏ để mô tả "khuôn" của chuỗi: <code>[0-9]</code> là một chữ số, <code>{9}</code> là lặp đúng 9 lần, <code>^</code> là đầu chuỗi, <code>$</code> là cuối chuỗi. <code>REGEXP_LIKE(string, pattern [, flags])</code> trả đúng/sai cho việc chuỗi có khớp khuôn không. Theo Learn, hàm cần database ở <b><dfn data-term="compat-level">compatibility level</dfn> 170</b> (số phiên bản hành vi của database) và không có từ SQL Server 2022 trở xuống; nó GA ở SQL Server 2025, Azure SQL Database, SQL Managed Instance và SQL database in Fabric, còn ở Fabric Data Warehouse là preview <span class="dt">Learn 10–11/2026</span>.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="c">-- Điện thoại hợp lệ: đúng 10 chữ số, bắt đầu bằng 0</span>
+<span class="k">SELECT</span> CustomerId, Phone
+<span class="k">FROM</span> Customers
+<span class="k">WHERE</span> <span class="f">REGEXP_LIKE</span>(Phone, <span class="s">'^0[0-9]{9}$'</span>);</code></pre>
+<div class="out tbl"><table><tr><th>CustomerId</th><th>Phone</th></tr><tr><td>1</td><td>0912345678</td></tr><tr><td>3</td><td>0987654321</td></tr></table><p class="s">Số tính tay; chưa chạy thử. Khách 2 (có dấu cách và +84), khách 4 (5 chữ số) và khách 5 (NULL) không khớp.</p></div>
+  <ol class="cn"><li><code>^</code> và <code>$</code> neo hai đầu: thiếu chúng, khuôn khớp ở bất kỳ vị trí nào trong chuỗi (hành vi chung của regex, kiến thức nền).</li><li>Dòng có <code>NULL</code> cho kết quả không đúng nên không được chọn, giống mọi điều kiện <code>WHERE</code>.</li><li>Theo Learn, khi khuôn bắt đầu bằng <code>^</code> thì điều kiện có thể dùng index (<dfn data-term="sargable">SARGable</dfn>); hãy xem <dfn data-term="execution-plan">execution plan</dfn> để chắc, chương 6 dạy cách đọc.</li></ol>
+  <p><b>Khi nào chọn regex thay vì <code>LIKE</code>:</b> <code>LIKE</code> chỉ có <code>%</code>, <code>_</code> và <code>[a-z]</code>; muốn "đúng 9 chữ số" phải lặp lớp ký tự chín lần, và không có lựa chọn "hoặc". Regex diễn đạt được lặp, lựa chọn, nhóm. Đổi lại cú pháp khó đọc hơn, nên với tiền tố đơn giản (<code>Name LIKE 'An%'</code>) cứ dùng <code>LIKE</code>.</p>
+
+  <h3 id="ch3-f"><span class="sn">3.f</span> Fuzzy matching: gần giống chứ không cần giống hệt</h3>
+  <p>Dữ liệu nhập tay có lỗi gõ. <b>Fuzzy matching</b> đo độ "gần giống" giữa hai chuỗi thay cho so sánh bằng. <code>EDIT_DISTANCE(a, b)</code> trả số nguyên là số thao tác sửa tối thiểu (thêm, bớt, đổi một ký tự, hoặc đổi chỗ hai ký tự kề nhau) để biến chuỗi này thành chuỗi kia; 0 nghĩa là giống hệt. Theo Learn hàm dùng thuật toán Damerau-Levenshtein (biến thể OSA), nên đổi chỗ hai ký tự kề nhau chỉ tính 1 lần sửa. <code>JARO_WINKLER_DISTANCE</code> trả số thực (float) và ưu tiên các chuỗi giống nhau ở phần đầu, hợp với tên người; thang giá trị và chiều so sánh xem Learn. Cả hai không nhận <code>varchar(max)</code> và <code>nvarchar(max)</code>; chúng GA từ SQL Server 2025 CU11, các bản 2025 trước đó là preview <span class="dt">Learn 10–11/2026</span>.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> a.CustomerId <span class="k">AS</span> id_a, b.CustomerId <span class="k">AS</span> id_b,
+       a.Name, b.Name <span class="k">AS</span> name_b,
+       <span class="f">EDIT_DISTANCE</span>(a.Name, b.Name) <span class="k">AS</span> dist
+<span class="k">FROM</span> Customers <span class="k">AS</span> a
+<span class="k">JOIN</span> Customers <span class="k">AS</span> b <span class="k">ON</span> a.CustomerId &lt; b.CustomerId
+<span class="k">WHERE</span> <span class="f">EDIT_DISTANCE</span>(a.Name, b.Name) &lt;= <span class="n">2</span>;</code></pre>
+<div class="out tbl"><table><tr><th>id_a</th><th>id_b</th><th>Name</th><th>name_b</th><th>dist</th></tr><tr><td>2</td><td>5</td><td>Binh Tran</td><td>Bihn Tran</td><td>1</td></tr></table><p class="s">Số tính tay (đổi chỗ n và h tính 1 lần sửa theo OSA); chưa chạy thử.</p></div>
+  <ol class="cn"><li><code>a.CustomerId &lt; b.CustomerId</code> loại cặp trùng và cặp tự so với chính nó.</li><li>Ngưỡng 2 do bạn chọn: nhỏ quá bỏ sót, lớn quá gom nhầm hai người khác nhau.</li><li>Hàm chạy trên từng cặp nên so cả bảng với cả bảng tốn n&sup2; phép tính, và không dùng được index; thu hẹp ứng viên trước (cùng chữ cái đầu, cùng thành phố) rồi mới đo (kiến thức nền).</li></ol>
+
+  <h3 id="ch3-g"><span class="sn">3.g</span> So khớp chuỗi: chọn công cụ nào</h3>
+  <p>Hình "Chọn cách so khớp chuỗi" ở đầu chương là cây hỏi; bảng dưới là phiên bản tra nhanh. Đọc theo hàng: tìm cụm giống đề bài ở cột đầu rồi xem cột "Chọn". Ví dụ áp dụng: đề nói "tìm khách trùng do gõ sai tên" thì dòng thứ ba, <code>EDIT_DISTANCE</code>, chứ không phải <code>LIKE</code> (không bắt được "Bihn") và không phải vector (đắt hơn nhiều và không cần hiểu nghĩa).</p>
+  <div class="tw"><table class="dm">
+    <caption>Chọn hàm so khớp chuỗi</caption>
+    <tr><th>Đề bài có</th><th>Chọn</th><th>Vì</th><th>Đánh đổi</th></tr>
+    <tr><td data-l="Đề bài có">tên bắt đầu bằng một đoạn cố định</td><td data-l="Chọn">LIKE 'An%'</td><td data-l="Vì">đơn giản, có thể <dfn data-term="index-seek">seek</dfn> index khi mẫu không mở đầu bằng %</td><td data-l="Đánh đổi">mẫu bắt đầu bằng % thì phải quét; không diễn đạt được lặp hay lựa chọn</td></tr>
+    <tr><td data-l="Đề bài có">chuỗi phải đúng một khuôn (điện thoại, mã đơn)</td><td data-l="Chọn">REGEXP_LIKE</td><td data-l="Vì">diễn đạt lặp, lựa chọn, nhóm</td><td data-l="Đánh đổi">cần compat level 170; khó đọc; chỉ nên kỳ vọng seek khi neo bằng ^</td></tr>
+    <tr><td data-l="Đề bài có">trùng do gõ sai vài ký tự</td><td data-l="Chọn">EDIT_DISTANCE</td><td data-l="Vì">trả số lần sửa nên đặt ngưỡng rõ ràng</td><td data-l="Đánh đổi">không dùng index; không hiểu nghĩa; không nhận kiểu (max)</td></tr>
+    <tr><td data-l="Đề bài có">tên người gần giống, phần đầu quan trọng</td><td data-l="Chọn">JARO_WINKLER_DISTANCE</td><td data-l="Vì">ưu tiên phần đầu chuỗi giống nhau</td><td data-l="Đánh đổi">thang giá trị khác EDIT_DISTANCE (xem Learn); cũng không hiểu nghĩa</td></tr>
+    <tr><td data-l="Đề bài có">khác chữ nhưng cùng ý</td><td data-l="Chọn"><dfn data-term="embedding">embedding</dfn> và vector (ch10, ch11)</td><td data-l="Vì">so khớp theo nghĩa</td><td data-l="Đánh đổi">cần model embedding, tốn chi phí và dung lượng</td></tr>
+  </table></div>
+
+  <details class="deep"><summary>Đi sâu: các hàm REGEXP_* còn lại, EDIT_DISTANCE_SIMILARITY, graph MATCH</summary>
+  <p class="note">Mục này chỉ nêu mục đích ở mức khái niệm. Các hàm dưới đây chưa được đối chiếu Learn trong sổ của khóa; tên có trong study guide, còn cú pháp, tham số, giá trị trả về và nền hỗ trợ: xem Learn.</p>
+  <ul>
+    <li><b>REGEXP_REPLACE</b>: thay phần khớp khuôn bằng chuỗi khác (ví dụ xóa mọi ký tự không phải số khỏi số điện thoại).</li>
+    <li><b>REGEXP_SUBSTR</b>: lấy ra đoạn khớp khuôn (ví dụ tách mã đơn nằm giữa một câu ghi chú).</li>
+    <li><b>REGEXP_INSTR</b>: cho biết vị trí đoạn khớp trong chuỗi. <b>REGEXP_COUNT</b>: đếm số lần khớp.</li>
+    <li><b>REGEXP_MATCHES</b>: trả các đoạn khớp thành tập dòng. <b>REGEXP_SPLIT_TO_TABLE</b>: tách một chuỗi thành nhiều dòng theo khuôn phân cách.</li>
+    <li><b>EDIT_DISTANCE_SIMILARITY</b>: cùng họ với <code>EDIT_DISTANCE</code> nhưng đo độ giống (càng giống càng lớn) thay vì số lần sửa; thang giá trị xem Learn.</li>
+    <li><b>Graph và MATCH</b>: bảng graph (node và edge, tạo ở ch01) cho phép hỏi quan hệ nhiều bước như "bạn của bạn" hoặc "khách mua cùng sản phẩm với khách này". Điều kiện duyệt đường đi viết bằng <code>MATCH</code> trong mệnh đề <code>WHERE</code>, gọn hơn chuỗi <code>JOIN</code> dài khi số bước thay đổi. Cú pháp cụ thể của <code>MATCH</code> xem Learn; chương này không dạy.</li>
+  </ul>
+
+  </details>
+<h3 id="ch3-h"><span class="sn">3.h</span> Xử lý lỗi: TRY/CATCH, THROW và transaction</h3>
+  <p>Một lệnh ghi đơn mới có thể lỗi (khách không tồn tại, vi phạm ràng buộc). <b>Transaction</b> là nhóm lệnh được xem như một khối: hoặc cả khối thành công (<code>COMMIT</code>), hoặc hoàn tác hết (<code>ROLLBACK</code>). Khối <code>BEGIN TRY ... END TRY</code> chạy mã; nếu có lỗi, điều khiển nhảy sang <code>BEGIN CATCH ... END CATCH</code>. Đây là kiến thức nền T-SQL, chưa đối chiếu Learn theo unit. Mẫu chuẩn: bật <code>SET XACT_ABORT ON</code> (lỗi lúc chạy tự đánh dấu transaction để hủy), hoàn tác nếu còn transaction mở, rồi ném lại lỗi bằng <code>THROW</code> không tham số để bên gọi vẫn thấy lỗi gốc.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SET</span> XACT_ABORT <span class="k">ON</span>;
+<span class="k">BEGIN</span> <span class="k">TRY</span>
+  <span class="k">BEGIN</span> <span class="k">TRAN</span>;
+    <span class="k">INSERT</span> <span class="k">INTO</span> Orders (OrderId, CustomerId, OrderDate, Amount)
+    <span class="k">VALUES</span> (<span class="n">108</span>, <span class="n">99</span>, <span class="s">'2026-03-01'</span>, <span class="n">70</span>);   <span class="c">-- khách 99 không tồn tại</span>
+  <span class="k">COMMIT</span>;
+<span class="k">END</span> <span class="k">TRY</span>
+<span class="k">BEGIN</span> <span class="k">CATCH</span>
+  <span class="k">IF</span> <span class="var">@@TRANCOUNT</span> &gt; <span class="n">0</span> <span class="k">ROLLBACK</span>;
+  <span class="c">-- ghi log: ERROR_NUMBER(), ERROR_MESSAGE(), ERROR_LINE()</span>
+  <span class="k">THROW</span>;
+<span class="k">END</span> <span class="k">CATCH</span>;</code></pre>
+<div class="out err">Msg 547, Level 16: The INSERT statement conflicted with the FOREIGN KEY constraint ...
+(giả định có khóa ngoại Orders.CustomerId tham chiếu Customers; chưa chạy thử; Orders vẫn 7 dòng)</div>
+  <ol class="cn"><li><code>XACT_ABORT ON</code>: lỗi lúc chạy làm hủy transaction thay vì để dở dang.</li><li>Trong <code>CATCH</code>, các hàm <code>ERROR_NUMBER()</code>, <code>ERROR_MESSAGE()</code>, <code>ERROR_LINE()</code>, <code>ERROR_SEVERITY()</code> cho thông tin lỗi để ghi log; chỉ có nghĩa bên trong khối CATCH.</li><li><code>THROW;</code> không tham số chỉ dùng trong CATCH và giữ nguyên số lỗi gốc. Câu lệnh đứng trước <code>THROW</code> phải kết thúc bằng dấu <code>;</code>. <code>RAISERROR</code> là cách cũ.</li></ol>
+  <p><b>Vì sao không bỏ qua lỗi:</b> nếu không có CATCH, lỗi ngắt lô lệnh nhưng transaction có thể còn mở giữ khóa và chặn người khác; nếu CATCH nuốt lỗi mà không <code>THROW</code>, ứng dụng tưởng đã thành công. Giới hạn: <code>TRY/CATCH</code> không bắt được mọi lỗi (ví dụ lỗi biên dịch cùng phạm vi, hoặc lỗi nghiêm trọng làm đứt kết nối); với transaction hỏng, kiểm tra <code>XACT_STATE()</code> (giá trị -1 nghĩa là chỉ còn rollback được) (kiến thức nền, chưa đối chiếu Learn). Chương 2 nhắc lại trong bối cảnh stored procedure.</p>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Window function trong <code>WHERE</code></b> bị lỗi: bọc trong CTE hoặc truy vấn con rồi lọc ở ngoài.</li>
+      <li><b><code>RANK</code> thay cho <code>ROW_NUMBER</code></b> khi đề cần đúng một dòng mỗi nhóm: hòa thì <code>RANK</code> trả nhiều dòng.</li>
+      <li><b><code>COUNT(*)</code> sau <code>LEFT JOIN</code></b> đếm cả dòng thiếu; muốn đếm số đơn thật thì <code>COUNT(o.OrderId)</code>.</li>
+      <li><b>Hàm bọc quanh cột trong <code>WHERE</code> làm mất khả năng seek</b>: <code>WHERE YEAR(OrderDate) = 2026</code> phải quét; viết <code>OrderDate &gt;= '2026-01-01' AND OrderDate &lt; '2027-01-01'</code> (SARGable) để dùng index. <code>EDIT_DISTANCE</code> trong <code>WHERE</code> cũng vậy (kiến thức nền).</li>
+      <li><b><code>JSON_VALUE</code> chỉ lấy giá trị đơn</b>: với mảng hoặc đối tượng nó trả NULL ở chế độ mặc định; muốn lấy khúc JSON dùng <code>JSON_QUERY</code>; muốn mỗi phần tử một dòng dùng <code>OPENJSON</code> (kiến thức nền).</li>
+      <li><b><code>REGEXP_LIKE</code> báo lỗi khi database chưa ở compat level 170</b>, và <code>EDIT_DISTANCE</code> không nhận <code>varchar(max)</code>/<code>nvarchar(max)</code> <span class="dt">Learn 10–11/2026</span>.</li>
+      <li><b><code>NOT IN</code> với danh sách có NULL</b> không trả dòng nào; dùng <code>NOT EXISTS</code>.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài, nên nghĩ đến</strong>
+    <div class="tw"><table class="dm">
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td data-l="Cụm trong đề">top 1 / mới nhất của từng nhóm, running total, so với dòng trước</td><td data-l="Nên nghĩ đến">window function (ROW_NUMBER, SUM OVER, LAG), thường trong CTE</td><td data-l="Lỗi hay chọn sai">GROUP BY rồi mất các cột khác; RANK khi cần đúng một dòng</td></tr>
+      <tr><td data-l="Cụm trong đề">khách chưa có đơn / không tồn tại bản ghi liên quan</td><td data-l="Nên nghĩ đến">NOT EXISTS (correlated)</td><td data-l="Lỗi hay chọn sai">NOT IN với NULL; COUNT(*) sau LEFT JOIN</td></tr>
+      <tr><td data-l="Cụm trong đề">kiểm tra đúng khuôn, tách hoặc thay phần khớp</td><td data-l="Nên nghĩ đến">REGEXP_LIKE (và họ REGEXP_*), compat level 170</td><td data-l="Lỗi hay chọn sai">LIKE phức tạp; quên neo ^ và $</td></tr>
+      <tr><td data-l="Cụm trong đề">bản ghi trùng do gõ sai, tên gần giống</td><td data-l="Nên nghĩ đến">EDIT_DISTANCE hoặc JARO_WINKLER_DISTANCE</td><td data-l="Lỗi hay chọn sai">so bằng hoặc LIKE; dùng vector khi không cần hiểu nghĩa</td></tr>
+      <tr><td data-l="Cụm trong đề">trả dữ liệu dạng JSON cho API, đọc cột JSON</td><td data-l="Nên nghĩ đến">JSON_OBJECT, JSON_ARRAYAGG, JSON_VALUE, OPENJSON</td><td data-l="Lỗi hay chọn sai">dùng JSON_VALUE cho mảng; ghép chuỗi JSON bằng tay</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com): REGEXP_LIKE (19/10/2026); JSON_OBJECT, JSON_ARRAY, JSON_ARRAYAGG, JSON_CONTAINS (19/10/2026); EDIT_DISTANCE và JARO_WINKLER_DISTANCE (17/11/2026); danh sách hàm theo study guide DP-800 (30/11/2026). Chưa đối chiếu: JSON_VALUE, OPENJSON, CTE, window function, correlated query, TRY/CATCH (kiến thức nền T-SQL); REGEXP_REPLACE, REGEXP_SUBSTR, REGEXP_INSTR, REGEXP_COUNT, REGEXP_MATCHES, REGEXP_SPLIT_TO_TABLE, EDIT_DISTANCE_SIMILARITY, MATCH cho graph (chỉ nêu mục đích, xem Learn). Bộ dữ liệu và kết quả là số minh họa tự soạn; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Khi viết T-SQL cho dự án, theo IS 19 Secure Development Policy (mã, repository, CI/CD). Chỉ dùng dữ liệu mẫu như trong chương; không đưa dữ liệu khách hàng vào bài tập hay vào công cụ AI khi chưa xác nhận hợp đồng khách cho phép. Nếu lab cần dịch vụ Azure hoặc AI mới, nộp form New Third-Party theo IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy; ISMS xác nhận. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+<aside class="box trap"><b>Hiểu nhầm hay gặp</b><ul><li>Nghĩ window function giống GROUP BY (nó giữ nguyên mọi dòng và chỉ thêm cột tính).</li><li>Viết window function trong WHERE (phải tính trong CTE rồi lọc ở câu ngoài).</li><li>Dùng COUNT(*) sau LEFT JOIN và tưởng khách chưa mua có 1 đơn.</li><li>Nghĩ EDIT_DISTANCE hay JARO_WINKLER hiểu được nghĩa của chữ (chúng chỉ so ký tự).</li></ul></aside><div class="lm-quiz"><h3 class="deeph">Tự kiểm tra</h3><div class="qz" role="group" aria-labelledby="ch3q1h" data-id="ch3q1" data-answer="1"><p class="qq" id="ch3q1h">Contoso cần đúng một dòng cho mỗi khách: đơn có Amount lớn nhất, và dữ liệu thật có thể có khách với hai đơn cùng Amount cao nhất (bộ mẫu chưa có trường hợp này). Cách nào đảm bảo đúng một dòng mỗi khách?</p><ol class="opts"><li><button type="button">Tính RANK() OVER (PARTITION BY CustomerId ORDER BY Amount DESC) trong CTE rồi lọc cột hạng bằng 1</button></li><li><button type="button">Tính ROW_NUMBER trong CTE, lọc rn = 1 ở câu ngoài, thêm OrderId vào ORDER BY</button></li><li><button type="button">GROUP BY CustomerId lấy MAX(Amount) rồi lấy luôn mọi cột khác của đơn đó trong cùng câu</button></li><li><button type="button">Tính DENSE_RANK() OVER (PARTITION BY CustomerId ORDER BY Amount DESC) rồi lọc cột hạng bằng 1</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai: RANK cho hai dòng hòa cùng hạng 1 nên trả hai dòng cho khách đó.</li><li><b>B.</b> Đúng: ROW_NUMBER luôn cho số duy nhất; cột phụ làm thứ tự khi hòa ổn định; phải bọc trong CTE vì không lọc window function trong WHERE.</li><li><b>C.</b> Sai: GROUP BY chỉ cho phép cột nhóm hoặc hàm tổng hợp; không lấy được các cột khác của đơn lớn nhất, và nếu hòa vẫn mơ hồ.</li><li><b>D.</b> Sai: DENSE_RANK cũng cho hai dòng hòa cùng hạng 1, nên vẫn trả nhiều dòng.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch3q2h" data-id="ch3q2" data-answer="2"><p class="qq" id="ch3q2h" lang="en">A developer counts orders per customer with a LEFT JOIN from Customers to Orders and COUNT(*). Customers with no orders show a count of 1. What is the best fix?</p><ol class="opts"><li><button type="button" lang="en">Change the LEFT JOIN to an INNER JOIN so that zero-order customers are kept with a count of 0</button></li><li><button type="button" lang="en">Add DISTINCT inside COUNT(*) so duplicate rows are removed</button></li><li><button type="button" lang="en">Use COUNT(o.OrderId), because COUNT on a column ignores the NULLs from the unmatched side</button></li><li><button type="button" lang="en">Add HAVING COUNT(*) &gt; 1 to hide the wrong rows</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Wrong: an INNER JOIN drops customers without orders entirely instead of showing 0.</li><li><b>B.</b> Wrong: COUNT(DISTINCT *) is not valid, and removing duplicates would not change that the unmatched row is counted.</li><li><b>C.</b> Correct: the unmatched customer has one joined row whose Orders columns are NULL. COUNT(*) counts the row, COUNT(o.OrderId) skips the NULL and returns 0.</li><li><b>D.</b> Wrong: HAVING only hides customers; it does not fix the count and would also hide customers with a real single order.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch3q3h" data-id="ch3q3" data-answer="0"><p class="qq" id="ch3q3h">Bộ phận dữ liệu nghi có khách bị nhập hai lần do gõ sai tên (ví dụ Binh Tran và Bihn Tran). Cách nào hợp nhất để tìm các cặp nghi trùng?</p><ol class="opts"><li><button type="button">So từng cặp tên bằng EDIT_DISTANCE với ngưỡng nhỏ, sau khi thu hẹp ứng viên</button></li><li><button type="button">Dùng LIKE &#x27;%Tran%&#x27; để lấy mọi khách có họ Tran và coi như trùng</button></li><li><button type="button">Dùng REGEXP_LIKE với khuôn chỉ chấp nhận chữ cái đầu viết hoa</button></li><li><button type="button">Tạo embedding cho mọi tên và dùng VECTOR_DISTANCE vì chỉ vector so sánh được các chuỗi khác nhau</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Đúng: EDIT_DISTANCE trả số lần sửa nên đặt ngưỡng rõ ràng và bắt được hoán vị Bihn/Binh; thu hẹp ứng viên vì hàm không dùng index.</li><li><b>B.</b> Sai: LIKE tìm đoạn cố định, không đo độ gần giống; nó gom mọi người họ Tran và không bắt lỗi gõ ở phần khác.</li><li><b>C.</b> Sai: REGEXP_LIKE kiểm tra khuôn của một chuỗi, không so hai chuỗi với nhau.</li><li><b>D.</b> Sai: vector so theo nghĩa, đắt và thừa cho lỗi gõ; các hàm EDIT_DISTANCE và JARO_WINKLER_DISTANCE vẫn so được chuỗi khác nhau.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch3q4h" data-id="ch3q4" data-answer="3"><p class="qq" id="ch3q4h">Cột Profile của một khách chứa {&quot;tier&quot;:&quot;gold&quot;,&quot;tags&quot;:[&quot;vip&quot;,&quot;b2b&quot;]}. Với cấu hình mặc định, JSON_VALUE(Profile, &#x27;$.tags&#x27;) trả về gì?</p><ol class="opts"><li><button type="button">Chuỗi [&quot;vip&quot;,&quot;b2b&quot;] nguyên văn, như khi dùng JSON_QUERY</button></li><li><button type="button">Chuỗi vip (phần tử đầu tiên)</button></li><li><button type="button">Luôn báo lỗi cú pháp vì path này không hợp lệ trong mọi chế độ</button></li><li><button type="button">NULL, vì mảng không phải giá trị đơn</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai: lấy nguyên khúc JSON là việc của JSON_QUERY, không phải JSON_VALUE.</li><li><b>B.</b> Sai: muốn phần tử đầu phải ghi path &#x27;$.tags[0]&#x27;.</li><li><b>C.</b> Sai: path hợp lệ; ở chế độ mặc định (lax) JSON_VALUE trả NULL khi giá trị không phải giá trị đơn, chỉ chế độ strict mới báo lỗi (kiến thức nền, chưa đối chiếu Learn).</li><li><b>D.</b> Đúng: mảng không phải giá trị đơn nên kết quả là NULL; dùng JSON_QUERY để lấy khúc JSON hoặc OPENJSON để tách thành dòng.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch3q5h" data-id="ch3q5" data-answer="2"><p class="qq" id="ch3q5h">Một câu lệnh có WHERE ROW_NUMBER() OVER (PARTITION BY CustomerId ORDER BY Amount DESC) = 1 và báo lỗi. Nguyên nhân và cách sửa nào đúng?</p><ol class="opts"><li><button type="button">ROW_NUMBER không hỗ trợ PARTITION BY nên phải đổi sang GROUP BY</button></li><li><button type="button">Database cần compatibility level 170 mới dùng được window function trong WHERE</button></li><li><button type="button">WHERE chạy trước cột cửa sổ; tính trong CTE rồi lọc ở ngoài</button></li><li><button type="button">Phải chuyển điều kiện sang HAVING</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai: PARTITION BY là phần cốt lõi của OVER; GROUP BY sẽ gộp dòng chứ không đánh số.</li><li><b>B.</b> Sai: compat level 170 liên quan REGEXP_LIKE theo Learn, không liên quan window function.</li><li><b>C.</b> Đúng: window function chỉ được viết trong SELECT hoặc ORDER BY; bọc trong CTE (hoặc truy vấn con) để lọc theo kết quả.</li><li><b>D.</b> Sai: HAVING lọc sau GROUP BY trên hàm tổng hợp, không dùng được cho window function.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch3q6h" data-id="ch3q6" data-answer="1"><p class="qq" id="ch3q6h">Một đoạn mã mở transaction rồi INSERT đơn mới. Khối CATCH nào giữ dữ liệu nhất quán và vẫn cho nơi gọi biết đã có lỗi?</p><ol class="opts"><li><button type="button">Chỉ SELECT ERROR_MESSAGE() rồi kết thúc khối CATCH</button></li><li><button type="button">Nếu @@TRANCOUNT lớn hơn 0 thì ROLLBACK, sau đó THROW</button></li><li><button type="button">COMMIT để giữ phần đã ghi, rồi RAISERROR một thông báo chung</button></li><li><button type="button">Không cần viết gì vì TRY/CATCH tự động hoàn tác transaction</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Sai: chỉ đọc thông báo thì transaction vẫn có thể còn mở giữ khóa, và nơi gọi tưởng thành công.</li><li><b>B.</b> Đúng: hoàn tác phần dở dang rồi ném lại lỗi gốc để bên gọi xử lý (kiến thức nền, chưa đối chiếu Learn).</li><li><b>C.</b> Sai: COMMIT sau lỗi giữ lại dữ liệu dở dang, và thông báo chung làm mất số lỗi gốc.</li><li><b>D.</b> Sai: TRY/CATCH không tự rollback; việc hủy transaction do bạn viết (hoặc XACT_ABORT ON hỗ trợ).</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch3q7h" data-id="ch3q7" data-answer="0"><p class="qq" id="ch3q7h">Một database vừa nâng từ SQL Server 2022 giữ compatibility level 160 báo lỗi khi chạy REGEXP_LIKE. Theo Learn (đọc 12/2026), điều kiện nào cần để dùng hàm này?</p><ol class="opts"><li><button type="button">Đặt compatibility level 170 cho database</button></li><li><button type="button">Cài thêm extension regex riêng cho SQL Server</button></li><li><button type="button">Chỉ dùng cột kiểu varchar(max)</button></li><li><button type="button">Bật PREVIEW_FEATURES vì hàm vẫn là preview trên mọi nền</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Đúng: Learn nêu REGEXP_LIKE cần compat level 170 và không có từ SQL Server 2022 trở xuống.</li><li><b>B.</b> Sai: hàm có sẵn trong engine, không cần extension.</li><li><b>C.</b> Sai: không có yêu cầu kiểu varchar(max); đó còn là kiểu mà EDIT_DISTANCE không nhận.</li><li><b>D.</b> Sai: REGEXP_LIKE GA ở SQL Server 2025, Azure SQL Database, Managed Instance và SQL database in Fabric; chỉ Fabric Data Warehouse là preview.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qscore" data-scope="ch3q"></div> <button type="button" class="lnk qreset" data-scope="ch3q">Làm lại phần tự kiểm tra</button></div><div class="lm-foot"><a class="lm-prev" href="#tong-quan">← Tổng quan kỳ thi</a><button type="button" class="lm-done" data-sec="ch3" aria-pressed="false">Đánh dấu đã học</button><a class="lm-next" href="#ch11">11. Tìm kiếm: full-text và vector →</a></div></section>
 </div>
 <div class="view" id="domain-2">
 <header class="hero"><span class="tag">Domain 2</span>
@@ -73,13 +516,295 @@
 <div class="view" id="domain-3">
 <header class="hero"><span class="tag">Domain 3</span>
 <h1>Implement AI capabilities in database solutions</h1>
-<p class="lead">25–30% của đề. Model ngoài và embedding, tìm kiếm thông minh (full-text, vector, hybrid) và RAG.</p></header>
+<p class="lead">25–30% của đề. Model ngoài và embedding, tìm kiếm thông minh (full-text, vector, hybrid) và RAG.</p><div class="toc"><b>Trong mục này</b><a href="#ch11">11. Tìm kiếm: full-text và vector</a></div><p class="legend">Nhãn <span class="v">đã đối chiếu Learn</span> nghĩa là tôi đã đọc trang Microsoft Learn tương ứng (ngày ghi ở từng chương). Nhãn <span class="u">kiến thức nền</span> nghĩa là chưa đối chiếu; hãy kiểm tra trước khi thi. Study guide DP-800 không có module Learn riêng, nên mọi nội dung đều phải đối chiếu từng trang tài liệu.</p></header>
+<section class="ch" id="ch11">
+  <span class="tag">Domain 3 · AI capabilities</span>
+  <h2 class="t">11. Tìm kiếm: full-text và vector</h2><div class="lm-head"><span class="lm-time">⏱ khoảng 70 phút</span><div class="lm-obj"><b>Học xong chương này bạn sẽ:</b><ul><li>Chọn full-text, vector hoặc hybrid theo tình huống</li><li>Chọn đúng hàm (CONTAINS, FREETEXT, VECTOR_DISTANCE, VECTOR_SEARCH) cho từng yêu cầu</li><li>Đánh giá khi nào dùng ANN hay ENN, và tránh nhầm GA với preview giữa các nền</li></ul></div><p class="lm-pre"><b>Nên biết trước:</b> <dfn data-term="full-text-index">Full-text index</dfn></p><p class="lm-one"><b>Một câu:</b> Full-text tìm theo từ, vector tìm theo nghĩa; ENN (VECTOR_DISTANCE) luôn chính xác, ANN (VECTOR_SEARCH + vector index) nhanh nhưng gần đúng.</p><p class="lm-skip">Đây là bản tóm tắt do AI soạn, hãy đối chiếu Microsoft Learn trước khi thi. Chuyển sang Chế độ Ôn thi (cột bên trái) để thấy nhãn vàng "cần tra lại Learn" ở những mục chưa chắc.</p><p class="lm-skip beg"><b>Lần đầu học:</b> Lần đầu học có thể bỏ qua khối Đi sâu cuối chương.</p></div><figure><svg viewBox="0 0 640 290" role="img" aria-labelledby="ft-ch11a">
+<title id="ft-ch11a">Bốn vector trên mặt phẳng hai chiều và thước đo nào coi vector nào là gần câu truy vấn nhất</title>
+<desc>Câu truy vấn Q tại (4,3). D1 tại (8,6) cùng hướng với Q nhưng dài gấp đôi. D2 tại (3,4) ở rất gần Q. D3 tại (0,5) và D4 tại (-3,4) ở xa hơn. Cosine và dot chọn D1, euclidean chọn D2.</desc>
+<rect class="bx" x="5" y="6" width="400" height="278" rx="10"/>
+<path class="ln" d="M14 240H392" marker-end="url(#ah)"/>
+<path class="ln" d="M126 252V26" marker-end="url(#ah)"/>
+<text class="s" x="384" y="256">x</text><text class="s" x="134" y="34">y</text>
+<path class="ln" d="M126 240L376 54" marker-end="url(#ah)"/>
+<path class="ln" d="M126 240L216 116" marker-end="url(#ah)"/>
+<circle class="wn" cx="254" cy="144" r="8"/><text class="b" x="266" y="166">Q (4, 3)</text>
+<circle class="ac" cx="382" cy="48" r="7"/><text class="b" x="372" y="38" text-anchor="end">D1 (8, 6)</text>
+<circle class="gd" cx="222" cy="112" r="7"/><text class="b" x="210" y="104" text-anchor="end">D2 (3, 4)</text>
+<circle class="bx" cx="126" cy="80" r="7"/><text class="b" x="138" y="76">D3 (0, 5)</text>
+<circle class="bx" cx="30" cy="112" r="7"/><text class="b" x="40" y="132">D4 (-3, 4)</text>
+<text class="s" x="120" y="274">Q và D1 cùng hướng; D1 dài gấp đôi</text>
+<rect class="ac" x="420" y="6" width="215" height="278" rx="10"/>
+<text class="b" x="432" y="28">Ai gần Q nhất?</text>
+<text class="b" x="432" y="56">cosine</text><text class="s" x="432" y="72">đo góc, bỏ qua độ dài</text>
+<text x="432" y="90">D1 (khoảng cách 0)</text>
+<text class="b" x="432" y="124">euclidean</text><text class="s" x="432" y="140">đo đoạn thẳng giữa hai điểm</text>
+<text x="432" y="158">D2 (1,41); D1 là 5,00</text>
+<text class="b" x="432" y="192">dot</text><text class="s" x="432" y="208">nhân từng cặp rồi cộng</text>
+<text x="432" y="226">D1 (tích 50, lớn nhất)</text>
+<text class="s" x="432" y="238">Số minh họa tự soạn.</text><text class="s" x="432" y="254">D4 vuông góc với Q:</text><text class="s" x="432" y="270">cosine = 1, xa nhất.</text>
+</svg><figcaption>Cùng một câu truy vấn Q, ba thước đo cho hai đáp án khác nhau: cosine và dot chọn D1 (cùng hướng), euclidean chọn D2 (gần điểm hơn). Vì vậy metric của truy vấn phải khớp với metric mà model embedding được thiết kế. Số tự soạn, hai chiều chỉ để vẽ; vector thật có hàng trăm đến hàng nghìn chiều.</figcaption></figure><figure><svg viewBox="0 0 640 290" role="img" aria-labelledby="ft-ch11b">
+<title id="ft-ch11b">ENN quét mọi hàng bằng VECTOR_DISTANCE, ANN đi qua vector index và chỉ chạm một phần hàng</title>
+<desc>Bên trái: câu truy vấn đi qua tám hàng, cả tám đều được tính khoảng cách, rồi sắp xếp lấy TOP N chính xác. Bên phải: câu truy vấn đi vào vector index, chỉ ba hàng được chạm, kết quả nhanh nhưng có thể sót.</desc>
+<rect class="bx" x="5" y="6" width="305" height="278" rx="10"/>
+<text class="b" x="18" y="28">ENN: VECTOR_DISTANCE</text>
+<text class="s" x="18" y="46">quét toàn bộ, kết quả chính xác</text>
+<rect class="wn" x="18" y="58" width="90" height="26" rx="5"/><text class="s" x="63" y="75" text-anchor="middle">câu truy vấn</text>
+<path class="ln" d="M108 71H132" marker-end="url(#ah)"/>
+<rect class="ac" x="136" y="58" width="22" height="22" rx="4"/><rect class="ac" x="162" y="58" width="22" height="22" rx="4"/><rect class="ac" x="188" y="58" width="22" height="22" rx="4"/><rect class="ac" x="214" y="58" width="22" height="22" rx="4"/>
+<rect class="ac" x="136" y="86" width="22" height="22" rx="4"/><rect class="ac" x="162" y="86" width="22" height="22" rx="4"/><rect class="ac" x="188" y="86" width="22" height="22" rx="4"/><rect class="ac" x="214" y="86" width="22" height="22" rx="4"/>
+<text class="s" x="244" y="76">8/8 hàng</text><text class="s" x="244" y="102">đều tính</text>
+<path class="ln" d="M175 112V132" marker-end="url(#ah)"/>
+<rect class="bx" x="18" y="136" width="280" height="30" rx="6"/><text class="s" x="158" y="155" text-anchor="middle">tính khoảng cách từng hàng, ORDER BY, lấy TOP N</text>
+<path class="ln" d="M158 166V186" marker-end="url(#ah)"/>
+<rect class="gd" x="18" y="190" width="280" height="34" rx="6"/><text class="b" x="158" y="211" text-anchor="middle">Đúng 100%: không sót hàng nào</text>
+<text class="s" x="18" y="246">Chi phí tăng theo số hàng cần so sánh.</text>
+<text class="s" x="18" y="264">Hợp khi tập sau lọc nhỏ (xem Learn).</text>
+<rect class="bx" x="330" y="6" width="305" height="278" rx="10"/>
+<text class="b" x="343" y="28">ANN: VECTOR_SEARCH + index</text>
+<text class="s" x="343" y="46">đi theo chỉ mục, kết quả gần đúng</text>
+<rect class="wn" x="343" y="58" width="90" height="26" rx="5"/><text class="s" x="388" y="75" text-anchor="middle">câu truy vấn</text>
+<path class="ln" d="M433 71H457" marker-end="url(#ah)"/>
+<rect class="bx" x="461" y="58" width="22" height="22" rx="4"/><rect class="gd" x="487" y="58" width="22" height="22" rx="4"/><rect class="bx" x="513" y="58" width="22" height="22" rx="4"/><rect class="bx" x="539" y="58" width="22" height="22" rx="4"/>
+<rect class="bx" x="461" y="86" width="22" height="22" rx="4"/><rect class="gd" x="487" y="86" width="22" height="22" rx="4"/><rect class="bx" x="513" y="86" width="22" height="22" rx="4"/><rect class="gd" x="539" y="86" width="22" height="22" rx="4"/>
+<text class="s" x="568" y="76">3 trên 8</text><text class="s" x="568" y="102">được chạm</text>
+<path class="ln" d="M500 112V132" marker-end="url(#ah)"/>
+<rect class="bx" x="343" y="136" width="280" height="30" rx="6"/><text class="s" x="483" y="155" text-anchor="middle">vector index (DiskANN): đi qua láng giềng gần</text>
+<path class="ln" d="M483 166V186" marker-end="url(#ah)"/>
+<rect class="wn" x="343" y="190" width="280" height="34" rx="6"/><text class="b" x="483" y="211" text-anchor="middle">Nhanh, có thể sót (recall dưới 100%)</text>
+<text class="s" x="343" y="246">Đánh đổi độ đầy đủ lấy tốc độ.</text>
+<text class="s" x="343" y="264">Cần vector index; preview ở SS25 và MI.</text>
+</svg><figcaption>Trái: ENN (exact nearest neighbor) tính khoảng cách với mọi hàng nên luôn đúng nhưng chậm dần khi bảng lớn. Phải: ANN (approximate nearest neighbor) dùng vector index, chỉ chạm một phần hàng nên nhanh hơn nhưng có thể bỏ sót một vài hàng gần nhất. Hình minh họa khái niệm, không phải đo đạc.</figcaption></figure><nav class="ch-toc" aria-label="Trong chương này"><b>Trong chương này</b><ol><li><a href="#ch11-a"><span class="sn">11.a</span> Embedding là gì, và &quot;gần nhau về nghĩa&quot; nghĩa là gì</a></li><li><a href="#ch11-b"><span class="sn">11.b</span> Chọn full-text, vector hay hybrid</a></li><li><a href="#ch11-c"><span class="sn">11.c</span> Implement full-text search</a></li><li><a href="#ch11-d"><span class="sn">11.d</span> Thiết kế dữ liệu vector: kiểu, kích thước, chuẩn hóa</a></li><li><a href="#ch11-e"><span class="sn">11.e</span> ENN: tìm chính xác bằng VECTOR_DISTANCE</a></li><li><a href="#ch11-f"><span class="sn">11.f</span> ANN: vector index và VECTOR_SEARCH</a></li><li><a href="#ch11-g"><span class="sn">11.g</span> Chọn ANN hay ENN, và chọn metric</a></li></ol></nav>
+  <div class="map"><b>Bám đề cương (study guide DP-800):</b>
+    <ul><li>Đánh giá và chọn <dfn data-term="full-text-index">full-text search</dfn>, semantic vector search hay hybrid search (hybrid chỉ giới thiệu ở đây, chi tiết ở ch12)</li>
+    <li>Implement full-text search</li>
+    <li>Thiết kế dữ liệu vector: kiểu dữ liệu vector, vector index, số chiều</li>
+    <li>Dùng <code>VECTOR_NORMALIZE</code>, <code>VECTOR_DISTANCE</code>, <code>VECTORPROPERTY</code>, <code>VECTOR_SEARCH</code></li>
+    <li>Chọn <dfn data-term="ann">ANN</dfn> hay <dfn data-term="enn">ENN</dfn>; đánh giá loại vector index và metric</li>
+    <li>Implement vector search</li></ul></div>
 
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail</strong>
+    <p>Cửa hàng trực tuyến Contoso Retail có 40.000 sản phẩm (số minh họa) trong một bảng <code>Products</code>. Khách gõ "something to stay dry in the rain" nhưng mô tả sản phẩm viết "waterproof jacket with hood" hoặc "leather boots, water resistant, for wet trails". Tìm đúng từ khóa thì bỏ sót nhiều sản phẩm hợp ý. Đội dữ liệu cần quyết định: giữ full-text search cho mã hàng và cụm từ chính xác, thêm tìm theo nghĩa (vector) cho câu tự nhiên, rồi chọn cách tìm vector đủ nhanh mà vẫn đủ đúng. Chương này giả định cột vector của <code>Products</code> đã có dữ liệu; cách sinh <dfn data-term="embedding">embedding</dfn> nằm ở ch10.</p></div>
+
+  <h3 id="ch11-a"><span class="sn">11.a</span> Embedding là gì, và "gần nhau về nghĩa" nghĩa là gì</h3>
+  <p>Một <b>embedding</b> là một dãy số (một vector) do model AI sinh ra từ một đoạn văn bản, sao cho hai đoạn có nghĩa gần nhau thì hai dãy số nằm gần nhau. Model thật cho hàng trăm đến hàng nghìn số mỗi đoạn; để nhìn được, ta thu về hai số và coi mỗi đoạn là một điểm trên mặt phẳng. Khi đó câu hỏi "gần nghĩa" trở thành câu hỏi "hai điểm gần nhau cỡ nào", và có ba cách đo khác nhau.</p>
+  <ul>
+    <li><b><dfn data-term="khoang-cach-vector">Euclidean</dfn></b>: độ dài đoạn thẳng nối hai điểm, như đo bằng thước.</li>
+    <li><b>Cosine</b>: góc giữa hai mũi tên kẻ từ gốc tọa độ. <b>Cosine distance</b> bằng 1 trừ cosine của góc đó, nên hai mũi tên cùng hướng cho 0, vuông góc cho 1. Độ dài mũi tên không ảnh hưởng.</li>
+    <li><b>Dot</b> (tích vô hướng): nhân từng cặp số rồi cộng. Phụ thuộc cả góc lẫn độ dài.</li>
+  </ul>
+  <p>Ví dụ số với câu truy vấn Q = (4, 3) (độ dài 5) và bốn đoạn văn D1 đến D4. Hình ở đầu chương vẽ cùng các điểm này. Đọc bảng theo hàng: mỗi hàng là một đoạn, ba cột cuối là ba thước đo.</p>
+  <div class="out tbl"><table>
+    <tr><th>Đoạn</th><th>Vector</th><th>Cosine distance</th><th>Euclidean</th><th>Dot</th></tr>
+    <tr><td>D1 (cùng hướng, dài gấp đôi)</td><td>(8, 6)</td><td>0,000</td><td>5,000</td><td>50</td></tr>
+    <tr><td>D2 (rất gần điểm Q)</td><td>(3, 4)</td><td>0,040</td><td>1,414</td><td>24</td></tr>
+    <tr><td>D3</td><td>(0, 5)</td><td>0,400</td><td>4,472</td><td>15</td></tr>
+    <tr><td>D4 (vuông góc với Q)</td><td>(-3, 4)</td><td>1,000</td><td>7,071</td><td>0</td></tr>
+  </table><p class="s">Số minh họa tự soạn, tính tay. Cosine và dot xếp D1 đầu; euclidean xếp D2 đầu. Cột dot ở trên là tích vô hướng thường (số lớn là gần). Learn mô tả metric dot của <code>VECTOR_DISTANCE</code> là tích vô hướng âm <span class="dt">Learn 10/2026</span>: hàm trả -50, -24, -15, 0 cho D1 đến D4 (số tự tính tay). Nhờ đảo dấu, <code>ORDER BY</code> tăng dần vẫn đưa vector gần nhất lên đầu, giống hai metric còn lại.</p></div>
+  <p>Hai thước đo cho hai đáp án khác nhau, nên phải chọn thước đo theo cách model được huấn luyện (tài liệu của model thường nói rõ). Nếu mọi vector đã được <b>chuẩn hóa</b> (kéo về độ dài 1 theo <code>norm2</code>, hàm <code>VECTOR_NORMALIZE</code> làm việc này), ba thước đo xếp hạng giống nhau và chỉ còn khác về thang số.</p>
+
+  <h3 id="ch11-b"><span class="sn">11.b</span> Chọn full-text, vector hay hybrid</h3>
+  <p><b>Full-text search</b> tìm theo từ: SQL Server lập một chỉ mục các từ (bỏ từ phổ biến như "the", "a") rồi tìm trên đó; việc khớp theo dạng biến hình (stay, stays, staying) xảy ra lúc truy vấn (kiến thức nền). <b>Vector search</b> tìm theo nghĩa: so sánh embedding của câu hỏi với embedding của dữ liệu. <b>Hybrid search</b> chạy cả hai rồi gộp thứ hạng (gộp bằng <dfn data-term="rrf">RRF</dfn>, xem ch12).</p>
+  <ol class="dt3">
+    <li><b>1. Người dùng gõ chính xác mã, tên riêng, cụm từ phải có mặt?</b>
+      <span><b>Có</b> → full-text (<code>CONTAINS</code>). Vector hay làm trượt mã như "RJ-2041".</span>
+      <span><b>Không</b>, họ mô tả bằng ý → sang câu 2.</span></li>
+    <li><b>2. Câu hỏi và dữ liệu có thể dùng từ khác nhau cho cùng ý?</b>
+      <span><b>Có</b> → vector (embedding). Đã có sẵn cột vector (ch10) chưa? Chưa thì quay lại ch10.</span>
+      <span><b>Không</b>, từ vựng ổn định → full-text là đủ và rẻ hơn.</span></li>
+    <li><b>3. Cần bắt cả mã chính xác lẫn ý?</b>
+      <span><b>Có</b> → hybrid (ch12).</span></li>
+  </ol>
+  <table class="dm"><caption>Bảng quyết định: full-text, vector hay hybrid</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao các cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Tìm đúng mã SKU, tên riêng, cụm từ phải có</td><td data-l="Chọn">Full-text</td><td data-l="Vì sao hợp">Khớp từ và dạng biến hình, có xếp hạng bằng <code>CONTAINSTABLE</code></td><td data-l="Vì sao không">Vector làm mờ ký hiệu chính xác; không cần model embedding</td></tr>
+    <tr><td data-l="Tình huống">Khách mô tả ý bằng lời tự nhiên, dữ liệu viết khác từ</td><td data-l="Chọn">Vector</td><td data-l="Vì sao hợp">So theo nghĩa, "stay dry" khớp "waterproof"</td><td data-l="Vì sao không">Full-text chỉ khớp từ (và biến thể), bỏ sót từ đồng nghĩa</td></tr>
+    <tr><td data-l="Tình huống">Cần cả mã chính xác lẫn ý</td><td data-l="Chọn">Hybrid</td><td data-l="Vì sao hợp">Mỗi cách bù chỗ yếu của cách kia</td><td data-l="Vì sao không">Một mình cách nào cũng bỏ sót một nửa nhu cầu</td></tr>
+  </table>
+
+  <h3 id="ch11-c"><span class="sn">11.c</span> Implement full-text search</h3>
+  <p>Full-text cần hai thứ: một <b>full-text catalog</b> (chỗ chứa) và một <b>full-text index</b> trên cột chữ, mỗi bảng chỉ một full-text index <span class="dt">Learn 10/2026</span>. <code>KEY INDEX</code> là chỗ full-text index bám vào: nó phải là một unique index của bảng, chỉ một cột và không chứa NULL (thường chính là khóa chính) (kiến thức nền). Bảng mẫu <code>Products</code> có 5 dòng, khóa chính <code>PK_Products</code>.</p>
+  <div class="tw"><table>
+    <tr><th>ProductId</th><th>Name</th><th>Description</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>Waterproof jacket with hood for heavy rain</td></tr>
+    <tr><td>2</td><td>Folding Umbrella</td><td>Compact umbrella that keeps you dry in a storm</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>Leather boots, water resistant, for wet trails</td></tr>
+    <tr><td>4</td><td>Thermos Bottle</td><td>Keeps drinks hot for 12 hours</td></tr>
+    <tr><td>5</td><td>Windbreaker</td><td>Light jacket that blocks wind</td></tr>
+  </table></div>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">CREATE</span> FULLTEXT CATALOG ftCatalog <span class="k">AS</span> <span class="k">DEFAULT</span>;
+
+<span class="k">CREATE</span> FULLTEXT <span class="k">INDEX</span> <span class="k">ON</span> dbo.Products (Description LANGUAGE <span class="n">1033</span>)
+    <span class="k">KEY</span> <span class="k">INDEX</span> PK_Products
+    <span class="k">WITH</span> CHANGE_TRACKING AUTO;</code></pre>
+  <p><code>LANGUAGE 1033</code> chọn tiếng Anh để tách từ và đưa về gốc từ; chọn đúng ngôn ngữ cột là việc phải làm (ngôn ngữ nào được hỗ trợ: xem Learn). <code>CHANGE_TRACKING AUTO</code> để index tự cập nhật khi dữ liệu đổi. Truy vấn có hai nhóm hàm: <code>CONTAINS</code>/<code>FREETEXT</code> dùng trong <code>WHERE</code> (chỉ lọc), <code>CONTAINSTABLE</code>/<code>FREETEXTTABLE</code> trả về một bảng có cột <code>KEY</code> và <code>RANK</code> (điểm khớp) để xếp hạng.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="c">-- khớp từ bắt đầu bằng "water" (tiền tố)</span>
+<span class="k">SELECT</span> ProductId, Name <span class="k">FROM</span> dbo.Products
+<span class="k">WHERE</span> <span class="f">CONTAINS</span>(Description, <span class="s">'"water*"'</span>);
+
+<span class="c">-- khớp lỏng theo ý của cả câu, có đưa về gốc từ</span>
+<span class="k">SELECT</span> ProductId, Name <span class="k">FROM</span> dbo.Products
+<span class="k">WHERE</span> <span class="f">FREETEXT</span>(Description, <span class="s">'stay dry in the rain'</span>);</code></pre>
+<div class="out tbl"><table>
+    <tr><th>Truy vấn</th><th>ProductId</th><th>Name</th></tr>
+    <tr><td>CONTAINS "water*"</td><td>1</td><td>Rain Jacket</td></tr>
+    <tr><td>CONTAINS "water*"</td><td>3</td><td>Hiking Boots</td></tr>
+    <tr><td>FREETEXT</td><td>1</td><td>Rain Jacket</td></tr>
+    <tr><td>FREETEXT</td><td>2</td><td>Folding Umbrella</td></tr>
+  </table><p class="s">Kết quả suy ra từ dữ liệu mẫu, mã chưa chạy thử. Chú ý: FREETEXT bỏ sót Hiking Boots ("wet trails" không chứa từ nào của câu hỏi). Đó là giới hạn của so khớp từ.</p></div>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> p.ProductId, p.Name, k.[RANK]
+<span class="k">FROM</span> <span class="f">CONTAINSTABLE</span>(dbo.Products, Description,
+                   <span class="s">'"rain" OR "water*"'</span>) <span class="k">AS</span> k
+<span class="k">JOIN</span> dbo.Products <span class="k">AS</span> p <span class="k">ON</span> p.ProductId = k.[<span class="k">KEY</span>]
+<span class="k">ORDER</span> <span class="k">BY</span> k.[RANK] <span class="k">DESC</span>;</code></pre>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>Name</th><th>RANK</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>112</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>64</td></tr>
+  </table><p class="s">Số RANK minh họa tự soạn, mã chưa chạy thử. Hàng 1 khớp cả "rain" lẫn "water*" nên điểm cao hơn.</p></div>
+  <p>Về nền hỗ trợ: full-text GA ở SQL Server, Azure SQL Database và Managed Instance; riêng SQL database in Fabric thì <b>chưa xác nhận</b> (sổ đối chiếu không có thông tin) <span class="dt">Learn 10/2026</span>. Nếu đề hỏi full-text trên Fabric, hãy mở lại Learn thay vì đoán.</p>
+
+  <h3 id="ch11-d"><span class="sn">11.d</span> Thiết kế dữ liệu vector: kiểu, kích thước, chuẩn hóa</h3>
+  <p>Kiểu <code>VECTOR(dim [, base_type])</code> lưu một embedding trong một cột. Mặc định mỗi số là float32 và tối đa 1.998 chiều; chọn float16 thì tối đa 3.996 chiều <span class="dt">Learn 10/2026</span>. Float16 GA ở Azure SQL Database, Managed Instance và Fabric nhưng còn preview ở SQL Server 2025. Số chiều phải bằng số chiều model embedding sinh ra (xem tài liệu model; ví dụ một model 3.072 chiều không vừa float32 mà vừa float16, kiến thức nền). Cột vector có nhiều điều không được: không DEFAULT, CHECK, khóa chính hay khóa ngoại trên chính cột đó, không B-tree index hay columnstore, không memory-optimized, không Always Encrypted <span class="dt">Learn 10/2026</span>.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">CREATE</span> <span class="k">TABLE</span> dbo.ProductVec (
+    ProductId int <span class="k">PRIMARY</span> <span class="k">KEY</span>,
+    Name      <span class="f">nvarchar</span>(<span class="n">100</span>),
+    Embedding <span class="k">vector</span>(<span class="n">3</span>)   <span class="c">-- thật: số chiều của model, vd 1536</span>
+);
+<span class="k">INSERT</span> dbo.ProductVec <span class="k">VALUES</span>
+ (<span class="n">1</span>, N<span class="s">'Rain Jacket'</span>,      <span class="k">CAST</span>(<span class="s">'[0.9,0.1,0.1]'</span> <span class="k">AS</span> <span class="k">VECTOR</span>(<span class="n">3</span>))),
+ (<span class="n">2</span>, N<span class="s">'Folding Umbrella'</span>, <span class="k">CAST</span>(<span class="s">'[0.7,0.2,0.3]'</span> <span class="k">AS</span> <span class="k">VECTOR</span>(<span class="n">3</span>))),
+ (<span class="n">3</span>, N<span class="s">'Hiking Boots'</span>,     <span class="k">CAST</span>(<span class="s">'[0.6,0.1,0.6]'</span> <span class="k">AS</span> <span class="k">VECTOR</span>(<span class="n">3</span>))),
+ (<span class="n">4</span>, N<span class="s">'Thermos Bottle'</span>,   <span class="k">CAST</span>(<span class="s">'[0.1,0.9,0.2]'</span> <span class="k">AS</span> <span class="k">VECTOR</span>(<span class="n">3</span>))),
+ (<span class="n">5</span>, N<span class="s">'Windbreaker'</span>,      <span class="k">CAST</span>(<span class="s">'[0.2,0.1,0.9]'</span> <span class="k">AS</span> <span class="k">VECTOR</span>(<span class="n">3</span>)));</code></pre>
+  <p>Ba chiều là số minh họa tự soạn cho vừa trang; vector thật do model sinh (ch10). Hai hàm tiện ích GA ở cả bốn nền (SQL Server 2025, Azure SQL Database, Managed Instance, Fabric) <span class="dt">Learn 10/2026</span>: <code>VECTORPROPERTY</code> hỏi thuộc tính (<code>Dimensions</code>, <code>BaseType</code>) và <code>VECTOR_NORMALIZE</code> chuẩn hóa theo <code>norm1</code>, <code>norm2</code> hoặc <code>norminf</code>.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> <span class="f">VECTORPROPERTY</span>(Embedding, <span class="s">'Dimensions'</span>) <span class="k">AS</span> dims,
+       <span class="f">VECTORPROPERTY</span>(Embedding, <span class="s">'BaseType'</span>)   <span class="k">AS</span> base_type
+<span class="k">FROM</span> dbo.ProductVec <span class="k">WHERE</span> ProductId = <span class="n">1</span>;
+
+<span class="k">SELECT</span> <span class="f">VECTOR_NORMALIZE</span>(<span class="k">CAST</span>(<span class="s">'[3,4]'</span> <span class="k">AS</span> <span class="k">VECTOR</span>(<span class="n">2</span>)), <span class="s">'norm2'</span>);</code></pre>
+<div class="out">dims  base_type
+3     float32
+
+[0.6,0.8]        -- (3,4) có độ dài 5, chia cho 5</div>
+  <p class="note">Dạng hiển thị của <code>BaseType</code> và vector chuẩn hóa có thể khác; số tự soạn, mã chưa chạy thử.</p>
+
+  <h3 id="ch11-e"><span class="sn">11.e</span> ENN: tìm chính xác bằng VECTOR_DISTANCE</h3>
+  <p><b>ENN</b> (exact nearest neighbor, tìm láng giềng gần nhất chính xác) tính khoảng cách giữa câu hỏi với từng hàng rồi sắp xếp. <code>VECTOR_DISTANCE(metric, v1, v2)</code> nhận metric <code>cosine</code>, <code>euclidean</code> hoặc <code>dot</code>; nó luôn tính chính xác và <b>không bao giờ dùng vector index</b> <span class="dt">Learn 10/2026</span>. Câu hỏi dưới đây dùng vector của "something to stay dry in the rain" là (0.8, 0.1, 0.2) (số tự soạn, thực tế do cùng model embedding sinh ra).</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">DECLARE</span> <span class="var">@q</span> <span class="k">vector</span>(<span class="n">3</span>) = <span class="k">CAST</span>(<span class="s">'[0.8,0.1,0.2]'</span> <span class="k">AS</span> <span class="k">VECTOR</span>(<span class="n">3</span>));
+
+<span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">3</span>) ProductId, Name,
+       <span class="f">VECTOR_DISTANCE</span>(<span class="s">'cosine'</span>, Embedding, <span class="var">@q</span>) <span class="k">AS</span> dist
+<span class="k">FROM</span> dbo.ProductVec
+<span class="k">ORDER</span> <span class="k">BY</span> dist;</code></pre>
+<ol class="cn"><li><code>@q</code> phải có cùng số chiều và kiểu với cột.</li><li>Metric <code>'cosine'</code> ở đây phải là metric hợp với model.</li><li><code>ORDER BY dist</code> tăng dần: nhỏ hơn là gần hơn, và đó là lý do phải quét hết hàng.</li></ol>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>Name</th><th>dist</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>0,009</td></tr>
+    <tr><td>2</td><td>Folding Umbrella</td><td>0,022</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>0,141</td></tr>
+  </table><p class="s">Số tự tính từ vector mẫu, mã chưa chạy thử. Khác FREETEXT: Hiking Boots nay có mặt vì embedding của nó gần câu hỏi.</p></div>
+  <p>Vì sao chương này còn cần ANN? Với 40.000 hàng, quét hết còn chấp nhận được; với 40 triệu thì mỗi truy vấn phải tính 40 triệu khoảng cách, ngày càng chậm. Cần một chỉ mục để bỏ qua phần lớn hàng.</p>
+
+  <h3 id="ch11-f"><span class="sn">11.f</span> ANN: vector index và VECTOR_SEARCH</h3>
+  <p><b>ANN</b> (approximate nearest neighbor, láng giềng gần nhất xấp xỉ) dùng một <b>vector index</b> để chỉ ghé một phần nhỏ dữ liệu: nhanh hơn nhiều nhưng có thể bỏ sót vài hàng đáng lẽ thuộc top. Mức "bắt đúng bao nhiêu phần trăm top thật" gọi là <b><dfn data-term="recall">recall</dfn></b>; ANN đánh đổi recall lấy tốc độ. Loại index duy nhất hiện có là <code>DiskANN</code>, metric là <code>cosine</code>, <code>dot</code> hoặc <code>euclidean</code> <span class="dt">Learn 10/2026</span>.</p>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="c">-- SS25 và MI (policy SS25): preview, phải bật trước</span>
+<span class="k">ALTER</span> DATABASE SCOPED CONFIGURATION <span class="k">SET</span> PREVIEW_FEATURES = <span class="k">ON</span>;
+
+<span class="k">CREATE</span> <span class="k">VECTOR</span> <span class="k">INDEX</span> ix_ProductVec_Embedding
+    <span class="k">ON</span> dbo.ProductVec (Embedding)
+    <span class="k">WITH</span> (METRIC = <span class="s">'cosine'</span>, TYPE = <span class="s">'DiskANN'</span>);</code></pre>
+  <p class="note">Dạng lệnh bật <code>PREVIEW_FEATURES</code> ở trên là kiến thức nền, chưa đối chiếu Learn; sổ chỉ xác nhận cần <code>PREVIEW_FEATURES = ON</code>. Tạo index cần tối thiểu 100 hàng vector không NULL, nên bảng mẫu 5 dòng chưa đủ (lab sinh thêm dữ liệu). Bảng có vector index không partition được, không <code>TRUNCATE TABLE</code>, không deploy qua <dfn data-term="dacpac">DacPac</dfn> <span class="dt">Learn 10/2026</span>.</p>
+  <p>Cặp so sánh sau là cùng một việc làm bằng hai cách:</p>
+  <div class="vs">
+    <figure class="good"><figcaption>ENN: VECTOR_DISTANCE, quét toàn bộ</figcaption>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">3</span>) ProductId, Name
+<span class="k">FROM</span> dbo.ProductVec
+<span class="k">ORDER</span> <span class="k">BY</span> <span class="f">VECTOR_DISTANCE</span>(
+  <span class="s">'cosine'</span>, Embedding, <span class="var">@q</span>);</code></pre></figure>
+    <figure class="good"><figcaption>ANN: VECTOR_SEARCH, dùng index</figcaption>
+<pre data-lang="T-SQL" tabindex="0"><code><span class="k">SELECT</span> <span class="k">TOP</span> (<span class="n">3</span>) <span class="k">WITH</span> APPROXIMATE
+       t.ProductId, t.Name, r.distance
+<span class="k">FROM</span> <span class="f">VECTOR_SEARCH</span>(
+  <span class="k">TABLE</span> = dbo.ProductVec <span class="k">AS</span> t,
+  COLUMN = Embedding,
+  SIMILAR_TO = <span class="var">@q</span>,
+  METRIC = <span class="s">'cosine'</span>) <span class="k">AS</span> r
+<span class="k">ORDER</span> <span class="k">BY</span> r.distance;</code></pre></figure>
+  </div>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>Name</th><th>distance</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>0,009</td></tr>
+    <tr><td>2</td><td>Folding Umbrella</td><td>0,022</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>0,141</td></tr>
+  </table><p class="s">Số tự soạn, mã chưa chạy thử; cú pháp đầy đủ và tham số khác xem Learn. Trên bảng 5 dòng, không có index, <code>VECTOR_SEARCH</code> làm kNN scan (quét tìm k láng giềng gần nhất) nên kết quả trùng ENN. Trên bảng lớn có index, ANN có thể khác ENN vài hàng.</p></div>
+  <p>Hai điều phải viết đúng. Một: dùng <code>TOP (N) WITH APPROXIMATE</code>; tham số <code>TOP_N</code> đã deprecate và index mới trả lỗi 42274 <span class="dt">Learn 10/2026</span>. Hai: tách bạch trạng thái các phần của tính năng:</p>
+  <table class="dm"><caption>Kiểu vector và hàm: GA ở bốn nền. Vector index và VECTOR_SEARCH: không đều giữa các nền</caption>
+    <tr><th>Tính năng</th><th>Trạng thái</th><th>Nền</th><th>Ghi chú</th></tr>
+    <tr><td data-l="Tính năng">Kiểu <code>vector</code></td><td data-l="Trạng thái">GA</td><td data-l="Nền">SS25, Azure SQL DB, MI, Fabric</td><td data-l="Ghi chú">float16: GA ở Azure SQL DB, MI, Fabric; preview ở SS25</td></tr>
+    <tr><td data-l="Tính năng"><code>VECTOR_DISTANCE</code>, <code>VECTOR_NORMALIZE</code>, <code>VECTORPROPERTY</code></td><td data-l="Trạng thái">GA</td><td data-l="Nền">SS25, Azure SQL DB, MI, Fabric</td><td data-l="Ghi chú">Luôn chính xác, không dùng vector index</td></tr>
+    <tr><td data-l="Tính năng"><code>CREATE VECTOR INDEX</code> và <code>VECTOR_SEARCH</code></td><td data-l="Trạng thái">Azure SQL DB và Fabric: GA. SQL Server 2025: preview. Managed Instance: preview nếu theo update policy "SQL Server 2025", GA nếu theo policy "Always-up-to-date"</td><td data-l="Nền">SS25, Azure SQL DB, MI, Fabric</td><td data-l="Ghi chú">Preview cần <code>PREVIEW_FEATURES = ON</code> <span class="dt">Learn 10/2026</span></td></tr>
+    <tr><td data-l="Tính năng">Full-text search</td><td data-l="Trạng thái">GA</td><td data-l="Nền">SQL Server, Azure SQL DB, MI; Fabric chưa xác nhận</td><td data-l="Ghi chú">Mỗi bảng một full-text index</td></tr>
+  </table>
+  <p>Đọc bảng này: nếu đề đặt bài toán trên SQL Server 2025 và đòi "production, không dùng preview", thì kiểu vector và <code>VECTOR_DISTANCE</code> dùng được, còn vector index và <code>VECTOR_SEARCH</code> thì không phải GA ở đó.</p>
+
+  <h3 id="ch11-g"><span class="sn">11.g</span> Chọn ANN hay ENN, và chọn metric</h3>
+  <ol class="dt3">
+    <li><b>1. Tập vector cần so sánh sau khi lọc là bao nhiêu?</b>
+      <span><b>Dưới khoảng 50.000</b> → ENN (<code>VECTOR_DISTANCE</code>): chính xác, không cần index <span class="dt">Learn 10/2026</span>.</span>
+      <span><b>Nhiều hơn nhiều</b> → câu 2.</span></li>
+    <li><b>Chấp nhận đôi khi sót một vài kết quả để lấy tốc độ?</b>
+      <span><b>Có</b> → ANN (<code>VECTOR_SEARCH</code> + vector index). Nhớ kiểm tra nền và trạng thái preview.</span>
+      <span><b>Không</b> (phải đúng tuyệt đối, ví dụ kiểm tra tuân thủ) → ENN, chấp nhận chậm, hoặc thu hẹp tập bằng bộ lọc trước.</span></li>
+  </ol>
+  <table class="dm"><caption>Bảng quyết định: ANN hay ENN</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Mỗi tenant chỉ vài nghìn tài liệu; lọc theo tenant trước</td><td data-l="Chọn">ENN</td><td data-l="Vì sao hợp">Tập nhỏ, kết quả chính xác, không phụ thuộc preview</td><td data-l="Vì sao không">Index ANN thêm phức tạp và có thể sót</td></tr>
+    <tr><td data-l="Tình huống">Hàng chục triệu vector, độ trễ thấp</td><td data-l="Chọn">ANN</td><td data-l="Vì sao hợp">Chạm một phần nhỏ dữ liệu</td><td data-l="Vì sao không">Quét toàn bộ mỗi truy vấn quá chậm</td></tr>
+    <tr><td data-l="Tình huống">Đã tạo index nhưng vẫn gọi <code>VECTOR_DISTANCE</code></td><td data-l="Chọn">Đổi sang <code>VECTOR_SEARCH</code></td><td data-l="Vì sao hợp">Chỉ <code>VECTOR_SEARCH</code> dùng index</td><td data-l="Vì sao không"><code>VECTOR_DISTANCE</code> luôn quét chính xác</td></tr>
+  </table>
+  <p>Về <b>metric</b>: metric của index (<code>CREATE VECTOR INDEX ... METRIC</code>) và của truy vấn nên chọn theo khuyến nghị của model embedding; phổ biến nhất là cosine. Quy tắc chắc chắn từ phần đầu: nếu vector đã chuẩn hóa độ dài 1 (<code>norm2</code>) thì cosine, dot và euclidean xếp hạng như nhau, chọn gì cũng ra thứ tự giống nhau. Việc index và truy vấn phải trùng metric là kiến thức nền, chưa đối chiếu Learn.</p>
+
+  <details class="deep"><summary>Đi sâu: giới hạn khi triển khai, và vì sao ANN "gần đúng"</summary>
+  <ul>
+    <li><b>Giới hạn vector index</b> <span class="dt">Learn 10/2026</span>: loại duy nhất <code>DiskANN</code>; hỗ trợ <dfn data-term="dml">DML</dfn> đầy đủ với index mới; tối thiểu 100 hàng vector không NULL; không partition; không <code>TRUNCATE TABLE</code>; không deploy qua DacPac (ảnh hưởng chương SQL Database Projects, ch07: tạo index bằng script sau deploy).</li>
+    <li><b>Không index thì sao:</b> <code>VECTOR_SEARCH</code> không có index sẽ làm kNN scan, vẫn chạy nhưng quét như ENN <span class="dt">Learn 10/2026</span>.</li>
+    <li><b>Cơ chế (kiến thức nền, chưa đối chiếu Learn):</b> chỉ mục kiểu đồ thị nối mỗi vector với các láng giềng gần; truy vấn xuất phát từ một điểm rồi đi dần tới vùng gần câu hỏi, và dừng khi hết cải thiện. Vì không thăm mọi điểm nên có thể bỏ sót; thường có thể đánh đổi giữa độ kỹ lưỡng khi tìm và tốc độ (tham số cụ thể: xem Learn).</li>
+    <li><b>Hybrid:</b> Learn không có hàm hybrid riêng; chỉ có mẫu T-SQL ghép <dfn data-term="cte">CTE</dfn> full-text và CTE vector bằng <code>FULL OUTER JOIN</code> và RRF (<code>1/(k + rank)</code>, k = 60) <span class="dt">Learn 10/2026</span>; mẫu đó dùng <code>TOP_N</code>, hiện đã deprecate. Chi tiết ở ch12.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> bảng 30.000 vector; mỗi truy vấn lọc theo cửa hàng còn khoảng 2.000 hàng. ANN hay ENN, và vì sao?</p>
+  <details><summary>Xem đáp án</summary><p>ENN (<code>VECTOR_DISTANCE</code>). Sau khi lọc chỉ còn khoảng 2.000 vector, thấp hơn ngưỡng khoảng 50.000 mà Learn nêu, và ENN cho kết quả chính xác mà không cần index. Ngưỡng này là hướng dẫn, không phải luật cứng: nếu đo thấy chậm thì cân nhắc ANN.</p></details>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Tạo vector index xong vẫn gọi <code>VECTOR_DISTANCE</code>:</b> hàm này luôn chính xác và không dùng index. Muốn dùng index phải gọi <code>VECTOR_SEARCH</code>.</li>
+      <li><b>Viết <code>TOP_N</code> trong <code>VECTOR_SEARCH</code>:</b> đã deprecate (lỗi 42274 với index mới). Dạng đúng là <code>TOP (N) WITH APPROXIMATE</code>.</li>
+      <li><b>"Vector GA nên mọi thứ GA":</b> kiểu vector và hàm vector GA ở bốn nền, nhưng vector index và <code>VECTOR_SEARCH</code> còn preview ở SQL Server 2025 và MI (policy SS25).</li>
+      <li><b>Index trên bảng quá nhỏ:</b> cần tối thiểu 100 hàng vector không NULL; ngoài ra không partition, không <code>TRUNCATE</code>, không deploy qua DacPac.</li>
+      <li><b>Ràng buộc trên cột vector:</b> không DEFAULT, CHECK, PK, FK, B-tree, columnstore; khóa chính đặt ở cột khác.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài → nên nghĩ đến</strong>
+    <div class="tw"><table>
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td>"exact product code or phrase must match"</td><td>Full-text (<code>CONTAINS</code>)</td><td>Chọn vector vì nghe "AI"</td></tr>
+      <tr><td>"users describe intent, vocabulary differs from content"</td><td>Vector search</td><td>Dùng <code>LIKE</code> hoặc full-text</td></tr>
+      <tr><td>"must return the exact nearest results", "small set after filtering"</td><td>ENN, <code>VECTOR_DISTANCE</code></td><td>Tạo vector index ANN</td></tr>
+      <tr><td>"millions of vectors, low latency, accept approximate"</td><td>ANN, <code>VECTOR_SEARCH</code>, <code>TOP (N) WITH APPROXIMATE</code></td><td>Dùng <code>TOP_N</code> hoặc quên kiểm tra preview</td></tr>
+      <tr><td>"dimension exceeds 1998"</td><td>float16 (tối đa 3.996), hoặc model ít chiều hơn</td><td>Nghĩ <code>VECTOR(3000)</code> float32 vẫn hợp lệ</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu: learn.microsoft.com, trang Vectors in SQL (sql-server/ai/vectors, 19/10/2026; nguồn của ngưỡng khoảng 50.000 vector sau lọc), trang vector data type và VECTOR_DISTANCE/NORMALIZE/PROPERTY, VECTOR_SEARCH, CREATE VECTOR INDEX (19/10/2026), Full-text search (19/10/2026), training module intelligent search (28/10/2026). Chưa đối chiếu: full-text trên Fabric (chưa xác nhận), ngôn ngữ full-text được hỗ trợ, cú pháp đầy đủ và tham số khác của <code>VECTOR_SEARCH</code>/<code>CREATE VECTOR INDEX</code>, cách bật <code>PREVIEW_FEATURES</code>, cơ chế bên trong <dfn data-term="diskann">DiskANN</dfn>, yêu cầu trùng metric index và truy vấn; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Mã T-SQL và pipeline theo IS 19 Secure Development Policy. Nếu dùng dịch vụ Azure hoặc AI mới (ví dụ endpoint embedding) hãy nộp form New Third-Party (IS 14 Third Party Supplier Security Policy, IS 26 Cloud Service Policy): https://app.notion.com/p/330b1344ecea80449a5fea69949a3251. Chỉ dùng dữ liệu mẫu, không dùng dữ liệu khách hàng; nếu làm trên dữ liệu khách, xác nhận hợp đồng cho phép dùng AI. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</details>
+<aside class="box trap"><b>Hiểu nhầm hay gặp</b><ul><li>Nghĩ tạo vector index xong thì VECTOR_DISTANCE tự dùng index (nó luôn quét chính xác; chỉ VECTOR_SEARCH dùng index).</li><li>Nghĩ mọi tính năng vector đều GA ở SQL Server 2025 (vector index và VECTOR_SEARCH còn preview ở đó và ở MI theo policy SS25).</li><li>Viết TOP_N thay vì TOP (N) WITH APPROXIMATE (TOP_N đã deprecate).</li><li>Nghĩ cosine, euclidean và dot luôn xếp hạng giống nhau (chỉ giống khi vector đã chuẩn hóa).</li></ul></aside><div class="lm-quiz"><h3 class="deeph">Tự kiểm tra</h3><div class="qz" role="group" aria-labelledby="ch11q1h" data-id="ch11q1" data-answer="1"><p class="qq" id="ch11q1h">Contoso: khách gõ &#x27;something to stay dry in the rain&#x27;, mô tả sản phẩm viết &#x27;waterproof jacket&#x27;. Không sản phẩm nào chứa các từ của câu hỏi. Nên dùng cách tìm nào làm chính?</p><ol class="opts"><li><button type="button">Full-text với FREETEXT trên cột mô tả</button></li><li><button type="button">Vector search trên embedding của mô tả</button></li><li><button type="button">LIKE &#x27;%stay dry%&#x27; trên cột mô tả</button></li><li><button type="button">Full-text với CONTAINS và tiền tố</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> FREETEXT khớp theo từ và gốc từ; nếu mô tả không chứa từ của câu hỏi thì vẫn bỏ sót.</li><li><b>B.</b> Đúng: embedding đặt hai câu cùng ý ở gần nhau dù dùng từ khác, nên vector search bắt được &#x27;waterproof&#x27;.</li><li><b>C.</b> LIKE chỉ khớp chuỗi con đúng nguyên văn, kém hơn full-text cả về nghĩa lẫn hiệu năng.</li><li><b>D.</b> CONTAINS với tiền tố vẫn là khớp từ; hợp cho mã hoặc cụm chính xác, không hợp cho đồng nghĩa.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch11q2h" data-id="ch11q2" data-answer="0"><p class="qq" id="ch11q2h">Một ứng dụng nhiều tenant: mỗi truy vấn lọc theo tenant và chỉ còn khoảng 2.000 vector. Yêu cầu kết quả đúng tuyệt đối, và cơ sở dữ liệu là SQL Server 2025 chạy production. Chọn gì?</p><ol class="opts"><li><button type="button">ENN bằng ORDER BY VECTOR_DISTANCE</button></li><li><button type="button">ANN bằng VECTOR_SEARCH và vector index</button></li><li><button type="button">Full-text, vì dữ liệu nhỏ</button></li><li><button type="button" lang="en">Hybrid search</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Đúng: tập sau lọc nhỏ (dưới ngưỡng khoảng 50.000 theo Learn 12/2026), cần chính xác, và VECTOR_DISTANCE là GA ở cả bốn nền nên không dính preview.</li><li><b>B.</b> ANN đánh đổi độ đầy đủ lấy tốc độ, không cần cho tập nhỏ; thêm nữa vector index còn preview ở SQL Server 2025.</li><li><b>C.</b> Full-text tìm theo từ, không trả lời được yêu cầu tìm theo nghĩa bằng vector.</li><li><b>D.</b> Hybrid không được yêu cầu: đề không nói cần bắt cả từ khóa chính xác lẫn ý.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch11q3h" data-id="ch11q3" data-answer="3"><p class="qq" id="ch11q3h" lang="en">You created a vector index on a table, but queries using ORDER BY VECTOR_DISTANCE(...) are still slow and the execution plan scans all rows. What is the correct explanation and fix?</p><ol class="opts"><li><button type="button" lang="en">The index needs to be rebuilt with a different METRIC so that the optimizer picks it for this ORDER BY query</button></li><li><button type="button" lang="en">The database compatibility level is too low for vector indexes, so raise it and run the query again</button></li><li><button type="button" lang="en">TOP_N must be added to the query so that the index is considered by the optimizer</button></li><li><button type="button" lang="en">VECTOR_DISTANCE never uses a vector index; use VECTOR_SEARCH with TOP (N) WITH APPROXIMATE</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> The metric is not the cause: the function ignores the index whatever the metric is.</li><li><b>B.</b> Compatibility level is not what blocks the index here; the function simply does not use it.</li><li><b>C.</b> TOP_N is deprecated and gives error 42274 with new indexes; it is not the fix.</li><li><b>D.</b> Correct: VECTOR_DISTANCE always computes exact distances. Only VECTOR_SEARCH can use the vector index.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch11q4h" data-id="ch11q4" data-answer="2"><p class="qq" id="ch11q4h">Model embedding trả về 3.000 chiều. Bạn khai báo cột bằng VECTOR(3000) (mặc định float32) và gặp lỗi. Cách xử lý đúng theo sổ đối chiếu Learn 10/2026?</p><ol class="opts"><li><button type="button">Thêm ràng buộc CHECK để giới hạn số chiều của cột về dưới mức cho phép</button></li><li><button type="button">Đặt cột làm khóa chính để SQL Server tự cắt bớt số chiều khi lưu</button></li><li><button type="button">Dùng base type float16 (tối đa 3.996 chiều) hoặc chọn model ít chiều hơn</button></li><li><button type="button">Dùng columnstore index để nén cột vector xuống còn ít chiều hơn</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Cột vector không hỗ trợ CHECK, và CHECK cũng không nới giới hạn số chiều.</li><li><b>B.</b> Cột vector không làm được khóa chính, và SQL Server không tự cắt chiều.</li><li><b>C.</b> Đúng: float32 mặc định tối đa 1.998 chiều, float16 tối đa 3.996 (float16 còn preview ở SQL Server 2025).</li><li><b>D.</b> Cột vector không hỗ trợ columnstore, và index không thay đổi giới hạn số chiều.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch11q5h" data-id="ch11q5" data-answer="0"><p class="qq" id="ch11q5h">Q = (4, 3), D1 = (8, 6), D2 = (3, 4). Theo cosine distance, D1 hay D2 gần Q hơn, và vì sao?</p><ol class="opts"><li><button type="button">D1 gần hơn: cùng hướng với Q nên cosine distance bằng 0</button></li><li><button type="button">D2 gần hơn: điểm D2 nằm sát điểm Q</button></li><li><button type="button">Hai điểm gần bằng nhau vì cùng độ dài 5</button></li><li><button type="button">Không so được vì hai vector khác độ dài</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Đúng: cosine chỉ đo góc, D1 cùng hướng nên khoảng cách 0 (D2 là 0,04). Euclidean mới chọn D2.</li><li><b>B.</b> Đó là cách nghĩ của euclidean (1,41 so với 5,00), không phải cosine.</li><li><b>C.</b> D1 có độ dài 10, D2 có độ dài 5; và cosine dù sao cũng bỏ qua độ dài.</li><li><b>D.</b> Cosine so được vector khác độ dài, vì nó bỏ qua độ dài.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qz" role="group" aria-labelledby="ch11q6h" data-id="ch11q6" data-answer="2"><p class="qq" id="ch11q6h">CREATE VECTOR INDEX trên bảng mẫu chỉ có 40 hàng có vector báo lỗi. Nguyên nhân phù hợp nhất theo sổ đối chiếu Learn 12/2026 là gì?</p><ol class="opts"><li><button type="button">TYPE chỉ được là &#x27;DiskANN&#x27; hoặc &#x27;HNSW&#x27;</button></li><li><button type="button">Cột vector bắt buộc có DEFAULT</button></li><li><button type="button">Index cần tối thiểu 100 hàng vector không NULL</button></li><li><button type="button">Bảng phải được partition trước</button></li></ol><div class="why" hidden><ul class="wl"><li><b>A.</b> Learn ghi &#x27;DiskANN&#x27; là loại duy nhất, không có lựa chọn HNSW.</li><li><b>B.</b> Cột vector không hỗ trợ DEFAULT.</li><li><b>C.</b> Đúng: cần ít nhất 100 hàng vector không NULL; với bảng 40 hàng thì VECTOR_SEARCH chỉ làm kNN scan.</li><li><b>D.</b> Bảng có vector index không được partition.</li></ul></div><p class="qres" role="status" aria-live="polite"></p></div><div class="qscore" data-scope="ch11q"></div> <button type="button" class="lnk qreset" data-scope="ch11q">Làm lại phần tự kiểm tra</button></div><div class="lm-foot"><a class="lm-prev" href="#ch3">← 3. T-SQL nâng cao</a><button type="button" class="lm-done" data-sec="ch11" aria-pressed="false">Đánh dấu đã học</button><span></span></div></section>
 </div>
-<div class="view" id="thuat-ngu"><header class="hero"><h1>Bảng thuật ngữ</h1><p class="lead">Giải thích bằng lời đơn giản. Thuật ngữ có gạch chấm dưới trong bài sẽ hiện định nghĩa khi bấm. Chỉ có link khi đã mở và đối chiếu được trang Microsoft Learn. Định nghĩa là bản tóm tắt do AI soạn, hãy đối chiếu tài liệu chính thức.</p></header><label class="glq-l" for="glq">Lọc thuật ngữ</label><input id="glq" type="search" placeholder="Gõ để lọc"><dl></dl></div>
+<div class="view" id="thuat-ngu"><header class="hero"><h1>Bảng thuật ngữ</h1><p class="lead">Giải thích bằng lời đơn giản. Thuật ngữ có gạch chấm dưới trong bài sẽ hiện định nghĩa khi bấm. Chỉ có link khi đã mở và đối chiếu được trang Microsoft Learn. Định nghĩa là bản tóm tắt do AI soạn, hãy đối chiếu tài liệu chính thức.</p></header><label class="glq-l" for="glq">Lọc thuật ngữ</label><input id="glq" type="search" placeholder="Gõ để lọc"><dl><div class="gl" id="g-ann"><dt>ANN (approximate nearest neighbor)</dt><dd>Tìm các vector gần nhất theo kiểu xấp xỉ bằng một chỉ mục: nhanh vì chỉ ghé một phần dữ liệu, nhưng có thể sót vài kết quả. Trong SQL là VECTOR_SEARCH cùng vector index.</dd></div><div class="gl" id="g-cdc"><dt>CDC (change data capture)</dt><dd>Đọc transaction log và ghi thay đổi, có giá trị trước và sau, vào bảng riêng. Học ở ch09.</dd></div><div class="gl" id="g-ces"><dt>CES (change event streaming)</dt><dd>Đẩy từng thay đổi DML sang Azure Event Hubs hoặc Fabric Eventstream gần thời gian thực. Ở trạng thái preview theo Learn; học ở ch09.</dd></div><div class="gl" id="g-compat-level"><dt>Compatibility level</dt><dd>Con số gắn với database quyết định tập tính năng và hành vi T-SQL được bật, giống số phiên bản luật chơi. Một số hàm mới, như REGEXP_LIKE, cần mức 170.</dd></div><div class="gl" id="g-correlated-subquery"><dt>Correlated subquery</dt><dd>Truy vấn con dùng cột của truy vấn ngoài, nên về ý nghĩa được tính lại cho từng dòng ngoài, như mỗi học sinh tự kiểm tra bài của mình. EXISTS và NOT EXISTS là dạng hay gặp.</dd></div><div class="gl" id="g-cross-apply"><dt>CROSS APPLY</dt><dd>Toán tử nối mỗi dòng của bảng ngoài với một bảng con hoặc hàm tính theo chính dòng đó, giống vòng lặp theo dòng. Chương chỉ nhắc ở mức khái niệm.</dd></div><div class="gl" id="g-cte"><dt>CTE (common table expression)</dt><dd>Một truy vấn con được đặt tên bằng WITH, viết trước câu SELECT chính. Giống một bước nháp có tên: bước sau gọi tên bước trước, chỉ sống trong một câu lệnh.</dd></div><div class="gl" id="g-dacpac"><dt>DacPac</dt><dd>Tệp đóng gói lược đồ cơ sở dữ liệu do SQL Database Project build ra, triển khai bằng SqlPackage. Học ở ch07.</dd></div><div class="gl" id="g-diskann"><dt>DiskANN</dt><dd>Loại vector index duy nhất mà CREATE VECTOR INDEX hỗ trợ theo Learn (TYPE = &#x27;DiskANN&#x27;). Cơ chế bên trong chưa được đối chiếu Learn.</dd></div><div class="gl" id="g-dml"><dt>DML</dt><dd>Data Manipulation Language: các lệnh làm thay đổi dữ liệu như INSERT, UPDATE, DELETE, MERGE.</dd></div><div class="gl" id="g-edit-distance"><dt>Edit distance</dt><dd>Số thao tác sửa tối thiểu (thêm, bớt, đổi ký tự, hoặc đổi chỗ hai ký tự kề nhau trong EDIT_DISTANCE) để biến chuỗi này thành chuỗi kia. 0 là giống hệt, càng nhỏ càng giống.</dd></div><div class="gl" id="g-embedding"><dt>Embedding</dt><dd>Dãy số do model AI sinh ra từ một đoạn văn bản, sao cho hai đoạn gần nghĩa có dãy số gần nhau. Giống gán mỗi đoạn một tọa độ trên bản đồ ý nghĩa.</dd></div><div class="gl" id="g-enn"><dt>ENN (exact nearest neighbor)</dt><dd>Tìm các vector gần nhất chính xác bằng cách tính khoảng cách với mọi hàng. Luôn đúng nhưng chậm dần khi bảng lớn. Trong SQL là ORDER BY VECTOR_DISTANCE.</dd></div><div class="gl" id="g-execution-plan"><dt>Execution plan</dt><dd>Bản kế hoạch SQL Server vạch ra để chạy một truy vấn: đọc bảng nào, theo cách nào (seek hay scan), nối ra sao. Cách đọc nó được dạy ở ch06.</dd></div><div class="gl" id="g-full-text-index"><dt>Full-text index</dt><dd>Chỉ mục các từ trong cột chữ, đã bỏ từ phổ biến, để tìm theo từ nhanh và xếp hạng. Mỗi bảng có một full-text index. Khác với tìm theo nghĩa của vector.</dd></div><div class="gl" id="g-aggregate"><dt>Hàm tổng hợp (aggregate)</dt><dd>Hàm gộp nhiều dòng thành một giá trị, như SUM (cộng), COUNT (đếm), MAX (lớn nhất). Thường đi cùng GROUP BY, giống đếm phiếu theo từng tổ.</dd></div><div class="gl" id="g-index-seek"><dt>Index seek</dt><dd>Cách đọc index: nhảy thẳng tới đúng vị trí cần tìm, thay vì đọc hết bảng (scan). Điều kiện viết sao cho dùng được seek là lý do hàm bọc quanh cột làm truy vấn chậm.</dd></div><div class="gl" id="g-json-path"><dt>JSON path</dt><dd>Cách chỉ vào một phần trong JSON, viết như $.tier hoặc $.tags[0]. Dấu $ là gốc, giống địa chỉ thư mục trong một cây tệp.</dd></div><div class="gl" id="g-khoang-cach-vector"><dt>Khoảng cách vector (cosine, euclidean, dot)</dt><dd>Cách đo hai vector gần nhau cỡ nào: euclidean đo độ dài đoạn thẳng, cosine đo góc giữa hai mũi tên (bỏ qua độ dài), dot nhân từng cặp rồi cộng. Chọn theo model embedding.</dd></div><div class="gl" id="g-query-optimizer"><dt>Query optimizer (bộ tối ưu)</dt><dd>Thành phần của SQL Server chọn execution plan cho mỗi truy vấn. Bạn mô tả cần kết quả gì, bộ tối ưu chọn cách làm.</dd></div><div class="gl" id="g-recall"><dt>Recall</dt><dd>Tỉ lệ kết quả đúng thật sự (theo tìm chính xác) mà một phép tìm gần đúng tìm được. Recall 90% nghĩa là tìm đúng 9 trên 10 kết quả đáng lẽ thuộc top.</dd></div><div class="gl" id="g-regex"><dt>Regular expression (regex)</dt><dd>Ngôn ngữ nhỏ mô tả khuôn của chuỗi: [0-9] là một chữ số, {9} là lặp chín lần, ^ và $ là đầu và cuối chuỗi. Giống mẫu in sẵn để kiểm tra chuỗi có đúng hình dạng không.</dd></div><div class="gl" id="g-rrf"><dt>RRF (reciprocal rank fusion)</dt><dd>Cách trộn hai danh sách xếp hạng: mỗi kết quả được điểm 1/(k + thứ hạng) trong từng danh sách rồi cộng lại; mẫu của Learn dùng k = 60. Chi tiết ở ch12.</dd></div><div class="gl" id="g-sargable"><dt>SARGable</dt><dd>Điều kiện lọc viết sao cho SQL Server dùng được index để nhảy thẳng tới dòng cần (seek) thay vì đọc cả bảng. Bọc hàm quanh cột (như YEAR(cột)) thường làm mất tính này.</dd></div><div class="gl" id="g-try-catch"><dt>TRY/CATCH</dt><dd>Cấu trúc bắt lỗi của T-SQL: mã trong TRY chạy, nếu lỗi thì nhảy sang CATCH để dọn dẹp và ghi log. Kết hợp THROW để báo lại lỗi gốc cho nơi gọi.</dd></div><div class="gl" id="g-window-function"><dt>Window function (hàm cửa sổ)</dt><dd>Hàm tính trên một nhóm dòng liên quan (cửa sổ) nhưng vẫn giữ nguyên từng dòng, khác GROUP BY gộp dòng. Dùng OVER với PARTITION BY và ORDER BY, ví dụ để xếp hạng hay cộng dồn.</dd></div></dl></div>
 </main>
 </div>
-<script type="application/json" id="gloss">{}</script>
+<script type="application/json" id="gloss">{"embedding": {"t": "Embedding", "d": "Dãy số do model AI sinh ra từ một đoạn văn bản, sao cho hai đoạn gần nghĩa có dãy số gần nhau. Giống gán mỗi đoạn một tọa độ trên bản đồ ý nghĩa.", "u": ""}, "khoang-cach-vector": {"t": "Khoảng cách vector (cosine, euclidean, dot)", "d": "Cách đo hai vector gần nhau cỡ nào: euclidean đo độ dài đoạn thẳng, cosine đo góc giữa hai mũi tên (bỏ qua độ dài), dot nhân từng cặp rồi cộng. Chọn theo model embedding.", "u": ""}, "full-text-index": {"t": "Full-text index", "d": "Chỉ mục các từ trong cột chữ, đã bỏ từ phổ biến, để tìm theo từ nhanh và xếp hạng. Mỗi bảng có một full-text index. Khác với tìm theo nghĩa của vector.", "u": ""}, "ann": {"t": "ANN (approximate nearest neighbor)", "d": "Tìm các vector gần nhất theo kiểu xấp xỉ bằng một chỉ mục: nhanh vì chỉ ghé một phần dữ liệu, nhưng có thể sót vài kết quả. Trong SQL là VECTOR_SEARCH cùng vector index.", "u": ""}, "enn": {"t": "ENN (exact nearest neighbor)", "d": "Tìm các vector gần nhất chính xác bằng cách tính khoảng cách với mọi hàng. Luôn đúng nhưng chậm dần khi bảng lớn. Trong SQL là ORDER BY VECTOR_DISTANCE.", "u": ""}, "recall": {"t": "Recall", "d": "Tỉ lệ kết quả đúng thật sự (theo tìm chính xác) mà một phép tìm gần đúng tìm được. Recall 90% nghĩa là tìm đúng 9 trên 10 kết quả đáng lẽ thuộc top.", "u": ""}, "aggregate": {"t": "Hàm tổng hợp (aggregate)", "d": "Hàm gộp nhiều dòng thành một giá trị, như SUM (cộng), COUNT (đếm), MAX (lớn nhất). Thường đi cùng GROUP BY, giống đếm phiếu theo từng tổ.", "u": ""}, "cte": {"t": "CTE (common table expression)", "d": "Một truy vấn con được đặt tên bằng WITH, viết trước câu SELECT chính. Giống một bước nháp có tên: bước sau gọi tên bước trước, chỉ sống trong một câu lệnh.", "u": ""}, "window-function": {"t": "Window function (hàm cửa sổ)", "d": "Hàm tính trên một nhóm dòng liên quan (cửa sổ) nhưng vẫn giữ nguyên từng dòng, khác GROUP BY gộp dòng. Dùng OVER với PARTITION BY và ORDER BY, ví dụ để xếp hạng hay cộng dồn.", "u": ""}, "correlated-subquery": {"t": "Correlated subquery", "d": "Truy vấn con dùng cột của truy vấn ngoài, nên về ý nghĩa được tính lại cho từng dòng ngoài, như mỗi học sinh tự kiểm tra bài của mình. EXISTS và NOT EXISTS là dạng hay gặp.", "u": ""}, "sargable": {"t": "SARGable", "d": "Điều kiện lọc viết sao cho SQL Server dùng được index để nhảy thẳng tới dòng cần (seek) thay vì đọc cả bảng. Bọc hàm quanh cột (như YEAR(cột)) thường làm mất tính này.", "u": ""}, "compat-level": {"t": "Compatibility level", "d": "Con số gắn với database quyết định tập tính năng và hành vi T-SQL được bật, giống số phiên bản luật chơi. Một số hàm mới, như REGEXP_LIKE, cần mức 170.", "u": ""}, "regex": {"t": "Regular expression (regex)", "d": "Ngôn ngữ nhỏ mô tả khuôn của chuỗi: [0-9] là một chữ số, {9} là lặp chín lần, ^ và $ là đầu và cuối chuỗi. Giống mẫu in sẵn để kiểm tra chuỗi có đúng hình dạng không.", "u": ""}, "edit-distance": {"t": "Edit distance", "d": "Số thao tác sửa tối thiểu (thêm, bớt, đổi ký tự, hoặc đổi chỗ hai ký tự kề nhau trong EDIT_DISTANCE) để biến chuỗi này thành chuỗi kia. 0 là giống hệt, càng nhỏ càng giống.", "u": ""}, "json-path": {"t": "JSON path", "d": "Cách chỉ vào một phần trong JSON, viết như $.tier hoặc $.tags[0]. Dấu $ là gốc, giống địa chỉ thư mục trong một cây tệp.", "u": ""}, "try-catch": {"t": "TRY/CATCH", "d": "Cấu trúc bắt lỗi của T-SQL: mã trong TRY chạy, nếu lỗi thì nhảy sang CATCH để dọn dẹp và ghi log. Kết hợp THROW để báo lại lỗi gốc cho nơi gọi.", "u": ""}, "index-seek": {"t": "Index seek", "d": "Cách đọc index: nhảy thẳng tới đúng vị trí cần tìm, thay vì đọc hết bảng (scan). Điều kiện viết sao cho dùng được seek là lý do hàm bọc quanh cột làm truy vấn chậm.", "u": ""}, "execution-plan": {"t": "Execution plan", "d": "Bản kế hoạch SQL Server vạch ra để chạy một truy vấn: đọc bảng nào, theo cách nào (seek hay scan), nối ra sao. Cách đọc nó được dạy ở ch06.", "u": ""}, "query-optimizer": {"t": "Query optimizer (bộ tối ưu)", "d": "Thành phần của SQL Server chọn execution plan cho mỗi truy vấn. Bạn mô tả cần kết quả gì, bộ tối ưu chọn cách làm.", "u": ""}, "dml": {"t": "DML", "d": "Data Manipulation Language: các lệnh làm thay đổi dữ liệu như INSERT, UPDATE, DELETE, MERGE.", "u": ""}, "cross-apply": {"t": "CROSS APPLY", "d": "Toán tử nối mỗi dòng của bảng ngoài với một bảng con hoặc hàm tính theo chính dòng đó, giống vòng lặp theo dòng. Chương chỉ nhắc ở mức khái niệm.", "u": ""}, "diskann": {"t": "DiskANN", "d": "Loại vector index duy nhất mà CREATE VECTOR INDEX hỗ trợ theo Learn (TYPE = 'DiskANN'). Cơ chế bên trong chưa được đối chiếu Learn.", "u": ""}, "rrf": {"t": "RRF (reciprocal rank fusion)", "d": "Cách trộn hai danh sách xếp hạng: mỗi kết quả được điểm 1/(k + thứ hạng) trong từng danh sách rồi cộng lại; mẫu của Learn dùng k = 60. Chi tiết ở ch12.", "u": ""}, "ces": {"t": "CES (change event streaming)", "d": "Đẩy từng thay đổi DML sang Azure Event Hubs hoặc Fabric Eventstream gần thời gian thực. Ở trạng thái preview theo Learn; học ở ch09.", "u": ""}, "cdc": {"t": "CDC (change data capture)", "d": "Đọc transaction log và ghi thay đổi, có giá trị trước và sau, vào bảng riêng. Học ở ch09.", "u": ""}, "dacpac": {"t": "DacPac", "d": "Tệp đóng gói lược đồ cơ sở dữ liệu do SQL Database Project build ra, triển khai bằng SqlPackage. Học ở ch07.", "u": ""}}</script>
 <script src="assets/app.js"></script>
 </body>
 </html>

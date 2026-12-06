@@ -86,6 +86,8 @@ def _one(m):
         else:
             if g == "f":
                 g = "k" if kw and kw.fullmatch(s) else "f"
+            if g == "v":
+                g = "var"  # tránh trùng class .v (nhãn "đã đối chiếu Learn")
             out.append('<span class="%s">%s</span>' % (g, s))
         pos = t.end()
     out.append(_plain(code[pos:], kw))
