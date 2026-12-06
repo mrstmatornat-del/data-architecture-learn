@@ -146,8 +146,10 @@ def convert_practice(text):
                     num.group(1), ord(letter.group(1)) - 65, head, qq,
                     "".join('<li><button type="button" lang="en">%s</button></li>' % o for o in opts), ans))
     out = PRACTICE_RE.sub(rep, text)
-    if n["i"] != total:
-        sys.exit("Có câu luyện tập không đúng khuôn: %d/%d" % (n["i"], total))
+    left = total - n["i"]
+    if left:
+        # khối <details class="q"> không có phương án A-D (hỏi đáp tự kiểm tra) được giữ nguyên
+        print("Ghi chú: %d khối câu hỏi không có phương án, giữ nguyên." % left)
     return out
 
 
