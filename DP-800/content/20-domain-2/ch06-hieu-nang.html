@@ -1,0 +1,175 @@
+<section class="ch" id="ch6">
+  <span class="tag">Domain 2 · Secure, optimize, deploy</span>
+  <h2 class="t">6. Hiệu năng</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Optimize performance"):</b>
+    <ul><li>Recommend database configurations</li>
+    <li>Transaction isolation levels và concurrency controls</li>
+    <li>Evaluate query performance: execution plans, DMVs, Query Store, Query Performance Insight</li>
+    <li>Identify and resolve blocking và deadlocks</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail, ba than phiền trong một tuần</strong>
+    <p>Thứ hai: báo cáo tồn kho của bộ phận BI đứng chờ mỗi sáng vì nhân viên kho đang cập nhật số lượng. Thứ tư: một truy vấn lấy đơn theo khách vốn chạy dưới một giây bỗng mất gần một giây mỗi lần sau đêm cập nhật statistics, và không ai biết vì sao. Thứ sáu: phần mềm kho thỉnh thoảng báo một giao dịch "bị chọn làm nạn nhân" rồi bị hủy. Ba triệu chứng, ba công cụ khác nhau; chương này dạy chọn đúng công cụ và đọc kết quả của nó. Ví dụ dùng bảng tồn kho nhỏ để mô phỏng hai phiên đọc ghi đồng thời, đủ nhỏ để tính tay.</p></div>
+
+  <p><b>Bộ dữ liệu mẫu.</b> Bảng <code>dbo.Stock</code> (3 dòng) cho các ví dụ về khóa; bảng <code>Sales.Orders</code> với 2.000.000 dòng (số minh họa tự soạn, trong đó khách 42 có 40 đơn) cho các ví dụ về plan và Query Store. Mọi số là số minh họa.</p>
+  <div class="tw"><table>
+    <caption>dbo.Stock</caption>
+    <tr><th>ProductId</th><th>Name</th><th>Qty</th></tr>
+    <tr><td>1</td><td>Valve</td><td>10</td></tr>
+    <tr><td>2</td><td>Wheel</td><td>5</td></tr>
+    <tr><td>3</td><td>Seat</td><td>8</td></tr>
+  </table></div>
+
+  <h3>Isolation level: người đọc có phải chờ người ghi không?</h3>
+  <p><b>Transaction</b> là nhóm lệnh làm hoặc hủy cùng nhau (ch03 đã dạy <code>TRY/CATCH</code>). <b>Lock (khóa)</b> là cách engine bắt người khác chờ khi hai phiên đụng cùng dữ liệu: người ghi giữ khóa <b>exclusive (X)</b>, người đọc xin khóa <b>shared (S)</b>. <b>Isolation level</b> quy định người đọc được bảo vệ khỏi thay đổi của người khác tới mức nào. Learn nêu năm mức: <code>READ UNCOMMITTED</code>, <code>READ COMMITTED</code>, <code>REPEATABLE READ</code>, <code>SNAPSHOT</code>, <code>SERIALIZABLE</code> <span class="dt">Learn 11/2026</span>. Điểm then chốt của đề thi: <b>isolation level chỉ đổi cách đọc</b>; thao tác ghi luôn giữ khóa X tới hết transaction ở mọi mức.</p>
+  <p>Bắt đầu bằng kịch bản có sẵn trong hình "Phiên A cập nhật chưa commit": phiên A trừ 1 ở Valve (10 thành 9) nhưng chưa <code>COMMIT</code>; phiên B đọc cùng dòng.</p>
+<pre><code>-- Phiên A (giữ cửa sổ này mở, chưa COMMIT)
+BEGIN TRAN;
+UPDATE dbo.Stock SET Qty = Qty - 1 WHERE ProductId = 1;
+
+-- Phiên B, cửa sổ khác
+SELECT Qty FROM dbo.Stock WHERE ProductId = 1;
+
+-- Chọn cách đọc cho B (một trong ba):
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+ALTER DATABASE &lt;db&gt; SET READ_COMMITTED_SNAPSHOT ON;
+ALTER DATABASE &lt;db&gt; SET ALLOW_SNAPSHOT_ISOLATION ON;</code></pre>
+<div class="out tbl"><table><tr><th>Cách đọc của B</th><th>B thấy ngay</th><th>Sau khi A COMMIT, đọc lại</th><th>Nếu A ROLLBACK</th></tr>
+<tr><td>READ UNCOMMITTED</td><td>9, không chờ (dirty read)</td><td>9</td><td>B đã đọc 9, giá trị chưa từng tồn tại</td></tr>
+<tr><td>READ COMMITTED, RCSI tắt</td><td>chờ tới khi A kết thúc</td><td>9</td><td>10</td></tr>
+<tr><td>READ COMMITTED, RCSI bật</td><td>10, không chờ</td><td>9</td><td>10</td></tr>
+<tr><td>SNAPSHOT (B mở transaction trước khi A commit)</td><td>10, không chờ</td><td>vẫn 10 trong transaction đó</td><td>10</td></tr></table><p class="s">Số tính tay; chưa chạy thử. RCSI là READ_COMMITTED_SNAPSHOT.</p></div>
+  <ol class="cn"><li><b>Dirty read</b> là đọc giá trị chưa commit; chỉ <code>READ UNCOMMITTED</code> (tương đương gợi <code>NOLOCK</code>) cho phép. Nó hết chờ nhưng đổi bằng việc có thể đọc số không bao giờ có thật.</li><li><b>RCSI</b> (<code>READ_COMMITTED_SNAPSHOT</code> bật) vẫn là mức <code>READ COMMITTED</code>, nhưng engine dùng <b>row versioning</b> (giữ bản cũ của dòng): mỗi câu lệnh đọc bản đã commit gần nhất, không xin khóa S nên không chờ.</li><li><code>SNAPSHOT</code> đọc phiên bản nhất quán tại lúc transaction bắt đầu, nên đọc lại vẫn 10 cho tới khi transaction của B kết thúc; cần bật <code>ALLOW_SNAPSHOT_ISOLATION</code> trước. <code>REPEATABLE READ</code> và <code>SERIALIZABLE</code> dùng khóa nên với kịch bản này B cũng chờ như dòng 2.</li></ol>
+  <div class="tw"><table class="dm">
+    <caption>Chọn isolation level</caption>
+    <tr><th>Mức</th><th>Ngăn được</th><th>Vẫn còn</th><th>Giá phải trả</th></tr>
+    <tr><td data-l="Mức">READ UNCOMMITTED</td><td data-l="Ngăn được">không ngăn gì; không chờ</td><td data-l="Vẫn còn">dirty read, và mọi thứ dưới đây</td><td data-l="Giá">số liệu có thể sai</td></tr>
+    <tr><td data-l="Mức">READ COMMITTED (khóa)</td><td data-l="Ngăn được">dirty read</td><td data-l="Vẫn còn">non-repeatable read, phantom</td><td data-l="Giá">người đọc chờ người ghi</td></tr>
+    <tr><td data-l="Mức">READ COMMITTED + RCSI</td><td data-l="Ngăn được">dirty read, không chờ</td><td data-l="Vẫn còn">mỗi câu lệnh thấy bản khác nhau</td><td data-l="Giá">tốn thêm chỗ lưu bản cũ (nền)</td></tr>
+    <tr><td data-l="Mức">REPEATABLE READ</td><td data-l="Ngăn được">dirty và non-repeatable read</td><td data-l="Vẫn còn">phantom (dòng mới lọt vào)</td><td data-l="Giá">giữ khóa S tới hết transaction</td></tr>
+    <tr><td data-l="Mức">SNAPSHOT</td><td data-l="Ngăn được">đọc nhất quán như ảnh chụp lúc bắt đầu</td><td data-l="Vẫn còn">dữ liệu có thể đã cũ khi transaction dài</td><td data-l="Giá">cần ALLOW_SNAPSHOT_ISOLATION; bản cũ tốn chỗ</td></tr>
+    <tr><td data-l="Mức">SERIALIZABLE</td><td data-l="Ngăn được">cả ba hiện tượng (khóa theo khoảng giá trị)</td><td data-l="Vẫn còn">không</td><td data-l="Giá">ít đồng thời nhất; hay chờ và deadlock</td></tr>
+  </table></div>
+  <p><b>Cấu hình khuyến nghị và vì sao.</b> Với tải trộn lẫn báo cáo đọc và ghi giao dịch như Contoso, đề thi thường muốn RCSI: người đọc ngừng chờ người ghi mà không phải dùng <code>NOLOCK</code> (hết chờ nhưng chấp nhận dirty read). Mặc định khác nhau theo nền: RCSI <b>bật</b> sẵn ở Azure SQL Database và SQL database in Fabric, <b>tắt</b> sẵn ở SQL Server và Azure SQL Managed Instance <span class="dt">Learn 11/2026</span>. Đổi <code>READ_COMMITTED_SNAPSHOT</code> đòi không có kết nối nào khác trong database lúc chạy lệnh. Việc này là thay đổi trên production, cần lên kế hoạch.</p>
+
+  <h3>Execution plan: engine đã làm gì với truy vấn của bạn</h3>
+  <p><b>Execution plan</b> là bản kế hoạch mà bộ tối ưu chọn: đọc bảng nào, bằng index nào, nối ra sao. <b>Estimated plan</b> sinh ra mà không chạy câu lệnh; <b>actual plan</b> sinh ra sau khi chạy xong và chứa thông tin runtime như tài nguyên dùng và cảnh báo. Trong SSMS bật <b>Include Actual Execution Plan</b> rồi chạy; cần quyền <code>SHOWPLAN</code> trên các database liên quan <span class="dt">Learn 10/2026</span>. Đọc plan từ phải sang trái (dữ liệu chảy từ phải); ba thứ cần nhìn trước:</p>
+  <ul>
+    <li><b>Seek hay scan.</b> <b>Index seek</b> nhảy thẳng tới dòng cần; <b>scan</b> đọc hết index hay bảng. Truy vấn lấy ít dòng mà scan cả bảng là dấu hiệu thiếu index hoặc điều kiện không SARGable (ch03).</li>
+    <li><b>Số dòng ước lượng so với thực tế.</b> Chênh rất lớn (ước 1 dòng, thực tế 120.000) nghĩa là <b>statistics</b> (thống kê phân bố dữ liệu của cột) đã lỗi thời hoặc thiếu, nên bộ tối ưu chọn sai kế hoạch.</li>
+    <li><b>Số dòng đọc so với số dòng trả về.</b> Đọc 2.000.000 để trả 40 là lãng phí (kiến thức nền, chưa đối chiếu Learn).</li>
+  </ul>
+<pre><code>SELECT OrderId, Amount
+FROM Sales.Orders
+WHERE CustomerId = 42;
+
+-- Sửa: index theo cột lọc, kèm cột cần lấy
+CREATE INDEX IX_Orders_Customer
+  ON Sales.Orders (CustomerId) INCLUDE (Amount);</code></pre>
+<div class="out tbl"><table><tr><th></th><th>Toán tử chính</th><th>Dòng đọc</th><th>Dòng trả về</th></tr><tr><td>Trước khi có index</td><td>Clustered Index Scan</td><td>2.000.000</td><td>40</td></tr><tr><td>Sau khi có index</td><td>Index Seek</td><td>40</td><td>40</td></tr></table><p class="s">Số minh họa tự soạn; chưa chạy thử. Index có <code>INCLUDE (Amount)</code> chứa đủ cột câu truy vấn cần nên không phải quay lại bảng tra thêm (kiến thức nền).</p></div>
+  <p><b>Khi nào dùng và vì sao:</b> bắt đầu từ plan khi <i>một</i> truy vấn cụ thể luôn chậm. Plan chỉ là ảnh chụp của một lần chạy; muốn biết truy vấn đã chậm lên từ khi nào hoặc plan đã đổi chưa thì cần Query Store (mục sau). Phương án khác như tăng cấu hình máy chủ chỉ che triệu chứng: đọc 2.000.000 dòng vẫn tốn dù máy mạnh hơn. Xem thêm bên DP-700: <a href="../DP-700/index.html#ch12">Tối ưu warehouse, Eventhouse và truy vấn</a> (dạy trên Fabric; không thay thế phần này).</p>
+
+  <h3>Blocking và DMV: ai đang chờ ai ngay bây giờ</h3>
+  <p><b>Blocking</b> là một phiên chờ vì phiên khác đang giữ khóa nó cần. Nó tự hết khi phiên giữ khóa kết thúc; nếu phiên đó quên <code>COMMIT</code> thì người chờ chờ mãi. <b>DMV (dynamic management view)</b> là view hệ thống cho biết trạng thái engine ngay lúc này. <code>sys.dm_exec_requests</code> liệt kê mỗi request đang chạy; cột <code>blocking_session_id</code> là mã phiên đang chặn (<code>NULL</code> hoặc <code>0</code> nghĩa là không bị chặn), kèm <code>wait_type</code>, <code>wait_time</code> (mili giây) và <code>wait_resource</code> <span class="dt">Learn 11/2026</span>. Giả sử phiên A (mã 55) của kịch bản trên đang giữ khóa, phiên B (mã 57) đọc ở mức khóa:</p>
+<pre><code>SELECT r.session_id, r.blocking_session_id,
+       r.wait_type, r.wait_time, r.status
+FROM sys.dm_exec_requests AS r
+WHERE r.blocking_session_id &lt;&gt; 0;</code></pre>
+<div class="out tbl"><table><tr><th>session_id</th><th>blocking_session_id</th><th>wait_type</th><th>wait_time</th><th>status</th></tr><tr><td>57</td><td>55</td><td>LCK_M_S</td><td>8200</td><td>suspended</td></tr></table><p class="s">Số minh họa tự soạn; chưa chạy thử. Tên wait_type LCK_M_S (chờ khóa shared) là kiến thức nền; Learn trang Query Store chỉ nêu LCK_M_X làm ví dụ.</p></div>
+  <p>Phiên 55 không có dòng riêng: nó đứng yên với một transaction mở nên không có request nào đang chạy, và chỉ lộ ra qua cột <code>blocking_session_id</code> của phiên bị chặn. Quyền: cần <code>VIEW SERVER STATE</code> (từ SQL Server 2022 là <code>VIEW SERVER PERFORMANCE STATE</code>); trang Learn ghi ở Azure SQL Database view này luôn chỉ thấy phiên hiện tại, nên hãy kiểm tra trước khi dựa vào nó trong lab <span class="dt">Learn 11/2026</span>. <b>Cách xử lý blocking</b> theo thứ tự: tìm phiên đầu chuỗi, xem vì sao giữ khóa lâu (transaction dài, thiếu index làm khóa nhiều dòng, quên commit), rồi sửa gốc: giao dịch ngắn lại, thêm index, hoặc bật RCSI để người đọc khỏi chờ. Giết phiên chỉ là biện pháp khẩn cấp.</p>
+
+  <h3>Deadlock: hai phiên chờ nhau, engine phải chọn nạn nhân</h3>
+  <p><b>Deadlock</b> khác blocking ở chỗ có vòng: A giữ thứ B cần và B giữ thứ A cần, nên không phiên nào tự thoát. Hình "Deadlock: hai phiên giữ khóa chéo" vẽ vòng này. Engine tự phát hiện chu trình, chọn một <b>deadlock victim</b>, hủy transaction của nó và trả lỗi (mã 1205) cho ứng dụng <span class="dt">Learn 10/2026</span>. Kịch bản cài sẵn: phiên A sửa Valve rồi Wheel.</p>
+<pre><code>-- Phiên A
+BEGIN TRAN;
+UPDATE dbo.Stock SET Qty = Qty - 1 WHERE ProductId = 1;
+UPDATE dbo.Stock SET Qty = Qty + 1 WHERE ProductId = 2;
+COMMIT;</code></pre>
+  <div class="vs">
+<figure class="bad"><pre><code>-- Phiên B: Wheel rồi Valve
+BEGIN TRAN;
+UPDATE dbo.Stock SET Qty = Qty - 1
+  WHERE ProductId = 2;
+UPDATE dbo.Stock SET Qty = Qty + 1
+  WHERE ProductId = 1;
+COMMIT;</code></pre><figcaption>Sai: thứ tự ngược với A, dễ thành vòng</figcaption></figure>
+<figure class="good"><pre><code>-- Phiên B: Valve rồi Wheel
+BEGIN TRAN;
+UPDATE dbo.Stock SET Qty = Qty + 1
+  WHERE ProductId = 1;
+UPDATE dbo.Stock SET Qty = Qty - 1
+  WHERE ProductId = 2;
+COMMIT;</code></pre><figcaption>Đúng: cùng thứ tự khóa với A</figcaption></figure>
+  </div>
+<div class="out tbl"><table><tr><th>Bước</th><th>Phiên A</th><th>Phiên B (bản sai)</th><th>Phiên B (bản đúng)</th></tr>
+<tr><td>1</td><td>sửa Valve, giữ X(Valve)</td><td>sửa Wheel, giữ X(Wheel)</td><td>xin X(Valve): chờ A</td></tr>
+<tr><td>2</td><td>xin X(Wheel): chờ B</td><td>xin X(Valve): chờ A, thành vòng</td><td>(B vẫn chờ)</td></tr>
+<tr><td>3</td><td>nếu B bị chọn làm victim thì A chạy tiếp</td><td>một trong hai bị hủy, nhận lỗi</td><td>A sửa Wheel, COMMIT; B chạy tiếp, không lỗi</td></tr></table><p class="s">Diễn biến suy luận từ cơ chế khóa; chưa chạy thử. Số lượng sau khi cả hai thành công: Valve 10, Wheel 5 (A trừ rồi B cộng, và ngược lại).</p></div>
+  <p><b>Ai bị chọn làm nạn nhân.</b> Mặc định mọi phiên có <code>DEADLOCK_PRIORITY</code> bằng <code>NORMAL</code> (0); phiên có priority thấp hơn bị chọn trước, nếu bằng nhau thì chọn transaction rẻ nhất để hoàn tác <span class="dt">Learn 10/2026</span>. Ứng dụng nên bắt lỗi này và gửi lại cả transaction (<code>TRY/CATCH</code> bắt được); nếu không bắt, ứng dụng có thể chạy tiếp mà không biết giao dịch đã bị hủy. <b>Cách giảm deadlock</b>, theo thứ tự hiệu quả: truy cập đối tượng theo cùng thứ tự (Learn nêu đầu tiên), giữ transaction ngắn, có index tốt để khóa ít dòng, dùng row versioning để người đọc không tham gia vòng. <b>Cách xem vòng sau khi xảy ra:</b> session <code>system_health</code> bật sẵn đã ghi sự kiện <code>xml_deadlock_report</code>, là cách Learn khuyến nghị; sự kiện này chứa đồ thị deadlock, có cả danh sách victim.</p>
+
+  <h3>Query Store: bộ nhớ dài hạn của truy vấn</h3>
+  <p><b>Query Store</b> tự lưu lịch sử truy vấn, các plan và thống kê chạy (thời lượng, số lần chạy) theo từng khoảng thời gian; bộ nhớ plan cache chỉ giữ plan mới nhất và có thể bị đẩy ra khi thiếu bộ nhớ <span class="dt">Learn 10/2026</span>. Nhờ giữ nhiều plan cho cùng một truy vấn, nó cho phép <b>plan forcing</b>: ép bộ tối ưu dùng một plan đã biết là tốt mà không sửa ứng dụng. Bật bằng <code>ALTER DATABASE &lt;db&gt; SET QUERY_STORE = ON (OPERATION_MODE = READ_WRITE)</code>. Mặc định: bật sẵn cho database mới ở Azure SQL Database và Managed Instance; ở SQL Server 2016 đến 2019 không bật sẵn; từ SQL Server 2022 bật sẵn ở chế độ ghi cho database mới <span class="dt">Learn 10/2026</span>.</p>
+  <p>Kịch bản của thứ tư: truy vấn lấy đơn theo khách (query_id 7) có hai plan trong Query Store. Plan 9 dùng index seek từ trước; plan 11 xuất hiện sau đêm cập nhật statistics và scan cả bảng.</p>
+<pre><code>SELECT Pln.plan_id, Rt.count_executions, Rt.avg_duration
+FROM sys.query_store_plan AS Pln
+JOIN sys.query_store_runtime_stats AS Rt
+  ON Rt.plan_id = Pln.plan_id
+WHERE Pln.query_id = 7;
+
+-- Ép về plan tốt
+EXEC sp_query_store_force_plan
+     @query_id = 7, @plan_id = 9;</code></pre>
+<div class="out tbl"><table><tr><th>plan_id</th><th>count_executions</th><th>avg_duration</th></tr><tr><td>9</td><td>1.200</td><td>40</td></tr><tr><td>11</td><td>300</td><td>900</td></tr></table><p class="s">Số minh họa tự soạn; chưa chạy thử. Đơn vị của avg_duration xem Learn (kiến thức nền: micro giây); tương quan 40 với 900 là điều cần đọc, không phải đơn vị.</p></div>
+  <p>Trong SSMS, báo cáo <b>Regressed Queries</b> làm đúng việc này bằng đồ thị và có nút Force Plan. Learn cũng mô tả <b>Query Wait Statistics</b>: gom các loại chờ thành nhóm (khóa, CPU, I/O vào bộ đệm...) cho từng truy vấn, ví dụ nhiều chờ khóa thì xem truy vấn khác cùng sửa một dữ liệu hay đổi isolation level <span class="dt">Learn 10/2026</span>.</p>
+  <p><b>Khi nào dùng và vì sao:</b> khi câu hỏi là "chậm từ khi nào, plan nào, và có plan cũ tốt hơn không". DMV chỉ cho thấy hiện tại; plan cache chỉ giữ cái mới nhất; Query Store giữ lịch sử để so sánh. Phương án khác kém hơn: xóa toàn bộ plan cache (đòn thô, plan xấu có thể quay lại), hoặc viết lại ứng dụng khi chỉ cần chọn lại plan. Đánh đổi: ép plan là giải pháp tình thế; nếu dữ liệu đổi lớn, plan được ép có thể hết phù hợp, nên vẫn cần tìm nguyên nhân gốc (statistics, index). <b>Query Performance Insight</b> là trang trong Azure portal dựng trên Query Store cho Azure SQL Database: top truy vấn theo CPU, thời lượng hoặc số lần chạy, cần Query Store đang chạy, không ghi DDL và chỉ hiện top 5 đến 20 truy vấn <span class="dt">Learn 10/2026</span>.</p>
+
+  <h3 class="deeph">Đi sâu: khóa, row versioning, retry deadlock, chờ trong Query Store</h3>
+  <ul>
+    <li><b>Các kiểu khóa chính:</b> shared (S) cho đọc, update (U) ngăn một dạng deadlock thường gặp khi hai phiên cùng đọc rồi cùng đòi sửa, exclusive (X) cho ghi, intent để xây phân cấp khóa. Khi RCSI bật, đọc chỉ cần khóa schema stability (Sch-S), không khóa trang hay dòng <span class="dt">Learn 11/2026</span>.</li>
+    <li><b>Retry khi bị chọn làm nạn nhân:</b> bắt lỗi 1205 và chạy lại cả transaction sau một khoảng ngắn.</li>
+  </ul>
+<pre><code>DECLARE @try int = 0;
+WHILE @try &lt; 3
+BEGIN
+  BEGIN TRY
+    EXEC dbo.usp_MoveStock @From = 1, @To = 2;  -- giao dịch cần thử lại
+    BREAK;
+  END TRY
+  BEGIN CATCH
+    IF ERROR_NUMBER() = 1205 AND @try &lt; 2
+      SET @try += 1;      -- nạn nhân deadlock: thử lại
+    ELSE THROW;
+  END CATCH
+END</code></pre>
+  <ul>
+    <li>Mã trên là mẫu viết theo cách Learn mô tả (bắt lỗi 1205 trong <code>CATCH</code>); thủ tục <code>dbo.usp_MoveStock</code> là giả định, mã chưa chạy thử. Thêm <code>WAITFOR DELAY</code> ngắn giữa các lần thử trong thực tế.</li>
+    <li><b>Row versioning không miễn phí:</b> engine phải giữ bản cũ của dòng nên tốn thêm chỗ và công bảo trì; transaction đọc quá dài kéo dài vòng đời bản cũ (kiến thức nền, chưa đối chiếu Learn).</li>
+    <li><b>Nhóm chờ trong Query Store:</b> Learn ghép các wait type vào nhóm (ví dụ nhiều <code>LCK_M_X</code> thành "Lock", <code>SOS_SCHEDULER_YIELD</code> thành "CPU") để khuyến nghị bước tiếp theo cho từng nhóm <span class="dt">Learn 10/2026</span>.</li>
+    <li><b>Query Store hints</b> (chỉnh plan không sửa mã ứng dụng) có trang riêng chưa đối chiếu; xem Learn.</li>
+  </ul>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b><code>NOLOCK</code> / <code>READ UNCOMMITTED</code> không phải cách "sửa" blocking</b>: hết chờ nhưng cho dirty read. Đề muốn người đọc không chờ mà vẫn đúng thì RCSI hoặc SNAPSHOT.</li>
+      <li><b>Isolation level không đổi khóa ghi:</b> hai phiên cùng sửa một dòng vẫn chờ nhau ở mọi mức.</li>
+      <li><b>Mặc định RCSI khác nhau:</b> bật ở Azure SQL Database, tắt ở SQL Server và Managed Instance. <code>SNAPSHOT</code> cần <code>ALLOW_SNAPSHOT_ISOLATION</code>; đổi RCSI cần không có kết nối khác.</li>
+      <li><b>Blocking khác deadlock:</b> blocking có điểm cuối (khi phiên đầu kết thúc), deadlock là vòng nên engine phải hủy một bên. Đề nói "bị chọn làm nạn nhân" là deadlock, không phải blocking.</li>
+      <li><b>Cách sửa deadlock đứng đầu là cùng thứ tự truy cập</b>; sau đó mới đến transaction ngắn và retry. Đặt priority hay <code>NOLOCK</code> không phá được vòng ghi chéo.</li>
+      <li><b>Query Store khác DMV:</b> DMV là ảnh chụp lúc này, Query Store là lịch sử có plan. "Chậm từ sau đêm qua" là Query Store.</li>
+      <li><b>Hàm bọc quanh cột lọc</b> (như <code>YEAR(OrderDate)</code>) khiến plan scan dù có index; xem ch03.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài, nên nghĩ đến</strong>
+    <div class="tw"><table class="dm">
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td data-l="Cụm trong đề">báo cáo đọc bị chờ vì giao dịch ghi, nhưng không chấp nhận dữ liệu chưa commit</td><td data-l="Nên nghĩ đến">RCSI (READ_COMMITTED_SNAPSHOT) hoặc SNAPSHOT</td><td data-l="Lỗi hay chọn sai">NOLOCK; nâng lên SERIALIZABLE</td></tr>
+      <tr><td data-l="Cụm trong đề">truy vấn chậm hẳn sau khi statistics hoặc dữ liệu thay đổi, từng nhanh</td><td data-l="Nên nghĩ đến">Query Store: Regressed Queries, force plan cũ</td><td data-l="Lỗi hay chọn sai">xóa plan cache; tăng cấu hình máy chủ</td></tr>
+      <tr><td data-l="Cụm trong đề">ước lượng 1 dòng, thực tế hàng trăm nghìn; scan để lấy vài dòng</td><td data-l="Nên nghĩ đến">actual execution plan; statistics hoặc index</td><td data-l="Lỗi hay chọn sai">chỉ nhìn estimated plan; thêm CPU</td></tr>
+      <tr><td data-l="Cụm trong đề">đang có phiên chờ phiên khác ngay bây giờ</td><td data-l="Nên nghĩ đến">sys.dm_exec_requests, cột blocking_session_id</td><td data-l="Lỗi hay chọn sai">Query Store (lịch sử, không phải hiện tại)</td></tr>
+      <tr><td data-l="Cụm trong đề">hai giao dịch sửa cùng hai dòng theo thứ tự ngược, một bị hủy</td><td data-l="Nên nghĩ đến">deadlock: cùng thứ tự truy cập, retry, system_health</td><td data-l="Lỗi hay chọn sai">coi là blocking rồi giết phiên; đổi priority</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com, đọc 06/12/2026): SET TRANSACTION ISOLATION LEVEL (2/11/2026), Transaction locking and row versioning guide (9/11/2026; chỉ đọc 100.000 ký tự đầu), Deadlocks guide (19/10/2026), sys.dm_exec_requests (9/11/2026), Query Store (19/10/2026), Query Performance Insight (19/10/2026), Display an actual execution plan (19/10/2026). Chưa đối chiếu: cách đọc estimated và actual rows, Index Seek/Scan, INCLUDE, statistics (kiến thức nền), tên và đơn vị cột avg_duration, tên wait_type LCK_M_S, chi phí của row versioning, Query Store hints, "recommend database configurations" ngoài các cấu hình đã nêu, hiệu năng trên Fabric (xem DP-700). Bộ dữ liệu và kết quả là số minh họa tự soạn; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Khi viết và tối ưu T-SQL cho dự án, theo IS 19 Secure Development Policy. Bật RCSI, ép plan hoặc đổi cấu hình trên database đang chạy thật là thay đổi trên production: theo IS 13 Change Management Policy. Chỉ dùng dữ liệu mẫu như trong chương, không đưa dữ liệu khách hàng vào bài tập hay công cụ AI khi chưa xác nhận hợp đồng khách cho phép. Nếu lab cần dịch vụ Azure mới, nộp form New Third-Party theo IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>. Chương này không phải tư vấn tuân thủ.</p></div>
+</section>
