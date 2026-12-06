@@ -1,0 +1,203 @@
+<section class="ch" id="ch8">
+  <span class="tag">Domain 2 · Secure, optimize, deploy</span>
+  <h2 class="t">8. Data API builder</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800):</b>
+    <ul><li>Cấu hình file Data API builder (DAB): <code>dab-config.json</code></li>
+    <li>Entity cho REST và GraphQL: caching, pagination, searching, filtering</li>
+    <li>Cấu hình endpoint; lộ bảng, view, stored procedure; relationship trong GraphQL</li>
+    <li>Bảo mật endpoint GraphQL, REST, MCP</li>
+    <li>Triển khai DAB</li>
+    <li>Giám sát bằng Azure Monitor (Application Insights, Log Analytics)</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Northwind Traders</strong>
+    <p>Northwind Traders giữ danh mục hàng trong Azure SQL Database, bảng <code>dbo.Products</code>. Ba bên cần dữ liệu này: nhóm BI muốn đọc bằng một đường dẫn đơn giản; ứng dụng di động cần lấy sản phẩm kèm danh mục trong một lần gọi; một AI agent hỗ trợ kho cần tra tồn kho nhưng tuyệt đối không được xóa dòng. Viết riêng một web API cho từng bên là việc lặp đi lặp lại và mỗi bản lại tự làm phần phân quyền. Đội dữ liệu thử Data API builder: khai báo một lần bảng nào được lộ ra, ai được làm gì, rồi để công cụ tự sinh các cách gọi.</p></div>
+
+  <h3>DAB là gì và chạy ra sao</h3>
+  <p><b>Data API builder</b> (DAB) là engine mã nguồn mở, chạy từ một file cấu hình JSON, tạo API cho cơ sở dữ liệu mà không cần viết mã ứng dụng <span class="dt">Learn 5/2026</span>. Một <b>API</b> (giao diện lập trình) là cách để chương trình khác đọc hoặc ghi dữ liệu qua mạng, thay vì kết nối thẳng vào cơ sở dữ liệu. DAB tạo ba loại: <b>REST</b>, <b>GraphQL</b> (cả hai giải thích ở các mục sau) và, từ DAB 1.7, <b>MCP</b> cho AI agent. Với SQL, DAB hỗ trợ SQL Server từ bản 2016, Azure SQL Database, Managed Instance và SQL database in Fabric <span class="dt">Learn 12/2026</span>. Learn không ghi nhãn GA hay preview cho DAB.</p>
+  <p>Cách hoạt động: engine chạy trong một <b>container</b> (gói phần mềm đóng sẵn, chạy giống nhau ở mọi nơi) và không giữ trạng thái, nên chạy nhiều bản song song được. Lúc khởi động nó đọc <code>dab-config.json</code>; mỗi request đi qua bước xác thực, kiểm quyền, rồi DAB tự sinh T-SQL gửi vào cơ sở dữ liệu. Hình dưới vẽ đường đi đó.</p>
+  <p>Khi nào dùng: các thao tác CRUD thông thường (đọc, thêm, sửa, xóa) trên bảng, view, stored procedure. Vì sao hợp hơn tự viết: ít mã phải bảo trì, phân quyền tập trung một chỗ, và cùng một mô hình dùng được cho ba loại client. Khi nào không hợp: logic nghiệp vụ phức tạp nằm ngoài cơ sở dữ liệu thì vẫn cần dịch vụ riêng; và DAB không hỗ trợ kiểu <code>vector</code> (cột loại này không lộ ra được) <span class="dt">Learn 12/2026</span>.</p>
+
+  <h3>File cấu hình: dab init và dab add</h3>
+  <p>Hai lệnh CLI (giao diện dòng lệnh) dựng file: <code>dab init</code> tạo file với nguồn dữ liệu và chế độ chạy; <code>dab add</code> thêm từng <b>entity</b>, tức một tên trong API ánh xạ tới một đối tượng cơ sở dữ liệu. File mặc định tên <code>dab-config.json</code>; chạy lại <code>dab init</code> trên file có sẵn là ghi đè, không trộn <span class="dt">Learn 5/2026</span>. Chuỗi kết nối không viết vào file mà tham chiếu biến môi trường bằng <code>@env('TÊN')</code>.</p>
+<pre><code>dab init --database-type mssql \
+         --connection-string "@env('SQL_CONN_STRING')" \
+         --host-mode development
+dab add Product --source dbo.Products --source.type table \
+        --permissions "anonymous:read"
+dab start</code></pre>
+  <p>Sau hai lệnh đầu, file có ba khối chính: <code>data-source</code> (loại cơ sở dữ liệu và kết nối), <code>runtime</code> (cách chạy, endpoint, xác thực, telemetry) và <code>entities</code> (danh sách entity) <span class="dt">Learn 5/2026</span>.</p>
+<pre><code>{
+  "data-source": {
+    "database-type": "mssql",
+    "connection-string": "@env('SQL_CONN_STRING')"
+  },
+  "runtime": { "host": { "mode": "production" } },
+  "entities": {
+    "Product": {
+      "source": { "object": "dbo.Products", "type": "table" },
+      "permissions": [ { "role": "anonymous", "actions": ["read"] } ]
+    }
+  }
+}</code></pre>
+  <p class="note">Mã mẫu chưa chạy thử; <code>SQL_CONN_STRING</code> là tên biến tự đặt, giá trị nằm ngoài file. Kết nối tới Azure SQL nên dùng Managed Identity (danh tính do Azure cấp cho dịch vụ, không có mật khẩu): Learn liệt kê Managed Identity loại system-assigned và user-assigned, qua <code>DefaultAzureCredential</code>, và loại user-assigned cần biến <code>AZURE_CLIENT_ID</code> <span class="dt">Learn 12/2026</span>. Chuỗi kết nối cụ thể cho Managed Identity: xem Learn.</p>
+  <p><b>Chế độ chạy.</b> <code>runtime.host.mode</code> mặc định là <code>production</code>. Chế độ <code>development</code> bật giao diện thử Swagger UI cho REST, Nitro cho GraphQL, health check không cần đăng nhập và log chi tiết; vì thế chỉ dùng ở máy dev <span class="dt">Learn 12/2026</span>.</p>
+
+  <h3>Entity và quyền theo role</h3>
+  <p>Một <b>role</b> là nhãn quyền gắn với người gọi (ví dụ <code>reader</code>, <code>catalog-editor</code>). Mỗi entity có danh sách <code>permissions</code>; mỗi phần tử gồm một role và các <code>actions</code>: <code>create</code>, <code>read</code>, <code>update</code>, <code>delete</code>, <code>execute</code> (cho stored procedure), hoặc <code>*</code> là tất cả <span class="dt">Learn 6/2026</span>. Đây là <b>RBAC</b> (role-based access control, phân quyền theo vai trò) của DAB, dùng chung cho REST, GraphQL và MCP.</p>
+  <p>Role chỉ có nghĩa khi DAB biết người gọi là ai. Provider xác thực mặc định là <code>Unauthenticated</code>: DAB không đọc token, mọi request chạy với role <code>anonymous</code>, và các role <code>authenticated</code> hoặc tự đặt không bao giờ được kích hoạt <span class="dt">Learn 12/2026</span>. Muốn dùng role thật, bật provider như <code>EntraId</code> kèm <b>JWT</b> (token đăng nhập dạng JSON Web Token) có <code>audience</code> và <code>issuer</code>; client chọn role bằng header <code>X-MS-API-ROLE</code>, nếu không gửi thì là role <code>authenticated</code> <span class="dt">Learn 12/2026</span>.</p>
+<pre><code>"runtime": { "host": { "authentication": {
+  "provider": "EntraId",
+  "jwt": {
+    "audience": "&lt;application-id&gt;",
+    "issuer": "https://login.microsoftonline.com/&lt;tenant-id&gt;/v2.0"
+  }
+} } }</code></pre>
+  <p>Hai lớp lọc tinh hơn nằm trong từng action. <code>fields</code> với <code>include</code>/<code>exclude</code> quyết định cột nào role thấy. <code>policy.database</code> là điều kiện lọc dòng viết bằng cú pháp giống OData (<code>@item.Cột</code> trỏ vào cột của entity, <code>@claims.loại</code> trỏ vào claim của người gọi); policy dùng được cho <code>read</code>, <code>update</code>, <code>delete</code>, không cho <code>create</code> hay <code>execute</code> <span class="dt">Learn 6/2026</span>.</p>
+<pre><code>"permissions": [
+  { "role": "anonymous", "actions": ["read"] },
+  { "role": "catalog-editor", "actions": ["create", "update"] },
+  { "role": "reader", "actions": [ {
+      "action": "read",
+      "fields": { "include": ["*"], "exclude": ["CostPrice"] },
+      "policy": { "database": "@item.IsActive eq true" }
+  } ] }
+]</code></pre>
+  <p>Ba role này cho kết quả khác nhau trên cùng một bảng. Cột <code>CostPrice</code> (giá vốn) là thứ không được lộ ra ngoài.</p>
+  <div class="out tbl"><table>
+    <tr><th>ProductId</th><th>Name</th><th>CategoryId</th><th>Price</th><th>CostPrice</th><th>IsActive</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>3</td><td>89,00</td><td>41,00</td><td>1</td></tr>
+    <tr><td>2</td><td>Folding Umbrella</td><td>3</td><td>19,50</td><td>6,20</td><td>1</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>4</td><td>120,00</td><td>58,00</td><td>1</td></tr>
+    <tr><td>4</td><td>Thermos Bottle</td><td>5</td><td>24,00</td><td>9,00</td><td>0</td></tr>
+    <tr><td>5</td><td>Windbreaker</td><td>3</td><td>59,00</td><td>25,00</td><td>1</td></tr>
+  </table><p class="s">Dữ liệu mẫu tự soạn. Role <code>reader</code> đọc được 4 dòng (bỏ dòng 4 vì <code>IsActive</code> bằng 0) và không thấy cột <code>CostPrice</code>. Role <code>catalog-editor</code> chỉ thêm và sửa, không đọc được gì.</p></div>
+
+  <h3>Endpoint REST và GraphQL</h3>
+  <p>Một <b>endpoint</b> là địa chỉ URL mà client gọi. <b>REST</b> là kiểu API dùng URL để chỉ tài nguyên và <b>HTTP verb</b> (động từ HTTP: GET, POST, PUT, PATCH, DELETE) để chỉ hành động. DAB đặt entity ở <code>/api/&lt;entity&gt;</code> và đọc một dòng ở <code>/api/&lt;entity&gt;/&lt;cột khóa&gt;/&lt;giá trị&gt;</code>; đường dẫn và tham số phân biệt hoa thường <span class="dt">Learn 4/2026</span>.</p>
+  <table class="dm"><caption>HTTP verb và hành động trong REST của DAB</caption>
+    <tr><th>Verb</th><th>Làm gì</th><th>Lưu ý</th></tr>
+    <tr><td data-l="Verb">GET</td><td data-l="Làm gì">Đọc danh sách hoặc một dòng</td><td data-l="Lưu ý">Khóa không tồn tại trả 200 kèm mảng <code>value</code> rỗng, không phải 404</td></tr>
+    <tr><td data-l="Verb">POST</td><td data-l="Làm gì">Tạo dòng mới</td><td data-l="Lưu ý">Dùng POST cho bảng có cột IDENTITY</td></tr>
+    <tr><td data-l="Verb">PUT</td><td data-l="Làm gì">Thay thế dòng (hoặc tạo nếu chưa có)</td><td data-l="Lưu ý">Tạo-nếu-thiếu không chạy với khóa tự sinh: trả 404</td></tr>
+    <tr><td data-l="Verb">PATCH</td><td data-l="Làm gì">Cập nhật dòng (hoặc tạo nếu chưa có)</td><td data-l="Lưu ý">Cùng hạn chế với PUT</td></tr>
+    <tr><td data-l="Verb">DELETE</td><td data-l="Làm gì">Xóa theo khóa chính</td><td data-l="Lưu ý">Cần quyền <code>delete</code></td></tr>
+  </table>
+  <p>Đọc bảng này theo hàng: mỗi hàng là một verb. Tham số trên URL để lọc: <code>$filter</code> (điều kiện), <code>$orderby</code> (sắp xếp), <code>$select</code> (chọn cột), <code>$first</code> (số dòng mỗi trang) và <code>$after</code> (tiếp từ token của trang trước). Mặc định mỗi trang tối đa 100 dòng, đổi bằng <code>runtime.pagination.default-page-size</code> <span class="dt">Learn 4/2026</span>.</p>
+<pre><code>GET /api/Product?$filter=CategoryId eq 3&amp;$orderby=Price desc&amp;$first=2</code></pre>
+  <div class="out">{ "value": [
+    { "ProductId": 1, "Name": "Rain Jacket", "Price": 89.00 },
+    { "ProductId": 5, "Name": "Windbreaker", "Price": 59.00 } ],
+  "nextLink": "…/api/Product?…&amp;$after=&lt;token&gt;" }
+-- số minh họa tự soạn, kết quả của role reader, chưa chạy thử</div>
+  <p><b>GraphQL</b> là kiểu API có một endpoint duy nhất (<code>/graphql</code>), nơi client viết câu truy vấn nói đúng trường nào cần; mọi request là POST <span class="dt">Learn 4/2026</span>. Kết quả có cùng hình dạng với phần chọn trường, và phân trang dùng <code>first</code>, <code>after</code>, <code>hasNextPage</code>, <code>endCursor</code>. Để tên truy vấn đoán được, khai báo <code>graphql.type</code> với <code>singular</code> và <code>plural</code> trên entity.</p>
+<pre><code>{
+  Products(filter: { CategoryId: { eq: 3 } },
+           orderBy: { Price: DESC }, first: 2) {
+    items { ProductId Name Price }
+    hasNextPage
+    endCursor
+  }
+}</code></pre>
+  <p>Hai truy vấn trả cùng dữ liệu. Điểm khác nằm ở cách dùng: REST gọn cho client chỉ biết HTTP; GraphQL cho client tự chọn trường và, nhờ <b>relationship</b> khai báo trong entity, lấy cả dữ liệu liên quan (sản phẩm kèm danh mục) trong một request thay vì nhiều lần gọi (xem khối Đi sâu).</p>
+
+  <h3>Stored procedure làm entity</h3>
+  <p>Một <b>stored procedure</b> là đoạn T-SQL đặt tên, lưu trong cơ sở dữ liệu, nhận tham số và chạy khi được gọi. Muốn lộ nó qua DAB, khai báo entity với <code>source.type</code> là <code>stored-procedure</code> và cho role quyền <code>execute</code>. Với stored procedure, dấu <code>*</code> chỉ mở rộng thành <code>execute</code>, không phải CRUD <span class="dt">Learn 6/2026</span>. Trong GraphQL, entity xuất hiện với tên có tiền tố <code>execute</code> (entity <code>StockLevel</code> thành <code>executeStockLevel</code>), và <code>graphql.operation</code> chọn nó nằm ở <code>query</code> hay <code>mutation</code>; trong REST, <code>rest.methods</code> chọn verb nào được gọi <span class="dt">Learn 6/2026</span>.</p>
+<pre><code>"StockLevel": {
+  "source": { "object": "dbo.usp_GetStock", "type": "stored-procedure",
+    "parameters": [ { "name": "productId", "required": true } ] },
+  "rest": { "methods": ["GET"] },
+  "graphql": { "operation": "query" },
+  "permissions": [ { "role": "agent", "actions": ["execute"] } ]
+}</code></pre>
+  <p class="note">Mã mẫu chưa chạy thử. Dạng <code>parameters</code> là mảng thuộc DAB 2.0 trở lên (dạng từ điển cũ đã deprecate). Mặc định của <code>rest.methods</code>: hai chỗ trên trang Learn ghi khác nhau, xem Learn. Cách truyền tham số qua REST: chưa đối chiếu Learn.</p>
+  <p>Vì sao dùng stored procedure thay vì mở bảng cho role <code>agent</code>: thủ tục chỉ làm đúng một việc và bạn kiểm soát được câu T-SQL bên trong; quyền <code>agent</code> không phải là quyền đọc cả bảng. Điểm cần nhớ: <code>policy.database</code> không áp cho <code>execute</code>, nên giới hạn dòng phải nằm trong chính thủ tục.</p>
+
+  <h3>SQL MCP Server</h3>
+  <p><b>MCP</b> (Model Context Protocol) là chuẩn để AI agent khám phá và gọi công cụ bên ngoài; mỗi <b>tool</b> là một thao tác như đọc hay tạo bản ghi, có mô tả đầu vào và đầu ra. <b>SQL MCP Server</b> nằm sẵn trong DAB từ bản 1.7: engine tự sinh tool từ cấu hình, không cần viết tool bằng tay <span class="dt">Learn 5/2026</span>. Endpoint mặc định là <code>/mcp</code>, chạy qua HTTP hoặc qua stdio cho máy cục bộ (<code>dab start --mcp-stdio</code>).</p>
+  <p>Bảy DML tool: <code>describe_entities</code>, <code>create_record</code>, <code>read_records</code>, <code>update_record</code>, <code>delete_record</code>, <code>execute_entity</code>, <code>aggregate_records</code>. (<b>DML</b> là các lệnh làm việc với dữ liệu; DAB không làm DDL, tức lệnh đổi cấu trúc bảng.) Ba điểm thiết kế đáng nhớ <span class="dt">Learn 5/2026</span>:</p>
+  <ul>
+    <li>Không có NL2SQL (để model tự viết SQL từ câu hỏi): cố ý bỏ vì model không tất định. Thay vào đó agent gọi tool trên entity đã khai báo và DAB tự sinh T-SQL cố định.</li>
+    <li>Cùng RBAC với REST và GraphQL: role của agent chỉ thấy entity và action nó được phép.</li>
+    <li>Thu hẹp được: tắt từng tool ở <code>runtime.mcp.dml-tools</code>, hoặc loại một entity bằng <code>mcp.dml-tools: false</code>.</li>
+  </ul>
+<pre><code>"runtime": { "mcp": { "dml-tools": { "delete-record": false } } },
+"entities": {
+  "StockLevel": {
+    "source": { "object": "dbo.usp_GetStock", "type": "stored-procedure" },
+    "mcp": { "custom-tool": true },
+    "permissions": [ { "role": "agent", "actions": ["execute"] } ]
+  }
+}</code></pre>
+  <p>Khối này đáp ứng đúng tình huống mở đầu: agent kho gọi được thủ tục tra tồn kho như một tool tên riêng (<code>custom-tool</code> chỉ hợp lệ với entity stored procedure) và <code>delete_record</code> bị tắt hẳn khỏi danh sách tool. Về phiên bản: SQL MCP Server từ 1.7, nhưng Learn ghi phần <code>custom-tool</code> và cấu hình <code>runtime.mcp</code> là DAB 2.0 trở lên, và khuyên dùng bản mới nhất <span class="dt">Learn 12/2026</span>. Mã chưa chạy thử.</p>
+
+  <h3>Triển khai và giám sát</h3>
+  <p>Vì DAB là container không giữ trạng thái, Learn liệt kê các nơi chạy: Azure App Service, Azure Container Apps, Azure Container Instances, Azure Kubernetes Service, Docker cục bộ, và cả môi trường không có Internet <span class="dt">Learn 7/2026</span>. Hướng dẫn từng dịch vụ và tên image: chưa đối chiếu Learn. Nguyên tắc triển khai chắc chắn từ các trang đã đọc: (1) để ở <code>production</code>; (2) chuỗi kết nối qua <code>@env</code> hoặc <code>@akv</code> (Azure Key Vault) và danh tính Managed Identity, không đưa mật khẩu vào file; (3) chạy nhiều bản thì cache cấp 1 (<code>L1</code>, trong bộ nhớ) không chia sẻ giữa các bản, muốn chung phải dùng cache cấp 2 qua Redis (<code>L1L2</code>) <span class="dt">Learn 6/2026</span>; (4) ở production, endpoint health cần khai báo <code>runtime.health.roles</code>, nếu không trả 403 <span class="dt">Learn 12/2026</span>.</p>
+  <p><b>Giám sát.</b> <b>Application Insights</b> là dịch vụ theo dõi hiệu năng ứng dụng (APM) của Azure Monitor; dữ liệu của nó truy vấn được bằng KQL (ngôn ngữ truy vấn của Azure Monitor), và <b>Log Analytics</b> là nơi lưu và truy vấn log (kiến thức nền về quan hệ giữa hai dịch vụ này). Bật bằng khối <code>runtime.telemetry.application-insights</code> (hoặc lệnh <code>dab add-telemetry</code>); thu về request, trace, exception và lời gọi cơ sở dữ liệu. Learn cảnh báo: trên App Service có thể bị trùng instrumentation, chạy trong container, Container Apps hoặc AKS thì ổn hơn <span class="dt">Learn 4/2026</span>. Ngoài ra DAB còn gửi thẳng log tới Log Analytics qua <code>runtime.telemetry.azure-log-analytics</code> (cần data collection endpoint và rule; DAB 2.0 trở lên), xuất OpenTelemetry và ghi file <span class="dt">Learn 12/2026</span>.</p>
+<pre><code>"runtime": { "telemetry": { "application-insights": {
+  "enabled": true,
+  "connection-string": "@env('APPINSIGHTS_CONN')"
+} } }</code></pre>
+<pre><code>requests
+| where name contains "/graphql" and duration &gt; 1000
+| project timestamp, name, duration, resultCode
+| order by duration desc</code></pre>
+  <div class="out tbl"><table>
+    <tr><th>timestamp</th><th>name</th><th>duration (ms)</th><th>resultCode</th></tr>
+    <tr><td>10:42:07</td><td>POST /graphql</td><td>2140</td><td>200</td></tr>
+    <tr><td>10:41:55</td><td>POST /graphql</td><td>1385</td><td>200</td></tr>
+  </table><p class="s">Số minh họa tự soạn; câu KQL theo mẫu của Learn <span class="dt">Learn 4/2026</span>, chưa chạy thử. Phần trên là cấu hình DAB, phần dưới chạy trong Log Analytics.</p></div>
+
+  <h3>Chọn REST, GraphQL hay MCP</h3>
+  <p>Chọn theo người gọi, không theo bảng dữ liệu, vì một entity bật được cả ba.</p>
+  <ol class="dt3">
+    <li><b>1. Người gọi là AI agent hay copilot cần khám phá và dùng tool?</b>
+      <span><b>Có</b> → MCP (SQL MCP Server), kèm RBAC chặt và tắt tool thừa.</span>
+      <span><b>Không</b> → sang câu 2.</span></li>
+    <li><b>2. Client phải tự chọn trường và lấy dữ liệu liên quan trong một request?</b>
+      <span><b>Có</b> → GraphQL, với relationship khai báo trong entity.</span>
+      <span><b>Không</b> → sang câu 3.</span></li>
+    <li><b>3. Client là BI, script, Power Automate hay hệ thống chỉ cần HTTP đơn giản?</b>
+      <span><b>Có</b> → REST (có OpenAPI/Swagger để khám phá).</span></li>
+  </ol>
+  <table class="dm"><caption>Bảng quyết định: REST, GraphQL hay MCP</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao các cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Công cụ báo cáo gọi danh sách sản phẩm có lọc và phân trang</td><td data-l="Chọn">REST</td><td data-l="Vì sao hợp">URL và <code>$filter</code> đủ dùng, mọi client HTTP gọi được</td><td data-l="Vì sao không">GraphQL cần viết truy vấn; MCP dành cho agent</td></tr>
+    <tr><td data-l="Tình huống">App di động cần sản phẩm kèm danh mục, chỉ vài trường</td><td data-l="Chọn">GraphQL</td><td data-l="Vì sao hợp">Một request, chọn đúng trường, theo relationship</td><td data-l="Vì sao không">REST phải gọi nhiều lần hoặc lấy thừa trường</td></tr>
+    <tr><td data-l="Tình huống">Agent kho tra tồn kho, không được xóa</td><td data-l="Chọn">MCP với <code>custom-tool</code></td><td data-l="Vì sao hợp">Agent khám phá tool theo tên, role giới hạn action</td><td data-l="Vì sao không">Mở REST cho agent bỏ mất lớp mô tả tool; NL2SQL không có</td></tr>
+  </table>
+
+  <h3 class="deeph">Đi sâu: relationship, cache, autoentities và phiên bản</h3>
+  <ul>
+    <li><b>Relationship</b> <span class="dt">Learn 6/2026</span>: khai báo trong entity với <code>cardinality</code> (<code>one</code> hoặc <code>many</code>), <code>target.entity</code>, <code>source.fields</code>, <code>target.fields</code>; quan hệ nhiều-nhiều thêm <code>linking.object</code>. CLI: <code>dab update Category --relationship category_books --target.entity Book --cardinality many --relationship.fields "id:category_id"</code> (lệnh theo ví dụ Learn, chưa chạy thử). Quan hệ giữa hai nguồn dữ liệu khác nhau không hỗ trợ <span class="dt">Learn 12/2026</span>.</li>
+    <li><b>Cache</b> <span class="dt">Learn 6/2026</span>: mặc định tắt; bật toàn cục ở <code>runtime.cache</code> rồi bật từng entity bằng <code>cache.enabled</code>, <code>ttl-seconds</code>, <code>level</code>. Tắt ở cấp toàn cục thì cấp entity vô hiệu. Nếu bật <code>set-session-context</code> (để row-level security của SQL thấy người gọi) thì DAB bỏ qua cache cho nguồn đó.</li>
+    <li><b>Autoentities</b> <span class="dt">Learn 5/2026</span>: chỉ cho SQL Server, tự lộ mọi đối tượng khớp mẫu <code>include</code>/<code>exclude</code> thành entity. Tiện nhưng dễ lộ nhiều hơn dự định; hãy dùng <code>dab auto-config-simulate</code> để xem trước.</li>
+    <li><b>Hai thế hệ cấu hình</b> <span class="dt">Learn 6/2026</span>: từ DAB 2.0, mảng <code>fields[]</code> (với <code>alias</code> và <code>primary-key</code>) thay <code>mappings</code> và <code>key-fields</code>; hai kiểu cũ không đứng chung với <code>fields</code> trên một entity. Role inheritance (role được đặt tên kế thừa từ <code>authenticated</code>, rồi <code>anonymous</code>) cũng từ 2.0; <code>mcp.allowed-hosts</code> từ 2.1.</li>
+    <li><b>Tăng độ cứng cho GraphQL và MCP</b> <span class="dt">Learn 12/2026</span>: <code>runtime.graphql.depth-limit</code> giới hạn độ sâu truy vấn lồng; <code>allow-introspection: false</code> ẩn lược đồ; <code>mcp.allowed-hosts</code> liệt kê host được tin cho endpoint MCP HTTP. API-key không phải cơ chế bảo mật của DAB.</li>
+    <li><b>GraphQL mutation</b> cần connection pool bật; chuỗi kết nối tắt <code>Pooling</code> sẽ lỗi <span class="dt">Learn 4/2026</span>.</li>
+  </ul>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Khai báo role tự đặt nhưng để provider mặc định:</b> <code>Unauthenticated</code> biến mọi request thành <code>anonymous</code>. Role <code>authenticated</code> và role tự đặt không bao giờ chạy.</li>
+      <li><b>Để <code>mode: development</code> khi triển khai:</b> bật Swagger, Nitro, health ẩn danh và log chi tiết; đây là chế độ cho máy dev.</li>
+      <li><b>Dán chuỗi kết nối có mật khẩu vào <code>dab-config.json</code>:</b> dùng <code>@env</code> hoặc <code>@akv</code> và Managed Identity; không commit file <code>.env</code> chứa bí mật.</li>
+      <li><b>Mở MCP rồi nghĩ agent tự viết SQL:</b> SQL MCP Server cố ý không có NL2SQL và không có DDL; agent chỉ gọi tool trên entity đã khai báo.</li>
+      <li><b>Dùng <code>policy.database</code> cho <code>create</code> hay <code>execute</code>:</b> không hỗ trợ; chỉ <code>read</code>, <code>update</code>, <code>delete</code>.</li>
+      <li><b>Mong GET khóa không có trả 404:</b> DAB trả 200 với <code>value</code> rỗng.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài → nên nghĩ đến</strong>
+    <div class="tw"><table>
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td>"expose tables as REST and GraphQL without writing code"</td><td>Data API builder, <code>dab init</code> và <code>dab add</code></td><td>Viết Azure Function hay web API riêng</td></tr>
+      <tr><td>"different permissions per role, hide a column"</td><td><code>permissions</code> theo role, <code>fields.exclude</code></td><td>Tạo nhiều view hoặc nhiều API</td></tr>
+      <tr><td>"roles are ignored, everyone is anonymous"</td><td>Provider còn là <code>Unauthenticated</code>; bật <code>EntraId</code> với jwt</td><td>Thêm role vào entity nhiều hơn</td></tr>
+      <tr><td>"AI agent must run a stored procedure but never delete"</td><td>SQL MCP Server, <code>custom-tool</code>, tắt <code>delete-record</code></td><td>Cho agent sinh SQL (NL2SQL)</td></tr>
+      <tr><td>"monitor DAB requests and slow queries in Azure"</td><td><code>telemetry.application-insights</code>, Log Analytics, KQL</td><td>Chỉ bật chế độ development</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu: learn.microsoft.com/azure/data-api-builder, các trang overview (5/2026), mcp/overview (5/2026), configuration (5/2026), entities (6/2026), runtime (12/2026), feature-availability (12/2026), concept/rest/overview (4/2026), concept/graphql/overview (4/2026), deployment (7/2026), concept/monitor/application-insights (4/2026), concept/config/env-function (9/2025), command-line/dab-init (5/2026). Chưa đối chiếu: hướng dẫn triển khai từng dịch vụ và tên image, chuỗi kết nối Managed Identity, trang authenticate-entra và database-policies, cách truyền tham số stored procedure qua REST, trang What's new 2.0 và 2.1, health check và OpenTelemetry chi tiết; Learn không ghi GA hay preview; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Cấu hình, script và pipeline triển khai theo IS 19 Secure Development Policy. Nếu dùng dịch vụ Azure mới (Container Apps, Application Insights, Key Vault) hay công cụ AI mới (MCP), hãy nộp form New Third-Party (IS 14 Third Party Supplier Security Policy, IS 26 Cloud Service Policy): https://app.notion.com/p/330b1344ecea80449a5fea69949a3251. Chỉ dùng dữ liệu mẫu, không dùng dữ liệu khách hàng; nếu làm trên dữ liệu khách, xác nhận hợp đồng cho phép dùng AI. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>

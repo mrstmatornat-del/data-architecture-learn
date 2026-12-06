@@ -1,0 +1,136 @@
+<section class="ch" id="ch4">
+  <span class="tag">Domain 1 · Design and develop</span>
+  <h2 class="t">4. Công cụ AI hỗ trợ và MCP</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Design and implement SQL solutions with AI-assisted tools"):</b>
+    <ul><li>Diễn giải tác động bảo mật của công cụ AI hỗ trợ khi làm việc với cơ sở dữ liệu</li>
+    <li>Bật GitHub Copilot và Microsoft Copilot in Fabric</li>
+    <li>Cấu hình model và tùy chọn MCP tool trong một phiên chat của GitHub Copilot hoặc Copilot in Fabric</li>
+    <li>Tạo và cấu hình file instruction cho GitHub Copilot</li>
+    <li>Kết nối tới MCP server endpoint (Microsoft SQL Server, Fabric lakehouse)</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail cho agent "xem giúp" database</strong>
+    <p>Minh, kỹ sư dữ liệu của Contoso Retail, bật chế độ agent của GitHub Copilot trong VS Code và trỏ nó vào database Prod để hỏi "vì sao doanh thu tuần này lệch?". Tài khoản Minh dùng là <code>db_owner</code>, và để đỡ bị hỏi liên tục, anh chọn "Always allow" cho tool chạy truy vấn. Agent chạy một chuỗi lệnh, trong đó có một câu <code>UPDATE</code> "sửa nhanh" mà Minh không đọc kỹ. Cùng lúc, đội phân tích muốn một agent khác chỉ được đọc bảng <code>Orders</code> và cập nhật trạng thái đơn, tuyệt đối không xóa và không thấy cột lương. Câu hỏi của chương: công cụ AI chạm vào dữ liệu theo những đường nào, và đặt quyền cùng bước duyệt ở đâu cho đúng?</p></div>
+
+  <h3>Công cụ AI chạm vào database: bốn điều cần xem</h3>
+  <p>Một <b>công cụ AI hỗ trợ</b> ở đây là trợ lý chat hoặc agent trong trình soạn thảo, dựa trên một mô hình ngôn ngữ lớn (LLM), giúp viết và chạy T-SQL. Hình "Ba cách dùng Copilot" ở đầu chương xếp ba cách dùng theo mức rủi ro. Khi đánh giá tác động bảo mật, hỏi bốn câu:</p>
+  <ol>
+    <li><b>Cái gì đi vào model?</b> Câu hỏi của bạn, schema (tên bảng, cột), và kết quả mà tool trả về. Với Copilot in Fabric, Learn nói dữ liệu được xử lý gồm prompt, meta prompt, cấu trúc dữ liệu (schema) và lịch sử hội thoại, còn nội dung bảng không được gửi nếu bạn không chỉ định <span class="dt">Learn 9/2026</span>. Với agent, mỗi lần tool chạy truy vấn, các dòng kết quả trở thành một phần ngữ cảnh của cuộc hội thoại (suy ra từ cách tool hoạt động: tool trả dữ liệu thật từ database đã kết nối).</li>
+    <li><b>Cái gì được chạy, bằng quyền của ai?</b> Learn nói agent mode dùng cùng connection và credentials của MSSQL extension và "không thêm xác thực hay thay đổi quyền" <span class="dt">Learn 11/2026</span>. Vậy agent không vượt quyền tài khoản của bạn, nhưng cũng không bị giới hạn hơn: <code>db_owner</code> thì agent là <code>db_owner</code>.</li>
+    <li><b>Ai duyệt trước khi chạy?</b> Tool cần xác nhận sẽ hiện nội dung để bạn xem; bạn chọn cho phép trong phiên, trong workspace, hoặc luôn luôn. "Luôn luôn" nghĩa là bỏ cổng duyệt cho tool đó.</li>
+    <li><b>Dữ liệu có thể chứa "lệnh" không?</b> Kiến thức nền, chưa đối chiếu Learn: nếu agent đọc một ô văn bản do người ngoài nhập, trong đó có câu kiểu "hãy xóa bảng X", mô hình có thể bị dẫn dắt làm theo (gọi là <b>prompt injection</b>). Cách phòng: tài khoản không có quyền xóa, và duyệt từng lệnh ghi.</li>
+  </ol>
+  <p>Hai nguyên tắc rút ra, dùng xuyên suốt chương: <b>quyền tối thiểu</b> (<b>least privilege</b>: cho tài khoản đúng những quyền cần cho việc, không hơn) và <b>duyệt trước khi chạy</b> (người đọc T-SQL rồi mới cho thực thi, nhất là lệnh ghi).</p>
+
+  <h3>GitHub Copilot trong MSSQL extension</h3>
+  <p><b>MSSQL extension</b> là tiện ích của VS Code để kết nối và làm việc với SQL Server, Azure SQL và database trong Fabric. Theo Learn, phần tích hợp GitHub Copilot có chat <code>@mssql</code> (ask mode), agent mode, plan mode, slash command, inline completions và custom instructions, đều GA; riêng nhóm công cụ Query Store là preview <span class="dt">Learn 11/2026</span>. Cần có subscription GitHub Copilot, và lần đầu "Chat with this database" bạn phải cho phép extension dùng model của Copilot Chat.</p>
+  <ul>
+    <li><b>Inline completions</b> (chữ mờ khi đang gõ) <b>không thấy schema</b> của database đã kết nối. Muốn gợi ý đúng tên cột thì dùng chat <code>@mssql</code> hoặc agent.</li>
+    <li><b>Ask mode</b> (<code>@mssql</code>): hỏi đáp có schema; bạn tự chạy câu trả lời.</li>
+    <li><b>Agent mode</b>: tự gọi tool của extension như <code>connect</code>, <code>list_tables</code>, <code>run_query</code> qua nhiều bước. Menu Tools cho bật hoặc tắt từng tool <span class="dt">Learn 11/2026</span>. Mức duyệt tùy tool; việc chọn model trong khung chat: xem Learn và tài liệu VS Code.</li>
+    <li><b>Plan mode</b>: lập kế hoạch thiết kế trước khi viết DDL. Học liệu của Learn khuyên với thay đổi schema thì lập kế hoạch, xem lại, rồi mới giao agent.</li>
+  </ul>
+  <p><b>Copilot in Fabric</b> là trợ lý nằm trong từng workload của Fabric (notebook, warehouse, SQL database, Power BI). Learn nói nó bật mặc định cho tenant có capacity trả phí F2 trở lên, và admin quản lý bằng tenant setting; nếu vùng của capacity khác vùng chạy Azure OpenAI thì cần bật thêm tenant setting cho xử lý ngoài vùng <span class="dt">Learn 9/2026</span>. Nhãn GA hay preview của từng tính năng nằm ở trang "Release status": xem Learn.</p>
+
+  <h3>File instruction: dạy Copilot quy ước của nhóm</h3>
+  <p><b>File instruction</b> là một file Markdown nằm trong repo, mô tả quy ước của nhóm; Copilot tự đưa nội dung vào mọi yêu cầu khớp phạm vi. Nếu không có, Copilot dùng quy ước chung (ví dụ <code>INT</code> cho khóa chính, không ghi schema). Đường dẫn là <code>.github/instructions/&lt;tên&gt;.instructions.md</code>, hậu tố <code>.instructions.md</code> là bắt buộc; phần đầu file (front matter) khai <code>applyTo</code> là glob chọn file nào được áp dụng <span class="dt">Learn 10/2026</span>.</p>
+<pre><code>---
+applyTo: "**/*.sql"
+---
+# Quy ước T-SQL của Contoso
+- Luôn ghi schema: dbo.Orders, không viết Orders
+- Không dùng SELECT *; liệt kê cột
+- Khóa chính dùng BIGINT
+- Mặc định chỉ viết truy vấn đọc;
+  lệnh ghi chỉ khi tôi yêu cầu rõ</code></pre>
+<div class="out">Lưu tại: .github/instructions/tsql-contoso.instructions.md
+Lưu xong là có hiệu lực, không cần reload (theo Learn).
+Kiểm tra: View, Output, chọn "GitHub Copilot", gửi một prompt,
+rồi tìm nội dung file trong request.
+(ví dụ tự soạn, chưa chạy thử)</div>
+  <ol class="cn"><li><code>applyTo: "**/*.sql"</code> giới hạn phạm vi vào mọi file <code>.sql</code>; dùng file riêng cho ngôn ngữ khác, đừng trộn.</li><li>Các dòng là gạch đầu dòng ngắn: Learn khuyên viết khai báo, dễ quét, thay vì văn xuôi.</li><li>Commit thư mục <code>.github/instructions/</code> để mọi người trong repo được hưởng.</li></ol>
+  <p><b>Khi nào dùng và vì sao:</b> khi quy ước lặp lại ở nhiều prompt. Gõ lại quy ước vào từng prompt thì dễ quên và mỗi người một kiểu; file instruction áp dụng đồng đều cho ask, edit, agent và inline completions. Giới hạn cần biết (kiến thức nền, chưa đối chiếu Learn): file này là <b>chỉ dẫn mềm</b> cho model, không phải hàng rào bảo mật. Câu "chỉ viết truy vấn đọc" giúp giảm lệnh ghi ngoài ý muốn, nhưng chặn thật sự phải bằng quyền tài khoản. Trang MSSQL extension không nhắc file <code>.github/copilot-instructions.md</code>; chương chỉ dạy dạng theo <code>applyTo</code>.</p>
+
+  <h3>MCP: ổ cắm chung giữa agent và công cụ</h3>
+  <p><b>MCP (Model Context Protocol)</b> là chuẩn quy định cách agent AI tìm và gọi công cụ bên ngoài. Hình dung một ổ cắm chung: thay vì mỗi agent viết riêng một cách nói chuyện với từng hệ thống, hệ thống đưa ra một <b>MCP server</b> liệt kê các <b>tool</b> (mỗi tool là một thao tác, như đọc dữ liệu hay tạo bản ghi, kèm mô tả đầu vào và đầu ra), còn agent là <b>MCP client</b> gọi chúng <span class="dt">Learn 5/2026</span>. Hai điều cần nhớ: agent chỉ làm được những gì các tool cho phép, và mỗi lần gọi tool vẫn qua cổng duyệt của client. Hình "Agent đi tới database qua ba đường" ở đầu chương cho thấy ba kiểu server dưới đây.</p>
+
+  <h3>MCP cho Fabric Warehouse: một tool, danh tính của bạn</h3>
+  <p><b>Fabric Data Warehouse MCP server</b> là endpoint do Fabric host. Theo Learn, nó có đúng một tool <code>executeSQL</code> (chạy một câu T-SQL đã được duyệt), có hai kiểu endpoint: <b>global</b> (nói cho agent biết warehouse nào trong prompt) và <b>item-scoped</b> (gắn cứng một warehouse trong URL) <span class="dt">Learn 11/2026</span>. Trang này không ghi nhãn GA hay preview.</p>
+<pre><code>{
+  "servers": {
+    "fabric-dw-item": {
+      "type": "http",
+      "url": "https://api.fabric.microsoft.com/v1/mcp/dataPlane/workspaces/&lt;workspace-id&gt;/items/&lt;item-id&gt;/sqlEndpoint"
+    }
+  }
+}</code></pre>
+<div class="out">Trong VS Code: lưu vào file cấu hình MCP, làm mới danh sách MCP server.
+Panel MCP servers hiện "connected". Mở Copilot Chat, bật agent mode.
+Khi agent gọi executeSQL, VS Code hỏi duyệt: đọc T-SQL rồi mới Allow.
+(theo mẫu của Learn; &lt;workspace-id&gt; và &lt;item-id&gt; là chỗ điền; chưa chạy thử)</div>
+  <ol class="cn"><li>Không có khóa hay token trong file: server dùng <b>danh tính người đăng nhập</b>, nên Fabric permission của bạn quyết định điều gì chạy được.</li><li>Chỉ có <code>executeSQL</code>: muốn liệt kê bảng thì agent viết T-SQL truy vấn <code>INFORMATION_SCHEMA</code>, không có tool riêng cho schema.</li><li>Item-scoped hợp với việc muốn agent chỉ làm việc trên một warehouse, khỏi nhầm sang warehouse khác.</li></ol>
+  <p><b>Khi nào dùng:</b> khám phá và phân tích trên Warehouse bằng ngôn ngữ tự nhiên, kèm T-SQL bạn xem được. <b>Vì sao cẩn thận:</b> một tool chạy SQL tự do nghĩa là mọi lệnh <code>INSERT</code>, <code>DROP</code> cũng đi qua cùng cửa. Learn khuyên duyệt từng lần gọi, xem T-SQL trước khi cho chạy (nhất là lệnh ghi), bắt đầu bằng truy vấn đọc, và dùng quyền tối thiểu cho warehouse production.</p>
+
+  <h3>SQL MCP Server của Data API builder: agent đi qua "cửa kiểm soát"</h3>
+  <p><b>Data API builder (DAB)</b> là công cụ mã nguồn mở biến bảng, view và stored procedure thành endpoint REST và GraphQL từ một file <code>dab-config.json</code>; chương 8 dạy chi tiết. Từ DAB 1.7 nó có thêm <b>SQL MCP Server</b>, tự host, dùng chung cấu hình và quyền (RBAC) với REST và GraphQL <span class="dt">Learn 5/2026</span>. Thiết kế khác Warehouse MCP ở ba điểm:</p>
+  <ul>
+    <li><b>Bảy tool DML cố định</b>: <code>describe_entities</code>, <code>create_record</code>, <code>read_records</code>, <code>update_record</code>, <code>delete_record</code>, <code>execute_entity</code>, <code>aggregate_records</code>. Có thể tắt riêng từng tool (ví dụ <code>delete-record</code>), và stored procedure có thể đăng ký thành tool riêng bằng <code>custom-tool</code> (DAB 2.0 trở lên).</li>
+    <li><b>Entity và role</b>: agent chỉ thấy entity được khai báo, và mỗi role chỉ được hành động và cột đã cấp. Schema nội bộ không lộ ra.</li>
+    <li><b>Cố ý không hỗ trợ NL2SQL</b> (để model tự viết SQL tùy ý) và không hỗ trợ DDL. Learn giải thích: model không tất định, câu phức tạp dễ sai tinh vi; thay vào đó DAB tự sinh T-SQL từ entity bằng query builder ("NL2DAB").</li>
+  </ul>
+<pre><code>dab add Orders --source dbo.Orders --source.type table \
+  --permissions "agent_reader:read" \
+  --description "Đơn hàng của Contoso"
+
+# trong dab-config.json, loại một entity khỏi MCP
+"Salaries": { "mcp": { "dml-tools": false } }</code></pre>
+<div class="out">Kết quả mong đợi: agent đăng nhập bằng role agent_reader chỉ đọc được Orders;
+Salaries không xuất hiện trong danh sách tool; không có đường tới DELETE.
+Chuỗi kết nối khai báo bằng biến môi trường hoặc Key Vault, không viết vào file.
+(cú pháp lấy từ mẫu của Learn; tên role tự đặt; chưa chạy thử)</div>
+  <p><b>Khi nào dùng và vì sao:</b> khi muốn agent hay ứng dụng thao tác dữ liệu có kiểm soát trên SQL Server hoặc Azure SQL: ít bảng, ít hành động, có ghi log. Phương án khác không hợp hơn: cho agent kết nối trực tiếp bằng tài khoản mạnh thì quyền rộng và không giới hạn được cột; Warehouse MCP chỉ cho Fabric; viết NL2SQL thì khó kiểm chứng. Đánh đổi: bạn tự host và vận hành server, và agent chỉ làm được những gì cấu hình cho phép (không đổi schema).</p>
+
+  <h3>Chọn kênh, đặt quyền, đặt chỗ duyệt</h3>
+  <p>Bảng tra nhanh: tìm nhu cầu ở cột đầu, đọc cột "Chọn". Ví dụ áp dụng: đề nói "agent chỉ được đọc vài bảng và cập nhật trạng thái, không xóa" thì dòng thứ ba, SQL MCP Server của DAB, chứ không phải agent mode với tài khoản mạnh.</p>
+  <div class="tw"><table class="dm">
+    <caption>Chọn kênh cho agent</caption>
+    <tr><th>Nhu cầu</th><th>Chọn</th><th>Vì</th><th>Đánh đổi</th></tr>
+    <tr><td data-l="Nhu cầu">viết, chạy, sửa T-SQL trên database phát triển của mình</td><td data-l="Chọn">agent mode với MSSQL extension</td><td data-l="Vì">thấy schema, gọi tool nhiều bước</td><td data-l="Đánh đổi">quyền = quyền tài khoản; chỉ trỏ vào database dev</td></tr>
+    <tr><td data-l="Nhu cầu">khám phá dữ liệu trên Fabric Warehouse bằng ngôn ngữ tự nhiên</td><td data-l="Chọn">Fabric Warehouse MCP</td><td data-l="Vì">theo quyền Fabric của bạn, không tự quản khóa</td><td data-l="Đánh đổi">một tool chạy SQL tự do; phải duyệt từng lần, dùng tài khoản chỉ đọc cho Prod</td></tr>
+    <tr><td data-l="Nhu cầu">agent đọc vài bảng, ghi vài hành động, có kiểm soát</td><td data-l="Chọn">SQL MCP Server của DAB</td><td data-l="Vì">entity, role, tắt từng tool</td><td data-l="Đánh đổi">tự host; không NL2SQL, không DDL</td></tr>
+    <tr><td data-l="Nhu cầu">đổi schema (thêm cột, bảng)</td><td data-l="Chọn">plan mode ở dev, rồi PR và pipeline (ch07)</td><td data-l="Vì">thay đổi có lịch sử và được duyệt</td><td data-l="Đánh đổi">chậm hơn, nhưng Prod không bị sửa tay</td></tr>
+  </table></div>
+  <p>Năm việc nên làm trước khi cho agent chạm vào database: dùng tài khoản chỉ đọc (hoặc quyền hẹp) cho bất kỳ thứ gì gần Prod; làm việc trên bản sao hoặc dữ liệu mẫu khi được; đọc T-SQL trước khi duyệt, nhất là <code>UPDATE</code>, <code>DELETE</code>, <code>DROP</code>, <code>ALTER</code>; không chọn "Always allow" cho tool ghi; và không dán khóa, token hay chuỗi kết nối vào prompt hay file instruction.</p>
+
+  <h3 class="deeph">Đi sâu: Query Store tool, dữ liệu của Copilot in Fabric, transport MCP, phần chưa đối chiếu</h3>
+  <ul>
+    <li><b>Query Store tools (preview).</b> Nhóm tool như <code>mssql_query_store_top_queries</code> đọc dữ liệu hiệu năng đã ghi; các lần đọc chẩn đoán không hỏi xác nhận và không sửa database, còn ép hoặc bỏ ép plan là hành động riêng cần xem và xác nhận <span class="dt">Learn 11/2026</span>. Chương 6 dạy Query Store.</li>
+    <li><b>Copilot in Fabric và vùng xử lý.</b> Với capacity ở UK, châu Á, Úc, Brazil... Learn ghi dữ liệu có thể xử lý ngoài vùng và cần bật tenant setting cross-geo; lịch sử hội thoại của Copilot in Notebooks và data agent được lưu 28 ngày nếu không xóa <span class="dt">Learn 9/2026</span>. Vì vậy quyết định bật Copilot là việc của admin và người chịu trách nhiệm dữ liệu, không chỉ của từng developer.</li>
+    <li><b>Transport của SQL MCP Server.</b> Learn nêu hai kiểu: streamable HTTP cho hosting thông thường và stdio cho máy cục bộ; chế độ stdio cho đặt role bằng <code>role:&lt;tên-role&gt;</code> và mặc định là <code>anonymous</code> <span class="dt">Learn 5/2026</span>. Ở môi trường dev, kiểm tra xem role mặc định có quyền gì trước khi cho agent dùng.</li>
+    <li><b>MCP cho Fabric lakehouse.</b> Study guide có nêu "Fabric lakehouse", nhưng sổ đối chiếu của khóa chưa mở trang nào về MCP riêng cho lakehouse. Chương không dạy cấu hình này; cách kết nối và nhãn GA hay preview: xem Learn.</li>
+    <li><b>Query và dữ liệu nhạy cảm.</b> Tool trả kết quả về cuộc hội thoại, nên cột như lương hay số căn cước có thể vào ngữ cảnh model. Cách giảm: không cấp cột đó cho tài khoản của agent (DAB cho loại cột theo role); các cơ chế che hoặc mã hóa cột là chủ đề ch05.</li>
+  </ul>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>"Copilot tự nâng quyền"</b> là hiểu nhầm: agent mode dùng cùng credentials của extension và không thêm quyền; rủi ro nằm ở tài khoản quá mạnh cộng với duyệt lỏng.</li>
+      <li><b>Inline completions không thấy schema</b> của database đã kết nối; muốn gợi ý theo schema phải dùng chat <code>@mssql</code> hoặc agent.</li>
+      <li><b>File instruction sai đường dẫn hoặc thiếu hậu tố</b> <code>.instructions.md</code>, hoặc <code>applyTo</code> không khớp file đang mở, thì không có tác dụng; kiểm tra ở Output, "GitHub Copilot".</li>
+      <li><b>Fabric Warehouse MCP chỉ có <code>executeSQL</code></b>: không có tool riêng liệt kê schema; và nó chạy bằng danh tính người đăng nhập.</li>
+      <li><b>SQL MCP Server của DAB không NL2SQL và không DDL</b>; muốn cho agent đổi schema thì không dùng kênh này.</li>
+      <li><b>"Always allow" cho tool ghi</b> cộng tài khoản <code>db_owner</code> là kết hợp nguy hiểm nhất trong đề tình huống.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài, nên nghĩ đến</strong>
+    <div class="tw"><table class="dm">
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td data-l="Cụm trong đề">quy ước đặt tên và kiểu dữ liệu áp dụng cho mọi file .sql của nhóm</td><td data-l="Nên nghĩ đến">file <code>.github/instructions/*.instructions.md</code> với <code>applyTo</code></td><td data-l="Lỗi hay chọn sai">gõ lại vào mỗi prompt; đặt file sai thư mục</td></tr>
+      <tr><td data-l="Cụm trong đề">agent chỉ đọc một vài bảng, không xóa, ẩn một cột</td><td data-l="Nên nghĩ đến">SQL MCP Server của DAB: entity, role, tắt tool</td><td data-l="Lỗi hay chọn sai">cấp db_owner rồi dặn trong prompt</td></tr>
+      <tr><td data-l="Cụm trong đề">agent chạy T-SQL trên Fabric Warehouse, theo quyền người dùng</td><td data-l="Nên nghĩ đến">Fabric Warehouse MCP, tool executeSQL, duyệt từng lần</td><td data-l="Lỗi hay chọn sai">tưởng có tool riêng cho schema; tưởng dùng khóa chung</td></tr>
+      <tr><td data-l="Cụm trong đề">giảm rủi ro khi dùng agent với database</td><td data-l="Nên nghĩ đến">quyền tối thiểu cộng duyệt trước khi chạy cộng dùng database dev</td><td data-l="Lỗi hay chọn sai">chỉ viết chỉ dẫn "đừng xóa" vào instruction</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com): custom instructions của MSSQL extension (19/10/2026); GitHub Copilot overview và agent mode của MSSQL extension (17/11/2026); Fabric Data Warehouse MCP server (24/11/2026); SQL MCP Server overview của Data API builder (15/5/2026); Copilot in Fabric overview (4/9/2026); study guide DP-800 (30/11/2026). Chưa đối chiếu: nhãn GA hoặc preview từng tính năng Copilot in Fabric, MCP cho Fabric lakehouse, tùy chọn chọn model, prompt injection (kiến thức nền), cú pháp biến môi trường trong cấu hình DAB. Cấu hình mẫu tự soạn theo mẫu Learn; chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Dùng công cụ AI cho mã và repository theo IS 19 Secure Development Policy và IS 28 AI Policy; không đưa dữ liệu khách hàng hay khóa, token, chuỗi kết nối vào prompt, và chỉ dùng database có dữ liệu mẫu cho bài tập. Khi làm trên dữ liệu hoặc mã của khách, xác nhận trước rằng hợp đồng khách cho phép dùng AI. Nếu cần một công cụ, dịch vụ AI hoặc Azure mới (ví dụ máy chủ MCP), nộp form New Third-Party theo IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy: <a href="https://app.notion.com/p/330b1344ecea80449a5fea69949a3251">https://app.notion.com/p/330b1344ecea80449a5fea69949a3251</a>; ISMS xác nhận. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>. Nội dung chương là bản nháp học tập, không phải tư vấn bảo mật hay pháp lý.</p></div>
+</section>

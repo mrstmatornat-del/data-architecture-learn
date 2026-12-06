@@ -1,0 +1,18 @@
+<figure><svg viewBox="0 0 640 230" role="img" aria-labelledby="ft-ch0b-index fd-ch0b-index">
+<title id="ft-ch0b-index">Không có index phải đọc từng hàng; có index thì tra mục lục rồi nhảy đến đúng hàng</title>
+<desc id="fd-ch0b-index">Bên trái: tìm các đơn của khách 2 trong bảng Orders khi không có index, phải xem cả 7 hàng. Bên phải: có index trên CustomerId, giống mục lục sách, ghi khách 2 nằm ở các đơn 103, 104, 105 nên đi thẳng tới 3 hàng. Đổi lại, mỗi lần ghi phải cập nhật cả mục lục.</desc>
+<rect class="bx" x="10" y="10" width="300" height="170" rx="8"/>
+<text class="b" x="22" y="32">Không có index: quét (scan)</text>
+<text class="s" x="22" y="54">Tìm đơn của khách 2:</text>
+<text class="s" x="22" y="78">xem 101, 102, 103, 104, 105,</text><text class="s" x="22" y="96">106, 107 lần lượt cho hết</text>
+<text class="s" x="22" y="124">Đọc 7 hàng để ra 3 hàng.</text>
+<text class="s" x="22" y="146">Bảng 70 triệu hàng thì đọc</text><text class="s" x="22" y="164">70 triệu hàng.</text>
+<rect class="ac" x="330" y="10" width="300" height="170" rx="8"/>
+<text class="b" x="342" y="32">Có index trên CustomerId: tra (seek)</text>
+<text class="s" x="342" y="54">Mục lục (đã xếp sẵn):</text>
+<text class="s" x="342" y="76">khách 1 : đơn 101, 102, 107</text><text class="s" x="342" y="94">khách 2 : đơn 103, 104, 105</text><text class="s" x="342" y="112">khách 3 : đơn 106</text>
+<text class="s" x="342" y="140">Tra dòng "khách 2" rồi nhảy</text><text class="s" x="342" y="158">tới đúng 3 hàng.</text>
+<path class="ln" d="M312 95H328" marker-end="url(#ah)"/>
+<text class="s" x="10" y="204">Cái giá: mỗi INSERT, UPDATE, DELETE phải sửa cả mục lục, và mục lục chiếm thêm chỗ.</text>
+<text class="s" x="10" y="222">Số minh họa tự soạn.</text>
+</svg><figcaption>Index giống mục lục cuối sách: tra một lần rồi mở đúng trang thay vì lật cả cuốn. Bảng nhỏ thì khác biệt không đáng kể; bảng hàng chục triệu hàng thì rất lớn. Đổi lại, ghi dữ liệu chậm hơn và tốn thêm dung lượng.</figcaption></figure>

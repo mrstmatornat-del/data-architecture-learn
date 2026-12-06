@@ -1,0 +1,29 @@
+<figure><svg viewBox="0 0 640 250" role="img" aria-labelledby="ft-ch10b">
+<title id="ft-ch10b">Duy trì embedding: chạy lại mọi hàng mỗi đêm so với chỉ xử lý dòng đã đổi</title>
+<desc>Hàng trên (không nên): mọi hàng của bảng Products mỗi đêm, gọi model cho tất cả, tốn thời gian và chi phí. Hàng dưới (nên): cơ chế phát hiện thay đổi của ch9 chỉ đưa ra các dòng đã đổi, gọi model chỉ cho các dòng đó rồi cập nhật cột embedding.</desc>
+<text class="b" x="10" y="22">Cách tốn kém: tính lại tất cả</text>
+<rect class="wn" x="10" y="32" width="180" height="62" rx="8"/>
+<text class="b" x="100" y="58" text-anchor="middle">Mọi hàng, mỗi đêm</text>
+<text class="s" x="100" y="78" text-anchor="middle">40.000 hàng (minh họa)</text>
+<path class="ln" d="M190 63H228" marker-end="url(#ah)"/>
+<rect class="wn" x="232" y="32" width="180" height="62" rx="8"/>
+<text class="b" x="322" y="58" text-anchor="middle">Gọi model 40.000 lần</text>
+<text class="s" x="322" y="78" text-anchor="middle">dù đa số không đổi</text>
+<path class="ln" d="M412 63H448" marker-end="url(#ah)"/>
+<rect class="wn" x="452" y="32" width="178" height="62" rx="8"/>
+<text class="b" x="541" y="58" text-anchor="middle">Chậm, tốn tiền</text>
+<text class="s" x="541" y="78" text-anchor="middle">dễ chạm giới hạn gọi</text>
+<text class="b" x="10" y="132">Cách nên làm: chỉ dòng đã đổi</text>
+<rect class="gd" x="10" y="142" width="180" height="62" rx="8"/>
+<text class="b" x="100" y="168" text-anchor="middle">Dòng đã đổi</text>
+<text class="s" x="100" y="188" text-anchor="middle">Change Tracking (ch9)</text>
+<path class="ln" d="M190 173H228" marker-end="url(#ah)"/>
+<rect class="gd" x="232" y="142" width="180" height="62" rx="8"/>
+<text class="b" x="322" y="168" text-anchor="middle">Gọi model k lần</text>
+<text class="s" x="322" y="188" text-anchor="middle">k = số dòng Description đổi</text>
+<path class="ln" d="M412 173H448" marker-end="url(#ah)"/>
+<rect class="gd" x="452" y="142" width="178" height="62" rx="8"/>
+<text class="b" x="541" y="168" text-anchor="middle">Cập nhật Embedding</text>
+<text class="s" x="541" y="188" text-anchor="middle">rồi lưu version đã xử lý</text>
+<text class="s" x="10" y="232">Hình minh họa khái niệm; số 40.000 là số minh họa tự soạn.</text>
+</svg><figcaption>Embedding chỉ đúng khi cột chữ không đổi từ lúc sinh. Cơ chế phát hiện thay đổi (ch9) cho biết dòng nào cần sinh lại, nên chi phí tỉ lệ với số dòng đổi chứ không phải với cả bảng. Phía dưới cần lưu mốc đã xử lý để lần sau tiếp tục từ đó.</figcaption></figure>

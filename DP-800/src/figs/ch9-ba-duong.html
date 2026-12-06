@@ -1,0 +1,39 @@
+<figure><svg viewBox="0 0 640 280" role="img" aria-labelledby="ft-ch9a">
+<title id="ft-ch9a">Ba cách phát hiện thay đổi trên bảng Products: Change Tracking, CDC và CES</title>
+<desc>Bảng nguồn Products có ba đường đi. Change Tracking ghi đồng bộ cùng giao dịch vào bảng phụ, chỉ lưu khóa chính và loại thay đổi. CDC đọc transaction log bất đồng bộ rồi ghi giá trị cũ và mới vào change table. CES đẩy sự kiện thay đổi tới Event Hubs hoặc Fabric Eventstream và đang ở trạng thái preview.</desc>
+<rect class="bx" x="8" y="10" width="124" height="260" rx="10"/>
+<text class="b" x="70" y="132" text-anchor="middle">Products</text>
+<text class="s" x="70" y="152" text-anchor="middle">bảng nguồn</text>
+<text class="s" x="70" y="172" text-anchor="middle">INSERT, UPDATE,</text>
+<text class="s" x="70" y="190" text-anchor="middle">DELETE</text>
+<path class="ln" d="M132 50H168" marker-end="url(#ah)"/>
+<path class="ln" d="M132 140H168" marker-end="url(#ah)"/>
+<path class="ln" d="M132 230H168" marker-end="url(#ah)"/>
+<rect class="ac" x="172" y="14" width="190" height="72" rx="8"/>
+<text class="b" x="267" y="42" text-anchor="middle">Change Tracking</text>
+<text class="s" x="267" y="62" text-anchor="middle">đồng bộ, cùng giao dịch</text>
+<text class="s" x="267" y="78" text-anchor="middle">nhẹ, GA</text>
+<rect class="ac" x="172" y="104" width="190" height="72" rx="8"/>
+<text class="b" x="267" y="132" text-anchor="middle">CDC</text>
+<text class="s" x="267" y="152" text-anchor="middle">bất đồng bộ, đọc log</text>
+<text class="s" x="267" y="168" text-anchor="middle">GA</text>
+<rect class="wn" x="172" y="194" width="190" height="72" rx="8"/>
+<text class="b" x="267" y="222" text-anchor="middle">CES</text>
+<text class="s" x="267" y="242" text-anchor="middle">đẩy sự kiện gần thời gian thực</text>
+<text class="s" x="267" y="258" text-anchor="middle">preview</text>
+<path class="ln" d="M362 50H392" marker-end="url(#ah)"/>
+<path class="ln" d="M362 140H392" marker-end="url(#ah)"/>
+<path class="ln" d="M362 230H392" marker-end="url(#ah)"/>
+<rect class="bx" x="396" y="14" width="236" height="72" rx="8"/>
+<text class="b" x="514" y="42" text-anchor="middle">Bảng phụ</text>
+<text class="s" x="514" y="62" text-anchor="middle">khóa chính + loại I/U/D</text>
+<text class="s" x="514" y="78" text-anchor="middle">không giữ giá trị cũ</text>
+<rect class="bx" x="396" y="104" width="236" height="72" rx="8"/>
+<text class="b" x="514" y="132" text-anchor="middle">Change table</text>
+<text class="s" x="514" y="152" text-anchor="middle">giá trị trước và sau</text>
+<text class="s" x="514" y="168" text-anchor="middle">có độ trễ nhỏ</text>
+<rect class="bx" x="396" y="194" width="236" height="72" rx="8"/>
+<text class="b" x="514" y="222" text-anchor="middle">Event Hubs hoặc Eventstream</text>
+<text class="s" x="514" y="242" text-anchor="middle">CloudEvent: giá trị cũ và mới</text>
+<text class="s" x="514" y="258" text-anchor="middle">nhiều bên cùng nhận</text>
+</svg><figcaption>Cùng một bảng nguồn, ba cách ghi lại thay đổi. Change Tracking chỉ nói "dòng nào đổi, kiểu gì"; CDC giữ thêm giá trị trước và sau nhưng đọc log nên chậm hơn một nhịp; CES đẩy sự kiện ra ngoài cơ sở dữ liệu cho nhiều bên cùng nhận. Hình minh họa khái niệm, trạng thái GA hay preview xem Learn (12/2026).</figcaption></figure>

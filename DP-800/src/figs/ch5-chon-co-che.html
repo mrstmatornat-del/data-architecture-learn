@@ -1,0 +1,20 @@
+<figure><svg viewBox="0 0 640 312" role="img" aria-labelledby="ft-ch5-chon fd-ch5-chon">
+<title id="ft-ch5-chon">Chọn cơ chế bảo vệ dữ liệu: Always Encrypted, DDM, RLS, GRANT hay audit</title>
+<desc id="fd-ch5-chon">Bảng ba cột: yêu cầu bảo vệ, cơ chế nên chọn và lưu ý. Admin không được thấy giá trị thì Always Encrypted; che giá trị cho người xem thường thì Dynamic Data Masking; mỗi người một phần dòng thì Row-Level Security; cho đọc bảng hoặc cột cụ thể thì GRANT và DENY; muốn biết ai đã làm gì thì auditing.</desc>
+<text class="b" x="10" y="18">Bạn cần gì?</text><text class="b" x="316" y="18">Chọn</text><text class="b" x="480" y="18">Lưu ý</text>
+<rect class="bx" x="10" y="28" width="270" height="46" rx="8"/><text class="b" x="22" y="48">Admin không được thấy giá trị</text><text class="s" x="22" y="64">số thẻ, số định danh</text>
+<path class="ln" d="M280 51H306" marker-end="url(#ah)"/><rect class="gd" x="308" y="28" width="150" height="46" rx="8"/><text class="b" x="383" y="56" text-anchor="middle">Always Encrypted</text>
+<text class="s" x="472" y="46">khóa nằm ở client; phép</text><text class="s" x="472" y="62">tính trên cột bị hạn chế</text>
+<rect class="bx" x="10" y="84" width="270" height="46" rx="8"/><text class="b" x="22" y="104">Che giá trị với người xem</text><text class="s" x="22" y="120">email, điện thoại, hạn mức</text>
+<path class="ln" d="M280 107H306" marker-end="url(#ah)"/><rect class="wn" x="308" y="84" width="150" height="46" rx="8"/><text class="b" x="383" y="104" text-anchor="middle">Dynamic Data</text><text class="b" x="383" y="121" text-anchor="middle">Masking (DDM)</text>
+<text class="s" x="472" y="102">chỉ che kết quả; vẫn</text><text class="s" x="472" y="118">suy luận được</text>
+<rect class="bx" x="10" y="140" width="270" height="46" rx="8"/><text class="b" x="22" y="160">Mỗi người một phần dòng</text><text class="s" x="22" y="176">sales chỉ thấy đơn của mình</text>
+<path class="ln" d="M280 163H306" marker-end="url(#ah)"/><rect class="ac" x="308" y="140" width="150" height="46" rx="8"/><text class="b" x="383" y="168" text-anchor="middle">Row-Level Security</text>
+<text class="s" x="472" y="158">filter lọc im lặng;</text><text class="s" x="472" y="174">áp cả cho dbo</text>
+<rect class="bx" x="10" y="196" width="270" height="46" rx="8"/><text class="b" x="22" y="216">Cho đọc bảng hoặc cột cụ thể</text><text class="s" x="22" y="232">đọc bảng này, không đọc cột kia</text>
+<path class="ln" d="M280 219H306" marker-end="url(#ah)"/><rect class="ac" x="308" y="196" width="150" height="46" rx="8"/><text class="b" x="383" y="224" text-anchor="middle">GRANT / DENY</text>
+<text class="s" x="472" y="214">cấp cho role hoặc</text><text class="s" x="472" y="230">schema, đủ dùng thôi</text>
+<rect class="bx" x="10" y="252" width="270" height="46" rx="8"/><text class="b" x="22" y="272">Biết ai đã làm gì</text><text class="s" x="22" y="288">để điều tra sau sự cố</text>
+<path class="ln" d="M280 275H306" marker-end="url(#ah)"/><rect class="bx" x="308" y="252" width="150" height="46" rx="8"/><text class="b" x="383" y="280" text-anchor="middle">Auditing</text>
+<text class="s" x="472" y="270">ghi lại, không chặn;</text><text class="s" x="472" y="286">không đảm bảo tuân thủ</text>
+</svg><figcaption>Cây chọn theo yêu cầu. Always Encrypted bảo vệ cả khỏi quản trị viên cơ sở dữ liệu; DDM chỉ làm đẹp kết quả cho người xem thường; RLS quyết định dòng nào được thấy; GRANT quyết định đối tượng nào được chạm; audit chỉ ghi vết. Thường dùng nhiều lớp cùng lúc. Minh họa do người soạn tổng hợp.</figcaption></figure>

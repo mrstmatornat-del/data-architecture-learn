@@ -1,0 +1,28 @@
+<figure><svg viewBox="0 0 640 260" role="img" aria-labelledby="ft-ch12b">
+<title id="ft-ch12b">Tính tay điểm RRF với k bằng 60 cho ba sản phẩm P1, P2 và P3 từ hai danh sách xếp hạng</title>
+<desc>Danh sách full-text có P1 hạng 1 và P3 hạng 2. Danh sách vector có P1 hạng 1, P2 hạng 2 và P3 hạng 3. Điểm RRF: P1 bằng 0,0328, P3 bằng 0,0320, P2 bằng 0,0161. P3 vượt P2 vì có mặt ở cả hai danh sách.</desc>
+<rect class="bx" x="5" y="6" width="190" height="248" rx="10"/>
+<text class="b" x="18" y="28">Danh sách full-text</text>
+<text class="s" x="18" y="46">xếp theo RANK giảm dần</text>
+<rect class="ac" x="18" y="62" width="164" height="30" rx="5"/><text x="28" y="82">hạng 1: P1 Rain Jacket</text>
+<rect class="ac" x="18" y="100" width="164" height="30" rx="5"/><text x="28" y="120">hạng 2: P3 Hiking Boots</text>
+<text class="s" x="18" y="156">P2 không khớp từ nào,</text>
+<text class="s" x="18" y="172">nên không có trong danh sách</text>
+<rect class="bx" x="205" y="6" width="190" height="248" rx="10"/>
+<text class="b" x="218" y="28">Danh sách vector</text>
+<text class="s" x="218" y="46">xếp theo khoảng cách tăng dần</text>
+<rect class="gd" x="218" y="62" width="164" height="30" rx="5"/><text x="228" y="82">hạng 1: P1 Rain Jacket</text>
+<rect class="gd" x="218" y="100" width="164" height="30" rx="5"/><text x="228" y="120">hạng 2: P2 Umbrella</text>
+<rect class="gd" x="218" y="138" width="164" height="30" rx="5"/><text x="228" y="158">hạng 3: P3 Hiking Boots</text>
+<path class="ln" d="M395 130H410" marker-end="url(#ah)"/>
+<rect class="wn" x="414" y="6" width="221" height="248" rx="10"/>
+<text class="b" x="426" y="28">Điểm RRF, k = 60</text>
+<text class="s" x="426" y="46">cộng 1/(60 + hạng) từng nhánh</text>
+<text class="b" x="426" y="82">P1: 1/61 + 1/61 = 0,0328</text>
+<text class="b" x="426" y="112">P3: 1/62 + 1/63 = 0,0320</text>
+<text class="b" x="426" y="142">P2: 1/62 = 0,0161</text>
+<text class="s" x="426" y="176">P3 vượt P2: có mặt ở cả hai</text>
+<text class="s" x="426" y="192">nhánh, dù hạng thấp hơn.</text>
+<text class="s" x="426" y="222">Số tự tính tay, làm tròn</text>
+<text class="s" x="426" y="238">bốn chữ số thập phân.</text>
+</svg><figcaption>Ví dụ tính tay: P1 đứng đầu cả hai danh sách nên điểm cao nhất; P3 ở hạng 2 và 3 (cộng 0,0320) vượt P2 chỉ có trong danh sách vector ở hạng 2 (0,0161). RRF chỉ dùng thứ hạng, không dùng điểm gốc của từng nhánh, nên không cần chuẩn hóa hai thang điểm khác nhau. Số tự soạn, dữ liệu mẫu của ch11.</figcaption></figure>

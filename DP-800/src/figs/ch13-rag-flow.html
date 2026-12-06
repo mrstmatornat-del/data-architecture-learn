@@ -1,0 +1,42 @@
+<figure><svg viewBox="0 0 640 270" role="img" aria-labelledby="ft-ch13a">
+<title id="ft-ch13a">Dòng RAG trong T-SQL gồm năm bước, chỉ bước gọi model làm dữ liệu rời khỏi database</title>
+<desc>Bước 1 sinh embedding cho câu hỏi. Bước 2 truy xuất các dòng gần nhất bằng VECTOR_SEARCH hoặc hybrid. Bước 3 ghép vài dòng đó thành JSON ngữ cảnh. Bước 4 gửi prompt tới model qua sp_invoke_external_rest_endpoint, và đây là chỗ dữ liệu rời khỏi database. Bước 5 trích câu trả lời từ phản hồi bằng JSON_VALUE.</desc>
+<rect class="bx" x="6" y="36" width="108" height="104" rx="8"/>
+<text class="b" x="60" y="60" text-anchor="middle">1. Embed</text>
+<text class="s" x="60" y="82" text-anchor="middle">câu hỏi thành</text>
+<text class="s" x="60" y="98" text-anchor="middle">vector bằng</text>
+<text class="s" x="60" y="114" text-anchor="middle">model embedding</text>
+<path class="ln" d="M114 88H134" marker-end="url(#ah)"/>
+<rect class="bx" x="136" y="36" width="108" height="104" rx="8"/>
+<text class="b" x="190" y="60" text-anchor="middle">2. Truy xuất</text>
+<text class="s" x="190" y="82" text-anchor="middle">VECTOR_SEARCH</text>
+<text class="s" x="190" y="98" text-anchor="middle">hoặc hybrid:</text>
+<text class="s" x="190" y="114" text-anchor="middle">lấy top vài dòng</text>
+<path class="ln" d="M244 88H264" marker-end="url(#ah)"/>
+<rect class="bx" x="266" y="36" width="108" height="104" rx="8"/>
+<text class="b" x="320" y="60" text-anchor="middle">3. Ghép JSON</text>
+<text class="s" x="320" y="82" text-anchor="middle">FOR JSON:</text>
+<text class="s" x="320" y="98" text-anchor="middle">dòng thành văn</text>
+<text class="s" x="320" y="114" text-anchor="middle">bản ngữ cảnh</text>
+<path class="ln" d="M374 88H394" marker-end="url(#ah)"/>
+<rect class="wn" x="396" y="36" width="108" height="104" rx="8"/>
+<text class="b" x="450" y="60" text-anchor="middle">4. Gọi model</text>
+<text class="s" x="450" y="82" text-anchor="middle">sp_invoke_</text>
+<text class="s" x="450" y="98" text-anchor="middle">external_rest_</text>
+<text class="s" x="450" y="114" text-anchor="middle">endpoint</text>
+<path class="ln" d="M504 88H524" marker-end="url(#ah)"/>
+<rect class="bx" x="526" y="36" width="108" height="104" rx="8"/>
+<text class="b" x="580" y="60" text-anchor="middle">5. Trích đáp</text>
+<text class="s" x="580" y="82" text-anchor="middle">JSON_VALUE</text>
+<text class="s" x="580" y="98" text-anchor="middle">trên @response,</text>
+<text class="s" x="580" y="114" text-anchor="middle">kiểm tra mã trả</text>
+<path class="ln" d="M6 164H374"/>
+<text class="s" x="190" y="184" text-anchor="middle">Chạy trong database: dữ liệu chưa rời đi</text>
+<path class="ln" d="M396 164H504"/>
+<text class="s" x="450" y="184" text-anchor="middle">Rời khỏi database</text>
+<path class="ln" d="M526 164H634"/>
+<text class="s" x="580" y="184" text-anchor="middle">Về lại database</text>
+<rect class="wn" x="6" y="204" width="628" height="52" rx="8"/>
+<text class="s" x="18" y="226">Mọi thứ nằm trong prompt ở bước 4 đều đi ra ngoài: chỉ ghép các cột cần thiết</text>
+<text class="s" x="18" y="244">và vài dòng đầu, không ghép cả bảng.</text>
+</svg><figcaption>Năm bước của RAG trong T-SQL. Ba bước đầu nằm trong database (embedding và truy xuất đã học ở ch10 đến ch12). Bước 4 là điểm duy nhất gửi dữ liệu ra ngoài nên cần được kiểm soát; bước 5 đọc câu trả lời từ JSON phản hồi. Hình minh họa khái niệm.</figcaption></figure>

@@ -1,0 +1,26 @@
+<figure><svg viewBox="0 0 640 270" role="img" aria-labelledby="ft-ch12c">
+<title id="ft-ch12c">Precision và recall: hai tập "liên quan" và "trả về" giao nhau ở hai sản phẩm</title>
+<desc>Tập liên quan do người gán gồm P1, P2, P3. Tập trả về gồm P1, P3, P5. Phần giao là P1 và P3. P2 là sản phẩm đáng lẽ phải có nhưng bị sót. P5 được trả về nhưng không liên quan. P4 nằm ngoài cả hai tập. Precision bằng 2 chia 3, recall bằng 2 chia 3.</desc>
+<rect class="bx" x="5" y="6" width="405" height="258" rx="10"/>
+<text class="b" x="18" y="28">Liên quan (người gán): P1, P2, P3</text>
+<text class="b" x="18" y="46">Trả về (top 3 của hệ thống): P1, P3, P5</text>
+<circle class="ac" cx="140" cy="150" r="80" fill-opacity="0.6"/>
+<circle class="wn" cx="260" cy="150" r="80" fill-opacity="0.6"/>
+<text x="98" y="154" text-anchor="middle">P2</text>
+<text class="s" x="98" y="170" text-anchor="middle">bị sót</text>
+<text class="b" x="200" y="148" text-anchor="middle">P1, P3</text>
+<text class="s" x="200" y="164" text-anchor="middle">trúng</text>
+<text x="304" y="154" text-anchor="middle">P5</text>
+<text class="s" x="304" y="170" text-anchor="middle">trả thừa</text>
+<text class="s" x="18" y="250">P4 (Thermos) ở ngoài cả hai tập: đúng khi không trả về.</text>
+<rect class="gd" x="424" y="6" width="211" height="122" rx="10"/>
+<text class="b" x="436" y="28">Precision = 2/3 = 0,67</text>
+<text class="s" x="436" y="48">Trong những gì trả về,</text>
+<text class="s" x="436" y="64">bao nhiêu là đúng.</text>
+<text class="s" x="436" y="88">Thấp khi trả thừa (P5).</text>
+<rect class="ac" x="424" y="142" width="211" height="122" rx="10"/>
+<text class="b" x="436" y="164">Recall = 2/3 = 0,67</text>
+<text class="s" x="436" y="184">Trong những gì đáng lẽ có,</text>
+<text class="s" x="436" y="200">bắt được bao nhiêu.</text>
+<text class="s" x="436" y="224">Thấp khi bị sót (P2).</text>
+</svg><figcaption>Precision và recall nhìn từ cùng một kết quả: hệ thống trả P1, P3, P5; người đánh giá nói P1, P2, P3 mới là đúng. Hai sản phẩm trúng nên precision = 2/3 (vì trả thừa P5) và recall = 2/3 (vì sót P2). Số tự soạn trên dữ liệu mẫu của ch11.</figcaption></figure>

@@ -1,0 +1,17 @@
+<figure><svg viewBox="0 0 640 262" role="img" aria-labelledby="ft-ch6-tool fd-ch6-tool">
+<title id="ft-ch6-tool">Chọn công cụ chẩn đoán theo triệu chứng: Query Store, execution plan, DMV, system_health</title>
+<desc id="fd-ch6-tool">Bảng ba cột: triệu chứng, công cụ nên mở trước và việc tiếp theo. Chậm từ hôm qua thì Query Store và Regressed Queries rồi force plan cũ; một truy vấn luôn chậm thì actual execution plan; đang treo ngay lúc này thì sys.dm_exec_requests cột blocking_session_id; bị hủy ngẫu nhiên do deadlock thì system_health và xml_deadlock_report.</desc>
+<text class="b" x="10" y="18">Triệu chứng</text><text class="b" x="316" y="18">Mở trước</text><text class="b" x="480" y="18">Rồi làm gì</text>
+<rect class="bx" x="10" y="28" width="270" height="46" rx="8"/><text class="b" x="22" y="48">Hôm qua còn nhanh, nay chậm</text><text class="s" x="22" y="64">nghi plan đổi sau khi statistics đổi</text>
+<path class="ln" d="M280 51H306" marker-end="url(#ah)"/><rect class="gd" x="308" y="28" width="150" height="46" rx="8"/><text class="b" x="383" y="48" text-anchor="middle">Query Store</text><text class="s" x="383" y="64" text-anchor="middle">Regressed Queries</text>
+<text class="s" x="472" y="46">so plan cũ và mới;</text><text class="s" x="472" y="62">force plan tốt</text>
+<rect class="bx" x="10" y="84" width="270" height="46" rx="8"/><text class="b" x="22" y="104">Một truy vấn luôn chậm</text><text class="s" x="22" y="120">đọc cả bảng để lấy vài dòng</text>
+<path class="ln" d="M280 107H306" marker-end="url(#ah)"/><rect class="gd" x="308" y="84" width="150" height="46" rx="8"/><text class="b" x="383" y="104" text-anchor="middle">Actual execution</text><text class="b" x="383" y="121" text-anchor="middle">plan</text>
+<text class="s" x="472" y="102">seek hay scan; số dòng</text><text class="s" x="472" y="118">ước lượng và thực tế</text>
+<rect class="bx" x="10" y="140" width="270" height="46" rx="8"/><text class="b" x="22" y="160">Đang treo ngay lúc này</text><text class="s" x="22" y="176">có người đứng chờ ai đó</text>
+<path class="ln" d="M280 163H306" marker-end="url(#ah)"/><rect class="ac" x="308" y="140" width="150" height="46" rx="8"/><text class="b" x="383" y="160" text-anchor="middle">sys.dm_exec_</text><text class="b" x="383" y="177" text-anchor="middle">requests</text>
+<text class="s" x="472" y="158">cột blocking_session_id</text><text class="s" x="472" y="174">dẫn tới phiên chặn</text>
+<rect class="bx" x="10" y="196" width="270" height="46" rx="8"/><text class="b" x="22" y="216">Giao dịch bị hủy ngẫu nhiên</text><text class="s" x="22" y="232">ứng dụng báo deadlock victim</text>
+<path class="ln" d="M280 219H306" marker-end="url(#ah)"/><rect class="wn" x="308" y="196" width="150" height="46" rx="8"/><text class="b" x="383" y="216" text-anchor="middle">system_health</text><text class="s" x="383" y="232" text-anchor="middle">xml_deadlock_report</text>
+<text class="s" x="472" y="214">xem vòng chờ; sửa thứ</text><text class="s" x="472" y="230">tự khóa, thêm retry</text>
+</svg><figcaption>Cây chọn công cụ. Query Store trả lời "cái gì đã đổi theo thời gian", execution plan trả lời "vì sao truy vấn này tốn", DMV trả lời "ai đang chờ ai ngay bây giờ", system_health trả lời "vì sao deadlock xảy ra". Minh họa do người soạn tổng hợp.</figcaption></figure>

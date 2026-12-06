@@ -1,0 +1,155 @@
+<section class="ch" id="ch7">
+  <span class="tag">Domain 2 · Secure, optimize, deploy</span>
+  <h2 class="t">7. SQL Database Projects và CI/CD</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Implement CI/CD by using SQL Database Projects"):</b>
+    <ul><li>Chiến lược kiểm thử (unit, integration); dữ liệu tham chiếu (reference/static data) trong source control</li>
+    <li>Tạo, build và kiểm tra database model (SDK-style)</li>
+    <li>Cấu hình source control; branching, pull request, xử lý conflict</li>
+    <li>Quản lý secrets; phát hiện schema drift</li>
+    <li>Cập nhật project và triển khai thay đổi; kiểm soát pipeline (branch policy, approval, code owner)</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail triển khai schema bằng email</strong>
+    <p>Mỗi lần đổi database, Contoso gửi nhau một thư mục 14 file <code>.sql</code> kèm dòng "chạy theo thứ tự". Tuần trước, người chạy bỏ sót file số 9 nên view báo lỗi. Hôm khác, một DBA thêm index <code>IX_Hotfix</code> thẳng trên Prod lúc nửa đêm và quên báo ai. Mật khẩu tài khoản triển khai nằm trong một file cấu hình cũ của repo. Ban lãnh đạo yêu cầu: schema nằm trong Git, mọi thay đổi có người duyệt, Prod chỉ nhận bản đã qua kiểm tra, và pipeline không được giữ mật khẩu nào.</p></div>
+
+  <h3>Schema như mã nguồn: vì sao cần SQL Database Project</h3>
+  <p><b>SQL database project</b> là bản mô tả cục bộ của schema một database (bảng, view, stored procedure, hàm) dưới dạng các file T-SQL <b>khai báo</b>: mỗi object được tạo đúng một lần trong đúng một file; muốn thêm cột thì sửa file đó, không viết thêm script <code>ALTER</code> <span class="dt">Learn 10/2026</span>. Khi build, project cho ra một file <b>dacpac</b> (data-tier application package: gói đóng hộp mô tả schema mong muốn). Công cụ triển khai so dacpac với database đích rồi tự sinh những lệnh cần thiết. Cách này thay cho thư mục script chạy tay vì ba lý do Learn nêu: thứ tự tạo object do công cụ tính theo quan hệ giữa các object (bảng A trước bảng B nếu B có khóa ngoại tới A), database cũ được cập nhật bằng <code>ALTER</code> thay vì tạo lại, và một dacpac dùng được cho nhiều database.</p>
+  <p class="note">Xem thêm bên DP-700: <a href="../DP-700/index.html#ch2">Vòng đời ALM</a> (dạy trên Fabric; không thay thế phần này).</p>
+
+  <h3>SDK-style project: Microsoft.Build.Sql</h3>
+  <p>Định dạng project khuyến nghị cho dự án mới là <b>SDK-style</b> dựa trên SDK <code>Microsoft.Build.Sql</code> (gói NuGet), cùng họ với project .NET hiện đại. Learn nêu các điểm khác project gốc: chạy được trên .NET 8 trở lên (đa nền tảng), tham chiếu database khác bằng NuGet package reference, và mặc định tự gom mọi file <code>.sql</code> trong thư mục (globbing) nên thêm file không phải sửa file project, ít xung đột khi nhiều người cùng làm. Về công cụ: SDK-style là GA trong VS Code (extension SQL Database Projects), preview trong Visual Studio 2022, còn Visual Studio 2026 hiện chỉ hỗ trợ project gốc <span class="dt">Learn 10/2026</span>.</p>
+<pre><code>&lt;Project DefaultTargets="Build"&gt;
+  &lt;Sdk Name="Microsoft.Build.Sql" Version="&lt;version&gt;" /&gt;
+  &lt;PropertyGroup&gt;
+    &lt;Name&gt;ContosoSales&lt;/Name&gt;
+    &lt;DSP&gt;Microsoft.Data.Tools.Schema.Sql.Sql160DatabaseSchemaProvider&lt;/DSP&gt;
+    &lt;RunSqlCodeAnalysis&gt;True&lt;/RunSqlCodeAnalysis&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;
+
+dotnet build ContosoSales.sqlproj</code></pre>
+<div class="out">Build succeeded.
+    ContosoSales -&gt; bin/Debug/ContosoSales.dacpac
+    0 Error(s), 2 Warning(s)
+(kết quả minh họa tự soạn; chưa chạy thử. Đường dẫn bin/Debug là mặc định theo Learn)</div>
+  <ol class="cn"><li><code>Sdk Name="Microsoft.Build.Sql"</code> biến thư mục thành project; số phiên bản điền theo gói NuGet đang dùng.</li><li><code>DSP</code> là <b>target platform</b> (phiên bản SQL đích). Build kiểm tra cú pháp theo nó: Learn nêu ví dụ hàm JSON của SQL Server 2022 không dùng được khi target là Sql140. Mẫu này lấy từ Learn (Sql160 là SQL Server 2022); chọn giá trị khớp database đích của bạn.</li><li>Build có hai việc: kiểm tra tham chiếu giữa các object và cú pháp, rồi xuất dacpac. Cảnh báo (ví dụ lệch chữ hoa thường trong tên) không làm hỏng build.</li></ol>
+
+  <h3>Build, kiểm tra và kiểm thử trước khi triển khai</h3>
+  <p>Ba lớp kiểm tra, từ rẻ đến đắt:</p>
+  <ul>
+    <li><b>Build (kiểm tra tĩnh).</b> Fail khi view tham chiếu bảng không tồn tại hay cú pháp không hợp target platform. Thêm <b>code analysis</b> bằng <code>RunSqlCodeAnalysis</code>: mặc định rule vi phạm chỉ là cảnh báo, và bạn có thể nâng một rule thành lỗi build (ví dụ cho <code>SELECT *</code> trong view) <span class="dt">Learn 10/2026</span>. Nếu pipeline chỉ xem "build xanh", cảnh báo sẽ trôi qua; muốn chặn thì phải nâng thành lỗi.</li>
+    <li><b>Kiểm thử đơn vị (unit).</b> Kiểm một procedure hoặc hàm với dữ liệu nhỏ dựng sẵn. Study guide có nêu "testing strategy" nhưng sổ đối chiếu chưa mở trang nào về khung test T-SQL; công cụ cụ thể: xem Learn.</li>
+    <li><b>Kiểm thử tích hợp (integration).</b> Publish dacpac vào một database dùng-một-lần trong pipeline, nạp dữ liệu mẫu, chạy vài truy vấn quan trọng rồi xóa database. Bắt được lỗi mà build tĩnh không thấy (ví dụ dữ liệu cũ không hợp ràng buộc mới). Ý này là kiến thức nền.</li>
+  </ul>
+  <p><b>Dữ liệu tham chiếu (reference data)</b> là các bảng nhỏ như danh mục trạng thái đơn, cần giống nhau ở mọi môi trường. Cách thường dùng là script chạy sau khi triển khai (<b>post-deployment script</b>) nằm trong project, nên chúng cũng có lịch sử Git; chi tiết ở khối Đi sâu.</p>
+
+  <h3>SqlPackage: xem trước rồi mới triển khai</h3>
+  <p><b>SqlPackage</b> là công cụ dòng lệnh đọc dacpac và áp lên database. Hành động <code>Publish</code> cập nhật dần schema đích cho khớp dacpac; với database đã có, cần quyền <code>db_owner</code> <span class="dt">Learn 10/2026</span>. Hành động <code>DeployReport</code> chỉ lập báo cáo các thay đổi mà publish <i>sẽ</i> làm, không sửa gì. Đặt DeployReport trước Publish là thói quen quan trọng nhất của chương.</p>
+<pre><code>sqlpackage /Action:DeployReport \
+  /SourceFile:bin/Debug/ContosoSales.dacpac \
+  /TargetConnectionString:"&lt;chuỗi kết nối Entra, không mật khẩu&gt;" \
+  /DeployReportPath:report.xml
+
+sqlpackage /Action:Publish \
+  /SourceFile:bin/Debug/ContosoSales.dacpac \
+  /TargetConnectionString:"&lt;chuỗi kết nối Entra, không mật khẩu&gt;"</code></pre>
+<div class="out tbl"><table><tr><th>Thao tác trong báo cáo</th><th>Object</th><th>Ghi chú</th></tr>
+<tr><td>Alter</td><td>dbo.Orders</td><td>thêm cột Channel</td></tr>
+<tr><td>Create</td><td>IX_Orders_Date</td><td>index mới trong project</td></tr>
+<tr><td>Drop</td><td>IX_Hotfix</td><td>có trên Prod, không có trong project</td></tr></table><p class="s">Bảng tóm tắt tự soạn từ ý của báo cáo, không phải định dạng XML thật; số minh họa; chưa chạy thử.</p></div>
+  <ol class="cn"><li>Chuỗi kết nối viết bằng placeholder. Learn có ví dụ xác thực Managed Identity bằng thuộc tính <code>Authentication=Active Directory Managed Identity</code> trong chuỗi, nên không cần mật khẩu.</li><li>Dòng <code>Drop IX_Hotfix</code> là điều DeployReport giúp bạn thấy trước: publish sẽ xóa index sửa tay (xem mục Drift).</li><li>Có thể lưu tùy chọn từng môi trường trong một <b>publish profile</b> (<code>/Profile</code>) thay vì gõ lại; biến SQLCMD truyền bằng <code>/v:</code>.</li></ol>
+  <p><b>Ba tùy chọn quyết định độ an toàn</b> (giá trị mặc định theo Learn <span class="dt">Learn 10/2026</span>):</p>
+  <ul>
+    <li><code>BlockOnPossibleDataLoss</code> mặc định <b>True</b>: dừng nếu thay đổi có thể mất dữ liệu (thu hẹp kiểu cột, đổi kiểu cần ép). Đặt False chỉ để vượt cảnh báo là sai cách: Learn nói publish vẫn có thể fail lúc chạy nếu dữ liệu không đổi kiểu được, còn nếu đổi được thì bạn có thể mất dữ liệu mà không biết.</li>
+    <li><code>DropObjectsNotInSource</code> mặc định <b>False</b>: object không có trong dacpac không bị xóa theo diện chung. Nhưng một số nhóm nhỏ có cờ riêng mặc định True, như <code>DropIndexesNotInSource</code>, <code>DropConstraintsNotInSource</code>, <code>DropDmlTriggersNotInSource</code>. Vì vậy index sửa tay có thể bị xóa; đọc DeployReport để chắc.</li>
+    <li><code>VerifyDeployment</code> mặc định <b>True</b>: kiểm tra trước khi publish và dừng nếu phát hiện vấn đề sẽ chặn việc publish (ví dụ khóa ngoại trên đích mà project không có).</li>
+  </ul>
+
+  <h3>Schema drift: khi database thật lệch khỏi project</h3>
+  <p><b>Schema drift</b> là tình trạng schema của database đang chạy khác với schema trong project, thường do ai đó sửa tay trên Prod. Hình "Schema drift" ở đầu chương minh họa. Drift nguy hiểm vì project không còn là nguồn sự thật: lần publish tới có thể xóa thay đổi sửa tay (mất một bản vá cần thiết) hoặc đụng độ với nó.</p>
+  <ul>
+    <li><b>Phát hiện bằng DeployReport.</b> So dacpac của nhánh chính với Prod; mục nào trong báo cáo không đến từ pull request đang xét là dấu hiệu drift. Đây là cách đọc của người soạn dựa trên định nghĩa DeployReport của Learn.</li>
+    <li><b>Hành động <code>DriftReport</code>.</b> Theo Learn, nó lập báo cáo XML các thay đổi đã xảy ra trên database <i>đã đăng ký</i> (registered) kể từ lần đăng ký gần nhất; tùy chọn <code>RegisterDataTierApplication</code> mặc định False, và <code>BlockWhenDriftDetected</code> mặc định True để chặn cập nhật database đã lệch khỏi lần đăng ký <span class="dt">Learn 10/2026</span>. Nghĩa là DriftReport chỉ có ích nếu bạn đã đăng ký database; không đăng ký thì dùng DeployReport.</li>
+    <li><b>Xử lý.</b> Cần giữ thay đổi: đưa vào project bằng pull request. Không cần giữ: để publish loại bỏ sau khi đọc báo cáo. Chưa rõ ai sửa: dừng pipeline, hỏi người vận hành, và hạn chế quyền sửa tay trên Prod (ch05).</li>
+  </ul>
+
+  <h3>Pipeline GitHub Actions: build một lần, báo cáo, duyệt, publish</h3>
+  <p><b>GitHub Actions</b> chạy các <b>workflow</b> (file YAML trong <code>.github/workflows</code>) khi có sự kiện như push hoặc pull request. Mỗi workflow gồm các <b>job</b>, mỗi job gồm các bước. Hình "Vòng CI/CD" ở đầu chương xếp sáu bước. Job <code>build</code> dựng dacpac một lần và lưu thành <b>artifact</b> (kết quả để job sau tải về), để Test và Prod đều dùng đúng một gói.</p>
+<pre><code>build:
+  runs-on: ubuntu-latest
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: "8.0.x"
+    - run: dotnet build ContosoSales.sqlproj -c Release
+    - uses: actions/upload-artifact@v4
+      with:
+        name: dacpac
+        path: bin/Release/*.dacpac</code></pre>
+  <p>Job <code>report</code> có cùng dạng với job triển khai dưới đây nhưng dùng <code>action: DeployReport</code> và không gắn environment; job <code>deploy</code> gắn environment <code>production</code> nên phải chờ người duyệt, và chỉ chạy sau khi báo cáo đã có để người duyệt đọc.</p>
+<pre><code>deploy:
+  needs: [build, report]
+  runs-on: ubuntu-latest
+  environment: production
+  permissions: { id-token: write, contents: read }
+  steps:
+    - { uses: actions/download-artifact@v4, with: { name: dacpac } }
+    - uses: azure/login@v2
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+    - uses: azure/sql-action@v2
+      with: { connection-string: "${{ secrets.SQL_CONNECTION }}", path: ContosoSales.dacpac, action: publish }</code></pre>
+<div class="out">Chuỗi job: build, report, (chờ duyệt environment production), deploy.
+Job deploy không chạy cho tới khi reviewer của environment bấm duyệt.
+(cấu hình minh họa tự soạn; số phiên bản action cần kiểm tra khi dùng; chưa chạy thử)</div>
+  <ol class="cn"><li><code>azure/login@v2</code> với OIDC: Learn nói secret chỉ giữ ba ID (client, tenant, subscription), không có mật khẩu, và job cần <code>permissions: id-token: write</code> <span class="dt">Learn 12/2026</span>. Phía Azure cần một federated identity credential trên Entra app hoặc user-assigned managed identity để tin token của GitHub.</li><li><code>environment: production</code>: theo Learn, nếu environment yêu cầu duyệt thì job không đọc được environment secrets cho tới khi reviewer duyệt.</li><li><code>azure/sql-action</code> nhận <code>path</code> là .sql, .dacpac hoặc .sqlproj và <code>action</code> như Publish, DeployReport, DriftReport. Thông tin này lấy từ README của action trên GitHub, chưa đối chiếu Learn. Secret <code>SQL_CONNECTION</code> nên là chuỗi kiểu Entra không chứa mật khẩu (README ghi v2 hỗ trợ xác thực Entra); giá trị lấy ngoài chương này.</li></ol>
+  <p><b>Quản lý secrets: bốn lớp.</b> (1) Không có secret dài hạn: dùng OIDC, không lưu client secret hay mật khẩu SQL. (2) Cái buộc phải là secret thì để trong GitHub Secrets (ưu tiên environment secrets cho repo công khai, theo Learn), không commit vào file. (3) Đừng đặt mật khẩu vào biến SQLCMD trên dòng lệnh: lệnh có thể bị ghi lại. (4) Dacpac không nên chứa credential: Learn ghi khi trích database có user dùng SQL authentication thì mật khẩu bị thay bằng một mật khẩu khác và cần đổi sau khi publish.</p>
+
+  <h3>Kiểm soát triển khai: ai được vào Prod, bằng cách nào</h3>
+  <p>Ba lớp bảo vệ, đều dựa vào GitHub (kiến thức nền về GitHub, chưa đối chiếu Learn): <b>branch protection</b> hoặc ruleset (không push thẳng vào <code>main</code>, bắt buộc pull request và số người duyệt tối thiểu, bắt buộc check build xanh), <b>CODEOWNERS</b> (file chỉ định người hoặc nhóm phải duyệt khi đổi một đường dẫn, ví dụ thư mục chứa object bảo mật), và <b>environment</b> với reviewer bắt buộc cho bước vào Prod. Về phía database: danh tính pipeline cần quyền publish (<code>db_owner</code> với database đã có), nên tách riêng khỏi tài khoản ứng dụng và chỉ dùng được từ pipeline.</p>
+  <div class="tw"><table class="dm">
+    <caption>Chọn cơ chế theo mục tiêu</caption>
+    <tr><th>Mục tiêu</th><th>Chọn</th><th>Vì</th><th>Đánh đổi</th></tr>
+    <tr><td data-l="Mục tiêu">xem trước thay đổi trước khi chạm Prod</td><td data-l="Chọn">DeployReport (hoặc Script) trong pipeline</td><td data-l="Vì">không đổi database, người duyệt đọc được</td><td data-l="Đánh đổi">thêm một job; cần quyền đọc đích</td></tr>
+    <tr><td data-l="Mục tiêu">không để thay đổi làm mất dữ liệu</td><td data-l="Chọn">giữ BlockOnPossibleDataLoss = True</td><td data-l="Vì">dừng ở bước kiểm tra schema</td><td data-l="Đánh đổi">đổi kiểu cột cần kế hoạch chuyển dữ liệu riêng</td></tr>
+    <tr><td data-l="Mục tiêu">pipeline đăng nhập Azure không giữ mật khẩu</td><td data-l="Chọn">azure/login với OIDC</td><td data-l="Vì">không có secret dài hạn để lộ</td><td data-l="Đánh đổi">phải cấu hình federated credential</td></tr>
+    <tr><td data-l="Mục tiêu">chỉ bản đã duyệt mới vào Prod</td><td data-l="Chọn">branch protection + CODEOWNERS + environment reviewer</td><td data-l="Vì">duyệt ở cả hai cổng: mã và triển khai</td><td data-l="Đánh đổi">chậm hơn, cần có người duyệt túc trực</td></tr>
+    <tr><td data-l="Mục tiêu">biết ai sửa tay trên Prod</td><td data-l="Chọn">DeployReport so với main, hạn chế quyền sửa</td><td data-l="Vì">phát hiện lệch trước khi publish</td><td data-l="Đánh đổi">chỉ phát hiện, không ngăn; ngăn bằng quyền (ch05)</td></tr>
+  </table></div>
+
+  <h3 class="deeph">Đi sâu: script trước và sau triển khai, SDK-style và project gốc, giới hạn của dacpac</h3>
+  <ul>
+    <li><b>Pre-deployment và post-deployment script.</b> Learn nhắc project có thể chứa script chạy trước và sau phần thay đổi schema, và SqlPackage có tùy chọn bỏ qua chúng (<code>IgnorePreDeployScript</code>, <code>IgnorePostDeployScript</code>) <span class="dt">Learn 10/2026</span>. Cú pháp tạo và thứ tự chạy: xem Learn. Dùng post-deployment script cho reference data thì viết sao cho chạy lại nhiều lần vẫn ra cùng kết quả (idempotent), vì mọi lần publish đều chạy lại script.</li>
+    <li><b>Chuyển từ project gốc.</b> SDK-style là tập hợp chức năng rộng hơn project gốc; project gốc chuyển được bằng cách sửa file project. Ngoại lệ là đối tượng SQLCLR: vẫn dùng được nhưng build cần .NET Framework thay vì .NET <span class="dt">Learn 10/2026</span>. Visual Studio 2026 chỉ hỗ trợ project gốc nên nhóm dùng VS 2026 cần cân nhắc dùng VS Code cho phần SDK-style.</li>
+    <li><b>Dacpac không mang mọi thứ.</b> Theo sổ đối chiếu của khóa, <code>CREATE VECTOR INDEX</code> không triển khai được qua dacpac <span class="dt">Learn 10/2026</span>. Nghĩa là index vector (ch11) cần một bước riêng ngoài project; đừng giả định dacpac mô tả được tất cả loại object mới.</li>
+    <li><b>Triển khai nhiều database.</b> Một dacpac có thể publish nhiều lần, ví dụ nâng cấp cả đội database cùng lúc (Learn nêu ví dụ một trăm database). Mỗi database cần chuỗi kết nối và có thể một publish profile riêng.</li>
+    <li><b>Xử lý conflict.</b> Vì mỗi object một file và globbing tự gom file, hai người sửa hai bảng khác nhau hiếm khi xung đột. Hai người sửa cùng một file bảng thì giải quyết như xung đột Git thông thường; sau khi gộp phải build lại để chắc project còn hợp lệ (kiến thức nền).</li>
+  </ul>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Đặt <code>BlockOnPossibleDataLoss=False</code> cho pipeline "xanh"</b> là cách sai. Giữ True, đọc DeployReport, và lập kế hoạch chuyển dữ liệu.</li>
+      <li><b>Build xanh chưa nghĩa là an toàn:</b> cảnh báo code analysis không làm hỏng build trừ khi bạn nâng rule lên thành lỗi; và build không nhìn vào database đích.</li>
+      <li><b>Publish có thể xóa object không có trong project</b> (index, constraint, trigger theo cờ mặc định True); đọc DeployReport trước khi publish lên Prod.</li>
+      <li><b>DriftReport chỉ có ích với database đã đăng ký</b>; không đăng ký thì phát hiện lệch bằng DeployReport.</li>
+      <li><b>Lưu mật khẩu SQL hoặc client secret trong secret của repo</b> trong khi có OIDC: đề thường coi đó là phương án kém. Với OIDC, secret chỉ giữ ID.</li>
+      <li><b>Visual Studio 2026 chỉ hỗ trợ project gốc</b>; SDK-style là GA ở VS Code và preview ở VS 2022 <span class="dt">Learn 10/2026</span>.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài, nên nghĩ đến</strong>
+    <div class="tw"><table class="dm">
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td data-l="Cụm trong đề">build project thành gói để triển khai, chạy trên Linux runner</td><td data-l="Nên nghĩ đến">SDK-style Microsoft.Build.Sql, dotnet build ra .dacpac, SqlPackage Publish</td><td data-l="Lỗi hay chọn sai">chạy cả thư mục .sql bằng tay; chọn project gốc</td></tr>
+      <tr><td data-l="Cụm trong đề">xem trước thay đổi, tránh mất dữ liệu</td><td data-l="Nên nghĩ đến">DeployReport, BlockOnPossibleDataLoss giữ True</td><td data-l="Lỗi hay chọn sai">đặt False; Publish thẳng lên Prod</td></tr>
+      <tr><td data-l="Cụm trong đề">Prod bị sửa tay, schema không khớp project</td><td data-l="Nên nghĩ đến">schema drift: DeployReport hoặc DriftReport (database đã đăng ký)</td><td data-l="Lỗi hay chọn sai">build lại project để tìm lệch</td></tr>
+      <tr><td data-l="Cụm trong đề">pipeline GitHub Actions đăng nhập Azure, không lưu mật khẩu</td><td data-l="Nên nghĩ đến">azure/login với OIDC, federated credential, id-token: write</td><td data-l="Lỗi hay chọn sai">lưu client secret hoặc mật khẩu SQL trong repo</td></tr>
+      <tr><td data-l="Cụm trong đề">chỉ người có thẩm quyền được triển khai Prod</td><td data-l="Nên nghĩ đến">branch protection, CODEOWNERS, environment reviewer</td><td data-l="Lỗi hay chọn sai">cho mọi người cùng quyền push vào main</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com): SQL database projects (19/10/2026); SqlPackage Publish (19/10/2026); SqlPackage Deploy Report và Drift Report (19/10/2026); SQL code analysis trong project (19/10/2026); xác thực Azure từ GitHub Actions bằng OIDC (4/12/2026); study guide DP-800 (30/11/2026); sổ FACTS-LEARN (vector index không deploy qua dacpac, 19/10/2026). Đã đọc nhưng không phải Learn: README của azure/sql-action trên GitHub (6/12/2026). Chưa đối chiếu: branch protection, CODEOWNERS, environment reviewer (tài liệu GitHub), khung kiểm thử T-SQL, cú pháp pre/post-deployment script, số phiên bản của các action và gói Microsoft.Build.Sql. Mọi mã, cấu hình và kết quả là mẫu tự soạn; chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Pipeline và repository của dự án theo IS 19 Secure Development Policy; thay đổi lên hệ thống thật theo IS 13 Change Management Policy. Không đưa khóa, token hay chuỗi kết nối vào repo, và chỉ dùng database mẫu cho bài tập; làm việc với mã hoặc dữ liệu khách thì xác nhận hợp đồng khách cho phép. Nếu lab cần dịch vụ Azure hoặc công cụ CI mới, nộp form New Third-Party theo IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy: <a href="https://app.notion.com/p/330b1344ecea80449a5fea69949a3251">https://app.notion.com/p/330b1344ecea80449a5fea69949a3251</a>. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>. Nội dung là bản nháp học tập, không phải tư vấn bảo mật hay pháp lý.</p></div>
+</section>

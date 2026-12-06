@@ -1,0 +1,171 @@
+<section class="ch" id="ch5">
+  <span class="tag">Domain 2 · Secure, optimize, deploy</span>
+  <h2 class="t">5. Bảo mật dữ liệu</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Implement data security and compliance"):</b>
+    <ul><li>Encryption: Always Encrypted và column-level encryption</li>
+    <li>Dynamic Data Masking; Row-Level Security; object-level permissions</li>
+    <li>Secure database access, kể cả passwordless; auditing</li>
+    <li>(Bảo mật endpoint model, GraphQL, REST, MCP nằm ở ch08, ch10, ch13)</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail chia quyền xem dữ liệu</strong>
+    <p>Ba nhân viên sales (Ana, Binh, Chi) chỉ được thấy đơn hàng của chính mình, còn quản lý Dung thấy tất cả. Nhóm hỗ trợ khách hàng cần xem email và điện thoại nhưng không được thấy hạn mức tín dụng. Một đơn vị quản trị cơ sở dữ liệu bên ngoài không được đọc số định danh của khách, dù họ vẫn phải vận hành server. Ứng dụng báo cáo trên Azure cần kết nối mà không lưu mật khẩu ở đâu cả, và ban kiểm soát muốn biết ai đã đọc gì. Mỗi yêu cầu cần một cơ chế khác nhau; chọn nhầm cơ chế là lỗi thi phổ biến nhất của chương này.</p></div>
+
+  <p><b>Bộ dữ liệu mẫu dùng xuyên suốt.</b> Bảng <code>Sales.Orders</code> (6 đơn của 3 nhân viên) và bảng <code>dbo.Customers</code> (3 khách, cột <code>CreditLimit</code> là hạn mức tín dụng). Mọi số là số minh họa tự soạn. Hai người dùng cơ sở dữ liệu tên <code>Ana</code> (sales) và <code>Dung</code> (quản lý) sẽ được so sánh xuyên suốt.</p>
+  <div class="tw"><table>
+    <caption>Sales.Orders</caption>
+    <tr><th>OrderId</th><th>SalesRep</th><th>Amount</th></tr>
+    <tr><td>1</td><td>Ana</td><td>120</td></tr>
+    <tr><td>2</td><td>Ana</td><td>80</td></tr>
+    <tr><td>3</td><td>Binh</td><td>200</td></tr>
+    <tr><td>4</td><td>Binh</td><td>50</td></tr>
+    <tr><td>5</td><td>Chi</td><td>150</td></tr>
+    <tr><td>6</td><td>Chi</td><td>60</td></tr>
+  </table></div>
+  <div class="tw"><table>
+    <caption>dbo.Customers</caption>
+    <tr><th>CustomerId</th><th>Name</th><th>Email</th><th>Phone</th><th>CreditLimit</th></tr>
+    <tr><td>1</td><td>An Nguyen</td><td>an.nguyen@contoso.com</td><td>0912345678</td><td>5000</td></tr>
+    <tr><td>2</td><td>Binh Tran</td><td>binh.tran@contoso.com</td><td>0901112222</td><td>3000</td></tr>
+    <tr><td>3</td><td>Chi Le</td><td>chi.le@contoso.com</td><td>0987654321</td><td>4000</td></tr>
+  </table></div>
+
+  <h3>Chọn cơ chế: chặn, che, hay chỉ ghi lại?</h3>
+  <p>Hình "Chọn cơ chế bảo vệ dữ liệu" ở đầu chương là cây hỏi; bảng dưới tóm tắt điều quan trọng nhất: cơ chế nào thật sự <b>chặn</b> việc xem, cơ chế nào chỉ <b>che</b> kết quả, cơ chế nào chỉ <b>ghi vết</b>. Đọc theo hàng; ví dụ đề nói "quản trị viên cơ sở dữ liệu không được xem giá trị" thì chỉ hàng Always Encrypted đáp ứng, vì người có <code>CONTROL</code> hoặc <code>db_owner</code> vẫn thấy dữ liệu thật qua DDM.</p>
+  <div class="tw"><table class="dm">
+    <caption>Cơ chế bảo vệ: chặn, che hay ghi</caption>
+    <tr><th>Cơ chế</th><th>Tác dụng</th><th>Ai vẫn thấy dữ liệu thật</th><th>Đánh đổi chính</th></tr>
+    <tr><td data-l="Cơ chế">GRANT / DENY</td><td data-l="Tác dụng">cho hoặc từ chối đọc/ghi đối tượng (bảng, cột, proc), báo lỗi khi bị từ chối</td><td data-l="Ai vẫn thấy">người có quyền</td><td data-l="Đánh đổi">chỉ cấp ở mức đối tượng, không chia theo dòng</td></tr>
+    <tr><td data-l="Cơ chế">Row-Level Security</td><td data-l="Tác dụng">lọc dòng im lặng theo người chạy</td><td data-l="Ai vẫn thấy">người mà predicate cho phép (kể cả dbo bị lọc nếu predicate không cho)</td><td data-l="Đánh đổi">viết và bảo trì hàm predicate</td></tr>
+    <tr><td data-l="Cơ chế">Dynamic Data Masking</td><td data-l="Tác dụng">thay giá trị trong kết quả bằng dạng đã che</td><td data-l="Ai vẫn thấy">người có UNMASK, CONTROL, db_owner, sysadmin</td><td data-l="Đánh đổi">không chặn truy vấn suy luận</td></tr>
+    <tr><td data-l="Cơ chế">Always Encrypted</td><td data-l="Tác dụng">mã hóa phía client; server chỉ giữ bản mã</td><td data-l="Ai vẫn thấy">ứng dụng hoặc người có khóa</td><td data-l="Đánh đổi">phép tính trên cột bị hạn chế</td></tr>
+    <tr><td data-l="Cơ chế">Auditing</td><td data-l="Tác dụng">ghi sự kiện để điều tra</td><td data-l="Ai vẫn thấy">không áp dụng, vì không chặn gì</td><td data-l="Đánh đổi">chỉ phát hiện sau khi sự việc đã xảy ra</td></tr>
+  </table></div>
+
+  <h3>Row-Level Security: mỗi người một phần dòng</h3>
+  <p><b>Row-Level Security (RLS)</b> cho phép cùng một câu <code>SELECT</code> trả các dòng khác nhau tùy người chạy. Cơ chế gồm hai phần: <b>security predicate</b> (điều kiện lọc, viết bằng một inline table-valued function, tức hàm trả về bảng trong một câu) và <b>security policy</b> (gắn predicate vào bảng). Learn mô tả hai loại predicate: <b>filter predicate</b> lọc im lặng các dòng khi đọc, còn <b>block predicate</b> chặn thao tác ghi vi phạm và báo lỗi <span class="dt">Learn 7/2026</span>.</p>
+<pre><code>CREATE FUNCTION Security.fn_rep(@SalesRep AS nvarchar(50))
+  RETURNS TABLE WITH SCHEMABINDING
+AS RETURN SELECT 1 AS ok
+   WHERE @SalesRep = USER_NAME() OR USER_NAME() = 'Dung';
+GO
+CREATE SECURITY POLICY Security.OrdersPolicy
+  ADD FILTER PREDICATE Security.fn_rep(SalesRep)
+      ON Sales.Orders,
+  ADD BLOCK PREDICATE Security.fn_rep(SalesRep)
+      ON Sales.Orders AFTER INSERT
+  WITH (STATE = ON);
+GO
+-- mỗi người chạy:
+SELECT COUNT(*) AS n, SUM(Amount) AS total FROM Sales.Orders;</code></pre>
+<div class="out tbl"><table><tr><th>Chạy bởi</th><th>n</th><th>total</th></tr><tr><td>Ana</td><td>2</td><td>200</td></tr><tr><td>Binh</td><td>2</td><td>250</td></tr><tr><td>Dung</td><td>6</td><td>660</td></tr></table><p class="s">Số tính tay từ bảng mẫu; chưa chạy thử. Chi (không có trong ví dụ này) sẽ thấy 2 dòng, tổng 210.</p></div>
+  <ol class="cn"><li>Hàm trả 1 dòng khi cho phép và 0 dòng khi không: dòng nào có hàm trả 0 dòng thì bị lọc. Điều kiện <code>OR USER_NAME() = 'Dung'</code> là ngoại lệ cho quản lý.</li><li>Filter predicate áp cho <code>SELECT</code>, <code>UPDATE</code>, <code>DELETE</code>. Riêng <code>INSERT</code> vẫn được dù dòng mới sẽ bị lọc khi đọc lại; muốn chặn ghi phải thêm block predicate như dòng <code>AFTER INSERT</code> ở trên.</li><li>Policy áp cho mọi người, kể cả <code>dbo</code> và <code>db_owner</code>: muốn họ thấy hết thì phải viết vào predicate.</li></ol>
+  <p><b>Khi nào dùng và vì sao.</b> Dùng khi cần chia dữ liệu theo dòng (theo nhân viên, theo khách thuê trong ứng dụng nhiều tenant). Phương án khác không hợp bằng: tạo view có <code>WHERE</code> thì người dùng vẫn có thể được cấp quyền thẳng vào bảng gốc và đi vòng; mỗi bảng một bản sao theo người thì tốn công đồng bộ. Điều kiện: <code>USER_NAME()</code> chỉ hợp khi từng người có tài khoản cơ sở dữ liệu riêng; ứng dụng nhiều người dùng dùng chung một tài khoản kết nối thì đặt mã người dùng vào <code>SESSION_CONTEXT</code> rồi cho predicate đọc nó (mẫu có trong Learn). Learn cũng cảnh báo RLS có thể rò thông tin qua truy vấn cố tình gây lỗi, nên không phải bức tường tuyệt đối.</p>
+  <p>Xem thêm bên DP-700: <a href="../DP-700/index.html#ch3">Bảo mật và governance</a> (dạy trên Fabric; không thay thế phần này). Theo Learn, Fabric chỉ hỗ trợ filter predicate, chưa có block predicate <span class="dt">Learn 7/2026</span>.</p>
+
+  <h3>Dynamic Data Masking: che trong kết quả, không đổi dữ liệu lưu</h3>
+  <p><b>Dynamic Data Masking (DDM)</b> gắn một "mặt nạ" lên cột: người không có quyền thấy giá trị đã che, dữ liệu lưu thật không đổi. Learn liệt kê các hàm: <code>default()</code> (số thành 0, chuỗi thành xxxx), <code>email()</code> (giữ chữ đầu, ra dạng <code>aXXX@XXXX.com</code>), <code>random()</code> cho số, <code>partial(prefix, padding, suffix)</code> <span class="dt">Learn 11/2026</span>. Ai thấy giá trị thật? Người có <code>UNMASK</code>, và quản trị viên có <code>CONTROL</code> (như <code>sysadmin</code>, <code>db_owner</code>) luôn thấy thật.</p>
+<pre><code>ALTER TABLE dbo.Customers ALTER COLUMN Email
+  ADD MASKED WITH (FUNCTION = 'email()');
+ALTER TABLE dbo.Customers ALTER COLUMN Phone
+  ADD MASKED WITH (FUNCTION = 'partial(1,"XXXXXXX",0)');
+ALTER TABLE dbo.Customers ALTER COLUMN CreditLimit
+  ADD MASKED WITH (FUNCTION = 'default()');
+GRANT UNMASK TO Dung;
+-- Ana và Dung cùng chạy:
+SELECT Email, Phone, CreditLimit
+FROM dbo.Customers WHERE CustomerId = 1;</code></pre>
+<div class="out tbl"><table><tr><th>Chạy bởi</th><th>Email</th><th>Phone</th><th>CreditLimit</th></tr><tr><td>Ana (không UNMASK)</td><td>aXXX@XXXX.com</td><td>0XXXXXXX</td><td>0</td></tr><tr><td>Dung (có UNMASK)</td><td>an.nguyen@contoso.com</td><td>0912345678</td><td>5000</td></tr></table><p class="s">Dạng đã che theo mô tả hàm ở Learn; số tự soạn; chưa chạy thử.</p></div>
+  <p>Hình "Hai vai trò Ana và Dung" ở đầu chương đặt RLS và DDM cạnh nhau: RLS bớt dòng (Ana còn 2 trong 6 đơn), DDM đổi giá trị trong các dòng còn lại. Hai cơ chế bổ sung nhau, không thay nhau.</p>
+  <p><b>Giới hạn quan trọng nhất: suy luận.</b> Mặt nạ chỉ áp lên giá trị <i>trả về</i>; điều kiện <code>WHERE</code> vẫn chạy trên dữ liệu thật. Learn nói thẳng DDM không nhằm ngăn người có quyền truy vấn tùy ý lộ dữ liệu bằng cách thử giá trị, và khuyên dùng kèm auditing <span class="dt">Learn 11/2026</span>. Ví dụ Ana đoán hạn mức:</p>
+<pre><code>-- Ana, không có UNMASK, thử đoán
+SELECT Name, CreditLimit
+FROM dbo.Customers
+WHERE CreditLimit &gt; 3999 AND CreditLimit &lt; 4001;</code></pre>
+<div class="out tbl"><table><tr><th>Name</th><th>CreditLimit</th></tr><tr><td>Chi Le</td><td>0</td></tr></table><p class="s">Số tính tay; chưa chạy thử. Cột hiện 0 (đã che) nhưng dòng chỉ lọt qua điều kiện khi giá trị thật là 4000: Ana đã suy ra hạn mức của Chi.</p></div>
+  <p><b>Khi nào dùng:</b> giảm lộ nhầm cho người xem bình thường (nhóm hỗ trợ, báo cáo) với chi phí thấp, không phải sửa ứng dụng. <b>Vì sao không dùng một mình khi dữ liệu thật sự nhạy cảm:</b> dễ bị suy luận, và quản trị viên vẫn thấy thật. Lúc đó cần Always Encrypted hoặc quyền chặt. Xem thêm bên DP-700 về DDM trên Fabric: <a href="../DP-700/index.html#ch3">Bảo mật và governance</a> (dạy trên Fabric; không thay thế phần này).</p>
+
+  <h3>Always Encrypted: khóa ở client, server chỉ thấy bản mã</h3>
+  <p><b>Always Encrypted</b> mã hóa giá trị ở phía ứng dụng bằng driver; Database Engine không bao giờ có khóa, nên quản trị viên cơ sở dữ liệu hay nhà vận hành cloud cũng chỉ thấy bản mã (ciphertext). Có hai loại khóa: <b>column encryption key</b> mã hóa dữ liệu của cột, và <b>column master key</b> là khóa bảo vệ khóa kia, đặt ngoài cơ sở dữ liệu (ví dụ Azure Key Vault) <span class="dt">Learn 10/2026</span>. Hình "Always Encrypted" ở đầu chương vẽ luồng này.</p>
+  <p>Hai kiểu mã hóa quyết định bạn làm được gì. <b>Deterministic</b>: cùng giá trị cho cùng bản mã, nên so sánh bằng, <code>IN</code>, <code>GROUP BY</code>, <code>DISTINCT</code>, join và index chạy được; đổi lại ai nhìn mẫu bản mã có thể đoán (cột chỉ có vài giá trị như Có/Không rất dễ lộ). <b>Randomized</b>: cùng giá trị cho bản mã khác nhau mỗi lần, an toàn hơn nhưng không tìm, nhóm, index hay join được. Learn nói ngoài danh sách của deterministic thì "không phép nào khác" được phép <span class="dt">Learn 10/2026</span>.</p>
+  <div class="tw"><table class="dm">
+    <caption>Always Encrypted: làm được gì trên cột mã hóa</caption>
+    <tr><th>Cấu hình</th><th>Làm được</th><th>Không làm được</th></tr>
+    <tr><td data-l="Cấu hình">Deterministic, không enclave</td><td data-l="Làm được">= (point lookup), IN, GROUP BY, DISTINCT, join, index</td><td data-l="Không làm được">LIKE, so sánh khoảng, ORDER BY, tính toán</td></tr>
+    <tr><td data-l="Cấu hình">Randomized, không enclave</td><td data-l="Làm được">chỉ lưu và đọc lại</td><td data-l="Không làm được">tìm, nhóm, index, join</td></tr>
+    <tr><td data-l="Cấu hình">Randomized + secure enclave</td><td data-l="Làm được">so sánh, BETWEEN, IN, LIKE, DISTINCT, join; ORDER BY và GROUP BY (không có ở SQL Server 2019)</td><td data-l="Không làm được">PK, FK, unique, clustered index trên cột đó</td></tr>
+  </table></div>
+  <p><b>Secure enclave</b> là một vùng bộ nhớ được bảo vệ ngay trong tiến trình Database Engine, nơi khóa và dữ liệu được dùng ở dạng rõ mà phần còn lại của server (và cả debugger) không nhìn vào được. Nhờ nó, server mã hóa lại cột tại chỗ và hỗ trợ các phép trong bảng trên. Theo trang Learn, enclave có ở SQL Server 2019 trở lên chạy trên Windows và ở Azure SQL Database; các phép trong enclave cần randomized encryption và compat level 160 trở lên; trang không liệt kê Managed Instance trong phần "Applies to" <span class="dt">Learn 10/2026</span>. Đánh đổi: có thể lộ thứ tự dữ liệu vì hỗ trợ so sánh khoảng.</p>
+<pre><code>-- Cột Phone mã hóa deterministic. Ứng dụng dùng tham số:
+SELECT Name FROM dbo.Customers WHERE Phone = @Phone;
+SELECT Name FROM dbo.Customers WHERE Phone = '0912345678';
+SELECT Name FROM dbo.Customers WHERE Phone LIKE '091%';</code></pre>
+<div class="out">1) chạy được: driver mã hóa @Phone rồi so sánh bản mã
+2) lỗi: literal không được hỗ trợ cho cột mã hóa (operand type clash)
+3) lỗi: LIKE cần secure enclave và randomized encryption
+(theo mô tả giới hạn ở Learn; chưa chạy thử)</div>
+  <p><b>Khi nào chọn:</b> khi yêu cầu là "ngay cả quản trị viên cơ sở dữ liệu cũng không được thấy" (số định danh, số thẻ). <b>Vì sao DDM hay RLS không thay được:</b> chúng chạy bên trong server nên người có quyền cao vẫn vượt qua. Đánh đổi quan trọng với nhóm BI: báo cáo tổng hợp trên cột mã hóa (<code>SUM</code>, sắp xếp) không chạy ở server; cột mã hóa nên là cột định danh, không phải cột đo lường. Learn còn nêu: không dùng được trên cột <code>vector</code> hay cột đã gắn DDM.</p>
+
+  <h3>Quyền đối tượng: nguyên tắc tối thiểu</h3>
+  <p><b>Quyền đối tượng (object-level permission)</b> là lớp nền: <code>GRANT</code> cho phép, <code>DENY</code> từ chối, <code>REVOKE</code> thu hồi lời cho hoặc từ chối trước đó. Learn khuyên cấp quyền cho <b>role</b> thay vì từng người, và cấp ở mức <b>schema</b> khi nhiều đối tượng thuộc cùng một nhóm <span class="dt">Learn 11/2026</span>. Khác với DDM, từ chối cột thì không có "giá trị đã che": truy vấn đụng tới cột đó báo lỗi.</p>
+<pre><code>CREATE ROLE SupportRole;
+GRANT SELECT ON dbo.Customers TO SupportRole;
+DENY  SELECT ON dbo.Customers (CreditLimit) TO SupportRole;
+-- thành viên SupportRole chạy:
+SELECT Name, Email FROM dbo.Customers;
+SELECT * FROM dbo.Customers;</code></pre>
+<div class="out">câu 1: trả 3 dòng (Name, Email)
+câu 2: lỗi từ chối quyền trên cột CreditLimit (SELECT * đụng cột bị DENY)
+(hành vi theo kiến thức nền T-SQL, chưa đối chiếu Learn; chưa chạy thử)</div>
+  <p><b>Vì sao hợp:</b> nhóm hỗ trợ không cần thấy hạn mức nên chặn hẳn tốt hơn che. Phương án khác: view chỉ chọn các cột an toàn cũng được, nhưng thêm một đối tượng phải bảo trì. Quy tắc <code>DENY</code> thắng <code>GRANT</code> là kiến thức nền, chưa đối chiếu Learn.</p>
+
+  <h3>Truy cập không mật khẩu: Entra ID và managed identity</h3>
+  <p>Mật khẩu nằm trong chuỗi kết nối hay file cấu hình là rủi ro rò rỉ. <b>Microsoft Entra ID</b> (dịch vụ danh tính của Microsoft, trước đây tên Azure AD) thay thế tài khoản SQL bằng danh tính trung tâm. <b>Managed identity</b> là danh tính do Azure tự quản lý cho một ứng dụng; Learn viết rằng xác thực bằng managed identity là passwordless và loại bỏ nhu cầu lưu mật khẩu; ngược lại service principal kèm client secret "không được khuyến nghị" <span class="dt">Learn 10/2026</span>. Các bước cho ứng dụng báo cáo của Contoso trên Azure SQL Database:</p>
+  <ol>
+    <li>Đặt một Microsoft Entra admin cho server (chỉ một identity, nên dùng nhóm).</li>
+    <li>Gán managed identity cho ứng dụng (ví dụ App Service).</li>
+    <li>Tạo người dùng trong database ánh xạ tới identity đó và cấp role tối thiểu.</li>
+    <li>Dùng chuỗi kết nối không mật khẩu với <code>Authentication="Active Directory Default"</code>.</li>
+  </ol>
+<pre><code>-- chạy bởi Entra admin, trong database của Contoso
+CREATE USER [contoso-report-app] FROM EXTERNAL PROVIDER;
+ALTER ROLE db_datareader ADD MEMBER [contoso-report-app];</code></pre>
+  <p>Learn nêu hai điểm hay bị hỏi: Entra authentication <b>không tích hợp Azure RBAC</b> (role như <code>SQL DB Contributor</code> quản lý resource, không cho quyền đọc dữ liệu; phải tạo principal trong database), và <b>Entra-only authentication</b> tắt mọi cách đăng nhập khác, kể cả tài khoản SQL <span class="dt">Learn 10/2026</span>. Trang hướng dẫn passwordless dùng <code>db_datareader</code>, <code>db_datawriter</code>, <code>db_ddladmin</code> cho môi trường dev và dặn khi lên production không cấp một identity quyền cao cho mọi việc <span class="dt">Learn 10/2026</span>; ở đây chỉ cấp <code>db_datareader</code> vì ứng dụng báo cáo chỉ đọc. Không đặt chuỗi kết nối thật hay key trong mã nguồn: dùng giá trị tạm như <code>&lt;server&gt;</code> khi viết tài liệu.</p>
+
+  <h3>Auditing: ghi lại, không chặn</h3>
+  <p><b>Auditing</b> ghi các sự kiện (đăng nhập, câu lệnh, thay đổi quyền) vào một nơi để điều tra về sau. Trên Azure SQL Database, nhật ký có thể đi tới storage account, Log Analytics hoặc Event Hubs; Learn nói auditing hỗ trợ tuân thủ nhưng "không đảm bảo" tuân thủ, và có thể bỏ sót một số sự kiện khi tải rất cao vì được tối ưu cho tính sẵn sàng <span class="dt">Learn 10/2026</span>. Trên SQL Server và Managed Instance, SQL Server Audit gồm <b>server audit</b> (đích ghi), <b>server audit specification</b> và <b>database audit specification</b> (chọn sự kiện), đọc bằng <code>fn_get_audit_file</code> <span class="dt">Learn 10/2026</span>. Hai chi tiết đáng nhớ: khi dùng Entra, đăng nhập <i>thất bại</i> không nằm trong SQL audit log mà xem ở Entra admin center; và giá trị nhạy cảm nối thẳng vào câu SQL động sẽ bị ghi nguyên văn vào nhật ký, nên dùng tham số.</p>
+  <p>Auditing đi cặp với DDM: Learn khuyên bật khi có người được truy vấn tùy ý, vì DDM không chặn suy luận. Nó không thay thế các cơ chế chặn ở trên.</p>
+
+  <h3 class="deeph">Đi sâu: column-level encryption, giới hạn của enclave, block predicate</h3>
+  <ul>
+    <li><b>Column-level (cell-level) encryption</b> là mã hóa đối xứng bằng T-SQL: tạo certificate và symmetric key, mã hóa bằng <code>EncryptByKey</code>, lưu kết quả vào cột <code>varbinary</code>, giải mã bằng <code>DecryptByKey</code> sau khi mở khóa <span class="dt">Learn 11/2026</span>. Khác Always Encrypted ở chỗ khóa nằm trong database và chính server giải mã (suy từ cách dùng hàm), nên quản trị viên có quyền trên khóa vẫn đọc được. Chọn khi cần mã hóa vài ô dữ liệu mà không đổi ứng dụng; không chọn khi yêu cầu là che khỏi DBA.</li>
+    <li><b>Enclave type.</b> VBS enclave không cần phần cứng đặc biệt nhưng không bảo vệ khỏi tài khoản đặc quyền tấn công từ máy chủ host; Intel SGX bảo vệ cả hai phía và được dùng cho Azure SQL Database dòng DC-series. Learn ghi SGX hết hỗ trợ ngày 31/10/2027 và Azure sẽ chuyển sang VBS <span class="dt">Learn 10/2026</span>. Attestation (kiểm chứng enclave là thật) có tùy chọn theo nền; chi tiết xem Learn.</li>
+    <li><b>Block predicate đầy đủ:</b> <code>AFTER INSERT</code>, <code>AFTER UPDATE</code>, <code>BEFORE UPDATE</code>, <code>BEFORE DELETE</code>. Learn lưu ý không thể chặn "sửa lên giá trị cao hơn hiện tại" chỉ bằng block predicate; cần trigger so sánh bảng <code>INSERTED</code> và <code>DELETED</code> <span class="dt">Learn 7/2026</span>.</li>
+    <li><b>Quyền cho RLS:</b> tạo policy cần <code>ALTER ANY SECURITY POLICY</code>. Quyền để truy vấn cột Always Encrypted là <code>VIEW ANY COLUMN MASTER KEY DEFINITION</code> và <code>VIEW ANY COLUMN ENCRYPTION KEY DEFINITION</code>; ở Azure SQL Database role public không có sẵn hai quyền này <span class="dt">Learn 10/2026</span>.</li>
+    <li><b>UNMASK mịn hơn:</b> từ SQL Server 2022 cấp UNMASK ở mức database, schema, bảng hoặc cột <span class="dt">Learn 11/2026</span>.</li>
+  </ul>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>DDM không phải biện pháp chặn.</b> Người có <code>CONTROL</code>/<code>db_owner</code> thấy thật, người có quyền truy vấn tùy ý suy luận được; đề nói "admin không được thấy" thì không chọn DDM.</li>
+      <li><b>Filter predicate không chặn <code>INSERT</code>:</b> muốn chặn ghi sai chủ sở hữu phải thêm block predicate. Và policy áp cho cả <code>dbo</code>, không tự miễn trừ.</li>
+      <li><b>Always Encrypted cần tham số:</b> literal hoặc biến T-SQL cho cột mã hóa gây lỗi. <code>LIKE</code>, so sánh khoảng cần enclave và randomized; deterministic chỉ cho so sánh bằng.</li>
+      <li><b>Không dùng DDM trên cột Always Encrypted</b> (và ngược lại): Learn nêu cả hai là giới hạn <span class="dt">Learn 10/2026</span>.</li>
+      <li><b>Entra không đi qua Azure RBAC:</b> có role Contributor trên server không có nghĩa đọc được dữ liệu; phải tạo principal trong database.</li>
+      <li><b>Auditing chỉ ghi, không chặn.</b> Đáp án "bật audit để ngăn nhân viên đọc cột lương" là sai.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài, nên nghĩ đến</strong>
+    <div class="tw"><table class="dm">
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td data-l="Cụm trong đề">quản trị viên cơ sở dữ liệu hoặc vận hành cloud không được thấy giá trị</td><td data-l="Nên nghĩ đến">Always Encrypted (thêm enclave nếu cần LIKE, so sánh)</td><td data-l="Lỗi hay chọn sai">DDM hoặc GRANT (người có CONTROL vẫn thấy thật)</td></tr>
+      <tr><td data-l="Cụm trong đề">mỗi nhân viên chỉ thấy khách hoặc đơn của mình</td><td data-l="Nên nghĩ đến">RLS: filter (và block nếu chặn ghi)</td><td data-l="Lỗi hay chọn sai">view tự lọc; cấp quyền cả bảng</td></tr>
+      <tr><td data-l="Cụm trong đề">hiện XXXX hoặc che một phần email, điện thoại</td><td data-l="Nên nghĩ đến">Dynamic Data Masking</td><td data-l="Lỗi hay chọn sai">Always Encrypted (không che mà mã hóa); coi DDM là đủ bảo mật</td></tr>
+      <tr><td data-l="Cụm trong đề">không lưu mật khẩu trong cấu hình, ứng dụng trên Azure</td><td data-l="Nên nghĩ đến">Entra ID với managed identity</td><td data-l="Lỗi hay chọn sai">SQL login lưu secret ở Key Vault (vẫn là mật khẩu); service principal kèm secret</td></tr>
+      <tr><td data-l="Cụm trong đề">biết ai đã đọc hoặc đổi dữ liệu</td><td data-l="Nên nghĩ đến">Auditing</td><td data-l="Lỗi hay chọn sai">RLS hoặc DDM (không ghi gì)</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com, đọc 06/12/2026): Always Encrypted (19/10/2026), Always Encrypted với secure enclave (1/10/2026), Dynamic Data Masking (25/11/2026), Row-Level Security (20/07/2026), Grant a permission to a principal (2/11/2026), Encrypt a column of data (2/11/2026), Microsoft Entra authentication cho Azure SQL (19/10/2026), Passwordless migration Azure SQL Database (19/10/2026), Auditing Azure SQL Database (8/10/2026), SQL Server Audit (19/10/2026). Chưa đối chiếu: quy tắc DENY thắng GRANT và hành vi SELECT * với cột bị DENY (kiến thức nền), cú pháp tạo cột mã hóa Always Encrypted, attestation, auditing cho Managed Instance, DDM và RLS trên Fabric Warehouse (xem DP-700). Bộ dữ liệu và kết quả là số minh họa tự soạn; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Khi viết T-SQL và cấu hình bảo mật cho dự án, theo IS 19 Secure Development Policy; phần mã hóa và quản lý khóa: IS 21 Cryptographic Key Management Policy và IS 22 Cryptographic Control and Encryption Policy; cấp quyền và tài khoản: IS 02 Access Control Policy. Chỉ dùng dữ liệu mẫu như trong chương, không đưa dữ liệu khách hàng vào bài tập hay công cụ AI khi chưa xác nhận hợp đồng khách cho phép; không dán khóa, chuỗi kết nối hay mật khẩu vào bất kỳ đâu. Nếu lab cần dịch vụ Azure mới, nộp form New Third-Party theo IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>. Chương này không phải tư vấn bảo mật hay tuân thủ.</p></div>
+</section>

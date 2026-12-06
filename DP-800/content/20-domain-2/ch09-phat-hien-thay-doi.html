@@ -1,0 +1,157 @@
+<section class="ch" id="ch9">
+  <span class="tag">Domain 2 · Secure, optimize, deploy</span>
+  <h2 class="t">9. Phát hiện thay đổi: CES, CDC, Change Tracking, Functions, Logic Apps</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Integrate SQL solutions with Azure services"; liên quan chọn cách duy trì embedding ở Domain 3):</b>
+    <ul><li>Xử lý thay đổi dữ liệu bằng change event streaming (CES)</li>
+    <li>Xử lý thay đổi bằng change data capture (CDC) và Change Tracking</li>
+    <li>Xử lý thay đổi bằng Azure Functions SQL trigger binding và Logic Apps</li>
+    <li>Chọn cơ chế đúng theo yêu cầu; chương này là tiền đề của "duy trì embedding" ở <a href="#ch10">ch10</a></li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail cần biết sản phẩm nào vừa đổi</strong>
+    <p>Bảng <code>Products</code> của Contoso Retail được nhân viên sửa cả ngày. Ba nhóm cùng đến hỏi. Nhóm kế toán muốn một bản ghi giá trước và sau mỗi lần đổi giá. Nhóm bán hàng muốn mỗi thay đổi đẩy ngay sang một dòng sự kiện để cập nhật bảng điều khiển. Nhóm tìm kiếm muốn embedding của sản phẩm tự được tính lại khi mô tả đổi (làm ở ch10). Cả ba đều gọi là "phát hiện thay đổi", nhưng cơ chế phù hợp lại khác nhau: có cơ chế ghi cả giá trị cũ, có cơ chế chỉ ghi dòng nào đổi, có cơ chế đẩy ra ngoài, có cơ chế chạy mã mỗi khi đổi.</p></div>
+
+  <h3>Bốn điều cần hỏi, và dữ liệu mẫu</h3>
+  <p>Mọi cơ chế trong chương trả lời bốn câu hỏi. <b>Đồng bộ hay bất đồng bộ</b>: đồng bộ là việc ghi dấu thay đổi xảy ra trong chính giao dịch (transaction, một nhóm lệnh thành công cùng nhau hoặc hủy cùng nhau) của lệnh sửa dữ liệu; bất đồng bộ là một tiến trình khác ghi sau, nên có độ trễ. <b>Ghi lại cái gì</b>: chỉ khóa chính và loại thay đổi, hay cả giá trị cũ và mới. <b>Ai lấy thay đổi</b>: ứng dụng tự hỏi định kỳ (<b>polling</b>, hỏi đi hỏi lại), hay cơ chế tự đẩy ra. <b>Chạy ở đâu</b>: trong cơ sở dữ liệu, hay ở dịch vụ ngoài.</p>
+  <p>Bảng mẫu <code>Products</code> (khóa chính <code>ProductId</code>) có 5 dòng. Sau đó bốn thay đổi xảy ra, đánh số theo thứ tự: (1) sửa <code>Description</code> của sản phẩm 2; (2) sửa <code>Price</code> của sản phẩm 3 từ 120 xuống 110; (3) thêm sản phẩm 6; (4) xóa sản phẩm 4.</p>
+  <div class="tw"><table>
+    <tr><th>ProductId</th><th>Name</th><th>Description</th><th>Price</th></tr>
+    <tr><td>1</td><td>Rain Jacket</td><td>Waterproof jacket with hood for heavy rain</td><td>89</td></tr>
+    <tr><td>2</td><td>Folding Umbrella</td><td>Compact umbrella that keeps you dry in a storm</td><td>19</td></tr>
+    <tr><td>3</td><td>Hiking Boots</td><td>Leather boots, water resistant, for wet trails</td><td>120</td></tr>
+    <tr><td>4</td><td>Thermos Bottle</td><td>Keeps drinks hot for 12 hours</td><td>25</td></tr>
+    <tr><td>5</td><td>Windbreaker</td><td>Light jacket that blocks wind</td><td>60</td></tr>
+  </table></div>
+  <p>Ở các mục sau, ta xem mỗi cơ chế ghi lại đúng bốn thay đổi này ra sao. Hình ở đầu chương tóm tắt ba đường đi chính.</p>
+
+  <h3>Change Tracking: nhẹ, đồng bộ, chỉ biết "dòng nào đổi"</h3>
+  <p><b>Change Tracking</b> ghi dấu mỗi dòng bị sửa ngay trong giao dịch của lệnh sửa. Không đổi định nghĩa bảng, không tạo trigger; chỉ lưu giá trị khóa chính của dòng đổi và loại thay đổi. Muốn nội dung mới nhất thì join với bảng nguồn; không giữ lịch sử giá trị <span class="dt">Learn 10/2026</span>. Hệ quả: bảng phải có khóa chính. Nhiều lần sửa một dòng giữa hai lần hỏi chỉ còn một bản ghi, và đổi khóa chính được tính là xóa rồi thêm <span class="dt">Learn 10/2026</span>.</p>
+<pre><code>ALTER DATABASE [&lt;tên database&gt;] SET CHANGE_TRACKING = ON
+    (CHANGE_RETENTION = 2 DAYS, AUTO_CLEANUP = ON);
+ALTER TABLE dbo.Products ENABLE CHANGE_TRACKING;
+
+DECLARE @last bigint = 0;   -- mốc đã xử lý lần trước, ứng dụng tự lưu
+SELECT c.ProductId, c.SYS_CHANGE_VERSION AS ver,
+       c.SYS_CHANGE_OPERATION AS op, p.Name
+FROM CHANGETABLE(CHANGES dbo.Products, @last) AS c
+LEFT JOIN dbo.Products AS p ON p.ProductId = c.ProductId;
+
+SELECT CHANGE_TRACKING_CURRENT_VERSION() AS next_last;</code></pre>
+  <ol class="cn"><li><code>CHANGE_RETENTION</code> là thời gian giữ thông tin thay đổi; hỏi với mốc cũ hơn thời hạn này thì thiếu dữ liệu. <code>AUTO_CLEANUP</code> bật việc dọn tự động.</li><li><code>@last</code> là mốc phiên bản; ứng dụng phải tự lưu, mất mốc thì phải nạp lại từ đầu <span class="dt">Learn 10/2026</span>.</li><li><code>LEFT JOIN</code> để dòng đã xóa vẫn hiện (không còn trong bảng nguồn nên <code>Name</code> là NULL).</li><li>Lấy mốc mới ngay lúc đọc để lần sau bắt đầu từ đó.</li></ol>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>ver</th><th>op</th><th>Name</th></tr>
+    <tr><td>2</td><td>1</td><td>U</td><td>Folding Umbrella</td></tr>
+    <tr><td>3</td><td>2</td><td>U</td><td>Hiking Boots</td></tr>
+    <tr><td>6</td><td>3</td><td>I</td><td>Rain Poncho</td></tr>
+    <tr><td>4</td><td>4</td><td>D</td><td>NULL (của SQL)</td></tr>
+  </table><p class="s">Số phiên bản minh họa tự soạn, mã chưa chạy thử, thứ tự hàng có thể khác. Chú ý: sản phẩm 2 và 3 cùng là "U"; Change Tracking không nói cột nào là Description hay Price trừ khi bật theo dõi cột (xem Đi sâu), và không có giá trị cũ.</p></div>
+  <p>Change Tracking GA ở SQL Server 2025, Azure SQL Database, Managed Instance và Fabric <span class="dt">Learn 10/2026</span>. <code>TRUNCATE TABLE</code> không được theo dõi và làm phiên bản của bảng đặt lại như mới bật <span class="dt">Learn 10/2026</span>, nên ứng dụng phải kiểm tra mốc còn hợp lệ trước khi dùng.</p>
+
+  <h3>CDC: đọc log, giữ giá trị trước và sau</h3>
+  <p><b>CDC</b> (change data capture) đọc <b>transaction log</b> (nhật ký giao dịch, nơi SQL Server ghi mọi thay đổi trước khi lưu xuống bảng) rồi chép thay đổi vào một <b>change table</b> có cùng cột với bảng nguồn. Vì chạy sau, nó bất đồng bộ và có độ trễ giữa lúc commit và lúc dòng xuất hiện trong change table <span class="dt">Learn 12/2026</span>. Trên SQL Server 2025 và Managed Instance, việc đọc log do job của SQL Server Agent làm; Azure SQL Database dùng bộ lập lịch riêng và không có cam kết về độ trễ <span class="dt">Learn 12/2026</span>.</p>
+<pre><code>EXEC sys.sp_cdc_enable_db;
+EXEC sys.sp_cdc_enable_table
+     @source_schema = N'dbo', @source_name = N'Products',
+     @role_name = NULL;
+
+SELECT __$operation, ProductId, Description, Price
+FROM cdc.dbo_Products_CT;</code></pre>
+  <p>Bật CDC có hai bước: cho cả database rồi cho từng bảng. Tên change table theo quy tắc của Learn là tên capture instance (mặc định <code>schema_bảng</code>) thêm <code>_CT</code> <span class="dt">Learn 12/2026</span>; tham số đầy đủ của <code>sp_cdc_enable_table</code> xem Learn. Cột <code>__$operation</code> cho biết loại: 1 xóa, 2 thêm, 3 giá trị trước khi sửa, 4 giá trị sau khi sửa <span class="dt">Learn 12/2026</span>.</p>
+<div class="out tbl"><table>
+    <tr><th>__$operation</th><th>ProductId</th><th>Description</th><th>Price</th></tr>
+    <tr><td>3</td><td>2</td><td>Compact umbrella that keeps you dry in a storm</td><td>19</td></tr>
+    <tr><td>4</td><td>2</td><td>Compact windproof umbrella for storms</td><td>19</td></tr>
+    <tr><td>3</td><td>3</td><td>Leather boots, water resistant, for wet trails</td><td>120</td></tr>
+    <tr><td>4</td><td>3</td><td>Leather boots, water resistant, for wet trails</td><td>110</td></tr>
+    <tr><td>2</td><td>6</td><td>Lightweight poncho that folds into a pouch</td><td>15</td></tr>
+    <tr><td>1</td><td>4</td><td>Keeps drinks hot for 12 hours</td><td>25</td></tr>
+  </table><p class="s">Suy ra từ bốn thay đổi mẫu, mã chưa chạy thử, thứ tự hàng có thể khác. Mỗi lần sửa cho hai hàng (trước và sau); xóa giữ giá trị trước khi xóa. Đây là thứ nhóm kế toán cần.</p></div>
+  <p>Mặc định CDC giữ dữ liệu 3 ngày và job dọn chạy mỗi ngày <span class="dt">Learn 12/2026</span>; log giao dịch không được cắt cho tới khi phần thay đổi đã được chép xong, nên job capture dừng lâu làm log phình ra <span class="dt">Learn 12/2026</span>. CDC GA ở SQL Server 2025 và Managed Instance; SQL database in Fabric không thấy trên trang đã đọc.</p>
+
+  <h3>CES: đẩy sự kiện ra Event Hubs hoặc Eventstream</h3>
+  <p><b>CES</b> (change event streaming) không để ứng dụng đến hỏi mà đẩy mỗi INSERT, UPDATE, DELETE thành một sự kiện tới <b>Azure Event Hubs</b> hoặc <b>Fabric Eventstream</b> (dịch vụ nhận luồng sự kiện tốc độ cao, nhiều bên cùng đọc được). Sự kiện có dạng <b>CloudEvent</b> (một khuôn chuẩn cho sự kiện), mang schema, giá trị cũ và giá trị mới, tuần tự hóa JSON hoặc Avro <span class="dt">Learn 10/2026</span>. Bạn tạo một <b>stream group</b> nêu bảng cần theo dõi, endpoint đích, cách xác thực và cách chia partition.</p>
+  <p>Điểm phải nhớ: CES đang là <b>preview</b>. Trên SQL Server 2025 phải bật preview feature trong database scoped configuration; Managed Instance cần update policy "SQL Server 2025" hoặc "Always-up-to-date"; từ 15/08/2026 giao thức AMQP bị deprecate cho CES <span class="dt">Learn 10/2026</span>. Vì là preview, đề yêu cầu "production, không dùng preview" thì CES không phải đáp án. Cách tạo stream group (tên thủ tục, tham số) chưa đối chiếu Learn, xem trang Configure change event streaming.</p>
+  <p class="note">Xem thêm bên DP-700: <a href="../DP-700/index.html#ch8">chương 8 Streaming (Eventstream)</a>, phần nguồn CDC của Eventstream (không thay thế phần này).</p>
+
+  <h3>Azure Functions SQL trigger: Change Tracking cộng polling</h3>
+  <p><b>Azure Functions</b> chạy một đoạn mã (một "function") khi có sự kiện, không cần quản lý máy chủ. <b>SQL trigger binding</b> là chỗ nối cho phép một function được gọi khi dòng trong bảng được tạo, sửa hoặc xóa. Nó không có cơ chế riêng: nó <b>dùng Change Tracking</b> và polling <span class="dt">Learn 10/2026</span>. Vòng lặp: lấy tối đa một lô thay đổi (mặc định 100), gọi function, nghỉ một khoảng (mặc định 1000 ms), lặp lại. Thay đổi được xử lý theo thứ tự cũ nhất trước; một dòng đổi nhiều lần giữa hai vòng chỉ còn một mục <span class="dt">Learn 10/2026</span>. Hình thứ hai vẽ vòng lặp này.</p>
+  <ul>
+    <li><b>Bắt buộc</b> bật Change Tracking ở database và ở bảng. Identity chạy function cần quyền tạo bảng và schema (trigger tự tạo bảng trạng thái và bảng leases trong schema <code>az_func</code>), <code>SELECT</code> và <code>VIEW CHANGE TRACKING</code> trên bảng; hai role <code>db_datareader</code>, <code>db_datawriter</code> không đủ <span class="dt">Learn 10/2026</span>.</li>
+    <li>Kết nối nên dùng Managed Identity thay vì lưu thông tin đăng nhập trong chuỗi kết nối <span class="dt">Learn 10/2026</span>.</li>
+    <li>Function lỗi: lô đang xử lý được thử lại sau 60 giây; lỗi 5 lần liên tiếp thì dòng đó bị bỏ qua cho các thay đổi sau <span class="dt">Learn 10/2026</span>.</li>
+    <li>Trigger thấy là có thay đổi nhưng không giải mã được giá trị cột Always Encrypted hoặc TDE trong payload <span class="dt">Learn 10/2026</span>.</li>
+  </ul>
+  <p>Mã mẫu Python nằm trong khối Đi sâu cuối chương. Trang không ghi nhãn GA hay preview cho tính năng này.</p>
+
+  <h3>Logic Apps: quy trình ít code với connector SQL Server</h3>
+  <p><b>Azure Logic Apps</b> dựng quy trình (workflow) bằng các khối kéo thả gọi là connector. Connector <b>SQL Server</b> có hai trigger đang dùng: "When an item is created (V2)" cần một cột <code>IDENTITY</code>, và "When an item is modified (V2)" cần một cột <code>ROWVERSION</code> (kiểu tự tăng mỗi khi dòng đổi) và chạy cho cả INSERT lẫn UPDATE <span class="dt">Learn 11/2026</span>. Trang không liệt kê trigger nào cho DELETE, nên xóa dòng không đánh thức được workflow theo cách này. Trigger "created" dùng giá trị identity lớn nhất làm ngưỡng; nếu identity bị đặt lại hoặc bảng bị <code>TRUNCATE</code> thì dòng mới có thể bị bỏ sót <span class="dt">Learn 11/2026</span>. Managed Identity chỉ có ở Logic Apps (không phải Power Apps hay Power Automate) <span class="dt">Learn 11/2026</span>. Insert và update qua connector không chạy được trên bảng có trigger phía SQL Server <span class="dt">Learn 11/2026</span>.</p>
+  <p>Hợp khi quy trình sau đó là việc của dịch vụ khác (gửi thư, tạo phiếu) và nhóm không muốn viết code. Cần bắt xóa hoặc cần giá trị cũ thì không hợp.</p>
+
+  <h3>Chọn cơ chế</h3>
+  <ol class="dt3">
+    <li><b>1. Cần giá trị cũ và mới, hoặc mọi bước trung gian của mỗi dòng?</b>
+      <span><b>Có</b> → CDC (change table giữ trước và sau), hoặc CES nếu còn phải đẩy ra ngoài.</span>
+      <span><b>Không</b> → câu 2.</span></li>
+    <li><b>2. Cần đẩy gần thời gian thực cho nhiều bên ngoài cơ sở dữ liệu cùng nhận?</b>
+      <span><b>Có</b> → CES (nhớ: preview).</span>
+      <span><b>Không</b> → câu 3.</span></li>
+    <li><b>3. Chỉ cần biết "dòng nào đổi" để tự xử lý?</b>
+      <span>Tự hỏi định kỳ → Change Tracking. Muốn chạy mã mỗi khi đổi → Functions SQL trigger (dựa trên Change Tracking). Muốn quy trình ít code → Logic Apps.</span></li>
+  </ol>
+  <table class="dm"><caption>Bảng quyết định: cơ chế phát hiện thay đổi</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao các cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Kiểm toán: cần giá trị trước và sau mỗi lần sửa giá</td><td data-l="Chọn">CDC</td><td data-l="Vì sao hợp">Change table có hàng trước và sau, giữ theo thời hạn</td><td data-l="Vì sao không">Change Tracking không lưu giá trị; Logic Apps và Functions chỉ thấy dòng hiện tại</td></tr>
+    <tr><td data-l="Tình huống">Đồng bộ một bản sao, chỉ cần biết dòng nào đổi, tải nhẹ</td><td data-l="Chọn">Change Tracking</td><td data-l="Vì sao hợp">Đồng bộ, chỉ ghi khóa và loại thay đổi, rất nhẹ</td><td data-l="Vì sao không">CDC nặng hơn (đọc log, bảng thay đổi lớn); CES quá mức cần thiết</td></tr>
+    <tr><td data-l="Tình huống">Đẩy mọi thay đổi gần thời gian thực cho nhiều consumer</td><td data-l="Chọn">CES</td><td data-l="Vì sao hợp">Sự kiện tới Event Hubs hoặc Eventstream, nhiều bên cùng đọc</td><td data-l="Vì sao không">Polling bắt từng consumer hỏi database; nhưng CES còn preview</td></tr>
+    <tr><td data-l="Tình huống">Chạy mã serverless khi dòng đổi (vd gọi API)</td><td data-l="Chọn">Functions SQL trigger</td><td data-l="Vì sao hợp">Có sẵn polling, lô, thử lại</td><td data-l="Vì sao không">Tự viết polling Change Tracking tốn công; Logic Apps ít linh hoạt hơn về code</td></tr>
+    <tr><td data-l="Tình huống">Quy trình ít code khi có dòng mới hoặc sửa</td><td data-l="Chọn">Logic Apps</td><td data-l="Vì sao hợp">Trigger sẵn "created"/"modified", nối nhiều dịch vụ</td><td data-l="Vì sao không">Không bắt DELETE; cần cột IDENTITY hoặc ROWVERSION</td></tr>
+  </table>
+  <p>Quay lại Contoso: kế toán dùng CDC; bảng điều khiển bán hàng dùng CES (chấp nhận preview) hoặc Change Tracking cộng polling nếu cần GA; nhóm tìm kiếm dùng Change Tracking hoặc Functions SQL trigger để biết mô tả nào đổi, như <a href="#ch10">ch10</a> sẽ làm.</p>
+
+  <h3 class="deeph">Đi sâu: mã Functions, theo dõi cột, và những điều cần kiểm tra</h3>
+  <ul>
+    <li><b>Mã mẫu Python (v2)</b> dựa trên ví dụ của Learn <span class="dt">Learn 10/2026</span>, chưa chạy thử. Tên app setting <code>SqlConnectionString</code> chỉ là tên; giá trị của nó nên là kết nối dùng Managed Identity, không lưu mật khẩu.</li>
+  </ul>
+<pre><code>import json, logging
+import azure.functions as func
+
+app = func.FunctionApp()
+
+@app.function_name(name="ProductsTrigger")
+@app.sql_trigger(arg_name="changes",
+                 table_name="Products",
+                 connection_string_setting="SqlConnectionString")
+def products_trigger(changes: str) -> None:
+    for c in json.loads(changes):
+        logging.info("op=%s item=%s", c["Operation"], c["Item"])</code></pre>
+  <ul>
+    <li><b>Theo dõi cột (kiến thức nền, chưa đối chiếu Learn):</b> bật Change Tracking với <code>TRACK_COLUMNS_UPDATED = ON</code> thì cột <code>SYS_CHANGE_COLUMNS</code> cho biết cột nào đổi (Learn cho biết giá trị này là NULL khi theo dõi cột không bật). Hữu ích để bỏ qua sản phẩm 3 khi chỉ <code>Price</code> đổi mà <code>Description</code> không đổi.</li>
+    <li><b>Kiểm tra mốc còn hợp lệ:</b> Learn dặn phải kiểm tra <code>last_sync_version</code> không quá cũ vì thông tin có thể đã bị dọn theo retention; hàm kiểm tra là <code>CHANGE_TRACKING_MIN_VALID_VERSION</code> (trang riêng của hàm này chưa mở).</li>
+    <li><b>Chọn theo nền:</b> CDC có trang riêng cho Azure SQL Database (chưa mở); CES khác nhau giữa các nền (Fabric chưa có Entra authentication) <span class="dt">Learn 10/2026</span>.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> sản phẩm 2 bị sửa mô tả ba lần giữa hai lần Function chạy. Function nhận mấy mục cho sản phẩm 2?</p>
+  <details><summary>Xem đáp án</summary><p>Một mục. Thay đổi được gộp theo dòng giữa hai vòng polling, nên function thấy trạng thái hiện tại của dòng, không thấy ba lần sửa riêng <span class="dt">Learn 10/2026</span>. Nếu cần cả ba lần sửa thì dùng CDC.</p></details>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Chọn Change Tracking khi đề cần giá trị cũ:</b> nó chỉ ghi khóa chính và loại thay đổi. Cần trước và sau thì CDC.</li>
+      <li><b>Nghĩ Functions SQL trigger là cơ chế độc lập:</b> nó dùng Change Tracking, nên thiếu Change Tracking thì trigger không chạy được.</li>
+      <li><b>Chọn CES khi đề cấm preview:</b> CES đang là preview.</li>
+      <li><b>Logic Apps bắt được xóa:</b> trang không liệt kê trigger cho DELETE; "modified" chạy cho INSERT và UPDATE, cần ROWVERSION; "created" cần IDENTITY.</li>
+      <li><b>Coi CDC là tức thời:</b> CDC đọc log bất đồng bộ nên có độ trễ; trên SQL Server 2025 và Managed Instance cần SQL Server Agent chạy.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài → nên nghĩ đến</strong>
+    <div class="tw"><table>
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td>"capture before and after values", "audit every change"</td><td>CDC</td><td>Change Tracking</td></tr>
+      <tr><td>"lightweight", "only need to know which rows changed"</td><td>Change Tracking</td><td>CDC hoặc CES</td></tr>
+      <tr><td>"stream changes to Event Hubs or Eventstream", "multiple consumers"</td><td>CES (preview)</td><td>Polling bằng Functions</td></tr>
+      <tr><td>"run code when a row changes", "serverless"</td><td>Azure Functions SQL trigger (cần Change Tracking)</td><td>Quên bật Change Tracking</td></tr>
+      <tr><td>"low-code workflow when a row is added or modified"</td><td>Logic Apps SQL connector</td><td>Kỳ vọng bắt cả DELETE</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu: learn.microsoft.com, Azure SQL trigger for Functions (16/10/2026), SQL Server connector (12/11/2026), What is change event streaming (preview) (19/10/2026), About Change Tracking (19/10/2026), CHANGETABLE (19/10/2026), About change data capture (2/12/2026). Chưa đối chiếu: CDC trên Azure SQL Database (trang riêng), cách cấu hình CES (stream group, thủ tục), tham số đầy đủ của <code>sys.sp_cdc_enable_table</code>, <code>CHANGE_TRACKING_MIN_VALID_VERSION</code>, <code>TRACK_COLUMNS_UPDATED</code>, độ trễ và chi phí thực tế; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Mã T-SQL, Functions và pipeline theo IS 19 Secure Development Policy. Nếu dùng dịch vụ Azure mới (Event Hubs, Functions, Logic Apps), hãy nộp form New Third-Party (IS 14 Third Party Supplier Security Policy, IS 26 Cloud Service Policy): https://app.notion.com/p/330b1344ecea80449a5fea69949a3251. Chỉ dùng dữ liệu mẫu, không dùng dữ liệu khách hàng; nếu làm trên dữ liệu khách, xác nhận hợp đồng cho phép dùng AI. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>

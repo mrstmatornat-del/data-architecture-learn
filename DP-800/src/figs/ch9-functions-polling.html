@@ -1,0 +1,26 @@
+<figure><svg viewBox="0 0 640 270" role="img" aria-labelledby="ft-ch9b">
+<title id="ft-ch9b">Azure Functions SQL trigger đứng trên Change Tracking và hỏi thay đổi theo vòng lặp</title>
+<desc>Thay đổi trên bảng Products được Change Tracking ghi lại. SQL trigger binding của Azure Functions hỏi Change Tracking theo vòng lặp polling, lấy một lô thay đổi và gọi hàm của người dùng. Mặc định mỗi lô tối đa 100 thay đổi và nghỉ 1000 mili giây giữa hai vòng. Một dòng đổi nhiều lần giữa hai vòng chỉ còn một mục.</desc>
+<rect class="bx" x="10" y="30" width="140" height="70" rx="8"/>
+<text class="b" x="80" y="58" text-anchor="middle">Products</text>
+<text class="s" x="80" y="78" text-anchor="middle">INSERT UPDATE DELETE</text>
+<path class="ln" d="M150 65H168" marker-end="url(#ah)"/>
+<rect class="ac" x="172" y="30" width="140" height="70" rx="8"/>
+<text class="b" x="242" y="58" text-anchor="middle">Change Tracking</text>
+<text class="s" x="242" y="78" text-anchor="middle">bật ở DB và bảng</text>
+<path class="ln" d="M312 65H328" marker-end="url(#ah)"/>
+<rect class="ac" x="332" y="30" width="140" height="70" rx="8"/>
+<text class="b" x="402" y="58" text-anchor="middle">SQL trigger</text>
+<text class="s" x="402" y="78" text-anchor="middle">vòng lặp polling</text>
+<path class="ln" d="M472 65H488" marker-end="url(#ah)"/>
+<rect class="gd" x="492" y="30" width="140" height="70" rx="8"/>
+<text class="b" x="562" y="58" text-anchor="middle">Hàm của bạn</text>
+<text class="s" x="562" y="78" text-anchor="middle">nhận một lô thay đổi</text>
+<path class="ln" d="M402 100V130" marker-end="url(#ah)"/>
+<rect class="wn" x="150" y="134" width="340" height="34" rx="6"/>
+<text class="s" x="320" y="156" text-anchor="middle">Mặc định: tối đa 100 thay đổi mỗi lô, nghỉ 1000 ms</text>
+<rect class="bx" x="90" y="182" width="460" height="34" rx="6"/>
+<text class="s" x="320" y="204" text-anchor="middle">Một dòng đổi nhiều lần giữa hai vòng: chỉ còn một mục</text>
+<rect class="bx" x="90" y="228" width="460" height="34" rx="6"/>
+<text class="s" x="320" y="250" text-anchor="middle">Hàm lỗi: thử lại sau 60 giây; lỗi 5 lần liền thì bỏ dòng đó</text>
+</svg><figcaption>SQL trigger của Azure Functions không phải cơ chế riêng của cơ sở dữ liệu: nó dùng Change Tracking và hỏi theo chu kỳ (polling), nên độ trễ là cỡ khoảng nghỉ cộng thời gian xử lý lô. Các số mặc định xem Learn (đọc 12/2026); hình minh họa khái niệm.</figcaption></figure>

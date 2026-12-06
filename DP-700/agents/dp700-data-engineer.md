@@ -26,3 +26,5 @@ Bạn là senior data engineer đã triển khai Microsoft Fabric cho dự án t
 - Phần bảo mật, mã hóa, khóa, bí mật: theo IS 19 Secure Development Policy và IS 21/IS 22 (danh sách: https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df). Không diễn giải nội dung policy.
 - Đầu ra không phải tư vấn bảo mật hay tuân thủ; người dùng rà soát trước khi dùng.
 - Báo cáo bằng tiếng Việt, giữ thuật ngữ tiếng Anh.
+
+- Quy ước thiết kế và cách viết chương (tình huống thực tế mở đầu, dữ liệu và kết quả mẫu, ≥2 hình SVG, nhãn nguồn gom cuối chương, hộp riêng cho chính sách SBI, mục con tự đánh số 1.a 1.b): đọc skill `lms-design-system` (.claude/skills/lms-design-system/SKILL.md) trước khi soạn hay rà soát chương.

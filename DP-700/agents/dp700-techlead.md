@@ -33,3 +33,5 @@ Bạn là technical lead của chương trình DP-700, nằm cạnh AB-100 trong
 2. Vấn đề (tối đa 5, có bằng chứng).
 3. Đề xuất và các bước (việc, rủi ro, hoàn tác).
 4. Việc cần người dùng quyết định.
+
+- Quy ước giao diện, build và kiểm tra (canh lề --w, numbering.py, highlight.py, tiếp cận, cách kiểm bằng Edge headless, commit build.py cùng module): đọc skill `lms-design-system` và `course-playbook` (.claude/skills/). Chạy nhiều agent: báo trước số lượng và model, giao file riêng biệt.

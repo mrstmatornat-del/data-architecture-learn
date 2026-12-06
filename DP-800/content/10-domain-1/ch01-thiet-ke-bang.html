@@ -1,0 +1,194 @@
+<section class="ch" id="ch1">
+  <span class="tag">Domain 1 · Design and develop</span>
+  <h2 class="t">1. Thiết kế bảng và đối tượng đặc biệt</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "Design and implement database objects"):</b>
+    <ul><li>Bảng: kiểu dữ liệu, kích thước, cột, index, columnstore</li>
+    <li>Bảng đặc biệt: in-memory, temporal, external, ledger, graph</li>
+    <li>Cột JSON và index cho JSON</li>
+    <li>Ràng buộc: PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK, DEFAULT; SEQUENCE</li>
+    <li>Phân vùng (partition) bảng và index</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail thiết kế lại cơ sở dữ liệu bán hàng</strong>
+    <p>Contoso Retail chuyển cơ sở dữ liệu bán hàng lên Azure SQL Database và phải thiết kế lại các bảng. Phòng tài chính hỏi: "giá niêm yết của từng sản phẩm vào ngày 1/4 là bao nhiêu?" để tính lại doanh thu quý 1, trong khi bảng sản phẩm chỉ giữ giá hiện tại. Nhóm BI quét bảng đơn hàng hàng trăm triệu dòng (số minh họa) để tổng hợp theo tháng và thấy rất chậm. Kiểm toán muốn bằng chứng rằng không ai, kể cả DBA, sửa lén bảng thanh toán. Ứng dụng cần một dãy mã chứng từ dùng chung cho nhiều bảng, và mỗi sản phẩm có thuộc tính khác nhau (màu, cỡ, chất liệu) khó nhét vào cột cố định. Mỗi yêu cầu có một công cụ riêng; chương này dạy chọn công cụ nào và vì sao.</p></div>
+
+  <p><b>Dữ liệu dùng trong chương.</b> Hai bảng <code>Customers</code> và <code>Orders</code> dùng lại từ chương 3 (Orders có 7 đơn mã 101 đến 107: tháng 1 có 101, 102, 103; tháng 2 có 104 đến 107). Bảng <code>Products</code> (3 sản phẩm) xuất hiện ở mục temporal. Mọi số là số minh họa tự soạn.</p>
+
+  <h3>Kiểu dữ liệu và ràng buộc: nền của mọi bảng</h3>
+  <p>Mỗi cột cần một <b>kiểu dữ liệu</b> (data type) đủ chứa giá trị nhưng không thừa, vì đổi kiểu cột đã chứa dữ liệu rất tốn công. Các lựa chọn hay gặp (kiến thức nền, chưa đối chiếu Learn):</p>
+  <ul>
+    <li><b>Số tiền:</b> <code>decimal(10,2)</code> (chính xác, 2 số lẻ). Tránh <code>float</code>: float lưu xấp xỉ nên cộng nhiều dòng có thể lệch từng xu.</li>
+    <li><b>Ngày giờ:</b> <code>date</code> khi chỉ cần ngày; <code>datetime2</code> khi cần giờ (chính xác hơn <code>datetime</code> cũ). Bảng temporal bên dưới bắt buộc cột kỳ hiệu lực kiểu <code>datetime2</code> <span class="dt">Learn 10/2026</span>.</li>
+    <li><b>Chữ:</b> <code>nvarchar</code> lưu Unicode (tên tiếng Việt có dấu); <code>varchar</code> gọn hơn nhưng phụ thuộc collation (bộ quy tắc mã hóa và so sánh chữ). Tránh <code>(max)</code> khi không cần: một số hàm không nhận, như <code>EDIT_DISTANCE</code> ở chương 3.</li>
+    <li><b>Số nguyên:</b> <code>int</code> 4 byte, <code>bigint</code> 8 byte. Bảng trăm triệu dòng nhân mỗi byte thừa lên cả bảng và cả index.</li>
+  </ul>
+  <p><b>Ràng buộc (constraint)</b> là luật do chính database thực thi, nên đúng dù dữ liệu vào từ ứng dụng, script hay công cụ khác. <code>PRIMARY KEY</code> định danh duy nhất mỗi dòng, không nhận NULL, tự tạo unique index, mỗi bảng một khóa chính. <code>FOREIGN KEY</code> buộc dòng con trỏ tới dòng cha có thật, và chặn xóa hay sửa dòng cha đang được trỏ tới (trừ khi khai báo <code>CASCADE</code>, <code>SET NULL</code> hoặc <code>SET DEFAULT</code>); khác khóa chính, nó <b>không</b> tự tạo index <span class="dt">Learn 10/2026</span>. <code>UNIQUE</code> cấm trùng nhưng một bảng có thể có nhiều; <code>CHECK</code> kiểm một điều kiện đúng/sai trên giá trị cột; <code>DEFAULT</code> tự điền giá trị khi câu lệnh không cung cấp (ba loại này: kiến thức nền).</p>
+<pre><code>CREATE TABLE dbo.Orders (
+  OrderId    int NOT NULL CONSTRAINT PK_Orders PRIMARY KEY,
+  CustomerId int NOT NULL CONSTRAINT FK_Orders_Customers
+             REFERENCES dbo.Customers (CustomerId),
+  OrderDate  date NOT NULL CONSTRAINT DF_Orders_Date
+             DEFAULT (CAST(SYSDATETIME() AS date)),
+  Amount     decimal(10,2) NOT NULL CONSTRAINT CK_Orders_Amount
+             CHECK (Amount &gt; 0)
+);</code></pre>
+<div class="out tbl"><table><tr><th>Lệnh thử</th><th>Kết quả</th></tr>
+<tr><td>INSERT với Amount = -5</td><td>Lỗi: vi phạm CHECK CK_Orders_Amount</td></tr>
+<tr><td>INSERT với CustomerId = 99</td><td>Lỗi: vi phạm FOREIGN KEY (khách 99 không có)</td></tr>
+<tr><td>INSERT không ghi OrderDate</td><td>Thành công, OrderDate = ngày chạy lệnh</td></tr></table><p class="s">Kết quả dự kiến, chưa chạy thử; giả định Customers đã có khóa chính CustomerId.</p></div>
+  <p>Bốn ràng buộc đều được đặt tên có tiền tố (<code>PK_</code>, <code>FK_</code>, <code>DF_</code>, <code>CK_</code>) để thông báo lỗi và script triển khai sau này dễ đọc.</p>
+
+  <h3>Index: rowstore và columnstore</h3>
+  <p>Index giống mục lục sách: không có thì phải lật từng trang (scan), có thì nhảy thẳng tới chỗ cần (seek). Loại quen thuộc là index <b>B-tree</b> (cấu trúc cây sắp theo khóa), thuộc nhóm <b>rowstore</b>: dữ liệu lưu theo từng hàng, nên tìm một giá trị hay một khoảng nhỏ rất nhanh. <b>Columnstore</b> đổi cách lưu: mỗi cột nằm riêng và được nén, chia thành các <b>rowgroup</b> (nhóm dòng nén cùng lúc, tối đa 1.048.576 dòng mỗi nhóm). Truy vấn tổng hợp thường chỉ cần vài cột nên đọc ít hơn hẳn. Learn nêu mức tăng tối đa khoảng 10 lần về hiệu năng truy vấn và về nén so với lưu theo hàng (con số trần, thực tế tùy dữ liệu) <span class="dt">Learn 10/2026</span>.</p>
+  <p>Ghi nhỏ lẻ vào columnstore tốn kém, nên dòng mới vào <b>deltastore</b> (vùng đệm dạng B-tree) trước; khi đủ nhiều, một tiến trình nền mới nén chúng vào columnstore. Nạp lô dưới 102.400 dòng đi thẳng vào deltastore <span class="dt">Learn 10/2026</span>. Có hai kiểu: <b>clustered columnstore</b> là nơi lưu cả bảng; <b>nonclustered columnstore</b> là bản sao một phần cột đặt cạnh bảng rowstore để chạy phân tích ngay trên dữ liệu giao dịch (mỗi bảng rowstore có một cái).</p>
+<pre><code>-- Bảng fact lớn (giả định SalesFact): lưu cả bảng theo cột
+CREATE CLUSTERED COLUMNSTORE INDEX cci_SalesFact
+  ON dbo.SalesFact;
+
+-- Bảng giao dịch: thêm bản sao cột cho báo cáo
+CREATE NONCLUSTERED COLUMNSTORE INDEX ncci_Orders
+  ON dbo.Orders (OrderDate, CustomerId, Amount);</code></pre>
+<div class="out">Commands completed successfully.
+(chưa chạy thử; tạo clustered columnstore trên bảng đã có sẽ chuyển cách lưu cả bảng)</div>
+  <div class="tw"><table class="dm">
+    <caption>Chọn kiểu index theo khối lượng công việc</caption>
+    <tr><th>Công việc</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao cách kia không hợp</th></tr>
+    <tr><td data-l="Công việc">Tra một đơn theo OrderId, đọc khoảng ngày nhỏ</td><td data-l="Chọn">B-tree (rowstore)</td><td data-l="Vì sao hợp">Seek thẳng vào chỗ cần; Learn xếp rowstore hợp tra cứu giá trị cụ thể</td><td data-l="Vì sao không">Columnstore tối ưu cho quét lớn, không cho lấy một dòng</td></tr>
+    <tr><td data-l="Công việc">Quét và tổng hợp bảng fact hàng trăm triệu dòng</td><td data-l="Chọn">Clustered columnstore</td><td data-l="Vì sao hợp">Nén, chỉ đọc cột cần, xử lý theo lô dòng (batch mode)</td><td data-l="Vì sao không">B-tree đọc nguyên hàng, nén kém, quét lâu</td></tr>
+    <tr><td data-l="Công việc">Hệ thống giao dịch cần thêm báo cáo gần thời gian thực</td><td data-l="Chọn">B-tree cộng nonclustered columnstore</td><td data-l="Vì sao hợp">Giao dịch dùng B-tree, báo cáo dùng bản columnstore của cùng dữ liệu</td><td data-l="Vì sao không">Mất thêm dung lượng và công cập nhật bản sao</td></tr>
+  </table></div>
+  <p>Nhắc lại: foreign key không tự có index. Nếu hay JOIN theo <code>Orders.CustomerId</code>, hãy tạo index trên cột đó; Learn nói không bắt buộc nhưng thường hữu ích <span class="dt">Learn 10/2026</span>.</p>
+
+  <h3>Temporal table: lịch sử do hệ thống giữ</h3>
+  <p>Bảng <b>temporal</b> (tên đầy đủ system-versioned temporal table) là bảng mà database tự giữ mọi phiên bản cũ của từng dòng. Nó gồm hai bảng: bảng hiện tại chứa giá trị hiện hành, và <b>bảng history</b> (cùng cấu trúc) chứa các phiên bản cũ. Hai cột <code>datetime2</code> gọi là cột period ghi khoảng thời gian dòng đó đúng: <code>ValidFrom</code> và <code>ValidTo</code>. Khi UPDATE hoặc DELETE, phiên bản cũ được chép sang history với <code>ValidTo</code> là giờ bắt đầu transaction (UTC); dòng đang hiệu lực có <code>ValidTo = 9999-12-31</code>. Mọi lệnh sửa dữ liệu đều ghi thêm một dòng history, kể cả khi không giá trị cột nào đổi <span class="dt">Learn 10/2026</span>. Hình "Temporal table: các phiên bản giá" ở đầu chương vẽ dữ liệu bên dưới.</p>
+  <div class="out tbl"><table><caption>Products (bảng hiện tại)</caption><tr><th>ProductId</th><th>Name</th><th>ListPrice</th><th>ValidFrom</th><th>ValidTo</th></tr>
+<tr><td>1</td><td>Rain Jacket</td><td>90</td><td>2026-05-01</td><td>9999-12-31</td></tr>
+<tr><td>2</td><td>Hiking Boots</td><td>135</td><td>2026-03-01</td><td>9999-12-31</td></tr>
+<tr><td>3</td><td>Thermos Bottle</td><td>25</td><td>2026-01-01</td><td>9999-12-31</td></tr></table>
+<table><caption>ProductsHistory</caption><tr><th>ProductId</th><th>Name</th><th>ListPrice</th><th>ValidFrom</th><th>ValidTo</th></tr>
+<tr><td>1</td><td>Rain Jacket</td><td>80</td><td>2026-01-01</td><td>2026-05-01</td></tr>
+<tr><td>2</td><td>Hiking Boots</td><td>120</td><td>2026-01-01</td><td>2026-03-01</td></tr></table><p class="s">Số minh họa tự soạn; chỉ ghi ngày cho gọn, thực tế là datetime2 UTC.</p></div>
+<pre><code>CREATE TABLE dbo.Products (
+  ProductId int NOT NULL PRIMARY KEY CLUSTERED,
+  Name      nvarchar(100) NOT NULL,
+  ListPrice decimal(10,2) NOT NULL,
+  ValidFrom datetime2 GENERATED ALWAYS AS ROW START,
+  ValidTo   datetime2 GENERATED ALWAYS AS ROW END,
+  PERIOD FOR SYSTEM_TIME (ValidFrom, ValidTo)
+) WITH (SYSTEM_VERSIONING = ON
+        (HISTORY_TABLE = dbo.ProductsHistory));
+
+-- Giá niêm yết tại ngày 1/4
+SELECT ProductId, Name, ListPrice
+FROM dbo.Products FOR SYSTEM_TIME AS OF '2026-04-01'
+ORDER BY ProductId;</code></pre>
+<div class="out tbl"><table><tr><th>ProductId</th><th>Name</th><th>ListPrice</th></tr><tr><td>1</td><td>Rain Jacket</td><td>80</td></tr><tr><td>2</td><td>Hiking Boots</td><td>135</td></tr><tr><td>3</td><td>Thermos Bottle</td><td>25</td></tr></table><p class="s">Số tính tay từ hai bảng trên; chưa chạy thử.</p></div>
+  <ol class="cn"><li><code>AS OF t</code> trả dòng có <code>ValidFrom &lt;= t</code> và <code>ValidTo &gt; t</code>, lấy từ cả bảng hiện tại lẫn history <span class="dt">Learn 10/2026</span>. Ngày 1/4: áo mưa vẫn 80 (đổi giá ngày 1/5), giày đã 135 (đổi ngày 1/3).</li><li>Ví dụ của Learn có khóa chính; coi khóa chính là điều kiện bắt buộc là kiến thức nền, chưa đối chiếu.</li><li>Ngoài <code>AS OF</code> còn <code>FROM ... TO</code>, <code>BETWEEN</code>, <code>CONTAINED IN</code> và <code>ALL</code> để xem một khoảng hoặc mọi phiên bản.</li></ol>
+  <p><b>Khi nào dùng:</b> hỏi "dữ liệu ra sao vào ngày T", kiểm tra thay đổi, tính xu hướng, giữ lịch sử cho slowly changing dimension (chiều dữ liệu đổi chậm), khôi phục sau sửa nhầm (đúng các trường hợp Learn liệt kê). <b>Vì sao không tự viết trigger ghi log:</b> database đảm bảo mọi lệnh sửa đều để lại phiên bản cũ, kể cả khi ai đó chạy script thẳng vào bảng (kiến thức nền). <b>Giới hạn:</b> bảng history chỉ lớn lên, nên cần kế hoạch dọn (xem Learn); temporal không có băm hay digest để chứng minh với bên thứ ba, đó là việc của ledger ở mục sau. Xem thêm bên DP-700: <a href="../DP-700/index.html#ch5">Loading pattern: full, incremental, watermark, dimensional model</a> (DP-700 dạy trên Fabric, không thay thế phần này).</p>
+
+  <h3>Ledger, CDC hay temporal: yêu cầu lịch sử nào?</h3>
+  <p>Ba công cụ cùng chạm tới "lịch sử thay đổi" nhưng trả lời ba câu hỏi khác nhau. <b>Ledger</b> là tính năng chống giả mạo (tamper-evidence): mọi hàng thay đổi trong giao dịch được băm SHA-256 theo cấu trúc cây (Merkle tree), các giao dịch xếp thành khối nối nhau như chuỗi khối. Hash của khối mới nhất gọi là <b>database digest</b>, nên lưu ra ngoài database (ví dụ Azure Blob có chính sách bất biến); khi <b>verification</b>, hệ thống tính lại hash và so với digest đã lưu, lệch là có sửa lén <span class="dt">Learn 10/2026</span>. Ledger không ngăn người kiểm soát cả máy sửa thẳng tệp, nhưng bảo đảm việc đó bị phát hiện. Hai dạng: <b>updatable ledger table</b> (cho phép sửa, xóa; có history table và ledger view) và <b>append-only ledger table</b> (chỉ INSERT, UPDATE và DELETE bị chặn). Learn ghi ledger áp dụng cho SQL Server 2022 trở lên, Azure SQL Database và Managed Instance; trang không liệt kê SQL database in Fabric.</p>
+  <div class="tw"><table class="dm">
+    <caption>Chọn theo yêu cầu về lịch sử</caption>
+    <tr><th>Yêu cầu</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao cách khác không hợp</th></tr>
+    <tr><td data-l="Yêu cầu">Xem dữ liệu tại ngày T, phân tích xu hướng</td><td data-l="Chọn">Temporal</td><td data-l="Vì sao hợp">Cú pháp AS OF; hệ thống tự giữ phiên bản</td><td data-l="Vì sao không">CDC và ledger không sinh ra để truy vấn theo thời điểm dễ dàng như vậy</td></tr>
+    <tr><td data-l="Yêu cầu">Chứng minh với kiểm toán rằng không ai sửa lén, kể cả DBA</td><td data-l="Chọn">Updatable ledger</td><td data-l="Vì sao hợp">Băm, digest ngoài database, verification; ledger view cho biết giao dịch và người thực hiện</td><td data-l="Vì sao không">Temporal giữ lịch sử nhưng không có bằng chứng mật mã</td></tr>
+    <tr><td data-l="Yêu cầu">Nhật ký chỉ thêm (log bảo mật, bút toán bất biến)</td><td data-l="Chọn">Append-only ledger</td><td data-l="Vì sao hợp">Chặn sửa và xóa ngay ở tầng API</td><td data-l="Vì sao không">Updatable ledger cho phép sửa nên cần thiết lập quyền chặt hơn</td></tr>
+    <tr><td data-l="Yêu cầu">Đẩy từng thay đổi sang hệ thống khác (chương 9)</td><td data-l="Chọn">CDC (hoặc Change Tracking, CES)</td><td data-l="Vì sao hợp">CDC đọc transaction log, bất đồng bộ, có giá trị trước và sau trong change table; GA ở SQL Server 2025, MI, Azure SQL Database <span class="dt">Learn 12/2026</span></td><td data-l="Vì sao không">Là nguồn phát thay đổi cho hệ thống khác, không có cú pháp AS OF (kiến thức nền)</td></tr>
+  </table></div>
+
+  <h3>Cột JSON: khi nào dùng kiểu json</h3>
+  <p>Thuộc tính sản phẩm của Contoso khác nhau từng dòng nên khó làm cột cố định. Kiểu <code>json</code> lưu tài liệu JSON ở dạng nhị phân đã được phân tích sẵn, nên đọc nhanh hơn chuỗi <code>nvarchar</code>, ghi được từng giá trị riêng qua phương thức <code>modify</code> mà không sửa cả tài liệu, và nén tốt hơn. Kiểu này nhận đúng một đối tượng hoặc một mảng ở cấp ngoài cùng (số hay chuỗi đơn lẻ bị từ chối), tối đa 2 GB. Cột <code>json</code> có thể là cột INCLUDE của index nhưng không làm cột khóa của index thường; muốn tăng tốc truy vấn vào bên trong JSON thì dùng <b>JSON index</b> (lệnh <code>CREATE JSON INDEX</code>, cú pháp xem Learn). Kiểu <code>json</code> và JSON index đều GA ở SQL Server 2025, Azure SQL Database, Managed Instance (chính sách cập nhật SQL Server 2025 hoặc Always-up-to-date) và SQL database in Fabric <span class="dt">Learn 10/2026</span>. Hàm đọc và dựng JSON dạy ở chương 3.</p>
+<pre><code>CREATE TABLE dbo.ProductAttrs (
+  ProductId int NOT NULL PRIMARY KEY,
+  Attrs     json NOT NULL
+    CHECK (JSON_PATH_EXISTS(Attrs, '$.color') = 1)
+);
+
+INSERT dbo.ProductAttrs VALUES
+  (1, '{"color":"blue","sizes":["M","L"]}');
+INSERT dbo.ProductAttrs VALUES (2, '{"size":"42"}');
+INSERT dbo.ProductAttrs VALUES (3, '5');</code></pre>
+<div class="out tbl"><table><tr><th>Lệnh</th><th>Kết quả</th></tr><tr><td>INSERT sản phẩm 1</td><td>Thành công</td></tr><tr><td>INSERT sản phẩm 2 (không có color)</td><td>Lỗi: vi phạm CHECK</td></tr><tr><td>INSERT sản phẩm 3 (giá trị 5)</td><td>Lỗi: 5 là số đơn lẻ, không phải đối tượng hay mảng JSON</td></tr></table><p class="s">Kết quả dự kiến theo mô tả của Learn; chưa chạy thử.</p></div>
+  <div class="tw"><table class="dm">
+    <caption>Cột json hay cột quan hệ</caption>
+    <tr><th>Dữ liệu</th><th>Chọn</th><th>Vì sao hợp</th><th>Đánh đổi</th></tr>
+    <tr><td data-l="Dữ liệu">Thuộc tính đổi theo dòng, hay thêm loại mới</td><td data-l="Chọn">Cột json</td><td data-l="Vì sao hợp">Không cần ALTER TABLE; khớp trao đổi JSON với API</td><td data-l="Đánh đổi">Phần tử bên trong không có kiểu cột, khóa ngoại; cần JSON index hoặc hàm để lọc nhanh</td></tr>
+    <tr><td data-l="Dữ liệu">Cột cố định, thường lọc, JOIN, tổng hợp (CustomerId, Amount)</td><td data-l="Chọn">Cột quan hệ</td><td data-l="Vì sao hợp">Có kiểu, ràng buộc, index thường, thống kê</td><td data-l="Đánh đổi">Đổi cấu trúc phải ALTER TABLE</td></tr>
+    <tr><td data-l="Dữ liệu">Máy chủ cũ, chưa có kiểu json (SQL Server 2022 trở xuống)</td><td data-l="Chọn">nvarchar(max) cộng CHECK ISJSON</td><td data-l="Vì sao hợp">Hàm JSON chạy được từ SQL Server 2016</td><td data-l="Đánh đổi">Không có lưu nhị phân và các lợi ích của kiểu json</td></tr>
+  </table></div>
+
+  <h3>SEQUENCE và IDENTITY</h3>
+  <p><code>IDENTITY</code> gắn với một cột của một bảng và số chỉ có sau khi INSERT. <b>SEQUENCE</b> là đối tượng độc lập trong schema: bạn lấy số bằng <code>NEXT VALUE FOR</code> trước khi ghi, và dùng chung cho nhiều bảng, nên hợp với "mã chứng từ" chung của Contoso <span class="dt">Learn 10/2026</span>. Số được cấp ngoài phạm vi transaction: hủy transaction vẫn đã tiêu một số, và tắt máy đột ngột có thể mất các số đang nằm trong CACHE. <code>NO CACHE</code> giảm nhưng không loại hẳn khoảng trống <span class="dt">Learn 10/2026</span>. Vì vậy nếu luật yêu cầu dãy số không hở thì không thể trông vào IDENTITY hay SEQUENCE.</p>
+<pre><code>CREATE SEQUENCE dbo.seq_DocNo AS int START WITH 1000;
+
+SELECT NEXT VALUE FOR dbo.seq_DocNo;      -- lần 1
+BEGIN TRAN;
+  SELECT NEXT VALUE FOR dbo.seq_DocNo;    -- lần 2
+ROLLBACK;
+SELECT NEXT VALUE FOR dbo.seq_DocNo;      -- lần 3</code></pre>
+<div class="out tbl"><table><tr><th>Lần</th><th>Giá trị</th></tr><tr><td>1</td><td>1000</td></tr><tr><td>2 (rồi ROLLBACK)</td><td>1001</td></tr><tr><td>3</td><td>1002</td></tr></table><p class="s">Dự kiến; chưa chạy thử. Số 1001 không bao giờ được dùng nhưng đã bị tiêu.</p></div>
+
+  <h3>Partition: chia bảng lớn theo cột ngày</h3>
+  <p><b>Partition</b> chia các dòng của một bảng hay index thành nhiều đơn vị theo giá trị một cột (cột phân vùng). Cần hai đối tượng: <b>partition function</b> định nghĩa các mốc cắt, và <b>partition scheme</b> gán từng phần vào filegroup (nơi lưu tệp). <code>RANGE RIGHT</code> nghĩa là giá trị mốc thuộc phần bên phải, tức mốc là cận dưới của phần: hợp với cột ngày, vì ngày đầu tháng nằm cùng phần với các ngày sau trong tháng <span class="dt">Learn 10/2026</span>. Trên Azure SQL Database và SQL database in Fabric, mọi phần phải nằm ở filegroup <code>PRIMARY</code> vì chỉ có filegroup đó. Hình "Hai mốc cắt tạo ba partition" cho thấy cách các đơn mẫu rơi vào từng phần.</p>
+<pre><code>CREATE PARTITION FUNCTION pf_Month (date)
+  AS RANGE RIGHT FOR VALUES ('2026-02-01', '2026-03-01');
+CREATE PARTITION SCHEME ps_Month
+  AS PARTITION pf_Month ALL TO ([PRIMARY]);
+CREATE TABLE dbo.OrdersArchive (
+  OrderId int NOT NULL, OrderDate date NOT NULL,
+  Amount decimal(10,2) NOT NULL,
+  CONSTRAINT PK_OrdersArchive PRIMARY KEY (OrderDate, OrderId)
+) ON ps_Month (OrderDate);
+-- sau khi nạp 7 đơn mẫu:
+SELECT OrderId, $PARTITION.pf_Month(OrderDate) AS part
+FROM dbo.OrdersArchive ORDER BY OrderId;</code></pre>
+<div class="out tbl"><table><tr><th>OrderId</th><th>101</th><th>102</th><th>103</th><th>104</th><th>105</th><th>106</th><th>107</th></tr><tr><td>part</td><td>1</td><td>1</td><td>1</td><td>2</td><td>2</td><td>2</td><td>2</td></tr></table><p class="s">Số tính tay (dữ liệu bố trí ngang cho gọn); chưa chạy thử. Partition 3 (từ 1/3/2026) chưa có dòng.</p></div>
+  <ol class="cn"><li>Khóa chính gồm cả <code>OrderDate</code>: với unique clustered index, khóa phải chứa cột phân vùng <span class="dt">Learn 10/2026</span>.</li><li><code>$PARTITION.pf_Month(...)</code> cho biết dòng thuộc partition nào.</li></ol>
+  <p><b>Khi nào đáng dùng:</b> bảng rất lớn cần xóa hoặc chuyển dữ liệu cũ theo tháng nhanh (tác động từng partition thay vì cả bảng), bảo trì index theo phần, và truy vấn thường lọc theo cột phân vùng nên engine bỏ qua được các partition không liên quan (partition elimination). <b>Khi nào không:</b> Learn nói truy vấn tra một dòng mà không có cột phân vùng trong điều kiện phải seek ở từng partition nên chậm hơn bảng không phân vùng, vì vậy partition hiếm khi tăng tốc hệ thống giao dịch; thiết kế hàng trăm hay nghìn partition cũng tốn bộ nhớ và nên tránh khi không cần (tối đa 15.000) <span class="dt">Learn 10/2026</span>.</p>
+
+  <h3 class="deeph">Đi sâu: graph, in-memory OLTP, external table, ledger chi tiết</h3>
+  <p class="note">Đề cương nêu tên bốn đối tượng này; bản đồ chọn nằm trong hình "Chọn đối tượng đặc biệt" ở đầu chương. Mã dưới đây chưa chạy thử.</p>
+  <ul>
+    <li><b>Graph.</b> Để hỏi quan hệ nhiều-nhiều nhiều bước ("khách giới thiệu khách"), khai báo bảng node (thực thể) và bảng edge (quan hệ) bằng <code>AS NODE</code> và <code>AS EDGE</code>; cả hai vẫn là bảng thường nên mọi thao tác bảng đều dùng được. Truy vấn dùng <code>MATCH</code> với cú pháp mũi tên. Learn nêu graph hợp khi quan hệ nhiều-nhiều phức tạp và hay thêm loại mới, hoặc khi cần phân tích dữ liệu liên kết; mọi thứ graph làm được thì mô hình quan hệ cũng làm được, graph chỉ làm một số truy vấn dễ diễn đạt hơn <span class="dt">Learn 10/2026</span>. Trên SQL database in Fabric, bảng node và edge được phép nhưng không mirror sang OneLake. Cách nạp cạnh và <code>SHORTEST_PATH</code>: xem Learn.</li>
+    <li><b>In-memory OLTP.</b> Bảng memory-optimized giữ dữ liệu trong bộ nhớ với cấu trúc truy cập riêng, bỏ tranh chấp khóa; mặc định vẫn bền vững vì ghi transaction log. <code>DURABILITY = SCHEMA_ONLY</code> tạo bảng không bền (mất dữ liệu khi khởi động lại), hợp cho session, cache, staging. Learn nhấn mạnh đây không phải nút tăng tốc cho mọi thứ: truy vấn tổng hợp trên dải lớn nên dùng columnstore. Áp dụng cho SQL Server, Azure SQL Database và Managed Instance; trang không liệt kê Fabric <span class="dt">Learn 10/2026</span>.</li>
+    <li><b>External table.</b> Bảng chỉ lưu metadata về dữ liệu nằm ngoài database; không dữ liệu nào được chép vào. Trên Azure SQL Database, Learn gắn nó với data virtualization và elastic query, cả hai ghi là preview <span class="dt">Learn 10/2026</span>. Cột của external table không dùng được ràng buộc DEFAULT. Nên đọc trang Learn đúng nền bạn dùng, vì cú pháp và khả năng khác nhau theo nền.</li>
+    <li><b>Ledger chi tiết.</b> Có thể đặt cả database ở chế độ ledger database: mọi bảng đều là updatable ledger, không tạo được bảng thường và không đổi ngược lại sau khi tạo. Digest lưu tự động hoặc thủ công vào nơi bất biến (Azure Blob có immutability policy, Azure Confidential Ledger hoặc thiết bị WORM) <span class="dt">Learn 10/2026</span>.</li>
+  </ul>
+<pre><code>CREATE TABLE dbo.CustNode (
+  CustomerId int PRIMARY KEY,
+  Name       nvarchar(100)
+) AS NODE;
+CREATE TABLE dbo.Referred (ReferredOn date) AS EDGE;
+
+-- Khách do An Nguyen giới thiệu
+SELECT c2.Name
+FROM dbo.CustNode AS c1, dbo.Referred, dbo.CustNode AS c2
+WHERE MATCH(c1-(Referred)-&gt;c2)
+  AND c1.Name = N'An Nguyen';</code></pre>
+<div class="out tbl"><table><tr><th>Name</th></tr><tr><td>Binh Tran</td></tr><tr><td>Chi Le</td></tr></table><p class="s">Giả định đã nạp ba node và hai cạnh An giới thiệu Binh và Chi (dữ liệu tự soạn); chưa chạy thử.</p></div>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Columnstore không thay B-tree cho mọi bảng:</b> tra một dòng và OLTP nhẹ vẫn hợp rowstore; columnstore dành cho quét và tổng hợp lớn.</li>
+      <li><b>Temporal không phải bằng chứng chống giả mạo.</b> Cần chứng minh với kiểm toán thì chọn ledger; cần xem giá trị tại ngày T thì temporal. Mọi lệnh sửa dữ liệu còn ghi thêm dòng history, kể cả khi giá trị không đổi.</li>
+      <li><b>IDENTITY và SEQUENCE có thể hở số:</b> hủy transaction hay mất điện đều để lại khoảng trống.</li>
+      <li><b>Partition không tự làm mọi truy vấn nhanh hơn:</b> lợi ở xóa theo phần, bảo trì và truy vấn có cột phân vùng; tra một dòng không có cột đó thì chậm đi. Khóa unique clustered phải chứa cột phân vùng.</li>
+      <li><b>Cột json không làm cột khóa của index thường</b> và chỉ nhận đối tượng hoặc mảng; muốn tăng tốc truy vấn vào trong JSON dùng JSON index <span class="dt">Learn 10/2026</span>.</li>
+      <li><b>FOREIGN KEY không tự tạo index</b> (khác PRIMARY KEY); JOIN nhiều thì tự tạo.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài, nên nghĩ đến</strong>
+    <div class="tw"><table class="dm">
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td data-l="Cụm trong đề">giá trị tại một thời điểm trong quá khứ, point-in-time</td><td data-l="Nên nghĩ đến">Temporal table, FOR SYSTEM_TIME AS OF</td><td data-l="Lỗi hay chọn sai">CDC hoặc trigger tự ghi log</td></tr>
+      <tr><td data-l="Cụm trong đề">tamper-evident, kiểm toán chứng minh, kể cả DBA</td><td data-l="Nên nghĩ đến">Ledger (updatable hoặc append-only) cộng digest lưu ngoài</td><td data-l="Lỗi hay chọn sai">Temporal, audit thường, DDM</td></tr>
+      <tr><td data-l="Cụm trong đề">quét, tổng hợp bảng fact rất lớn, nén</td><td data-l="Nên nghĩ đến">Clustered columnstore index</td><td data-l="Lỗi hay chọn sai">Thêm nhiều B-tree; bảng memory-optimized</td></tr>
+      <tr><td data-l="Cụm trong đề">số chứng từ dùng chung nhiều bảng, lấy trước khi ghi</td><td data-l="Nên nghĩ đến">SEQUENCE với NEXT VALUE FOR</td><td data-l="Lỗi hay chọn sai">IDENTITY ở từng bảng; MAX(id) + 1</td></tr>
+      <tr><td data-l="Cụm trong đề">xóa dữ liệu cũ theo tháng nhanh, bảng lớn</td><td data-l="Nên nghĩ đến">Partition theo ngày (RANGE RIGHT) và thao tác từng partition</td><td data-l="Lỗi hay chọn sai">DELETE hàng loạt; partition cho bảng OLTP tra một dòng</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu (learn.microsoft.com, đọc 06/12/2026): Temporal tables (19/10/2026); Ledger overview (19/10/2026); Columnstore indexes overview (19/10/2026); JSON data type (19/10/2026); SQL graph overview (19/10/2026); In-Memory OLTP overview (19/10/2026); Partitioned tables and indexes (19/10/2026); CREATE EXTERNAL TABLE (30/10/2026); CREATE SEQUENCE (19/10/2026); Primary and foreign key constraints (19/10/2026); CDC theo sổ đối chiếu của khóa (2/12/2026). Chưa đối chiếu: kiểu dữ liệu và kích thước, UNIQUE, CHECK, DEFAULT, B-tree index, CREATE JSON INDEX (cú pháp), cách dọn history của temporal, SHORTEST_PATH và cách nạp cạnh graph, in-memory chi tiết (kiến thức nền hoặc xem Learn). Dữ liệu, kết quả là số minh họa tự soạn; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Khi thiết kế bảng và script cho dự án, theo IS 19 Secure Development Policy (mã, repository, CI/CD). Chỉ dùng dữ liệu mẫu như trong chương; không đưa dữ liệu khách hàng vào bài tập hay vào công cụ AI khi chưa xác nhận hợp đồng khách cho phép. Nếu lab cần dịch vụ Azure mới, nộp form New Third-Party theo IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy; ISMS xác nhận. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>

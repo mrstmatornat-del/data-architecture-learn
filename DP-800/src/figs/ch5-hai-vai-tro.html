@@ -1,0 +1,15 @@
+<figure><svg viewBox="0 0 640 262" role="img" aria-labelledby="ft-ch5-vaitro fd-ch5-vaitro">
+<title id="ft-ch5-vaitro">Hai vai trò Ana và Dung truy vấn cùng dữ liệu, kết quả khác nhau do RLS và DDM</title>
+<desc id="fd-ch5-vaitro">Ana là nhân viên sales chỉ có SELECT: thấy 2 dòng đơn hàng tổng 200, email aXXX@XXXX.com, điện thoại 0XXXXXXX, hạn mức 0. Dung là quản lý có UNMASK và ngoại lệ trong predicate: thấy 6 dòng tổng 660, email, điện thoại và hạn mức 5000 của khách An Nguyen ở dạng thật.</desc>
+<rect class="wn" x="5" y="6" width="305" height="38" rx="8"/><text class="b" x="157" y="22" text-anchor="middle">Ana: sales, chỉ có SELECT</text><text class="s" x="157" y="37" text-anchor="middle">không có UNMASK</text>
+<rect class="gd" x="330" y="6" width="305" height="38" rx="8"/><text class="b" x="482" y="22" text-anchor="middle">Dung: quản lý</text><text class="s" x="482" y="37" text-anchor="middle">có UNMASK, được ngoại lệ trong predicate</text>
+<rect class="bx" x="5" y="54" width="305" height="40" rx="6"/><text class="s" x="15" y="78">RLS: Sales.Orders</text><text class="b" x="150" y="78">2 dòng, tổng 200</text>
+<rect class="bx" x="330" y="54" width="305" height="40" rx="6"/><text class="s" x="340" y="78">RLS: Sales.Orders</text><text class="b" x="475" y="78">6 dòng, tổng 660</text>
+<rect class="bx" x="5" y="100" width="305" height="40" rx="6"/><text class="s" x="15" y="124">DDM: Email của An</text><text class="b" x="150" y="124">aXXX@XXXX.com</text>
+<rect class="bx" x="330" y="100" width="305" height="40" rx="6"/><text class="s" x="340" y="124">DDM: Email của An</text><text class="b" x="475" y="124">an.nguyen@contoso.com</text>
+<rect class="bx" x="5" y="146" width="305" height="40" rx="6"/><text class="s" x="15" y="170">DDM: Phone của An</text><text class="b" x="150" y="170">0XXXXXXX</text>
+<rect class="bx" x="330" y="146" width="305" height="40" rx="6"/><text class="s" x="340" y="170">DDM: Phone của An</text><text class="b" x="475" y="170">0912345678</text>
+<rect class="bx" x="5" y="192" width="305" height="40" rx="6"/><text class="s" x="15" y="216">DDM: CreditLimit của An</text><text class="b" x="170" y="216">0 (giá trị thật 5000)</text>
+<rect class="bx" x="330" y="192" width="305" height="40" rx="6"/><text class="s" x="340" y="216">DDM: CreditLimit của An</text><text class="b" x="500" y="216">5000</text>
+<text class="s" x="5" y="254">RLS quyết định dòng nào được thấy; DDM che giá trị trong những dòng còn lại. Số minh họa tự soạn.</text>
+</svg><figcaption>Cùng câu SELECT, hai kết quả. RLS cắt bớt dòng (Ana chỉ còn 2 trong 6 đơn), DDM thay giá trị bằng dạng đã che (email, điện thoại, hạn mức). Dung thấy đủ vì predicate có ngoại lệ cho quản lý và vì có UNMASK. Số tính tay từ bảng mẫu của chương.</figcaption></figure>

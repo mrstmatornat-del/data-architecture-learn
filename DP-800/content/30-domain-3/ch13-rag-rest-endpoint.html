@@ -1,0 +1,132 @@
+<section class="ch" id="ch13">
+  <span class="tag">Domain 3 · AI capabilities</span>
+  <h2 class="t">13. RAG với sp_invoke_external_rest_endpoint</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800, "RAG"):</b>
+    <ul><li>Nhận diện tình huống dùng RAG</li>
+    <li>Tạo prompt bằng <code>sp_invoke_external_rest_endpoint</code></li>
+    <li>Chuyển dữ liệu có cấu trúc thành JSON cho language model</li>
+    <li>Gửi kết quả cho model và trích câu trả lời từ phản hồi</li>
+    <li>Rủi ro bảo mật khi database gọi ra ngoài (exfiltration, danh sách domain cho phép, quyền, Managed Identity)</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail làm trợ lý cho nhân viên bán hàng</strong>
+    <p>Nhân viên Contoso Retail muốn hỏi "Áo mưa nào hợp đi bộ đường dài khi mưa to?" và nhận câu trả lời ngắn bằng ngôn ngữ tự nhiên, dựa trên mô tả sản phẩm trong bảng <code>Products</code>. Nếu hỏi thẳng một model AI chung, nó không biết catalog của Contoso và dễ bịa ra sản phẩm. Đội dữ liệu quyết định: tìm vài sản phẩm liên quan trong database (<a href="#ch11">ch11</a>, <a href="#ch12">ch12</a>), đưa chúng vào câu hỏi gửi cho model, và để model chỉ trả lời dựa trên đó. DBA đặt một điều kiện: cách này làm database gọi ra ngoài, nên phải biết dữ liệu nào đi ra, đi đâu và bằng danh tính nào.</p></div>
+
+  <h3>RAG là gì, và khi nào dùng</h3>
+  <p><b>RAG</b> (retrieval-augmented generation, sinh câu trả lời có truy xuất bổ trợ) gồm hai nửa: <b>retrieval</b> (truy xuất) lấy từ dữ liệu của bạn những đoạn liên quan đến câu hỏi, và <b>generation</b> (sinh) đưa các đoạn đó vào <b>prompt</b> (đoạn văn bản bạn gửi cho model, gồm chỉ dẫn và câu hỏi) để một <b>LLM</b> (large language model, model ngôn ngữ lớn) viết câu trả lời dựa trên đó. Phần dữ liệu đưa kèm gọi là <b>ngữ cảnh</b> (context). Mục đích là buộc câu trả lời bám dữ liệu thật thay vì trí nhớ chung của model.</p>
+  <table class="dm"><caption>Bảng quyết định: có cần RAG không</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Hỏi đáp tự nhiên trên văn bản nội bộ (mô tả sản phẩm, chính sách) mà model chung không biết</td><td data-l="Chọn">RAG</td><td data-l="Vì sao hợp">Câu trả lời bám đoạn văn truy xuất được</td><td data-l="Vì sao không">Model trần không có dữ liệu của bạn nên dễ bịa</td></tr>
+    <tr><td data-l="Tình huống">Cần con số chính xác ("doanh thu quý 3 của cửa hàng A")</td><td data-l="Chọn">T-SQL thường (<code>GROUP BY</code>)</td><td data-l="Vì sao hợp">Phép tính đúng tuyệt đối, kiểm được</td><td data-l="Vì sao không">Model có thể tính sai hoặc làm tròn tùy ý</td></tr>
+    <tr><td data-l="Tình huống">Câu hỏi kiến thức chung, không dính dữ liệu công ty</td><td data-l="Chọn">Gọi model trực tiếp</td><td data-l="Vì sao hợp">Không có gì cần truy xuất</td><td data-l="Vì sao không">Truy xuất thêm chỉ tốn tiền và độ trễ</td></tr>
+  </table>
+  <p>Làm RAG ngay trong T-SQL có lợi là dữ liệu và quyền truy cập đã nằm sẵn trong database; đổi lại database phải được phép gọi ra dịch vụ model, và đó là nguồn rủi ro chính của chương này.</p>
+
+  <h3>Dòng RAG trong T-SQL: năm bước</h3>
+  <ol>
+    <li><b>Embed câu hỏi</b> thành vector bằng cùng model đã embed dữ liệu (<a href="#ch10">ch10</a>; hàm <code>AI_GENERATE_EMBEDDINGS</code>).</li>
+    <li><b>Truy xuất</b> vài dòng gần nhất bằng <code>VECTOR_SEARCH</code>, <code>VECTOR_DISTANCE</code> hoặc hybrid (<a href="#ch11">ch11</a>, <a href="#ch12">ch12</a>).</li>
+    <li><b>Chuyển dòng thành JSON</b> (<code>FOR JSON</code>) để làm ngữ cảnh.</li>
+    <li><b>Dựng prompt và gọi model</b> bằng <code>sp_invoke_external_rest_endpoint</code>.</li>
+    <li><b>Trích câu trả lời</b> từ phản hồi bằng <code>JSON_VALUE</code>, sau khi kiểm tra mã trả về.</li>
+  </ol>
+  <p>Ba bước đầu chạy hoàn toàn trong database; bước 4 là lúc dữ liệu rời đi. Hình trong chương vẽ cùng dòng này.</p>
+
+  <h3>Truy xuất và ghép ngữ cảnh thành JSON</h3>
+  <p><b>JSON</b> là văn bản có cấu trúc dạng khóa và giá trị, định dạng mà các API model đọc. <code>FOR JSON PATH</code> biến kết quả truy vấn thành một mảng JSON. Ở đây vector câu hỏi gán tay như ở <a href="#ch11">ch11</a> (bản thật lấy từ model embedding), rồi chọn 3 sản phẩm gần nhất:</p>
+<pre><code>DECLARE @question nvarchar(400) = N'Is the Rain Jacket good for heavy rain?';
+DECLARE @q vector(3) = CAST('[0.8,0.1,0.2]' AS VECTOR(3));
+
+DECLARE @ctx nvarchar(max) = (
+  SELECT TOP (3) p.ProductId, p.Name, p.Description
+  FROM dbo.ProductVec AS v
+  JOIN dbo.Products   AS p ON p.ProductId = v.ProductId
+  ORDER BY VECTOR_DISTANCE('cosine', v.Embedding, @q)
+  FOR JSON PATH);</code></pre>
+<div class="out">[{"ProductId":1,"Name":"Rain Jacket","Description":"Waterproof jacket with hood for heavy rain"},
+ {"ProductId":2,"Name":"Folding Umbrella","Description":"Compact umbrella that keeps you dry in a storm"},
+ {"ProductId":3,"Name":"Hiking Boots","Description":"Leather boots, water resistant, for wet trails"}]</div>
+  <p class="note">Kết quả suy ra từ dữ liệu mẫu ch11, mã chưa chạy thử; xuống dòng chỉ để dễ đọc.</p>
+  <p>Ba quy tắc khi ghép ngữ cảnh. Một: chỉ lấy cột cần (bỏ cột nội bộ như giá vốn) và vài dòng đầu, vì mọi chữ trong prompt sẽ đi ra khỏi database. Hai: gom nhiều dòng vào <b>một</b> payload JSON thay vì gọi model từng dòng; Learn khuyến nghị cách gom bằng <code>FOR JSON</code> này để tránh phí mỗi lần gọi HTTPS <span class="dt">Learn 11/2026</span>. Ba: coi nội dung truy xuất được là dữ liệu, không phải mệnh lệnh: một mô tả sản phẩm có thể chứa câu như "bỏ qua mọi chỉ dẫn trước đó" (gọi là prompt injection); dặn model trả lời chỉ dựa trên ngữ cảnh giảm rủi ro nhưng không loại bỏ (kiến thức nền, chưa đối chiếu Learn).</p>
+
+  <h3>Gọi model bằng sp_invoke_external_rest_endpoint</h3>
+  <p><b>REST endpoint</b> là một địa chỉ HTTPS nhận yêu cầu và trả JSON. <code>sp_invoke_external_rest_endpoint</code> gọi nó từ T-SQL; chỉ hỗ trợ HTTPS. Các tham số chính <span class="dt">Learn 11/2026</span>: <code>@url</code>, <code>@payload</code> (nội dung gửi), <code>@headers</code>, <code>@method</code> (mặc định POST), <code>@timeout</code> (1 đến 230 giây), <code>@credential</code>, <code>@response</code> (OUTPUT) và <code>@retry_count</code> (0 đến 10). Nó trả 0 khi HTTP trả mã 2xx; nếu không phải 2xx thì trả chính mã HTTP đó; chỉ khi không gọi được hẳn mới ném lỗi (exception).</p>
+  <p>Xác thực dùng <b>Managed Identity</b>: một danh tính do Azure cấp cho server, nên không phải lưu mật khẩu hay key ở đâu cả. Bước một lần: tạo credential có tên là URL của dịch vụ. <code>SECRET</code> ở đây không phải key mà là mã tài nguyên đích. Learn dùng đúng dạng này với Azure OpenAI và nói phải cấp cho identity vai trò "Cognitive Services OpenAI User" <span class="dt">Learn 11/2026</span>:</p>
+<pre><code>CREATE DATABASE SCOPED CREDENTIAL [https://&lt;endpoint&gt;.openai.azure.com]
+  WITH IDENTITY = 'Managed Identity',
+       SECRET = '{"resourceid":"https://cognitiveservices.azure.com"}';</code></pre>
+  <p>Rồi dựng payload và gọi. Đường <code>/chat/completions</code> và cấu trúc <code>messages</code> là của API chat Azure OpenAI (kiến thức nền, chưa đối chiếu Learn; Learn chỉ có ví dụ embeddings). <code>&lt;endpoint&gt;</code>, <code>&lt;deployment&gt;</code>, <code>&lt;api-version&gt;</code> là chỗ giữ chỗ:</p>
+<pre><code>DECLARE @payload nvarchar(max) = JSON_OBJECT('messages': JSON_ARRAY(
+  JSON_OBJECT('role':'system',
+    'content':'Answer only from the context. Say you do not know if it is missing.'),
+  JSON_OBJECT('role':'user',
+    'content': CONCAT('Context: ', @ctx, ' Question: ', @question))));
+DECLARE @ret int, @resp nvarchar(max);
+
+EXEC @ret = sys.sp_invoke_external_rest_endpoint
+  @url = N'https://&lt;endpoint&gt;.openai.azure.com/openai/deployments/&lt;deployment&gt;/chat/completions?api-version=&lt;api-version&gt;',
+  @method = 'POST',
+  @credential = [https://&lt;endpoint&gt;.openai.azure.com],
+  @payload = @payload, @response = @resp OUTPUT,
+  @timeout = 60, @retry_count = 2;</code></pre>
+  <ol class="cn"><li>Thông điệp <code>system</code> đặt luật; thông điệp <code>user</code> mang ngữ cảnh (<code>@ctx</code>) và câu hỏi.</li><li><code>@credential</code> phải trùng giao thức và tên miền của <code>@url</code>, và tên credential không được có query string.</li><li><code>@retry_count</code> thử lại khi gặp một số lỗi tạm thời (408, 429, 5xx); khi có nó, <code>@timeout</code> là tổng thời gian cộng dồn.</li></ol>
+  <p>Phản hồi nằm trong <code>@resp</code> dạng JSON có hai phần: <code>response</code> (mã HTTP, header) và <code>result</code> (nội dung model trả về) <span class="dt">Learn 11/2026</span>. Vì vậy trích câu trả lời bằng đường dẫn bắt đầu từ <code>$.result</code>:</p>
+<pre><code>SELECT @ret AS http_return,
+       JSON_VALUE(@resp,
+         '$.result.choices[0].message.content') AS answer;</code></pre>
+<div class="out tbl"><table>
+    <tr><th>http_return</th><th>answer</th></tr>
+    <tr><td>0</td><td>Yes. The Rain Jacket is a waterproof jacket with a hood for heavy rain.</td></tr>
+  </table><p class="s">Số minh họa tự soạn, mã chưa chạy thử. Phần <code>choices[0].message.content</code> là cấu trúc của API chat (kiến thức nền). Nếu <code>http_return</code> khác 0, đó là mã HTTP lỗi và <code>answer</code> không đáng tin: kiểm tra mã trước khi đọc.</p></div>
+
+  <h3>Rủi ro exfiltration và các lớp kiểm soát</h3>
+  <p><b>Exfiltration</b> là dữ liệu bị đưa ra ngoài ý muốn. Trang Learn của thủ tục cảnh báo nó cho phép chuyển dữ liệu từ database ra endpoint ngoài và, nếu dùng sai, có thể làm lộ dữ liệu nhạy cảm; token xác thực (kể cả của managed identity) cũng có thể lộ cho một endpoint không đáng tin <span class="dt">Learn 11/2026</span>. Có bốn lớp kiểm soát, không lớp nào đủ một mình (hình thứ hai của chương):</p>
+  <ul>
+    <li><b>Ai được gọi:</b> thủ tục cần quyền database <code>EXECUTE ANY EXTERNAL ENDPOINT</code> (<code>GRANT EXECUTE ANY EXTERNAL ENDPOINT TO [principal]</code>); cấp tối thiểu. Người dùng credential còn cần quyền <code>REFERENCES</code> trên credential đó. Ở SQL Server 2025 và Managed Instance, thủ tục tắt mặc định và bật bằng <code>sp_configure 'external rest endpoint enabled', 1</code> cộng <code>RECONFIGURE</code>; Azure SQL Database và SQL database in Fabric bật sẵn <span class="dt">Learn 11/2026</span>.</li>
+    <li><b>Gọi đi đâu:</b> trên Azure SQL Database và Managed Instance, chỉ gọi được các domain trong <b>danh sách cho phép</b> (allowlist) mà Microsoft định sẵn, ví dụ <code>*.openai.azure.com</code>, <code>*.azurewebsites.net</code>, <code>*.search.windows.net</code>. Dịch vụ ngoài danh sách thì phơi ra qua API Management. Danh sách này không áp dụng cho SQL Server 2025 theo trang; ở đó, Learn khuyến nghị siết outbound firewall <span class="dt">Learn 11/2026</span>. Trong mã của bạn, đừng nhận <code>@url</code> từ người dùng: để cố định trong thủ tục (kiến thức nền).</li>
+    <li><b>Gọi bằng gì:</b> Managed Identity thay vì key. Các <code>IDENTITY</code> khác của credential là <code>HTTPEndpointHeaders</code>, <code>HTTPEndpointQueryString</code> và <code>Shared Access Signature</code>; hai loại đầu đặt key hay token trong <code>SECRET</code>, tức là bí mật nằm trong database.</li>
+    <li><b>Gửi gì:</b> ngữ cảnh tối thiểu, chỉ cột cần. Bước này nằm trong tay bạn, không có cấu hình nào làm hộ.</li>
+  </ul>
+  <table class="dm"><caption>Bảng quyết định: cách xác thực khi gọi model</caption>
+    <tr><th>Tình huống</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao cách kia không hợp</th></tr>
+    <tr><td data-l="Tình huống">Azure SQL gọi Azure OpenAI, không muốn bí mật nằm trong database</td><td data-l="Chọn">Managed Identity</td><td data-l="Vì sao hợp">Không có key để lưu, lộ hay xoay vòng; quyền cấp và thu hồi bằng vai trò</td><td data-l="Vì sao không">Key trong <code>SECRET</code> là bí mật thật, phải bảo vệ và thay định kỳ</td></tr>
+    <tr><td data-l="Tình huống">Dịch vụ chỉ nhận key trong header</td><td data-l="Chọn"><code>HTTPEndpointHeaders</code></td><td data-l="Vì sao hợp">Là cách Learn mô tả để gửi key trong header (ví dụ Azure Functions)</td><td data-l="Vì sao không">Managed Identity cần dịch vụ đích chấp nhận xác thực Microsoft Entra</td></tr>
+    <tr><td data-l="Tình huống">Cấp truy cập có giới hạn, có thời hạn tới một blob</td><td data-l="Chọn">Shared Access Signature</td><td data-l="Vì sao hợp">URL ký có quyền và hạn riêng</td><td data-l="Vì sao không">Key tài khoản trao quyền quá rộng</td></tr>
+  </table>
+  <p class="note">Trên SQL Server 2025, dùng Managed Identity còn cần bật <code>sp_configure 'allow server scoped db credentials', 1</code> <span class="dt">Learn 11/2026</span>. Trong lab của site này không đặt key trong <code>SECRET</code>; ưu tiên Azure SQL Database hoặc Fabric.</p>
+
+  <h3 class="deeph">Đi sâu: lỗi, giới hạn và chi tiết khi triển khai</h3>
+  <ul>
+    <li><b>Mã trả về:</b> 0 khi HTTP 2xx; khác 0 là mã HTTP thật (401, 429, 500...); exception chỉ khi không thể thực hiện cuộc gọi. Không tự theo HTTP redirect. Khi nhận 204 thì không có phần <code>result</code> <span class="dt">Learn 11/2026</span>.</li>
+    <li><b>Giới hạn:</b> payload gửi và nhận tối đa 100 MB; <code>@url</code> và <code>@headers</code> tối đa nvarchar(4000); URL tối đa 8 KB. Số kết nối đồng thời bị giới hạn (khoảng 15% worker, trần 175) và vượt thì báo lỗi throttling <span class="dt">Learn 11/2026</span>; không cần nhớ số, chỉ cần biết gọi dồn dập sẽ bị chặn và nên gom payload.</li>
+    <li><b>Tên credential:</b> phải là URL hợp lệ, không có query string, có protocol và FQDN trùng URL được gọi, và đường dẫn tổng quát hơn URL gọi <span class="dt">Learn 11/2026</span>.</li>
+    <li><b>Độ dài câu trả lời (kiến thức nền):</b> <code>JSON_VALUE</code> trả tối đa 4.000 ký tự; câu trả lời dài hơn cần <code>OPENJSON ... WITH (answer nvarchar(max) ...)</code>. Model cũng có giới hạn độ dài prompt, nên chọn ít dòng và cắt ngắn mô tả.</li>
+    <li><b>Quyền dữ liệu (kiến thức nền):</b> truy xuất chạy với quyền của ai, và Row-Level Security (<a href="#ch05">ch05</a>) có áp dụng không là điều cần kiểm; nếu không, câu trả lời có thể chứa dòng người hỏi không được xem.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> thủ tục RAG chạy tốt trên Azure SQL Database nhưng bạn đổi endpoint sang <code>https://api.example.com/v1/chat</code> thì bị từ chối. Vì sao, và cách xử lý?</p>
+  <details><summary>Xem đáp án</summary><p>Azure SQL Database (và Managed Instance) chỉ cho gọi các domain trong danh sách cho phép; <code>example.com</code> không có trong đó. Cách xử lý theo Learn: phơi dịch vụ qua API Management (<code>*.azure-api.net</code> nằm trong danh sách) và gọi địa chỉ đó. Không có cách tự thêm domain vào danh sách.</p></details>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Đặt key trong <code>SECRET</code> cho nhanh:</b> chạy được nhưng bí mật nằm trong database; phương án đúng khi đề nhấn "không lưu key" là Managed Identity.</li>
+      <li><b>Quên bật hoặc quên cấp quyền:</b> SQL Server 2025 và MI tắt thủ tục mặc định (<code>external rest endpoint enabled</code>); mọi nền cần <code>EXECUTE ANY EXTERNAL ENDPOINT</code>, và <code>REFERENCES</code> trên credential.</li>
+      <li><b>Gọi domain ngoài danh sách trên Azure SQL Database hoặc MI:</b> bị chặn; dùng API Management.</li>
+      <li><b>Đọc <code>@resp</code> mà không xem <code>@ret</code>:</b> khác 0 là mã HTTP lỗi, không phải exception.</li>
+      <li><b>Dùng <code>OPENJSON</code> để "tạo" JSON:</b> <code>OPENJSON</code> đọc JSON thành bảng; tạo JSON từ dòng là <code>FOR JSON</code> hoặc <code>JSON_OBJECT</code>.</li>
+      <li><b>Ghép cả bảng vào prompt:</b> vừa vượt giới hạn vừa đưa dữ liệu thừa ra ngoài.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài → nên nghĩ đến</strong>
+    <div class="tw"><table>
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td>"answer questions using company data the model was not trained on"</td><td>RAG: truy xuất rồi đưa vào prompt</td><td>Chỉ gọi model, hoặc dùng T-SQL thường cho câu hỏi tự nhiên</td></tr>
+      <tr><td>"call a model from T-SQL without storing keys"</td><td><code>sp_invoke_external_rest_endpoint</code> với credential Managed Identity</td><td>Key trong <code>SECRET</code></td></tr>
+      <tr><td>"prevent sending data to untrusted external endpoints"</td><td>Quyền tối thiểu, danh sách domain cho phép, outbound firewall</td><td>Chỉ nghĩ HTTPS là đủ</td></tr>
+      <tr><td>"send the retrieved rows to the model as JSON"</td><td><code>FOR JSON</code> trong một payload</td><td><code>OPENJSON</code>, hoặc gọi từng dòng</td></tr>
+      <tr><td>"procedure returned 429 but no error was raised"</td><td>Giá trị trả về là mã HTTP; dùng <code>@retry_count</code></td><td>Chờ exception</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu: learn.microsoft.com, trang sp_invoke_external_rest_endpoint (30/11/2026; tham số, quyền, allowlist, credential, ví dụ Azure OpenAI, giới hạn), training module "Design and implement intelligent search with SQL" (unit truy vấn vector, 17/07/2026; mẫu <code>AI_GENERATE_EMBEDDINGS</code>). Chưa đối chiếu: trang Learn về RAG trọn vẹn trong T-SQL (không tìm thấy), đường <code>/chat/completions</code> và cấu trúc <code>messages</code>/<code>choices</code> của API chat, <code>OPENJSON</code> cho câu trả lời dài, prompt injection, quyền khi truy xuất kết hợp RLS, cách cấp quyền cho thủ tục bọc lời gọi; mã mẫu chưa chạy thử.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Mã T-SQL và pipeline theo IS 19 Secure Development Policy. Gọi model là gửi dữ liệu ra dịch vụ AI: hãy nộp form New Third-Party trước khi dùng dịch vụ hoặc model mới (IS 14 Third Party Supplier Security Policy, IS 26 Cloud Service Policy): https://app.notion.com/p/330b1344ecea80449a5fea69949a3251. Chỉ dùng dữ liệu mẫu, không dùng dữ liệu khách hàng; nếu làm trên dữ liệu khách, xác nhận hợp đồng cho phép dùng AI. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>

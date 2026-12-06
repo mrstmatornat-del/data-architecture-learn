@@ -1,0 +1,119 @@
+<section class="ch" id="ch12">
+  <span class="tag">Domain 3 · AI capabilities</span>
+  <h2 class="t">12. Hybrid search, RRF và đánh giá hiệu năng tìm kiếm</h2>
+  <div class="map"><b>Bám đề cương (study guide DP-800):</b>
+    <ul><li>Implement hybrid search</li>
+    <li>Implement reciprocal rank fusion (RRF)</li>
+    <li>Đánh giá hiệu năng của vector search và hybrid search</li>
+    <li>Chọn full-text, vector hay hybrid (đã giới thiệu ở <a href="#ch11">ch11</a>, chương này đi tiếp phần hybrid)</li></ul></div>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail tìm theo mã lẫn theo ý</strong>
+    <p>Ô tìm kiếm của Contoso Retail nhận hai kiểu câu. Nhân viên kho gõ mã "RJ-2041" và cần đúng sản phẩm đó. Khách hàng gõ "something to stay dry in the rain" và cần các sản phẩm hợp ý dù mô tả viết khác từ. Full-text bắt được mã nhưng sót ý; vector bắt được ý nhưng hay làm trượt mã chính xác. Đội dữ liệu muốn một câu truy vấn chạy cả hai rồi gộp thành một danh sách, và muốn có cách đo xem việc gộp đó có thật sự tốt hơn không. Chương này dùng lại bảng <code>Products</code> và <code>ProductVec</code> của <a href="#ch11">ch11</a> (cột embedding đã có từ <a href="#ch10">ch10</a>).</p></div>
+
+  <h3>Khi nào cần hybrid</h3>
+  <p><b>Hybrid search</b> là chạy full-text và vector search song song trên cùng dữ liệu, mỗi nhánh cho một danh sách đã xếp hạng, rồi gộp hai danh sách thành một. Nó tốn hơn một mình full-text (thêm model embedding, thêm một lượt tìm, thêm câu truy vấn phức tạp), nên chỉ đáng khi cả hai kiểu truy vấn cùng xuất hiện.</p>
+  <ol class="dt3">
+    <li><b>1. Người dùng có gõ mã, tên riêng hay cụm từ phải có mặt?</b>
+      <span><b>Không bao giờ</b> → vector là đủ (<a href="#ch11">ch11</a>).</span>
+      <span><b>Có</b> → câu 2.</span></li>
+    <li><b>2. Họ cũng mô tả bằng ý, với từ khác với dữ liệu?</b>
+      <span><b>Không</b>, từ vựng ổn định → full-text là đủ và rẻ hơn.</span>
+      <span><b>Có</b>, cả hai kiểu trong cùng một ô tìm → hybrid.</span></li>
+  </ol>
+  <table class="dm"><caption>Bảng quyết định: ba câu gõ, ba cách tìm</caption>
+    <tr><th>Câu người dùng gõ</th><th>Chọn</th><th>Vì sao hợp</th><th>Vì sao cách kia không hợp</th></tr>
+    <tr><td data-l="Câu gõ">"RJ-2041"</td><td data-l="Chọn">Full-text</td><td data-l="Vì sao hợp">Khớp đúng ký hiệu</td><td data-l="Vì sao không">Vector làm mờ mã; thêm chi phí model</td></tr>
+    <tr><td data-l="Câu gõ">"something to stay dry in the rain"</td><td data-l="Chọn">Vector</td><td data-l="Vì sao hợp">So theo nghĩa, "dry" gần "waterproof"</td><td data-l="Vì sao không">Full-text chỉ khớp từ nên sót "wet trails"</td></tr>
+    <tr><td data-l="Câu gõ">"RJ-2041 waterproof hood for hiking"</td><td data-l="Chọn">Hybrid</td><td data-l="Vì sao hợp">Mã đến từ nhánh full-text, ý đến từ nhánh vector</td><td data-l="Vì sao không">Một nhánh đơn lẻ bỏ sót một nửa câu</td></tr>
+  </table>
+
+  <h3>RRF: gộp hai danh sách bằng thứ hạng</h3>
+  <p>Gộp hai danh sách không đơn giản là cộng điểm: điểm của full-text (<code>RANK</code>, số nguyên lớn là tốt) và khoảng cách vector (số nhỏ là tốt) có thang đo khác hẳn nhau. <b>RRF</b> (reciprocal rank fusion, gộp theo thứ hạng nghịch đảo) bỏ qua điểm gốc và chỉ dùng <b>thứ hạng</b>: mỗi kết quả nhận <code>1/(k + hạng)</code> từ từng danh sách, rồi cộng lại. Learn viết công thức là <code>RRF_score = 1/(k + rank_1) + 1/(k + rank_2)</code> và nói <code>k</code> thường là 60 <span class="dt">Learn 7/2026</span>. Ý nghĩa: không cần chuẩn hóa điểm, và không nguồn nào áp đảo nguồn kia; kết quả có mặt ở cả hai danh sách được cộng hai lần nên nổi lên.</p>
+  <p><b>Điều cần nói đúng:</b> Learn không có hàm hybrid hay hàm RRF dựng sẵn. Chỉ có một mẫu T-SQL trong training module (CTE full-text, CTE vector, <code>FULL OUTER JOIN</code>, công thức <code>1/(k + rank)</code>), và ta tự viết lại nó <span class="dt">Learn 7/2026</span>. Nếu đề hỏi "hàm RRF() nào", câu trả lời là không có.</p>
+  <p>Tính tay với dữ liệu ở <a href="#ch11">ch11</a>. Câu hỏi "something to stay dry in the rain" cho hai danh sách: full-text (<code>CONTAINSTABLE</code> với <code>"rain" OR "water*"</code>) xếp P1 hạng 1, P3 hạng 2; vector xếp P1 hạng 1, P2 hạng 2, P3 hạng 3. Với k = 60:</p>
+  <div class="out tbl"><table>
+    <tr><th>Sản phẩm</th><th>Hạng full-text</th><th>Hạng vector</th><th>Điểm RRF</th></tr>
+    <tr><td>P1 Rain Jacket</td><td>1</td><td>1</td><td>1/61 + 1/61 = 0,0328</td></tr>
+    <tr><td>P3 Hiking Boots</td><td>2</td><td>3</td><td>1/62 + 1/63 = 0,0320</td></tr>
+    <tr><td>P2 Folding Umbrella</td><td>(không có)</td><td>2</td><td>1/62 = 0,0161</td></tr>
+  </table><p class="s">Số tự tính tay. P3 vượt P2 dù hạng vector thấp hơn, vì có mặt ở cả hai danh sách. Hình trong chương vẽ cùng phép tính.</p></div>
+  <p>Về <code>k</code>: k lớn làm phẳng chênh lệch giữa các hạng, k nhỏ khuếch đại lợi thế của hạng cao <span class="dt">Learn 7/2026</span>. Thử k = 1 trên cùng dữ liệu: P1 = 1/2 + 1/2 = 1,00; P3 = 1/3 + 1/4 = 0,58; P2 = 1/3 = 0,33. Tỉ lệ P1 trên P3 là 1,71, trong khi với k = 60 chỉ là 1,02. Thứ tự giữ nguyên ở ví dụ nhỏ này, nhưng khoảng cách mở rộng ra. Trọng số cũng chỉnh được bằng cách nhân hằng số vào một nhánh, ví dụ <code>2.0/(k + hạng)</code> cho vector (chi tiết ở Đi sâu).</p>
+
+  <h3>Viết hybrid bằng CTE</h3>
+  <p><b>CTE</b> (common table expression, bảng tạm đặt tên trong một câu <code>WITH</code>) giúp tách hai nhánh và phần gộp. Khai báo trước (lưu ý: Learn dùng <code>@topN</code> = 50; ở đây đặt 3 cho khớp bảng 5 dòng):</p>
+<pre><code>DECLARE @q    vector(3) = CAST('[0.8,0.1,0.2]' AS VECTOR(3));
+DECLARE @k    int = 60;
+DECLARE @topN int = 3;</code></pre>
+<pre><code>WITH kw AS (
+  SELECT t.[KEY] AS ProductId,
+         RANK() OVER (ORDER BY t.[RANK] DESC) AS r
+  FROM CONTAINSTABLE(dbo.Products, Description,
+                     '"rain" OR "water*"') AS t),
+vs AS (
+  SELECT TOP (@topN) ProductId,
+         RANK() OVER (ORDER BY d) AS r
+  FROM (SELECT ProductId,
+               VECTOR_DISTANCE('cosine', Embedding, @q) AS d
+        FROM dbo.ProductVec) AS x
+  ORDER BY d)
+SELECT COALESCE(kw.ProductId, vs.ProductId) AS ProductId,
+       kw.r AS kw_rank, vs.r AS vec_rank,
+       COALESCE(1.0/(@k + kw.r), 0) + COALESCE(1.0/(@k + vs.r), 0) AS rrf
+FROM kw FULL OUTER JOIN vs ON kw.ProductId = vs.ProductId
+ORDER BY rrf DESC;</code></pre>
+  <ol class="cn"><li><code>kw</code> đổi <code>RANK</code> của full-text (lớn là tốt) thành thứ hạng 1, 2, 3...</li><li><code>vs</code> làm tương tự với khoảng cách (nhỏ là tốt), và <code>TOP (@topN)</code> cắt số ứng viên mỗi nhánh.</li><li><code>FULL OUTER JOIN</code> giữ cả sản phẩm chỉ có ở một nhánh (<code>INNER JOIN</code> sẽ làm mất P2).</li><li><code>COALESCE(..., 0)</code> coi hạng vắng mặt là đóng góp 0.</li></ol>
+<div class="out tbl"><table>
+    <tr><th>ProductId</th><th>kw_rank</th><th>vec_rank</th><th>rrf</th></tr>
+    <tr><td>1</td><td>1</td><td>1</td><td>0,0328</td></tr>
+    <tr><td>3</td><td>2</td><td>3</td><td>0,0320</td></tr>
+    <tr><td>2</td><td>NULL</td><td>2</td><td>0,0161</td></tr>
+  </table><p class="s">Kết quả suy ra từ dữ liệu mẫu của ch11, mã chưa chạy thử. Cùng cấu trúc với mẫu của Learn nhưng viết lại cho khớp bảng mẫu.</p></div>
+
+  <h3>Đánh giá chất lượng: precision, recall, MRR</h3>
+  <p>Hybrid có "tốt hơn" hay không phải đo, không phải cảm nhận. Learn nêu ba thước đo <span class="dt">Learn 7/2026</span>. <b>Precision</b>: trong những gì trả về, bao nhiêu phần trăm là đúng. <b>Recall</b>: trong những gì đáng lẽ phải có, tìm được bao nhiêu phần trăm. <b>MRR</b> (mean reciprocal rank): lấy <code>1/hạng</code> của kết quả đúng đầu tiên cho từng truy vấn rồi lấy trung bình, nên thưởng cho hệ thống đặt đáp án đúng lên cao.</p>
+  <p class="note"><b>Hai nghĩa của recall, đừng nhầm.</b> Ở <a href="#ch11">ch11</a>, recall của ANN so với kết quả chính xác của ENN (ANN có sót vài láng giềng thật không). Ở đây, recall so với danh sách "đúng" do người gán (hệ thống có sót tài liệu đáng lẽ phải có không). Đề sẽ cho đủ ngữ cảnh để biết nghĩa nào.</p>
+  <p>Cách đo (Learn): dựng một <b>bộ truy vấn thử</b> kèm danh sách tài liệu liên quan đã biết, chạy từng cách (chỉ full-text, chỉ vector, hybrid) trên cùng bộ đó rồi so các thước đo; Learn nói hybrid thường tăng recall mà ít mất precision, nhưng phải đo trên dữ liệu của mình. Với câu "stay dry in the rain", người gán nói P1, P2, P3 là đúng:</p>
+  <div class="out tbl"><table>
+    <tr><th>Cách tìm</th><th>Trả về</th><th>Precision</th><th>Recall</th></tr>
+    <tr><td>Full-text (FREETEXT)</td><td>P1, P2</td><td>2/2 = 1,00</td><td>2/3 = 0,67</td></tr>
+    <tr><td>Vector ANN (giả định sót P2)</td><td>P1, P3, P5</td><td>2/3 = 0,67</td><td>2/3 = 0,67</td></tr>
+    <tr><td>Hybrid top 3</td><td>P1, P3, P2</td><td>3/3 = 1,00</td><td>3/3 = 1,00</td></tr>
+  </table><p class="s">Số tự soạn trên dữ liệu mẫu. Trên bảng 5 dòng, vector chính xác cũng đạt 1,00; chênh lệch chỉ lộ ra khi có nhiều truy vấn và nhiều tài liệu. Hình precision và recall trong chương vẽ hàng thứ hai.</p></div>
+  <p>MRR cần nhiều truy vấn. Ba truy vấn có kết quả đúng đầu tiên ở hạng 1, 2 và 4 cho 1/1, 1/2, 1/4, trung bình MRR = (1 + 0,5 + 0,25) / 3 = 0,58. Hạng 1 trong mọi truy vấn cho MRR = 1,00.</p>
+  <p>Hai điều cần nhớ khi tinh chỉnh. Thứ nhất, <code>@topN</code> lớn cho RRF nhiều ứng viên hơn (thường tăng recall) nhưng tốn thời gian hơn; Learn gợi ý bắt đầu ở 50 rồi chỉnh theo kiểm thử độ liên quan <span class="dt">Learn 7/2026</span>. Thứ hai, chất lượng (precision, recall, MRR) và tốc độ là hai phép đo riêng. Unit của Learn chỉ nêu thước đo chất lượng; đo độ trễ bằng Query Store, execution plan hay <code>SET STATISTICS TIME</code> là kiến thức nền, chưa đối chiếu Learn (xem <a href="#ch06">ch06</a>).</p>
+
+  <h3 class="deeph">Đi sâu: VECTOR_SEARCH, trọng số, lọc và hạng đồng</h3>
+  <ul>
+    <li><b>Nhánh vector bằng <code>VECTOR_SEARCH</code>:</b> với bảng lớn, thay <code>VECTOR_DISTANCE</code> trong <code>vs</code> bằng <code>VECTOR_SEARCH</code> để dùng vector index (<a href="#ch11">ch11</a>). Mẫu của Learn ghi <code>TOP_N = @topN</code>, tham số đã deprecate; viết lại bằng <code>SELECT TOP (@topN) WITH APPROXIMATE</code> như ch11 <span class="dt">Learn 10/2026</span>. Không có index thì <code>VECTOR_SEARCH</code> rơi về tìm chính xác và cảnh báo <span class="dt">Learn 7/2026</span>. Nhớ vector index và <code>VECTOR_SEARCH</code> còn preview ở SQL Server 2025.</li>
+    <li><b>Lọc:</b> Learn khuyên lọc trước hybrid khi có thể, vì lọc sau RRF có thể loại mất kết quả hạng cao. Với <code>VECTOR_SEARCH</code> dạng mẫu <code>TOP_N</code>, Learn còn nói điều kiện <code>WHERE</code> áp sau khi tìm láng giềng, nên cần xin nhiều ứng viên hơn mức cần <span class="dt">Learn 7/2026</span>; với dạng <code>TOP (N) WITH APPROXIMATE</code> hãy xem Learn, chưa đối chiếu.</li>
+    <li><b>Trọng số:</b> nhân hằng số vào đóng góp của một nhánh, ví dụ <code>COALESCE(2.0/(@k + vs.r), 0)</code> để ưu tiên vector gấp đôi. Trên dữ liệu mẫu: P1 = 1/61 + 2/61 = 0,0492; P3 = 1/62 + 2/63 = 0,0479; P2 = 2/62 = 0,0323 (số tự tính).</li>
+    <li><b>Hạng đồng:</b> <code>RANK()</code> cho hạng bằng nhau khi hai dòng cùng điểm; nếu muốn mỗi dòng một hạng riêng, dùng <code>ROW_NUMBER()</code> (kiến thức nền, chưa đối chiếu Learn).</li>
+    <li><b>BM25:</b> Learn mô tả kết quả của <code>FREETEXTTABLE</code> và <code>CONTAINSTABLE</code> là xếp theo BM25 <span class="dt">Learn 7/2026</span>; vì RRF chỉ dùng hạng nên bạn không cần biết thang của <code>RANK</code>.</li>
+  </ul>
+  <p><b>Tự kiểm tra:</b> một sản phẩm hạng 1 trong full-text và không xuất hiện trong vector (k = 60), và một sản phẩm khác hạng 5 ở cả hai danh sách. Ai điểm cao hơn?</p>
+  <details><summary>Xem đáp án</summary><p>Sản phẩm thứ hai: 1/65 + 1/65 = 0,0308, so với 1/61 = 0,0164 của sản phẩm thứ nhất. Có mặt ở cả hai danh sách thắng hạng 1 ở một danh sách, với k = 60.</p></details>
+
+  <div class="box trap"><strong class="k">Bẫy thi</strong>
+    <ul>
+      <li><b>Tìm "hàm RRF" hay "hàm hybrid" dựng sẵn:</b> Learn không có; chỉ có mẫu CTE tự viết.</li>
+      <li><b>Cộng thẳng điểm full-text với khoảng cách vector:</b> hai thang khác nhau và chiều ngược nhau; RRF dùng hạng nên tránh được.</li>
+      <li><b><code>INNER JOIN</code> thay cho <code>FULL OUTER JOIN</code>:</b> mất kết quả chỉ có ở một nhánh, mất đúng ích lợi của hybrid.</li>
+      <li><b>Chép nguyên <code>TOP_N</code> từ mẫu của Learn:</b> đã deprecate, dùng <code>TOP (N) WITH APPROXIMATE</code>.</li>
+      <li><b>Coi điểm RRF là độ tin cậy:</b> chỉ là điểm để xếp hạng, không so được giữa các truy vấn hay các cách tìm khác nhau. So các cách bằng precision, recall, MRR trên bộ truy vấn thử.</li>
+    </ul></div>
+
+  <div class="box"><strong class="k">Từ khóa đề bài → nên nghĩ đến</strong>
+    <div class="tw"><table>
+      <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Lỗi hay chọn sai</th></tr>
+      <tr><td>"exact product code and natural-language intent in one search box"</td><td>Hybrid search với RRF</td><td>Chỉ vector vì nghe "AI"</td></tr>
+      <tr><td>"merge ranked lists without normalizing scores"</td><td>RRF, <code>1/(k + rank)</code>, k = 60</td><td>Cộng điểm BM25 với cosine distance</td></tr>
+      <tr><td>"use the built-in RRF function"</td><td>Không có; viết CTE và <code>FULL OUTER JOIN</code></td><td>Tìm tên hàm trong T-SQL</td></tr>
+      <tr><td>"a result found by only one search must still appear"</td><td><code>FULL OUTER JOIN</code> và <code>COALESCE</code></td><td><code>INNER JOIN</code></td></tr>
+      <tr><td>"measure whether hybrid improves relevance"</td><td>Bộ truy vấn thử, precision, recall, MRR</td><td>Chỉ so thời gian chạy</td></tr>
+    </table></div></div>
+
+  <p class="foot">Nguồn đối chiếu: learn.microsoft.com, training module "Design and implement intelligent search with SQL" (trang gốc 28/10/2026; unit "Implement hybrid search and ranking" và "Implement vector search query patterns" 17/07/2026); trang VECTOR_SEARCH và CREATE VECTOR INDEX (19/10/2026). Chưa đối chiếu: đo độ trễ (Query Store, execution plan), <code>ROW_NUMBER</code> thay <code>RANK</code>, hành vi <code>WHERE</code> với <code>TOP (N) WITH APPROXIMATE</code>; mã mẫu chưa chạy thử, số tự soạn.</p>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Mã T-SQL và pipeline theo IS 19 Secure Development Policy. Nếu dùng dịch vụ Azure hoặc AI mới (ví dụ model embedding) hãy nộp form New Third-Party (IS 14 Third Party Supplier Security Policy, IS 26 Cloud Service Policy): https://app.notion.com/p/330b1344ecea80449a5fea69949a3251. Chỉ dùng dữ liệu mẫu, không dùng dữ liệu khách hàng; nếu làm trên dữ liệu khách, xác nhận hợp đồng cho phép dùng AI. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df</a>.</p></div>
+</section>

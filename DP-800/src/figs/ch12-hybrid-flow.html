@@ -1,0 +1,31 @@
+<figure><svg viewBox="0 0 640 270" role="img" aria-labelledby="ft-ch12a">
+<title id="ft-ch12a">Hybrid search: hai nhánh tìm kiếm cho ra hai danh sách xếp hạng, gộp bằng FULL OUTER JOIN rồi tính điểm RRF</title>
+<desc>Câu hỏi đi vào hai nhánh song song. Nhánh full-text dùng CONTAINSTABLE và cho hạng r1. Nhánh vector dùng VECTOR_DISTANCE hoặc VECTOR_SEARCH và cho hạng r2. Hai danh sách được nối bằng FULL OUTER JOIN theo khóa sản phẩm, rồi tính điểm RRF bằng 1 chia (k cộng r1) cộng 1 chia (k cộng r2) và sắp xếp giảm dần.</desc>
+<rect class="wn" x="6" y="105" width="96" height="56" rx="8"/>
+<text class="b" x="54" y="130" text-anchor="middle">Câu hỏi</text>
+<text class="s" x="54" y="148" text-anchor="middle">của người dùng</text>
+<path class="ln" d="M102 125L128 66" marker-end="url(#ah)"/>
+<path class="ln" d="M102 141L128 200" marker-end="url(#ah)"/>
+<rect class="ac" x="132" y="28" width="172" height="76" rx="8"/>
+<text class="b" x="218" y="52" text-anchor="middle">Nhánh full-text</text>
+<text class="s" x="218" y="70" text-anchor="middle">CONTAINSTABLE</text>
+<text class="s" x="218" y="86" text-anchor="middle">hạng r1 theo RANK</text>
+<rect class="gd" x="132" y="162" width="172" height="76" rx="8"/>
+<text class="b" x="218" y="186" text-anchor="middle">Nhánh vector</text>
+<text class="s" x="218" y="202" text-anchor="middle">VECTOR_DISTANCE</text>
+<text class="s" x="218" y="217" text-anchor="middle">hoặc VECTOR_SEARCH</text>
+<text class="s" x="218" y="232" text-anchor="middle">hạng r2 theo khoảng cách</text>
+<path class="ln" d="M304 66L332 112" marker-end="url(#ah)"/>
+<path class="ln" d="M304 200L332 154" marker-end="url(#ah)"/>
+<rect class="bx" x="336" y="96" width="130" height="74" rx="8"/>
+<text class="b" x="401" y="122" text-anchor="middle">FULL OUTER JOIN</text>
+<text class="s" x="401" y="140" text-anchor="middle">theo khóa sản phẩm</text>
+<text class="s" x="401" y="156" text-anchor="middle">giữ cả hàng lẻ</text>
+<path class="ln" d="M466 133H490" marker-end="url(#ah)"/>
+<rect class="wn" x="494" y="96" width="140" height="74" rx="8"/>
+<text class="b" x="564" y="122" text-anchor="middle">Điểm RRF</text>
+<text class="s" x="564" y="140" text-anchor="middle">1/(k+r1) + 1/(k+r2)</text>
+<text class="s" x="564" y="156" text-anchor="middle">ORDER BY giảm dần</text>
+<text class="s" x="332" y="228">Mỗi nhánh chỉ lấy top N ứng viên (ví dụ 50).</text>
+<text class="s" x="332" y="246">Sản phẩm chỉ có ở một nhánh vẫn được giữ lại.</text>
+</svg><figcaption>Dòng chạy của hybrid search viết bằng T-SQL: hai nhánh độc lập tạo hai danh sách xếp hạng, FULL OUTER JOIN giữ cả sản phẩm chỉ xuất hiện ở một nhánh, rồi RRF cộng các điểm 1/(k + hạng) và sắp xếp. Learn không có hàm hybrid hay RRF dựng sẵn: đây là mẫu tự viết bằng CTE. Hình minh họa khái niệm.</figcaption></figure>

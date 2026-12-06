@@ -1,0 +1,51 @@
+<figure><svg viewBox="0 0 640 300" role="img" aria-labelledby="ft-ch8-rq fd-ch8-rq">
+<title id="ft-ch8-rq">Một request đi qua năm bước kiểm tra trước khi thành T-SQL, và cái bẫy khi provider là Unauthenticated</title>
+<desc id="fd-ch8-rq">Năm bước nối tiếp nhau. Bước 1: provider xác thực token. Bước 2: chọn role, từ header X-MS-API-ROLE hoặc role authenticated. Bước 3: kiểm entity có cho role đó làm action này không. Bước 4: lọc cột bằng fields include và exclude. Bước 5: lọc dòng bằng policy database. Bên dưới, ô cảnh báo: nếu provider là Unauthenticated, mọi request chạy với role anonymous nên role tự đặt không bao giờ được dùng. Ô đúng: dùng provider EntraId kèm jwt audience và issuer.</desc>
+<rect class="bx" x="6" y="20" width="118" height="136" rx="8"/>
+<text class="b" x="65" y="42" text-anchor="middle">1. Xác thực</text>
+<text class="s" x="65" y="66" text-anchor="middle">provider đọc</text>
+<text class="s" x="65" y="84" text-anchor="middle">token (JWT)</text>
+<text class="s" x="65" y="108" text-anchor="middle">sai token:</text>
+<text class="s" x="65" y="126" text-anchor="middle">bị từ chối</text>
+<path class="ln" d="M124 88H134" marker-end="url(#ah)"/>
+<rect class="bx" x="136" y="20" width="118" height="136" rx="8"/>
+<text class="b" x="195" y="42" text-anchor="middle">2. Chọn role</text>
+<text class="s" x="195" y="66" text-anchor="middle">header</text>
+<text class="s" x="195" y="84" text-anchor="middle">X-MS-API-ROLE,</text>
+<text class="s" x="195" y="102" text-anchor="middle">không có thì là</text>
+<text class="s" x="195" y="120" text-anchor="middle">authenticated</text>
+<path class="ln" d="M254 88H264" marker-end="url(#ah)"/>
+<rect class="ac" x="266" y="20" width="118" height="136" rx="8"/>
+<text class="b" x="325" y="42" text-anchor="middle">3. Action</text>
+<text class="s" x="325" y="66" text-anchor="middle">entity có cho</text>
+<text class="s" x="325" y="84" text-anchor="middle">role này làm</text>
+<text class="s" x="325" y="102" text-anchor="middle">create, read,</text>
+<text class="s" x="325" y="120" text-anchor="middle">update, delete,</text>
+<text class="s" x="325" y="138" text-anchor="middle">execute?</text>
+<path class="ln" d="M384 88H394" marker-end="url(#ah)"/>
+<rect class="ac" x="396" y="20" width="118" height="136" rx="8"/>
+<text class="b" x="455" y="42" text-anchor="middle">4. Cột</text>
+<text class="s" x="455" y="66" text-anchor="middle">fields include</text>
+<text class="s" x="455" y="84" text-anchor="middle">và exclude</text>
+<text class="s" x="455" y="108" text-anchor="middle">cột bị loại</text>
+<text class="s" x="455" y="126" text-anchor="middle">không ra ngoài</text>
+<path class="ln" d="M514 88H524" marker-end="url(#ah)"/>
+<rect class="gd" x="526" y="20" width="108" height="136" rx="8"/>
+<text class="b" x="580" y="42" text-anchor="middle">5. Dòng</text>
+<text class="s" x="580" y="66" text-anchor="middle">policy.database</text>
+<text class="s" x="580" y="84" text-anchor="middle">chỉ cho read,</text>
+<text class="s" x="580" y="102" text-anchor="middle">update, delete</text>
+<text class="s" x="580" y="126" text-anchor="middle">rồi sinh T-SQL</text>
+<rect class="wn" x="6" y="176" width="310" height="112" rx="8"/>
+<text class="b" x="161" y="198" text-anchor="middle">Bẫy: provider mặc định</text>
+<text class="s" x="18" y="222">Unauthenticated: DAB không đọc token,</text>
+<text class="s" x="18" y="240">mọi request chạy với role anonymous.</text>
+<text class="s" x="18" y="258">Role tự đặt (editor, agent) không bao</text>
+<text class="s" x="18" y="276">giờ được kích hoạt.</text>
+<rect class="gd" x="326" y="176" width="308" height="112" rx="8"/>
+<text class="b" x="480" y="198" text-anchor="middle">Đúng: bật provider thật</text>
+<text class="s" x="338" y="222">provider EntraId (hoặc Custom JWT)</text>
+<text class="s" x="338" y="240">kèm jwt audience và issuer; client gửi</text>
+<text class="s" x="338" y="258">token và chọn role bằng X-MS-API-ROLE.</text>
+<text class="s" x="338" y="276">Role chỉ dùng được nếu token có role đó.</text>
+</svg><figcaption>Thứ tự kiểm tra của DAB cho mọi request REST, GraphQL hay MCP: xác thực, chọn role, kiểm action, lọc cột, lọc dòng. Quyền khai báo một lần trên entity nên cả ba loại endpoint dùng chung. Ô cuối cảnh báo lỗi cấu hình hay gặp. Hình minh họa khái niệm; chi tiết từng bước xem trang Entities và Runtime của Learn.</figcaption></figure>

@@ -1,0 +1,189 @@
+<section class="ch" id="nen-tang">
+  <span class="tag">Nền tảng</span>
+  <h2 class="t">Nền tảng: database, SQL và các khái niệm trước khi học DP-800</h2>
+
+  <div class="box ex"><strong class="k">Tình huống: Contoso Retail bỏ file Excel đơn hàng</strong>
+    <p>Contoso Retail quản lý khách và đơn hàng bằng một file Excel dùng chung. Tháng này có ba chuyện: hai người cùng sửa một dòng nên một người mất số; một đơn ghi mã khách "9" trong khi không có khách nào tên mã đó; và file nặng đến mức mở mất hai phút. Sếp quyết định chuyển sang database, đồng thời muốn ứng dụng web đọc được đơn hàng và muốn tìm "đơn nói về hoàn tiền" dù khách viết "trả lại hàng". Bạn quen làm báo cáo BI nhưng chưa từng thiết kế hay vận hành database. Chương này giải thích phần chữ nghĩa nền tảng để các chương sau (ch1 đến ch13) không còn từ lạ. Chương không thay thế việc luyện SQL; nó chỉ cho bạn đủ để đọc hiểu.</p></div>
+
+  <h3>1. Database là gì và vì sao không dùng Excel</h3>
+  <p><b>Database</b> (cơ sở dữ liệu) là nơi lưu dữ liệu có cấu trúc, được một phần mềm quản lý (ở khóa này là SQL Server và các bản đám mây của nó) cho nhiều người và nhiều ứng dụng cùng đọc, ghi an toàn. Ví dụ quen với người làm BI: Excel giống một cuốn sổ tay, ai mở cũng sửa được, không ai canh; database giống một kho có thủ kho, có sổ nhập xuất, có quy định ai được lấy gì.</p>
+  <p>Các khái niệm cần biết, đối chiếu với thứ bạn đã quen trong Excel hoặc Power BI:</p>
+  <div class="tw"><table>
+    <tr><th>Khái niệm</th><th>Là gì</th><th>Ví dụ Customers/Orders</th></tr>
+    <tr><td>Bảng (table)</td><td>Một tập hợp hàng cùng cấu trúc, như một sheet có tiêu đề cột cố định</td><td><code>Customers</code>, <code>Orders</code></td></tr>
+    <tr><td>Hàng (row)</td><td>Một bản ghi, ví dụ một khách hoặc một đơn</td><td>Đơn 101</td></tr>
+    <tr><td>Cột (column)</td><td>Một thuộc tính, có kiểu dữ liệu cố định (số, ngày, chữ...)</td><td><code>Amount</code> luôn là số</td></tr>
+    <tr><td>Khóa chính (primary key, PK)</td><td>Cột (hoặc nhóm cột) định danh duy nhất mỗi hàng, không trùng, không NULL</td><td><code>CustomerId</code> của Customers, <code>OrderId</code> của Orders</td></tr>
+    <tr><td>Khóa ngoại (foreign key, FK)</td><td>Cột trỏ về khóa chính của bảng khác; database chặn giá trị không tồn tại ở bảng đích</td><td><code>Orders.CustomerId</code> trỏ về <code>Customers.CustomerId</code></td></tr>
+    <tr><td>Quan hệ (relationship)</td><td>Mối liên kết do PK và FK tạo ra: một khách có nhiều đơn (một-nhiều)</td><td>An có đơn 101, 102, 107</td></tr>
+  </table></div>
+  <p>Hình "Hai bảng Customers và Orders" đi kèm mục này cho thấy hai bảng nối nhau thế nào bằng PK và FK. Điểm quan trọng nhất: <b>mỗi sự thật chỉ lưu một lần</b>. Tên khách nằm ở Customers; Orders chỉ giữ mã khách. Sửa tên một lần là mọi đơn đều thấy tên mới, khác với Excel nơi tên lặp ở hàng nghìn dòng. Đây cũng là lý do Excel không thay được database: không có ràng buộc (đơn mã khách 9 vẫn nhập được), không kiểm soát nhiều người ghi đồng thời, không có index để tìm nhanh (mục 4), không có quyền chi tiết đến từng hàng và cột.</p>
+  <p><b>NULL</b> là "không có giá trị" (khác 0 và khác chuỗi rỗng). Khách 4 chưa có đơn; số điện thoại khách 5 là NULL. Gặp NULL, phép so sánh thường cho kết quả "không biết" thay vì đúng hoặc sai, nên NULL là nguồn lỗi phổ biến ở đề thi.</p>
+  <p><b>Dạy sâu ở:</b> <a href="#ch1">ch1</a> (thiết kế bảng, ràng buộc, index, kiểu dữ liệu đặc biệt).</p>
+
+  <h3>2. SQL tối thiểu để đọc được cả khóa</h3>
+  <p><b>SQL</b> (Structured Query Language) là ngôn ngữ để hỏi và sửa database; <b>T-SQL</b> là phương ngữ của Microsoft, dùng ở khóa này. Bạn viết câu mô tả <i>bạn muốn kết quả gì</i>, database tự chọn cách lấy. Toàn bộ mục này dùng lại bộ dữ liệu của ch3: <code>Customers</code> (5 khách: 1 An Nguyen, 2 Binh Tran, 3 Chi Le, 4 Dung Pham, 5 Bihn Tran) và <code>Orders</code> (7 đơn). Bảng Orders để bạn nhẩm:</p>
+  <div class="out">OrderId  CustomerId  OrderDate   Amount
+101      1           2026-01-05  120
+102      1           2026-01-20   80
+103      2           2026-01-07  200
+104      2           2026-02-02   50
+105      2           2026-02-15  150
+106      3           2026-02-10   80
+107      1           2026-02-18   60</div>
+  <p><b>SELECT ... FROM ... WHERE</b>: chọn cột, từ bảng nào, giữ hàng thỏa điều kiện. Câu hỏi: đơn nào từ 100 trở lên?</p>
+<pre><code>SELECT OrderId, Amount
+FROM Orders
+WHERE Amount &gt;= 100
+ORDER BY OrderId;</code></pre>
+  <div class="out tbl"><table><tr><th>OrderId</th><th>Amount</th></tr><tr><td>101</td><td>120</td></tr><tr><td>103</td><td>200</td></tr><tr><td>105</td><td>150</td></tr></table><p class="s">Số minh họa tự soạn; chưa chạy thử.</p></div>
+  <p>Nhẩm: 120, 200, 150 đạt; 80, 50, 80, 60 không đạt, nên còn 3 hàng.</p>
+
+  <p><b>JOIN</b> ghép hai bảng theo điều kiện, thường là FK bằng PK. <b>INNER JOIN</b> chỉ giữ hàng có cặp ở cả hai bên; <b>LEFT JOIN</b> giữ mọi hàng bảng trái, hàng không có cặp được điền NULL. <b>GROUP BY</b> gom hàng cùng giá trị thành một dòng để tính <code>COUNT</code>, <code>SUM</code>. Câu hỏi: mỗi khách có bao nhiêu đơn và tổng bao nhiêu, kể cả khách chưa mua?</p>
+<pre><code>SELECT c.CustomerId, c.Name,
+       COUNT(o.OrderId) AS n_orders,
+       SUM(o.Amount)    AS total
+FROM Customers AS c
+LEFT JOIN Orders AS o ON o.CustomerId = c.CustomerId
+GROUP BY c.CustomerId, c.Name
+ORDER BY c.CustomerId;</code></pre>
+  <div class="out tbl"><table><tr><th>CustomerId</th><th>Name</th><th>n_orders</th><th>total</th></tr><tr><td>1</td><td>An Nguyen</td><td>3</td><td>260</td></tr><tr><td>2</td><td>Binh Tran</td><td>3</td><td>400</td></tr><tr><td>3</td><td>Chi Le</td><td>1</td><td>80</td></tr><tr><td>4</td><td>Dung Pham</td><td>0</td><td>NULL</td></tr><tr><td>5</td><td>Bihn Tran</td><td>0</td><td>NULL</td></tr></table><p class="s">Số minh họa tự soạn; chưa chạy thử.</p></div>
+  <p>Nhẩm: An có 120+80+60 = 260; Binh có 200+50+150 = 400; Chi chỉ có 80. Khách 4 và 5 không có đơn nên cột của Orders là NULL: <code>COUNT(o.OrderId)</code> đếm 0 vì <code>COUNT(cột)</code> bỏ qua NULL, còn <code>SUM</code> trả NULL chứ không phải 0. (<code>COUNT(*)</code> sẽ đếm 1 cho hai khách đó: lỗi hay gặp.) Nếu đổi LEFT JOIN thành INNER JOIN, hai khách này biến mất khỏi kết quả. Thêm <code>HAVING SUM(o.Amount) &gt;= 200</code> để lọc theo kết quả tổng hợp (WHERE lọc hàng trước khi gom, HAVING lọc nhóm sau khi gom).</p>
+
+  <p><b>INSERT / UPDATE / DELETE</b> (nhóm lệnh DML) thêm, sửa, xóa hàng. Ba lệnh dưới chạy lần lượt trên bảng Orders:</p>
+<pre><code>INSERT INTO Orders (OrderId, CustomerId, OrderDate, Amount)
+VALUES (108, 3, '2026-03-01', 90);
+
+UPDATE Orders SET Amount = 100 WHERE OrderId = 106;
+
+DELETE FROM Orders WHERE OrderId = 108;</code></pre>
+  <div class="out">(1 row affected)
+(1 row affected)
+(1 row affected)</div>
+  <p>Mỗi lệnh báo một hàng bị ảnh hưởng: thêm đơn 108, đổi Amount của đơn 106 từ 80 thành 100, rồi xóa lại đơn 108. Cuối cùng chỉ đơn 106 khác ban đầu. Cảnh báo quan trọng: <code>UPDATE</code> và <code>DELETE</code> <b>không có WHERE</b> tác động lên mọi hàng của bảng và database không hỏi lại. Nếu đơn mang <code>CustomerId = 9</code> được INSERT, database từ chối vì vi phạm khóa ngoại (xem mục 1).</p>
+  <p><b>Dạy sâu ở:</b> <a href="#ch3">ch3</a> (CTE, window function, JSON, regex, fuzzy matching) và <a href="#ch2">ch2</a> (view, hàm, stored procedure, trigger, xử lý lỗi). Khóa không dạy SQL nhập môn: cần luyện thêm nếu các ví dụ trên còn lạ.</p>
+
+  <h3>3. Các "nơi chạy" SQL của khóa này</h3>
+  <p>Cùng ngôn ngữ T-SQL nhưng có bốn "nơi" khác nhau về việc ai quản lý máy chủ, và về tính năng nào có sẵn. Sổ đối chiếu Learn của khóa (đọc 06/12/2026) dùng bốn nhãn dưới đây:</p>
+  <div class="tw"><table>
+    <tr><th>Nơi chạy</th><th>Hình dung <span class="u">kiến thức nền</span></th><th>Điều đã đối chiếu Learn trong khóa</th></tr>
+    <tr><td><b>SQL Server 2025</b> (SS25)</td><td>Phần mềm bạn tự cài trên máy hoặc máy ảo của mình; bạn tự vá lỗi, sao lưu</td><td>Vector index và <code>VECTOR_SEARCH</code> còn preview, phải bật <code>PREVIEW_FEATURES = ON</code>; Managed Identity cho model ngoài cần Azure Arc hoặc Azure VM <span class="dt">Learn 12/2026</span></td></tr>
+    <tr><td><b>Azure SQL Database</b> (ASQL)</td><td>Database do Microsoft vận hành như một dịch vụ; bạn không đụng hệ điều hành</td><td>Vector index và <code>VECTOR_SEARCH</code> GA; gọi endpoint ngoài chỉ tới domain trong danh sách cho phép <span class="dt">Learn 12/2026</span></td></tr>
+    <tr><td><b>Azure SQL Managed Instance</b> (MI)</td><td>Cũng là dịch vụ, nhưng gần với SQL Server cài sẵn hơn (một "instance" đầy đủ)</td><td>Vector index GA ở dạng Always-up-to-date, preview ở dạng policy SS25; tắt mặc định <code>sp_invoke_external_rest_endpoint</code> <span class="dt">Learn 12/2026</span></td></tr>
+    <tr><td><b>SQL database in Microsoft Fabric</b></td><td>Database SQL nằm trong nền tảng Fabric, cạnh lakehouse và báo cáo Power BI mà bạn đã quen</td><td>Vector index GA; <code>REGEXP_LIKE</code> GA ở SQL database trong Fabric nhưng preview ở Fabric Data Warehouse (hai thứ khác nhau) <span class="dt">Learn 12/2026</span></td></tr>
+  </table></div>
+  <p>Điểm nên nhớ: kiểu <code>vector</code> và các hàm vector cơ bản GA ở cả bốn nền, còn vector index và <code>VECTOR_SEARCH</code> thì khác nhau giữa các nền (chi tiết ở ch11). Cột hình dung chỉ là hiểu biết chung để định hướng, chưa đối chiếu Learn. Chi tiết khác biệt đầy đủ giữa bốn nền (giới hạn, giá, tính năng thiếu) <b>xem Learn</b>, khóa này không đủ chắc để nêu. Một số tính năng (như CDC) có trang Learn không nhắc Fabric; không có nghĩa là không có, chỉ là chưa xác nhận. Khi đề hỏi "nền nào", đọc kỹ đề đang dùng nền nào và đừng suy từ nền khác.</p>
+  <p><b>Dạy sâu ở:</b> <a href="#ch7">ch7</a> (deploy sang các nền), <a href="#ch10">ch10</a> và <a href="#ch11">ch11</a> (khác biệt về model ngoài, vector index).</p>
+
+  <h3>4. Index và execution plan ở mức ý niệm</h3>
+  <p>Hình dung một cuốn sách 1.000 trang. Muốn tìm chữ "hoàn tiền" mà không có mục lục, bạn lật từng trang (<b>table scan</b>: quét cả bảng). Có mục lục cuối sách, bạn tra một lần rồi mở đúng trang (<b>index seek</b>: tra theo index). <b>Index</b> là một cấu trúc phụ, xếp sẵn theo một hoặc vài cột, để database tìm hàng nhanh mà không đọc cả bảng. Hình "Không có index so với có index" cho thấy ý này trên bảng Orders.</p>
+<pre><code>CREATE INDEX IX_Orders_CustomerId ON Orders (CustomerId);
+
+SELECT OrderId, Amount
+FROM Orders
+WHERE CustomerId = 2;</code></pre>
+  <div class="out">OrderId  Amount
+103      200
+104       50
+105      150</div>
+  <p>Kết quả giống hệt khi không có index; chỉ <b>tốc độ</b> thay đổi (chưa chạy thử; kết quả tính tay). Với 7 hàng bạn không thấy khác biệt; với 70 triệu hàng, khác biệt rất lớn. Cái giá: mỗi INSERT, UPDATE, DELETE phải cập nhật cả index, và index chiếm thêm dung lượng, nên không nên index mọi cột.</p>
+  <p><b>Execution plan</b> (kế hoạch thực thi) là bản mô tả các bước database đã chọn để chạy câu truy vấn: dùng index nào, đọc bảng nào trước, ghép bằng cách nào. Hình dung: SQL nói "tôi muốn đến sân bay", plan là lộ trình xe cụ thể mà ứng dụng bản đồ chọn. <b>Query optimizer</b> là bộ phận tự chọn lộ trình; bạn đọc plan để biết nó chọn gì khi truy vấn chậm. Từ khóa cần nhận ra khi đọc plan: <i>Index Seek</i> (tra index, thường tốt) và <i>Scan</i> (quét nhiều hàng, tốt hay không tùy bảng và điều kiện) <span class="u">kiến thức nền</span>.</p>
+  <p><b>Dạy sâu ở:</b> <a href="#ch1">ch1</a> (thiết kế index, columnstore) và <a href="#ch6">ch6</a> (đọc plan, Query Store, tối ưu truy vấn).</p>
+
+  <h3>5. Transaction, khóa và "hoặc cả hai hoặc không"</h3>
+  <p>Ví dụ đời thường: chuyển khoản gồm hai bước, trừ tiền tài khoản A và cộng tiền tài khoản B. Nếu hệ thống sập giữa hai bước, tiền biến mất. <b>Transaction</b> gói nhiều lệnh thành một đơn vị: <b>hoặc tất cả được ghi, hoặc không lệnh nào được ghi</b>. Chốt bằng <code>COMMIT</code>, hủy bằng <code>ROLLBACK</code>. Trong bộ Contoso, tách đơn 105 (150) thành hai đơn 100 và 50 phải xảy ra cùng lúc, nếu không tổng của khách 2 sẽ sai:</p>
+<pre><code>BEGIN TRY
+  BEGIN TRANSACTION;
+    UPDATE Orders SET Amount = 100 WHERE OrderId = 105;
+    INSERT INTO Orders (OrderId, CustomerId, OrderDate, Amount)
+    VALUES (108, 2, '2026-02-15', 50);
+  COMMIT;
+END TRY
+BEGIN CATCH
+  IF @@TRANCOUNT &gt; 0 ROLLBACK;
+  THROW;
+END CATCH;</code></pre>
+  <div class="out">Thành công: đơn 105 = 100 và đơn 108 = 50, tổng khách 2 vẫn 400.
+INSERT lỗi: ROLLBACK, đơn 105 quay lại 150, không đơn 108.</div>
+  <p>Đây là ý <b>Atomicity</b> (nguyên tử) trong bộ bốn bảo đảm ACID. Khi nhiều người cùng ghi, database dùng <b>khóa</b> (lock): như phòng họp có người đang dùng thì người khác phải chờ. Người chờ bị <b>blocking</b> (bị chặn). Nếu hai người mỗi người giữ một thứ mà người kia cần thì không ai chờ xong, đó là <b>deadlock</b>; database chọn một bên bị hủy để cứu bên còn lại. <b>Isolation level</b> (mức cô lập) quyết định một người đọc có thấy dữ liệu người khác đang sửa dở hay không: mức cao an toàn hơn nhưng chờ nhiều hơn.</p>
+  <p><b>Dạy sâu ở:</b> <a href="#ch2">ch2</a> (TRY/CATCH, trigger) và <a href="#ch6">ch6</a> (isolation, blocking, deadlock).</p>
+
+  <h3>6. JSON, REST/HTTP và API ở mức ý niệm</h3>
+  <p><b>JSON</b> là cách viết dữ liệu thành chữ có cấu trúc: cặp "tên: giá trị" trong ngoặc nhọn, danh sách trong ngoặc vuông. Cột <code>Profile</code> của khách An là <code>{"tier":"gold","tags":["vip","b2b"]}</code>. Ứng dụng web và hầu hết dịch vụ trao đổi bằng JSON vì nó đọc được bằng mắt và mọi ngôn ngữ đều xử lý được. SQL Server lưu JSON trong cột chữ và có hàm để lấy lại từng phần (khóa dùng <code>JSON_VALUE</code>, <code>OPENJSON</code> ở ch3).</p>
+<pre><code>SELECT Name, JSON_VALUE(Profile, '$.tier') AS tier
+FROM Customers;</code></pre>
+  <div class="out tbl"><table><tr><th>Name</th><th>tier</th></tr><tr><td>An Nguyen</td><td>gold</td></tr><tr><td>Binh Tran</td><td>silver</td></tr><tr><td>Chi Le</td><td>gold</td></tr><tr><td>Dung Pham</td><td>NULL</td></tr><tr><td>Bihn Tran</td><td>NULL</td></tr></table><p class="s">Số minh họa tự soạn; chưa chạy thử.</p></div>
+  <p><code>'$.tier'</code> là đường dẫn vào JSON ("gốc, rồi khóa tier"). Khách 4 và 5 có Profile là NULL nên kết quả NULL.</p>
+  <p><b>API</b> (giao diện lập trình) là "thực đơn" để một chương trình nhờ chương trình khác làm việc, như khách gọi món qua phục vụ mà không vào bếp. <b>HTTP</b> là giao thức web gửi yêu cầu và nhận phản hồi; <b>REST</b> là kiểu API dùng HTTP, mỗi thứ (đơn hàng, khách) có một địa chỉ (<b>endpoint</b>, dạng URL) và một <b>phương thức</b> (GET lấy, POST tạo, PUT hoặc PATCH sửa, DELETE xóa). Phản hồi kèm <b>mã trạng thái</b>: 2xx thành công, 401 chưa xác thực, 403 không có quyền, 404 không có địa chỉ đó, 5xx lỗi phía máy chủ <span class="u">kiến thức nền</span>.</p>
+  <div class="out">Yêu cầu:  POST &lt;endpoint&gt;/orders      (thân JSON: {"customerId": 2, "amount": 50})
+Phản hồi: 201 Created               (thân JSON: {"orderId": 108})
+Minh họa chung, không phải API có thật.</div>
+  <p>Hai chiều gặp trong khóa: database <i>nhận</i> yêu cầu từ ứng dụng (Data API builder dựng sẵn endpoint REST và GraphQL từ một file cấu hình, theo sổ đối chiếu Learn) và database <i>gọi ra</i> dịch vụ ngoài (<code>sp_invoke_external_rest_endpoint</code> gọi một endpoint, có danh sách domain cho phép ở ASQL và MI, theo sổ đối chiếu) <span class="dt">Learn 12/2026</span>. Để không cất mật khẩu trong mã, khóa dùng <b>Managed Identity</b>: danh tính do Azure cấp cho dịch vụ, tự lấy token thay vì bạn dán khóa vào mã <span class="u">kiến thức nền</span>.</p>
+  <p><b>Dạy sâu ở:</b> <a href="#ch3">ch3</a> (hàm JSON), <a href="#ch8">ch8</a> (Data API builder: REST, GraphQL), <a href="#ch13">ch13</a> (gọi endpoint từ SQL trong RAG).</p>
+
+  <h3>7. Embedding và vector ở mức ý niệm</h3>
+  <p>Ví dụ đời thường: một thư viện lớn xếp sách không theo tên, mà theo <b>vị trí trên bản đồ</b> sao cho sách cùng chủ đề đứng gần nhau. Sách "nấu món Huế" nằm cạnh "ẩm thực miền Trung", xa "lập trình Python". Tìm sách giống một cuốn nghĩa là đi tìm những cuốn đứng gần nó. <b>Embedding</b> làm đúng việc đó với văn bản: một <b>model AI</b> biến mỗi đoạn chữ thành một dãy số (gọi là <b>vector</b>, như tọa độ), sao cho nghĩa gần nhau thì tọa độ gần nhau. Khác với tìm theo từ khóa, "hoàn tiền" và "trả lại hàng đã mua" không chung từ nào nhưng vẫn đứng gần nhau trên bản đồ. Bản đồ thật có hàng trăm hoặc hàng nghìn chiều chứ không phải hai; kiểu <code>vector</code> của SQL Server giới hạn số chiều (xem Learn) <span class="dt">Learn 12/2026</span>.</p>
+  <div class="out tbl"><table><tr><th>Câu</th><th>Tọa độ giả định (2 số)</th><th>Gần nhất với</th></tr><tr><td>"hoàn tiền đơn hàng"</td><td>(8, 2)</td><td>"trả lại hàng đã mua"</td></tr><tr><td>"trả lại hàng đã mua"</td><td>(7, 3)</td><td>"hoàn tiền đơn hàng"</td></tr><tr><td>"giao hàng chậm"</td><td>(2, 9)</td><td>(xa cả hai câu trên)</td></tr></table><p class="s">Số hoàn toàn minh họa tự soạn, chỉ để hình dung "gần/xa"; embedding thật không đọc được bằng mắt.</p></div>
+  <p>Cách đo "gần" gọi là <b>khoảng cách vector</b>. Theo sổ đối chiếu Learn, <code>VECTOR_DISTANCE</code> có ba metric <code>cosine</code>, <code>euclidean</code>, <code>dot</code> và luôn tính chính xác <span class="dt">Learn 12/2026</span>; bạn chưa cần phép toán, chỉ cần biết nhỏ hơn nghĩa là gần hơn. Quy trình thường là: sinh embedding cho mọi dòng và lưu vào cột <code>vector</code>, sinh embedding cho câu hỏi, rồi lấy các dòng gần nhất. Tìm chính xác trên bảng lớn chậm, nên có tìm gần đúng bằng vector index (đánh đổi một ít độ đúng lấy tốc độ).</p>
+  <p><b>Dạy sâu ở:</b> <a href="#ch10">ch10</a> (sinh và duy trì embedding), <a href="#ch11">ch11</a> (full-text, vector, ANN so với ENN), <a href="#ch12">ch12</a> (hybrid search), <a href="#ch13">ch13</a> (RAG).</p>
+
+  <h3>8. Git, pull request và pipeline ở mức ý niệm</h3>
+  <p>Hình dung lịch sử chỉnh sửa trong một tài liệu chung, nhưng cho mã nguồn và có kỷ luật. <b>Git</b> lưu mọi phiên bản của một tập file. Mỗi <b>commit</b> là một ảnh chụp kèm lời nhắn; <b>branch</b> là nhánh nháp song song để thử thay đổi mà không động đến nhánh chính (thường tên <code>main</code>). Khi xong, bạn mở <b>pull request</b> (PR): lời đề nghị "gộp nhánh của tôi vào main", để đồng nghiệp xem từng dòng thay đổi và góp ý trước khi gộp. <b>Pipeline</b> (CI/CD) là chuỗi bước tự động chạy mỗi khi có thay đổi: build, kiểm tra, rồi triển khai. Nó thay cho việc ai đó chạy tay và có thể quên bước.</p>
+  <div class="out">main      o---o---o---------------o   (sau khi gộp)
+               \             /
+feature/index   o---o---o---+    commit, rồi mở pull request
+                              |
+                    pipeline tự chạy: build, kiểm tra, deploy (nếu qua)</div>
+  <p>Với database, thứ được lưu trong Git là <b>mã định nghĩa</b> (bảng, view, stored procedure) chứ không phải dữ liệu. Theo sổ đối chiếu Learn, SQL Database Projects kiểu SDK dùng <code>Microsoft.Build.Sql</code>, <code>dotnet build</code> tạo file <code>.dacpac</code> (gói mô tả cấu trúc), và SqlPackage (<code>/Action:Publish</code>) đưa gói đó lên database <span class="dt">Learn 12/2026</span>. Pipeline thường chạy đúng hai bước đó. Lợi ích với người làm BI: thay đổi nào đổi cột hay bảng đều có người duyệt, có lịch sử, quay lại được.</p>
+  <p><b>Dạy sâu ở:</b> <a href="#ch7">ch7</a> (SQL Database Projects và CI/CD), <a href="#ch4">ch4</a> (công cụ AI hỗ trợ viết mã).</p>
+
+  <h3>9. Cách đọc một đề thi dạng tình huống</h3>
+  <p>Đề DP-800 viết bằng tiếng Anh, thường là một tình huống ngắn kèm một yêu cầu "chọn phương án phù hợp nhất". Nhớ ba bước: (1) <b>gạch chân ràng buộc</b> (như minimize effort, no downtime, GA only); (2) <b>loại phương án vi phạm ràng buộc</b> trước, đừng chọn theo tên quen; (3) trong phần còn lại, chọn phương án <b>đơn giản nhất vẫn đủ</b>. Các phương án sai thường là cách làm được nhưng thừa công, vi phạm một ràng buộc, hoặc dùng sai nền. Thử một câu tự soạn:</p>
+  <div class="box ex"><strong class="k">Ví dụ tự soạn</strong>
+    <p>A mobile app must read order data from an Azure SQL database. Requirements: minimize development effort; the app must not receive direct database credentials with broad rights. Which approach best fits?</p>
+    <ol type="A"><li>Give the app a SQL login with the db_owner role.</li><li>Expose the tables through Data API builder REST endpoints, with permissions defined per role.</li><li>Export orders to Excel every night and email the file.</li><li>Write a custom web service from scratch and host it yourself.</li></ol></div>
+  <div class="tw"><table>
+    <tr><th>Cụm trong đề</th><th>Nên nghĩ đến</th><th>Phương án bị loại</th></tr>
+    <tr><td>must not receive direct credentials with broad rights</td><td>Qua một lớp API, quyền hẹp theo vai trò</td><td>A vi phạm trực tiếp</td></tr>
+    <tr><td>minimize development effort</td><td>Dùng công cụ dựng sẵn, cấu hình thay vì viết mã</td><td>D được nhưng tốn công nhất</td></tr>
+    <tr><td>read order data (app, đọc theo yêu cầu)</td><td>Dữ liệu đọc trực tiếp, không phải bản chụp hằng đêm</td><td>C không phục vụ ứng dụng</td></tr>
+  </table></div>
+  <p>Đáp án hợp lý là B (ch8 dạy Data API builder). Khi hai phương án đều "chạy được", ràng buộc mới quyết định. Nếu đề nêu "GA", hãy nhớ khóa này ghi rõ phần nào preview. Ôn theo hướng: với mỗi tính năng, trả lời được <i>hoạt động thế nào, khi nào dùng, vì sao các phương án khác không hợp</i>.</p>
+  <p><b>Dạy sâu ở:</b> mục "Từ khóa đề bài" và bài tự kiểm tra ở cuối từng chương; xem thêm <a href="#tong-quan">tổng quan kỳ thi</a> về tỷ trọng ba domain.</p>
+
+  <h3>10. Tự kiểm tra (10 câu, đáp án ngay dưới câu)</h3>
+  <details class="q"><summary>Câu 1</summary><p class="qq">Hai nhân viên cùng sửa một file Excel dùng chung nên một người ghi đè số của người kia. Đặc điểm nào của database giải quyết trực tiếp vấn đề này?</p>
+    <ol><li>Database chứa được nhiều hàng hơn một sheet.</li><li>Database tự tô màu các ô vừa bị sửa.</li><li>Transaction và cơ chế khóa cho nhiều người ghi cùng lúc mà không ghi đè sai.</li><li>Database dùng SQL nên không cần công thức.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> A đúng về quy mô nhưng không liên quan đến ghi đè. B không phải chức năng mặc định. D nói về cách viết truy vấn, không phải kiểm soát ghi đồng thời.</div></details>
+  <details class="q"><summary>Câu 2</summary><p class="qq">Orders có khóa ngoại về Customers. Một lệnh INSERT thêm đơn có <code>CustomerId = 9</code> nhưng không có khách 9. Điều gì xảy ra?</p>
+    <ol><li>Lệnh bị từ chối vì vi phạm ràng buộc khóa ngoại.</li><li>Lệnh thành công và CustomerId tự đổi thành NULL.</li><li>Lệnh thành công và database tự thêm khách 9 vào Customers.</li><li>Lệnh thành công, nhưng JOIN sau đó sẽ báo lỗi.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Khóa ngoại tồn tại để chặn đúng việc này. B và C là điều database không tự làm. D nghĩ lỗi xuất hiện muộn; thực tế dữ liệu sai bị chặn ngay từ lúc ghi.</div></details>
+  <details class="q"><summary>Câu 3</summary><p class="qq">Muốn liệt kê mọi khách, kể cả khách chưa mua, kèm số đơn của từng khách. Cách nào đúng?</p>
+    <ol><li>INNER JOIN Orders rồi COUNT(*).</li><li>LEFT JOIN Orders rồi COUNT(*).</li><li>INNER JOIN Orders rồi lọc Amount &gt; 0.</li><li>LEFT JOIN Orders, GROUP BY khách, dùng COUNT(o.OrderId).</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> LEFT JOIN giữ khách chưa mua; COUNT(cột) bỏ qua NULL nên cho 0. A và C làm khách chưa mua biến mất. B giữ khách nhưng COUNT(*) đếm hàng NULL nên ra 1 thay vì 0.</div></details>
+  <details class="q"><summary>Câu 4</summary><p class="qq">Bạn chạy nhầm <code>UPDATE Orders SET Amount = 0;</code> (không có WHERE) ở chế độ mặc định. Kết quả?</p>
+    <ol><li>Chỉ hàng đầu tiên bị đổi.</li><li>Cả 7 hàng có Amount = 0.</li><li>Database báo lỗi vì thiếu WHERE.</li><li>Chưa có gì đổi cho đến khi bạn gõ COMMIT thủ công.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> Không có WHERE nghĩa là mọi hàng. Database không chặn (C sai) và không chỉ lấy hàng đầu (A sai). D là hiểu nhầm phổ biến: ở chế độ mặc định mỗi lệnh tự chốt khi xong; muốn hoàn tác phải dùng transaction tường minh (kiến thức nền).</div></details>
+  <details class="q"><summary>Câu 5</summary><p class="qq">Theo sổ đối chiếu Learn của khóa này (đọc 12/2026), phát biểu nào về bốn nền chạy SQL là đúng?</p>
+    <ol><li>Kiểu vector và vector index đều chỉ có ở Azure SQL Database.</li><li>Vector index GA ở mọi nền; kiểu vector còn preview.</li><li>Kiểu vector GA ở cả bốn nền; vector index còn preview ở SQL Server 2025.</li><li>Mọi tính năng AI chỉ chạy khi tự cài SQL Server trên máy riêng.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> A thu hẹp sai phạm vi. B đảo ngược trạng thái. D ngược thực tế: nhiều tính năng AI chạy ở dịch vụ đám mây. Số liệu dễ đổi, mở lại Learn trước khi thi.</div></details>
+  <details class="q"><summary>Câu 6</summary><p class="qq">Truy vấn <code>WHERE CustomerId = 2</code> trên bảng 70 triệu hàng quá chậm, bạn tạo index trên CustomerId. Hệ quả có thật nào cần cân nhắc?</p>
+    <ol><li>INSERT, UPDATE, DELETE chậm hơn một chút vì phải cập nhật cả index, và index tốn thêm dung lượng.</li><li>Dữ liệu trong bảng gốc bị xếp lại theo thứ tự khác.</li><li>Mọi truy vấn khác trên bảng chắc chắn nhanh hơn.</li><li>Khóa chính của bảng bị bỏ.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Index là cấu trúc phụ nên ghi tốn thêm việc. B nhầm với việc xếp lại bảng. C quá chắc: index chỉ giúp truy vấn dùng đến nó. D không liên quan.</div></details>
+  <details class="q"><summary>Câu 7</summary><p class="qq">Một transaction gồm UPDATE đơn 105 rồi INSERT đơn 108. INSERT lỗi và đoạn mã chạy <code>ROLLBACK</code>. Trạng thái cuối?</p>
+    <ol><li>UPDATE giữ lại, INSERT mất.</li><li>Cả hai giữ lại vì UPDATE đã chạy xong.</li><li>Database treo chờ bạn quyết định.</li><li>Cả hai bị hủy, dữ liệu về như trước transaction.</li></ol>
+    <div class="ans"><b>Đáp án: D.</b> Đó là Atomicity: hoặc cả hai hoặc không. A và B quên rằng transaction chưa chốt thì hủy được cả gói. C không đúng: ROLLBACK chạy ngay.</div></details>
+  <details class="q"><summary>Câu 8</summary><p class="qq">Ứng dụng gửi một yêu cầu REST và nhận mã trạng thái 401. Hiểu thế nào là gần đúng nhất?</p>
+    <ol><li>Yêu cầu hợp lệ và dữ liệu đã được tạo.</li><li>Máy chủ nhận ra bạn chưa xác thực hợp lệ (thiếu hoặc sai danh tính).</li><li>Địa chỉ endpoint không tồn tại.</li><li>Máy chủ bị lỗi nội bộ, thử lại sau là được.</li></ol>
+    <div class="ans"><b>Đáp án: B.</b> 401 nói về xác thực (kiến thức nền). A là mã 2xx. C là 404. D là nhóm 5xx; thử lại không sửa được thiếu danh tính.</div></details>
+  <details class="q"><summary>Câu 9</summary><p class="qq">"Hoàn tiền đơn hàng" và "trả lại hàng đã mua" không chung từ nào. Với embedding, điều gì nhiều khả năng đúng?</p>
+    <ol><li>Hai vector gần nhau vì nghĩa gần nhau, dù không trùng từ.</li><li>Hai vector xa nhau vì không có từ chung.</li><li>Embedding chỉ so khớp đúng từng chữ như LIKE.</li><li>Không so sánh được vì hai câu độ dài khác nhau.</li></ol>
+    <div class="ans"><b>Đáp án: A.</b> Embedding nén nghĩa thành tọa độ. B và C mô tả tìm theo từ khóa, đúng thứ embedding được dùng để bổ sung. D sai: vector của model có số chiều cố định bất kể độ dài câu (kiến thức nền).</div></details>
+  <details class="q"><summary>Câu 10</summary><p class="qq">A teammate changes a stored procedure on a feature branch and opens a pull request. What is the main purpose of the pull request?</p>
+    <ol><li>To deploy the change to production immediately.</li><li>To back up the database before the change.</li><li>To let others review the proposed change before it is merged into the main branch.</li><li>To run the T-SQL directly against the database.</li></ol>
+    <div class="ans"><b>Đáp án: C.</b> Pull request là đề nghị gộp kèm bước xem xét. A nhầm với pipeline triển khai (thường chạy sau khi gộp). B không phải việc của PR. D: PR làm việc với mã trong Git, không chạy mã trên database.</div></details>
+
+  <div class="box"><strong class="k">Dành cho nhân viên SBI</strong>
+    <p>Mọi ví dụ trong chương là dữ liệu tự soạn; đừng thay bằng dữ liệu khách hàng khi thực hành, và nếu làm việc với dữ liệu hay môi trường của khách, hãy xác nhận khách cho phép dùng AI. Code, Git và pipeline: IS 19 Secure Development Policy. Nếu cần dựng dịch vụ Azure hoặc AI mới để thử: IS 14 Third Party Supplier Security Policy và IS 26 Cloud Service Policy, nộp form <a href="https://app.notion.com/p/330b1344ecea80449a5fea69949a3251">New Third-Party</a>; ISMS xác nhận. Danh sách chính sách: <a href="https://app.notion.com/p/325b1344ecea8040a8e1d7e8ef2bd7df">trang chính sách SBI</a>. Tài liệu là bản nháp, không phải tư vấn pháp lý, tuân thủ hay bảo mật.</p></div>
+  <p class="foot">Nguồn đối chiếu: sổ đối chiếu Learn của khóa (FACTS-LEARN.md, đọc 06/12/2026) cho các điểm ở mục 3, 6, 7, 8 có chip ngày; chưa đối chiếu: khác biệt đầy đủ giữa bốn nền, mọi phần "kiến thức nền" (mã trạng thái HTTP, mức cô lập mặc định, đọc plan, Managed Identity), số chiều tối đa của vector (xem Learn); mã mẫu chưa chạy thử, kết quả mẫu tính tay từ bảng mẫu.</p>
+</section>

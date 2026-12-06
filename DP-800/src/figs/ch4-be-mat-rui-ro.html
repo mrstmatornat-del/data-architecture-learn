@@ -1,0 +1,20 @@
+<figure><svg viewBox="0 0 640 236" role="img" aria-labelledby="ft-ch4-rui-ro fd-ch4-rui-ro">
+<title id="ft-ch4-rui-ro">Ba cách dùng GitHub Copilot với cơ sở dữ liệu: mỗi cách thấy gì và rủi ro chính</title>
+<desc id="fd-ch4-rui-ro">Bảng ba hàng. Inline completions không thấy schema của database đã kết nối nên chủ yếu đoán sai. Chat hỏi đáp thấy schema của database đã kết nối nên schema đi vào ngữ cảnh của model. Agent mode gọi tool của extension như kết nối, liệt kê bảng và chạy truy vấn bằng danh tính của bạn, nên rủi ro lớn nhất là chạy SQL thật, và quyền của agent bằng quyền của tài khoản.</desc>
+<text class="b" x="10" y="16">Cách dùng</text><text class="b" x="206" y="16">Thấy gì, làm gì</text><text class="b" x="446" y="16">Rủi ro chính</text>
+<rect class="gd" x="5" y="26" width="170" height="56" rx="8"/><text class="b" x="16" y="49">Inline completions</text><text class="s" x="16" y="67">gợi ý khi đang gõ</text>
+<path class="ln" d="M175 54H196" marker-end="url(#ah)"/>
+<rect class="bx" x="198" y="26" width="226" height="56" rx="8"/><text class="s" x="208" y="49">Không thấy schema của DB</text><text class="s" x="208" y="67">đoán từ code đang mở</text>
+<path class="ln" d="M424 54H436" marker-end="url(#ah)"/>
+<rect class="bx" x="438" y="26" width="197" height="56" rx="8"/><text class="s" x="448" y="49">Gợi ý sai tên cột, tên bảng</text><text class="s" x="448" y="67">không chạy lệnh nào</text>
+<rect class="ac" x="5" y="92" width="170" height="56" rx="8"/><text class="b" x="16" y="115">Chat @mssql (ask)</text><text class="s" x="16" y="133">hỏi đáp, bạn tự chạy</text>
+<path class="ln" d="M175 120H196" marker-end="url(#ah)"/>
+<rect class="bx" x="198" y="92" width="226" height="56" rx="8"/><text class="s" x="208" y="115">Thấy schema của DB đã kết nối</text><text class="s" x="208" y="133">trả lời bằng T-SQL để bạn xem</text>
+<path class="ln" d="M424 120H436" marker-end="url(#ah)"/>
+<rect class="bx" x="438" y="92" width="197" height="56" rx="8"/><text class="s" x="448" y="115">Schema đi vào ngữ cảnh model</text><text class="s" x="448" y="133">có thể gồm tên nhạy cảm</text>
+<rect class="wn" x="5" y="158" width="170" height="68" rx="8"/><text class="b" x="16" y="181">Agent mode</text><text class="s" x="16" y="199">nhiều bước, tự gọi tool</text><text class="s" x="16" y="214">của extension</text>
+<path class="ln" d="M175 192H196" marker-end="url(#ah)"/>
+<rect class="bx" x="198" y="158" width="226" height="68" rx="8"/><text class="s" x="208" y="181">connect, list_tables, run_query</text><text class="s" x="208" y="199">dùng connection và danh tính</text><text class="s" x="208" y="214">của bạn, không thêm quyền</text>
+<path class="ln" d="M424 192H436" marker-end="url(#ah)"/>
+<rect class="bx" x="438" y="158" width="197" height="68" rx="8"/><text class="s" x="448" y="181">Chạy SQL thật trên DB; quyền</text><text class="s" x="448" y="199">của agent = quyền tài khoản;</text><text class="s" x="448" y="214">"Always allow" bỏ cổng duyệt</text>
+</svg><figcaption>Ba cách dùng Copilot trong MSSQL extension, từ ít rủi ro đến nhiều. Inline completions không thấy schema; chat hỏi đáp thấy schema nhưng chỉ trả lời; agent mode chạy tool thật bằng danh tính của bạn, nên quyền của tài khoản và bước duyệt quyết định mức an toàn. Tổng hợp từ trang Learn của MSSQL extension (11/2026).</figcaption></figure>

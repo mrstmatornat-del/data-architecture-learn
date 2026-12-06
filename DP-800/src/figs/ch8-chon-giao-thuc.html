@@ -1,0 +1,17 @@
+<figure><svg viewBox="0 0 640 300" role="img" aria-labelledby="ft-ch8-cg fd-ch8-cg">
+<title id="ft-ch8-cg">Chọn REST, GraphQL hay MCP theo người gọi và kiểu dữ liệu cần lấy</title>
+<desc id="fd-ch8-cg">Ba cột. REST: client chỉ cần HTTP, mỗi URL một entity, động từ GET POST PUT PATCH DELETE, có OpenAPI và Swagger. GraphQL: một endpoint, client chọn đúng trường và lấy dữ liệu lồng nhau qua relationship trong một request. MCP: AI agent khám phá và gọi tool, có bảy DML tool và custom tool cho stored procedure, không NL2SQL, không DDL. Cả ba dùng chung entity và quyền theo role.</desc>
+<rect class="ac" x="6" y="8" width="204" height="40" rx="8"/><text class="b" x="108" y="33" text-anchor="middle">REST</text>
+<rect class="ac" x="218" y="8" width="204" height="40" rx="8"/><text class="b" x="320" y="33" text-anchor="middle">GraphQL</text>
+<rect class="ac" x="430" y="8" width="204" height="40" rx="8"/><text class="b" x="532" y="33" text-anchor="middle">MCP</text>
+<rect class="bx" x="6" y="58" width="204" height="52" rx="8"/><text class="s" x="18" y="79">Người gọi: mọi client HTTP</text><text class="s" x="18" y="97">(BI, app, Power Automate)</text>
+<rect class="bx" x="218" y="58" width="204" height="52" rx="8"/><text class="s" x="230" y="79">Người gọi: app web hoặc</text><text class="s" x="230" y="97">di động tự quyết định trường</text>
+<rect class="bx" x="430" y="58" width="204" height="52" rx="8"/><text class="s" x="442" y="79">Người gọi: AI agent, copilot</text><text class="s" x="442" y="97">hỏi dữ liệu qua tool</text>
+<rect class="bx" x="6" y="118" width="204" height="70" rx="8"/><text class="s" x="18" y="139">Một URL mỗi entity,</text><text class="s" x="18" y="157">GET POST PUT PATCH</text><text class="s" x="18" y="175">DELETE, $filter, $first</text>
+<rect class="bx" x="218" y="118" width="204" height="70" rx="8"/><text class="s" x="230" y="139">Một endpoint /graphql,</text><text class="s" x="230" y="157">chọn trường, lồng quan hệ</text><text class="s" x="230" y="175">trong một request</text>
+<rect class="bx" x="430" y="118" width="204" height="70" rx="8"/><text class="s" x="442" y="139">7 DML tool + custom tool</text><text class="s" x="442" y="157">cho stored procedure;</text><text class="s" x="442" y="175">không NL2SQL, không DDL</text>
+<rect class="wn" x="6" y="198" width="204" height="52" rx="8"/><text class="s" x="18" y="219">Dễ thấy qua OpenAPI,</text><text class="s" x="18" y="237">Swagger (khi development)</text>
+<rect class="wn" x="218" y="198" width="204" height="52" rx="8"/><text class="s" x="230" y="219">Nên đặt depth-limit,</text><text class="s" x="230" y="237">cân nhắc tắt introspection</text>
+<rect class="wn" x="430" y="198" width="204" height="52" rx="8"/><text class="s" x="442" y="219">Tắt tool không cần</text><text class="s" x="442" y="237">(vd delete-record)</text>
+<rect class="gd" x="6" y="260" width="628" height="34" rx="8"/><text class="b" x="320" y="282" text-anchor="middle">Cả ba dùng chung entity và quyền theo role: khai báo một lần</text>
+</svg><figcaption>Ba cách gọi cùng một lớp entity của DAB. Chọn theo người gọi (client HTTP thường, ứng dụng cần tự chọn trường, hay AI agent), không phải theo dữ liệu, vì cùng một bảng có thể bật cả ba. Hàng vàng là lưu ý bảo mật cho mỗi loại. Hình minh họa khái niệm.</figcaption></figure>

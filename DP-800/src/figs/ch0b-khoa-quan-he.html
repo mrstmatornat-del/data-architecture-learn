@@ -1,0 +1,16 @@
+<figure><svg viewBox="0 0 640 240" role="img" aria-labelledby="ft-ch0b-quan-he fd-ch0b-quan-he">
+<title id="ft-ch0b-quan-he">Hai bảng Customers và Orders nối với nhau: khóa ngoại CustomerId của Orders trỏ về khóa chính CustomerId của Customers</title>
+<desc id="fd-ch0b-quan-he">Bảng Customers có 5 hàng, khóa chính là CustomerId. Bảng Orders có 7 hàng, cột CustomerId là khóa ngoại trỏ về Customers. Khách 4 và 5 chưa có đơn nào, điều này hợp lệ. Một đơn mang CustomerId 9 sẽ bị từ chối vì không có khách 9.</desc>
+<rect class="ac" x="10" y="10" width="250" height="170" rx="8"/>
+<text class="b" x="22" y="30">Customers (bảng cha)</text>
+<text class="s" x="22" y="52">CustomerId (PK)    Name</text>
+<text class="s" x="22" y="76">1    An Nguyen</text><text class="s" x="22" y="96">2    Binh Tran</text><text class="s" x="22" y="116">3    Chi Le</text><text class="s" x="22" y="136">4    Dung Pham</text><text class="s" x="22" y="156">5    Bihn Tran</text>
+<rect class="gd" x="340" y="10" width="290" height="190" rx="8"/>
+<text class="b" x="352" y="30">Orders (bảng con)</text>
+<text class="s" x="352" y="52">OrderId   CustomerId (FK)   Amount</text>
+<text class="s" x="352" y="72">101    1    120</text><text class="s" x="352" y="90">102    1    80</text><text class="s" x="352" y="108">103    2    200</text><text class="s" x="352" y="126">104    2    50</text><text class="s" x="352" y="144">105    2    150</text><text class="s" x="352" y="162">106    3    80</text><text class="s" x="352" y="180">107    1    60</text>
+<path class="ln" d="M338 100H264" marker-end="url(#ah)"/>
+<text class="s" x="270" y="86">FK</text><text class="s" x="270" y="122">trỏ về PK</text>
+<text class="s" x="10" y="218">Khách 4 và 5 chưa có đơn: hợp lệ. Đơn có CustomerId = 9: bị từ chối (không có khách 9).</text>
+<text class="s" x="10" y="234">Số minh họa tự soạn.</text>
+</svg><figcaption>Bảng cha giữ danh sách khách, mỗi khách một CustomerId duy nhất (khóa chính, PK). Bảng con Orders ghi CustomerId của người mua (khóa ngoại, FK). Cơ sở dữ liệu chặn một đơn trỏ tới khách không tồn tại, điều Excel không tự làm được.</figcaption></figure>

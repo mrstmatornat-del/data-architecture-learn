@@ -1,0 +1,13 @@
+<figure><svg viewBox="0 0 640 302" role="img" aria-labelledby="ft-ch6-dl fd-ch6-dl">
+<title id="ft-ch6-dl">Deadlock: hai phiên giữ khóa chéo nhau và chờ nhau thành một vòng</title>
+<desc id="fd-ch6-dl">Phiên A giữ khóa dòng Valve và chờ khóa dòng Wheel. Phiên B giữ khóa dòng Wheel và chờ khóa dòng Valve. Vòng chờ không tự thoát nên engine chọn một victim, rollback và báo lỗi cho ứng dụng; cả hai phiên cùng khóa Valve trước rồi Wheel thì không có vòng.</desc>
+<rect class="ac" x="250" y="12" width="140" height="52" rx="8"/><text class="b" x="320" y="34" text-anchor="middle">Dòng Valve</text><text class="s" x="320" y="52" text-anchor="middle">ProductId = 1</text>
+<rect class="ac" x="250" y="184" width="140" height="52" rx="8"/><text class="b" x="320" y="206" text-anchor="middle">Dòng Wheel</text><text class="s" x="320" y="224" text-anchor="middle">ProductId = 2</text>
+<rect class="gd" x="20" y="96" width="140" height="60" rx="8"/><text class="b" x="90" y="120" text-anchor="middle">Phiên A</text><text class="s" x="90" y="140" text-anchor="middle">đã sửa Valve</text>
+<rect class="gd" x="480" y="96" width="140" height="60" rx="8"/><text class="b" x="550" y="120" text-anchor="middle">Phiên B</text><text class="s" x="550" y="140" text-anchor="middle">đã sửa Wheel</text>
+<path class="ln" d="M160 104L248 56" marker-end="url(#ah)"/><text class="s" x="96" y="78">A giữ khóa X</text>
+<path class="ln" d="M160 148L248 196" marker-end="url(#ah)"/><text class="s" x="96" y="182">A chờ Wheel</text>
+<path class="ln" d="M480 148L392 200" marker-end="url(#ah)"/><text class="s" x="490" y="182">B giữ khóa X</text>
+<path class="ln" d="M480 104L392 56" marker-end="url(#ah)"/><text class="s" x="500" y="78">B chờ Valve</text>
+<rect class="wn" x="5" y="250" width="630" height="44" rx="8"/><text class="b" x="320" y="270" text-anchor="middle">Engine chọn một victim, rollback, trả lỗi cho ứng dụng; phiên kia chạy tiếp</text><text class="s" x="320" y="286" text-anchor="middle">Phòng tránh: mọi phiên khóa Valve trước, Wheel sau thì không thể thành vòng</text>
+</svg><figcaption>Mũi tên "giữ" đi từ phiên tới dòng đang bị phiên đó khóa; mũi tên "chờ" đi từ phiên tới dòng nó đang xin. Hai phiên chờ nhau thành vòng nên không phiên nào tự thoát được. Khác với blocking thông thường (chuỗi chờ có điểm kết thúc khi phiên đầu commit). Minh họa khái niệm.</figcaption></figure>

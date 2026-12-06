@@ -1,0 +1,35 @@
+<figure><svg viewBox="0 0 640 290" role="img" aria-labelledby="ft-ch8-kt fd-ch8-kt">
+<title id="ft-ch8-kt">Data API builder đứng giữa ứng dụng khách và cơ sở dữ liệu, đọc một file cấu hình và sinh ba loại endpoint</title>
+<desc id="fd-ch8-kt">Bên trái ba nhóm client: BI hoặc web, app di động, AI agent. Mỗi nhóm gọi một endpoint: REST ở /api, GraphQL ở /graphql, MCP ở /mcp. Cả ba vào engine Data API builder, engine đọc file dab-config.json, kiểm role và quyền, sinh T-SQL rồi gọi Azure SQL bằng Managed Identity. Engine gửi log và telemetry xuống Application Insights hoặc Log Analytics.</desc>
+<rect class="bx" x="8" y="34" width="108" height="30" rx="6"/><text class="s" x="62" y="53" text-anchor="middle">BI hoặc web</text>
+<rect class="bx" x="8" y="94" width="108" height="30" rx="6"/><text class="s" x="62" y="113" text-anchor="middle">app di động</text>
+<rect class="bx" x="8" y="154" width="108" height="30" rx="6"/><text class="s" x="62" y="173" text-anchor="middle">AI agent</text>
+<path class="ln" d="M116 49H148" marker-end="url(#ah)"/><path class="ln" d="M116 109H148" marker-end="url(#ah)"/><path class="ln" d="M116 169H148" marker-end="url(#ah)"/>
+<rect class="ac" x="152" y="34" width="124" height="30" rx="6"/><text class="b" x="214" y="53" text-anchor="middle">REST /api</text>
+<rect class="ac" x="152" y="94" width="124" height="30" rx="6"/><text class="b" x="214" y="113" text-anchor="middle">GraphQL /graphql</text>
+<rect class="ac" x="152" y="154" width="124" height="30" rx="6"/><text class="b" x="214" y="173" text-anchor="middle">MCP /mcp</text>
+<path class="ln" d="M276 49H304" marker-end="url(#ah)"/><path class="ln" d="M276 109H304" marker-end="url(#ah)"/><path class="ln" d="M276 169H304" marker-end="url(#ah)"/>
+<rect class="gd" x="308" y="20" width="170" height="178" rx="10"/>
+<text class="b" x="393" y="42" text-anchor="middle">DAB engine</text>
+<text class="s" x="393" y="62" text-anchor="middle">container, không giữ trạng thái</text>
+<text class="s" x="393" y="94" text-anchor="middle">1. xác thực, chọn role</text>
+<text class="s" x="393" y="114" text-anchor="middle">2. kiểm quyền theo entity</text>
+<text class="s" x="393" y="134" text-anchor="middle">3. sinh T-SQL</text>
+<text class="s" x="393" y="154" text-anchor="middle">4. trả JSON hoặc kết quả tool</text>
+<text class="s" x="393" y="184" text-anchor="middle">ghi log, telemetry</text>
+<path class="ln" d="M478 109H514" marker-end="url(#ah)"/>
+<text class="s" x="496" y="99" text-anchor="middle">T-SQL</text>
+<rect class="bx" x="518" y="60" width="114" height="100" rx="8"/>
+<text class="b" x="575" y="84" text-anchor="middle">Azure SQL</text>
+<text class="s" x="575" y="106" text-anchor="middle">bảng, view,</text>
+<text class="s" x="575" y="124" text-anchor="middle">stored procedure</text>
+<text class="s" x="575" y="146" text-anchor="middle">Managed Identity</text>
+<rect class="wn" x="308" y="226" width="170" height="52" rx="8"/>
+<text class="b" x="393" y="248" text-anchor="middle">dab-config.json</text>
+<text class="s" x="393" y="266" text-anchor="middle">entity, role, quyền, @env</text>
+<path class="ln" d="M393 226V200" marker-end="url(#ah)"/>
+<rect class="bx" x="518" y="226" width="114" height="52" rx="8"/>
+<text class="s" x="575" y="248" text-anchor="middle">App Insights,</text>
+<text class="s" x="575" y="266" text-anchor="middle">Log Analytics</text>
+<path class="ln" d="M478 190L540 224" marker-end="url(#ah)"/>
+</svg><figcaption>Data API builder (DAB) là một engine chạy trong container. Một file <code>dab-config.json</code> nói bảng, view hay stored procedure nào được lộ ra, cho role nào làm gì; từ đó engine tự sinh endpoint REST, GraphQL và MCP và tự sinh T-SQL. Hình minh họa khái niệm, không phải đo đạc; tên nhóm client chỉ là ví dụ.</figcaption></figure>
