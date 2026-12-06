@@ -568,19 +568,19 @@
 ]
 },
 {
-"q": "Kiểm toán muốn xem lại nội dung prompt và phản hồi của một agent. Bản ghi Purview Audit có đủ không?",
+"q": "Kiểm toán mở một bản ghi Purview Audit của một lượt dùng Copilot. Bản ghi cho thấy điều nào?",
 "o": [
-"Đủ, vì bản ghi lưu cả nội dung",
-"Không, bản ghi chỉ ghi tương tác; nội dung cần eDiscovery hoặc DSPM for AI",
-"Không, phải bật Dataverse auditing",
-"Đủ nếu bật Customer Lockbox"
+"Toàn bộ văn bản prompt và phản hồi",
+"Ai tương tác, khi nào, ở đâu, tài nguyên nào được truy cập, kèm ID tin nhắn và cờ prompt hay phản hồi",
+"Số token và chi phí của lượt dùng",
+"Nội dung các tệp mà Copilot đã truy cập"
 ],
 "a": 1,
 "w": [
-"Sai: bản ghi audit chỉ ghi tương tác, không ghi nội dung prompt hay phản hồi.",
-"Đúng: muốn nội dung dùng eDiscovery hoặc DSPM for AI.",
-"Sai: Dataverse auditing ghi thay đổi dữ liệu, không phải nội dung prompt.",
-"Sai: Customer Lockbox kiểm soát truy cập của Microsoft và không bao phủ telemetry kiểm toán của Copilot Studio."
+"Sai: bản ghi chứa ID và cờ của tin nhắn, không chứa văn bản prompt hay phản hồi.",
+"Đúng: đó là siêu dữ liệu tương tác, gồm cả tham chiếu tới tài nguyên đã truy cập.",
+"Sai: các trường chính là danh tính, thời điểm, nơi dùng, agent và tài nguyên, không phải chi phí.",
+"Sai: bản ghi chỉ tham chiếu tới tệp và site (tên, địa chỉ), không chứa nội dung của chúng."
 ]
 }
 ],
@@ -588,7 +588,7 @@
 "Hai kiểu tấn công prompt: direct (người dùng gõ) và indirect (chỉ dẫn ẩn trong email hoặc tài liệu agent đọc). Prompt Shields gửi hai kiểu qua hai trường khác nhau (userPrompt và documents). Trong Foundry, phát hiện user prompt bật mặc định, phát hiện document tắt mặc định.",
 "Agent chỉ thấy những gì người hỏi được phép thấy (security trimming); rủi ro thật là oversharing, tức dữ liệu bị chia sẻ quá rộng rồi lộ qua Copilot.",
 "DLP của Power Platform chia connector thành Business, Non-business, Blocked; connector khác nhóm không chia sẻ dữ liệu.",
-"Bản ghi audit chỉ ghi tương tác, không ghi nội dung prompt; muốn nội dung dùng eDiscovery hoặc DSPM for AI."
+"Bản ghi Purview Audit chứa siêu dữ liệu tương tác (ai, khi nào, tài nguyên nào, agent nào, ID tin nhắn), không chứa văn bản prompt hay phản hồi. Muốn xem nội dung phải dùng công cụ khác; chương nêu eDiscovery và DSPM for AI, hãy kiểm tra trang Learn."
 ],
 "foot": [
 "ch9-numbers"
