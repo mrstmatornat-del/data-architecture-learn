@@ -16,6 +16,9 @@ import sys
 from pathlib import Path
 
 from highlight import highlight_code
+from numbering import number_subsections
+
+from highlight import highlight_code
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")  # console Windows mặc định không in được tiếng Việt
@@ -100,6 +103,15 @@ def section_info(path):
         sys.exit("Thiếu <section ... id=\"...\"> trong " + str(path))
     label = re.sub(r"<[^>]+>", "", title.group(1)).strip() if title else sid.group(1)
     return sid.group(1), html.unescape(label), t
+
+
+SUBS = {}
+
+
+def prep(sid, text):
+    text, items = number_subsections(sid, text)
+    SUBS[sid] = items
+    return text
 
 
 def esc(x):
@@ -237,7 +249,7 @@ def main():
 
     for idx, folder in enumerate(folders):
         files = sorted(f for f in folder.glob("*.html") if not f.name.startswith("_"))
-        secs = [(a, b, highlight_code(convert_practice(decorate(a, b, c, ctx)))) for a, b, c in (section_info(f) for f in files)]
+        secs = [(a, b, highlight_code(convert_practice(decorate(a, b, prep(a, c), ctx)))) for a, b, c in (section_info(f) for f in files)]
         for sid, _, _ in secs:
             if sid in seen_ids:
                 sys.exit("Trùng id: " + sid)
@@ -257,6 +269,8 @@ def main():
             nav.append('<a href="#%s">%s</a>' % (view_id, label))
             for sid, lab, _ in secs:
                 nav.append('<a class="sub2" href="#%s">%s</a>' % (sid, lab))
+                for hid, hlabel, htitle in SUBS.get(sid, []):
+                    nav.append('<a class="sub3" data-ch="%s" href="#%s">%s %s</a>' % (sid, hid, hlabel, esc(htitle)))
             hero = strip_meta(it).strip()
             toc = ""
             if meta(it, "toc") == "yes" and secs:

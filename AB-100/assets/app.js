@@ -39,17 +39,36 @@
     requestAnimationFrame(function(){
       if(el&&!el.classList.contains('view')){el.scrollIntoView({block:'start',behavior:'instant'});}
       else{window.scrollTo({top:0,behavior:'instant'});}
-      var h=(el&&!el.classList.contains('view')?el.querySelector('h2.t'):null)||view.querySelector('h1,h2.t');
+      var sec=el&&el.closest?el.closest('section.ch'):null;
+      var h=(el&&/^H[1-6]$/.test(el.tagName))?el:((sec&&sec.querySelector('h2.t'))||view.querySelector('h1,h2.t'));
+      var th=(sec&&sec.querySelector('h2.t'))||h;
       if(h){
-        document.title=h.textContent.trim()+' · '+BASE;
+        document.title=th.textContent.trim()+' · '+BASE;
         if(!firstRoute){h.tabIndex=-1;h.focus({preventScroll:true});}
       }
+      spy();
       var c=document.querySelector('nav a[aria-current]');
       if(c&&c.scrollIntoView&&window.matchMedia('(max-width:860px)').matches)c.scrollIntoView({inline:'center',block:'nearest'});
       firstRoute=false;
     });
   }
   window.addEventListener('hashchange',route);
+
+  /* ---- thanh bên: hiện mục con (1.a, 1.b...) của chương đang đọc ---- */
+  var chSecs=[].slice.call(document.querySelectorAll('section.ch')), subs=[].slice.call(document.querySelectorAll('nav a.sub3')), tick=false;
+  function spy(){
+    var y=170, act=null, cur=null;
+    chSecs.forEach(function(s){if(!s.offsetParent)return;var r=s.getBoundingClientRect();if(r.top<=y&&r.bottom>y)act=s;});
+    if(act)[].forEach.call(act.querySelectorAll('h3[id]'),function(h){if(h.getBoundingClientRect().top<=y)cur=h.id;});
+    subs.forEach(function(a){
+      var on=!!act&&a.dataset.ch===act.id;
+      a.classList.toggle('show',on);
+      var c=on&&a.getAttribute('href')==='#'+cur;
+      a.classList.toggle('cur',c);
+      if(c)a.setAttribute('aria-current','location');else if(a.getAttribute('aria-current')==='location')a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll',function(){if(tick)return;tick=true;requestAnimationFrame(function(){tick=false;spy()})},{passive:true});
 
   /* ---- tiến độ ---- */
   var secs=[].slice.call(document.querySelectorAll('.lm-done'));

@@ -5,3 +5,6 @@ CLAUDE.md
 
 # Khong commit goi nen
 AB-100.zip
+
+__pycache__/
+*.pyc
