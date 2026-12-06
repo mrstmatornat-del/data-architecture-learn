@@ -12,6 +12,7 @@
 ]
 },
 "ch1": {
+"read_first": ["RAG gồm ba bước: truy xuất đoạn liên quan, bổ sung vào prompt, model sinh câu trả lời kèm nguồn. Chất lượng phụ thuộc chủ yếu vào bước truy xuất; chia đoạn, cách tìm, quyền truy cập, trích dẫn và độ mới của index đều là quyết định thiết kế (khối Đi sâu 1.1).", "Copilot Studio có năm loại knowledge source: public website, documents, SharePoint, Dataverse, enterprise data. Giới hạn số nguồn khác nhau giữa generative orchestration (ví dụ 25 website) và classic orchestration (ví dụ 4); đây là loại con số hay bị hỏi (khối Đi sâu 1.2).", "Allow ungrounded responses: khi tắt, lượt nào không dùng knowledge hoặc tool đều bị chặn và topic Fallback được kích hoạt (khối Đi sâu 1.2)."],
 "minutes": 25,
 "one": "Trước khi xây agent, kiểm xem agent có hợp bài toán không và dữ liệu có đủ tốt không.",
 "prereq": [
@@ -58,6 +59,7 @@
 ]
 },
 "ch2": {
+"read_first": ["Copilot Studio có ba harness: standard (tác vụ ngắn, ranh giới rõ, đã chạy sản xuất), Microsoft Copilot (tác vụ dài, nhiều phối hợp, cần suy luận), Customer Conversation (agent khách hàng voice và chat, chuyển cho nhân viên). Chuyển sang Copilot harness là tái kiến trúc, không phải nâng cấp mặc định (khối Đi sâu 2.1).", "Thêm agent theo ba cách: child agent (một use case, không cần triển khai riêng), connected agent (nhiều đội, ALM độc lập, tái sử dụng), external agent qua A2A. Mỗi bước điều phối thêm làm tăng độ trễ và bề mặt kiểm thử (khối Đi sâu 2.2)."],
 "minutes": 25,
 "one": "Chọn mức tùy biến thấp nhất mà vẫn đáp ứng được nhu cầu.",
 "prereq": [
@@ -421,6 +423,7 @@
 ]
 },
 "ch7": {
+"fig": ["ch7-eval-obs"],
 "minutes": 25,
 "one": "Đo, thử, sửa theo vòng lặp, không phải thử một lần.",
 "prereq": [

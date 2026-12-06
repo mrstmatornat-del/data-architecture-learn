@@ -1,0 +1,21 @@
+<figure><svg viewBox="0 0 640 190" role="img" aria-labelledby="ft-eo">
+<title id="ft-eo">Evaluation trước khi phát hành, observability sau khi phát hành, sự cố nạp ngược vào bộ test</title>
+<text class="b" x="10" y="18">TRƯỚC khi phát hành: evaluation</text>
+<rect class="ac" x="10" y="28" width="140" height="46" rx="8"/><text class="b" x="80" y="56" text-anchor="middle">Golden dataset</text>
+<rect class="ac" x="190" y="28" width="140" height="46" rx="8"/><text class="b" x="260" y="56" text-anchor="middle">Chấm điểm</text>
+<rect class="gd" x="370" y="28" width="140" height="46" rx="8"/><text class="b" x="440" y="56" text-anchor="middle">Qua ngưỡng?</text>
+<rect class="bx" x="545" y="28" width="85" height="46" rx="8"/><text class="b" x="587" y="56" text-anchor="middle">Phát hành</text>
+<path class="ln" d="M150 51H190" marker-end="url(#ah)"/>
+<path class="ln" d="M330 51H370" marker-end="url(#ah)"/>
+<path class="ln" d="M510 51H545" marker-end="url(#ah)"/>
+<text class="s" x="527" y="44" text-anchor="middle">Có</text>
+<text class="b" x="10" y="116">SAU khi phát hành: observability</text>
+<rect class="bx" x="10" y="126" width="140" height="46" rx="8"/><text class="b" x="80" y="154" text-anchor="middle">Trace, telemetry</text>
+<rect class="bx" x="190" y="126" width="140" height="46" rx="8"/><text class="b" x="260" y="154" text-anchor="middle">Phản hồi, backlog</text>
+<rect class="wn" x="370" y="126" width="140" height="46" rx="8"/><text class="b" x="440" y="154" text-anchor="middle">Sự cố, lỗi</text>
+<path class="ln" d="M150 149H190" marker-end="url(#ah)"/>
+<path class="ln" d="M330 149H370" marker-end="url(#ah)"/>
+<path class="ln" d="M440 126V100H80V74" marker-end="url(#ah)"/>
+<text class="s" x="260" y="96" text-anchor="middle">thêm ca lỗi vào golden dataset</text>
+<path class="ln" d="M587 74V150H515" marker-end="url(#ah)"/>
+</svg><figcaption>Evaluation chặn lỗi trước khi phát hành; observability phát hiện lỗi sau khi phát hành rồi nạp ngược vào bộ test để chạy lại (regression). Hai việc bổ sung nhau, không thay nhau.</figcaption></figure>

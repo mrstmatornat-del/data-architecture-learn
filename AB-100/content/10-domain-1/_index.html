@@ -4,3 +4,14 @@
 <span class="tag">Domain 1</span>
 <h1>Plan AI-powered business solutions</h1>
 <p class="lead">35–40% của đề. Phân tích yêu cầu, chiến lược AI, chi phí và lợi ích.</p>
+<div class="tw"><table class="dm"><caption>Domain 1: đề bài nói gì, chọn gì</caption>
+<tr><th>Đề bài có</th><th>Chọn</th><th>Vì</th><th>Đánh đổi, khi KHÔNG chọn</th><th>Xem</th></tr>
+<tr><td data-l="Đề bài có">Dữ liệu đổi thường xuyên, câu trả lời phải theo nguồn hiện hành</td><td data-l="Chọn">RAG (grounding)</td><td data-l="Vì">Truy xuất đoạn liên quan rồi mới sinh, kèm trích dẫn; làm mới index theo tốc độ thay đổi của dữ liệu</td><td data-l="Đánh đổi">Chất lượng phụ thuộc bước truy xuất: chia đoạn, cách tìm, độ mới</td><td class="src" data-l="Xem">Ch1 · 1.1</td></tr>
+<tr><td data-l="Đề bài có">Người dùng chỉ được thấy tài liệu theo quyền của mình</td><td data-l="Chọn">Security trimming (kèm Entra)</td><td data-l="Vì">Chỉ trả về nội dung người hỏi được phép xem</td><td data-l="Đánh đổi">Quyền chia sẻ quá rộng vẫn gây oversharing; phải sửa ở nguồn</td><td class="src" data-l="Xem">Ch1 · 1.1, Ch9</td></tr>
+<tr><td data-l="Đề bài có">Tác vụ ngắn, ranh giới rõ, agent đã chạy sản xuất</td><td data-l="Chọn">Standard harness</td><td data-l="Vì">Rule-based, topic, agent flow, giữ mô hình license hiện tại</td><td data-l="Đánh đổi">Không có reasoning model</td><td class="src" data-l="Xem">Ch2 · 2.1</td></tr>
+<tr><td data-l="Đề bài có">Tác vụ dài, nhiều phối hợp, cần suy luận</td><td data-l="Chọn">Microsoft Copilot harness</td><td data-l="Vì">Soạn bằng ngôn ngữ tự nhiên, vòng lặp agentic, reasoning model</td><td data-l="Đánh đổi">Là tái kiến trúc, không phải nâng cấp mặc định; chưa hỗ trợ một số kênh và Azure AI Search ở thời điểm đọc</td><td class="src" data-l="Xem">Ch2 · 2.1</td></tr>
+<tr><td data-l="Đề bài có">Cần thông lượng ổn định</td><td data-l="Chọn">Provisioned</td><td data-l="Vì">Mua trước dung lượng</td><td data-l="Đánh đổi">Trả trước. Không gấp thì xét Batch (rẻ hơn 50%, mục tiêu 24 giờ); trả theo token là Standard</td><td class="src" data-l="Xem">Ch3</td></tr>
+<tr><td data-l="Đề bài có">Dữ liệu phải xử lý trong một vùng (US, EU hoặc APAC)</td><td data-l="Chọn">Data Zone</td><td data-l="Vì">Giữ xử lý trong vùng đã chọn</td><td data-l="Đánh đổi">Global xử lý ở bất kỳ region nên không đáp ứng yêu cầu vùng</td><td class="src" data-l="Xem">Ch3</td></tr>
+<tr><td data-l="Đề bài có">Workload lẫn câu đơn giản và phức tạp, muốn giảm chi phí</td><td data-l="Chọn">Model router (Balanced, Quality hoặc Cost)</td><td data-l="Vì">Chọn model theo từng yêu cầu; Cost hợp phân loại và hỏi đáp đơn giản</td><td data-l="Đánh đổi">Bản router có ngày ngừng; muốn giới hạn model thì dùng tập con model, không dùng Azure Policy</td><td class="src" data-l="Xem">Ch3</td></tr>
+</table></div>
+<p class="lm-skip">Bảng tra nhanh do AI soạn từ nội dung các chương, không phải đề thi. Đối chiếu Microsoft Learn trước khi thi; mục chưa chắc đã nhắc ở chương nguồn.</p>

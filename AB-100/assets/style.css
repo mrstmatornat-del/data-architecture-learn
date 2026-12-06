@@ -225,3 +225,15 @@ li.wrong button[aria-disabled=true]:hover{background:var(--warn-soft)}
   figure,.box,.qz,pre{break-inside:avoid}
   a[href^="http"]::after{content:" (" attr(href) ")";font-size:11px}
 }
+
+/* ngày kiểm chứng và bảng quyết định */
+.dt{display:inline-block;font:600 11px/1 var(--body);padding:3px 7px;border:1px solid var(--line);border-radius:99px;margin-left:6px;vertical-align:middle;color:var(--muted);background:var(--card);white-space:nowrap}
+table.dm caption{text-align:left;font:600 14px var(--body);color:var(--muted);padding:0 0 6px}
+table.dm td:nth-child(2){font-weight:600;color:var(--accent)}
+table.dm td.src{color:var(--muted);font-size:13px;white-space:nowrap}
+@media (max-width:640px){
+ table.dm tr:first-child{position:absolute;left:-9999px}
+ table.dm,table.dm tbody,table.dm tr,table.dm td{display:block}
+ table.dm tr{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:6px 10px;background:var(--card)}
+ table.dm td{border:0;padding:3px 0}
+ table.dm td::before{content:attr(data-l) ": ";font-weight:600;color:var(--muted)}}

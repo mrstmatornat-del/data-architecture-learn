@@ -102,7 +102,7 @@
   <li>Nhận văn bản và ảnh; quyết định định tuyến chỉ dựa trên văn bản; không hỗ trợ audio.</li>
   <li><b>Claude</b> chỉ được định tuyến khi đã triển khai trong <b>cùng tài nguyên Foundry</b> với kiểu Global Standard khớp; router <b>Data Zone Standard không định tuyến tới Claude</b>. Fireworks chỉ khi subscription đã bật.</li>
   <li>Hạn mức TPM và RPM của deployment áp dụng cho mọi yêu cầu được định tuyến. Router không lưu prompt.</li>
-  <li>Các bản router có ngày ngừng riêng: 2025-11-18 ngừng 20/05/2027; hai bản preview ngừng 27/01/2027.</li>
+  <li>Các bản router có ngày ngừng riêng: 2025-11-18 ngừng 20/05/2027; hai bản preview ngừng 27/01/2027. <span class="dt" title="Ngày đọc trang Microsoft Learn; số liệu và trạng thái có thể đổi">Learn 11/2026</span></li>
   <li>Preview: Auto, điều khiển theo từng yêu cầu, session affinity (Sticky hết hạn sau 30 phút không có yêu cầu thành công), Messages API cho Claude.</li>
 </ul>
 <div class="box trap"><strong class="k">Bẫy thi</strong><p>"Giảm chi phí cho tải hỗn hợp" thì model router, chế độ Balanced hoặc Cost. "Việc pháp lý cần độ chính xác tối đa" thì Quality. "Dữ liệu không rời EU" thì deployment Data Zone Standard của router (và nhớ Claude sẽ không được định tuyến ở đó). "Dùng Azure Policy để chặn một model lúc chạy" là sai: Policy không lọc theo yêu cầu.</p></div>
